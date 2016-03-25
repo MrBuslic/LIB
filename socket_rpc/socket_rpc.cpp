@@ -1,0 +1,193 @@
+#include "socket_rpc.h"
+
+int RPC_SLOT_Object::call_number = 0;
+
+void RPC_SLOT_Object::read_data()
+{
+	
+	int tmp_bytes = _sock->bytesAvailable();
+	static const int read_size = 4;
+	QByteArray size_arr;
+	while(1)
+	{
+		QByteArray tmp_arr = _sock->read(read_size-size_arr.size());
+		if (tmp_arr.size() == 0)
+		{
+			SRPCSignalClass::Instance().toLog(QString("================%1 READ 0 BYTES ERR %2").arg(this->objectName()).arg(_sock->error()));
+			char* tmp_char_buf = new char[read_size];
+			int tmp_ret = _sock->read(tmp_char_buf, read_size);
+			SRPCSignalClass::Instance().toLog(QString("================%1 READ  %2 %3 %3").arg(this->objectName()).arg(QString(QByteArray(tmp_char_buf).toHex().toUpper())).arg(tmp_ret).arg(_sock->error()));
+			Sleep(1000);
+			return;
+		}
+		else
+		{
+			size_arr += tmp_arr;
+			SRPCSignalClass::Instance().toLog(QString("%1 read %2 bytes all %3").arg(this->objectName()).arg(tmp_arr.size()).arg(size_arr.size()));
+			if (size_arr.size() == read_size)
+				break;
+		}
+		Sleep(200);
+
+	}
+	QDataStream tmp_stream(&size_arr, QIODevice::ReadOnly);
+	int tmp_size;
+	tmp_stream >> tmp_size;
+	SRPCSignalClass::Instance().toLog(QString("%1 slot new data %2 %3").arg(this->objectName()).arg(tmp_bytes).arg(tmp_size));
+	while(1)
+	{
+		tmp_bytes = _sock->bytesAvailable();
+		if (tmp_bytes == tmp_size)
+			break;
+		_sock->waitForReadyRead(500);
+	}
+	QByteArray tmp_arr3 = _sock->read(_sock->bytesAvailable());
+	QDataStream tmp_stream3(&tmp_arr3, QIODevice::ReadOnly);
+
+	QString op_name;
+	tmp_stream3 >> op_name;
+	if (op_name == "response")
+	{
+		tmp_stream3 >> res;
+		got_res = true;
+	}
+	if (op_name == "response_return")
+	{
+		tmp_stream3 >> res;
+		tmp_stream3 >> resp_data;
+		got_res = true;
+		got_data = true;
+	}
+}
+
+void RPC_SLOT_Thread::sock_error(QAbstractSocket::SocketError _err)
+{
+	if (_err != QAbstractSocket::SocketError::SocketTimeoutError)
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
+		get_obj()->stop_thread();
+		quit();
+		emit thr_error(_err);
+	}
+}
+
+void RPC_SLOT_Object::stop_thread()
+{
+	thread_stopped = false;
+	connected = false;
+}
+
+QString RPC_SLOT_Object::get_slots()
+{
+	QString tmp_slots = dynamic_call("QuerySlots()", QVariantList()).toString();
+	return tmp_slots;
+}
+
+QVariant RPC_SLOT_Object::dynamic_call(QString name, QVariantList& params)
+{
+	SRPCSignalClass::Instance().toLog("call thr " +QThread::currentThread()->objectName());
+	resp_data = params;
+	emit dynamic_call_signal(name);
+	if (got_res&&got_data)
+		params = resp_data;
+	return res;
+}
+
+void RPC_SLOT_Object::dynamic_call_slot(QString name)
+{
+	call_number++;
+	SRPCSignalClass::Instance().toLog("slot thr " + QThread::currentThread()->objectName());
+	SRPCSignalClass::Instance().toLog(QString("%1 slot dynamic_call %2 call_n %3").arg(this->objectName()).arg(name).arg(call_number));
+	QByteArray tmp_arr;
+	QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+	tmp_stream << call_number;
+	tmp_stream << name;
+	tmp_stream << resp_data;
+	_sock->write(tmp_arr);
+	if (!_sock->waitForBytesWritten(3000))
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 call_n %2 slot dynamic_call write error %3").arg(this->objectName()).arg(call_number).arg(_sock->errorString()));
+		res = 1;
+		return;
+	}
+	res = 1;
+	got_res = false;
+	got_data = false;
+	while(!got_res)
+	{
+		if (_sock->waitForReadyRead(500))
+		{
+			read_data();
+		}
+		QApplication::processEvents();
+		if (thread_stopped)
+			break;
+	}
+
+	SRPCSignalClass::Instance().toLog(QString("%1 slot dynamic_call %2 call_n %3 finished").arg(this->objectName()).arg(name).arg(call_number));
+}
+
+bool RPC_SLOT_Thread::wait_connected(int _timeout)
+{
+	for (int i = 0; i< _timeout*10; ++i)
+	{
+		if ((get_obj()!= SLOT_OBJ_PTR())&&(get_obj()->is_connected()))
+		{
+			SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected true");
+			return true;
+		}
+		Sleep(100);
+		QApplication::processEvents();
+	}
+	SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected false");
+	return false;
+}
+
+void RPC_SIGNAL_Object::stop_thread()
+{
+	thread_stopped = false;
+	connected = false;
+}
+
+
+void RPC_SIGNAL_Thread::sock_error(QAbstractSocket::SocketError _err)
+{
+	if (_err != QAbstractSocket::SocketError::SocketTimeoutError)
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
+		get_obj()->stop_thread();
+		quit();
+		emit thr_error(_err);
+	}
+}
+
+bool RPC_SIGNAL_Thread::wait_connected(int _timeout)
+{
+	for (int i = 0; i< _timeout*10; ++i)
+	{
+		if ((get_obj()!= SIGNAL_OBJ_PTR())&&(get_obj()->is_connected()))
+		{
+			SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected true");
+			return true;
+		}
+		Sleep(100);
+		QApplication::processEvents();
+	}
+	SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected false");
+	return false;
+}
+
+bool SrvData::connect_to_srv()
+{
+	
+	if (!slot_thr->isRunning())
+		slot_thr->start();
+	if (!slot_thr->wait_connected(3))
+			return false;
+	if (!signal_thr->isRunning())
+		signal_thr->start();
+	if (!signal_thr->wait_connected(3))
+		return false;
+
+	return true;
+}
