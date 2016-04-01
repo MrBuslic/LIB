@@ -1,0 +1,351 @@
+#include "mongo_controller.h"
+
+#include <boost/exception/diagnostic_information.hpp>
+#include <boost/exception/exception.hpp>
+
+#include <qdatetime.h>
+
+MongoController::MongoController(QObject* parent) 
+	: db_connect(NULL), last_id(""), ns(""), 
+	new_records_count(0), cur_rec_readed(0),
+	cur_server("")
+{
+	mongo::client::initialize();
+}
+
+MongoController::~MongoController()
+{
+	disconnectFromDB();
+	mongo::client::shutdown();
+}
+
+void MongoController::disconnectFromDB()
+{
+	if (db_connect != NULL)
+	{
+		delete db_connect;
+		db_connect = nullptr;
+	}
+	new_records_count = 0;
+}
+
+std::string MongoController::fullColName(const QString& col_name)
+{
+	return QString("%1.%2").arg(db_name).arg(col_name).toStdString();
+}
+
+bool MongoController::connectToDB(const QString& database_name, const QString& socket)
+{
+	QString err_msg = "Ошибка подключения к БД: ";
+	try
+	{
+		//system("taskkill /IM mongod.exe /F");
+		db_name = database_name;
+		disconnectFromDB();
+		db_connect = new mongo::DBClientConnection(true);
+		cur_server = socket.isEmpty() ? "localhost" : socket.toStdString();
+
+		std::string err_msg;
+		if (!db_connect->connect(cur_server, err_msg))
+			throw std::exception(err_msg.c_str());
+
+		return true;
+	
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + QString(exp.what()));
+	}
+	return false;
+}
+
+bool MongoController::hasCollection(const QString& col_name)
+{
+	try
+	{
+		if (db_connect == NULL)
+			throw std::exception("Ошибка: отсутствует подключение к БД");
+
+		std::list<std::string> cols = db_connect->getCollectionNames(db_name.toStdString());
+		return (std::find(cols.begin(), cols.end(), col_name.toStdString()) != cols.end());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(exp.what());
+	}
+	return false;
+}
+
+bool MongoController::createCollection(QString col_name)
+{
+	QString err_msg = "Ошибка создания таблицы БД: ";
+	try
+	{
+		if (!hasCollection(col_name))
+		{
+			bool res = db_connect->createCollection(fullColName(col_name));
+			std::string last_err = db_connect->getLastError();
+			return res;
+		}
+		return true;
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
+bool MongoController::removeCollection(QString col_name)
+{
+	QString err_msg = "Ошибка удаления таблицы БД: ";
+	try
+	{
+		if (hasCollection(col_name))
+			return db_connect->dropCollection(fullColName(col_name));
+
+		return true;
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
+bool MongoController::setCurrentCollection(const QString& col_name)
+{
+	bool res = true;
+	if (cur_col == col_name)
+		return res;
+
+	cur_col = col_name;
+	if (!hasCollection(col_name))
+		res = createCollection(col_name);
+
+	ns = fullColName(cur_col);
+
+	QMutexLocker lock(&mtx);
+	if (db_connect)
+	{
+		if (last_id.empty())
+			new_records_count = db_connect->count(ns);
+	}
+	return res;
+}
+
+
+bool MongoController::insertData(const mongo::BSONObj & data)
+{
+	QMutexLocker lock(&mtx);
+	QString err_msg = QString("Ошибка добавления данных в таблицу \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			db_connect->insert(ns, data);
+			++new_records_count;
+			return true;
+		}
+		else
+			throw std::exception(QString("Таблица %1 не задана")
+							.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
+bool MongoController::insertData(const QString& data)
+{
+	QMutexLocker lock(&mtx);
+	QString err_msg = QString("Ошибка добавления данных в таблицу \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			db_connect->insert(ns, mongo::fromjson(data.toStdString()));
+			++new_records_count;
+			return true;
+		}
+		else
+			throw std::exception(QString("Таблица %1 не задана")
+								.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
+bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret_vect)
+{
+	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
+	try
+	{
+		ret_vect.clear();
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			std::auto_ptr<mongo::DBClientCursor> cursor = db_connect->query(ns, query);
+			while (cursor->more())
+				ret_vect.push_back(cursor->next());
+		}
+		else
+			throw std::exception(QString("Таблица %1 не задана")
+								.arg(cur_col).toStdString().c_str());
+		return true;
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
+bool MongoController::getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, const int n)
+{
+	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
+	try
+	{
+		mongo::Query query;
+		if (!last_id.empty())
+			query = mongo::Query(mongo::fromjson("{_id: {$gt: " + last_id + "}}"));
+
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			db_connect->findN(ret_vect, ns, query, n);
+			if (!ret_vect.empty())
+			{
+				last_id = ret_vect.back().getField("_id").toString();
+				last_id.erase(last_id.begin(), last_id.begin() + 5);
+			}
+			return true;
+		}
+		else
+			throw std::exception(QString("Таблица %1 не задана")
+							.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	ret_vect.clear();
+	return false;
+}
+
+bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect)
+{
+	QMutexLocker lock(&mtx);
+	new_records_count = db_connect->count(ns) - cur_rec_readed;
+	if (!new_records_count)
+		return true;
+
+	bool res = getNLastRecords(ret_vect, new_records_count);
+	if (res)
+		cur_rec_readed += new_records_count;
+
+	return res;
+}
+
+bool MongoController::isConnected() const
+{
+	return db_connect->isFailed();
+	//return db_connect->isStillConnected();
+}
+
+mongo::DBClientConnection* MongoController::getConnectPtr() const
+{
+	return db_connect;
+}
+
+void MongoController::getCurCollectionsNames(std::list<std::string>& col_list) const
+{
+	col_list.clear();
+	if (db_connect)
+		col_list = db_connect->getCollectionNames(db_name.toStdString());
+}
+
+QString MongoController::genColNameFroCurDB()
+{
+	if (!db_connect)
+		return "";
+
+	int size = 	db_connect->getCollectionNames(db_name.toStdString()).size();
+	QString index = QString("%1").arg(size, 6, 10, QChar('0'));
+	QString cur_dt = QDateTime::currentDateTime().toString("hh_mm_ss_dd_MM_yyyy");
+
+	return QString("%1_%2_col").arg(index).arg(cur_dt);
+}
+
+/*
+bool MongoController::getWords(const mongo::BSONObj& b_obj, std::vector<unsigned short>& ret_vect)
+{
+	try
+	{
+		const std::string filed_name = "words";
+		ret_vect.clear();
+		QList<unsigned short> words;
+		int len = 0;
+		if (!b_obj.hasField(filed_name))
+			throw std::exception(("Отсутствует поле " + filed_name).c_str());
+		
+		const char* bytes = b_obj.getField(filed_name).binData(len);
+		for (int i = 0; i < len; i += 2)
+			words.push_back((unsigned short(bytes[i]) << 8) | bytes[i + 1]);
+
+		return true;
+	}
+	catch (std::exception& exp)
+	{
+		emit error(exp.what());
+	}
+	
+	return false;
+}*/

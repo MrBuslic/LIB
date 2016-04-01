@@ -1,0 +1,148 @@
+#ifndef MONGO_CONTROLLER_H
+#define MONGO_CONTROLLER_H
+
+#include <winsock2.h>
+#pragma warning(push)
+#pragma warning(disable:4351)
+#include <mongo\client\dbclient.h>
+#include <mongo\bson\bson.h>
+#pragma warning(pop)
+#include <qstring.h>
+#include <qobject.h>
+
+/**
+*!\class MongoController
+*	\brief Управление БД
+*
+*/
+class MongoController : public QObject
+{
+	Q_OBJECT
+public:
+	/**
+	*	\brief Конструктор класса MongoController
+	*	\param parent - родительский объект
+	*/
+	MongoController(QObject* parent = 0);
+	/// Деструктор класса MongoController
+	~MongoController();
+	/**
+	*	\brief Подключение к БД
+	*	\param _db - имя БД
+	*	\return Результат подключения
+	*/
+	bool connectToDB(const QString& database_name, const QString& socket = QString());
+	/**
+	*	\brief Вставляет данные в БД
+	*	\param data - данные
+	*/
+	bool insertData(const mongo::BSONObj & data);
+	/**
+	*	\brief Вставляет данные в БД
+	*	\param data - данные
+	*/
+	bool insertData(const QString& data);
+	/**
+	*	\brief Удаление коллекции(таблицы) БД
+	*	\param col_name - имя коллекции(таблицы)
+	*  \return Флаг успешности создания коллекции(таблицы)
+	*/
+	bool createCollection(QString col_name);
+	/**
+	*	\brief Создание коллекции(таблицы) БД
+	*	\param col_name - имя коллекции(таблицы)
+	*  \return Флаг успешности удаления файла
+	*/
+	bool removeCollection(QString col_name);
+	/**
+	*	\brief Проверка на наличие коллекции(таблицы)
+	*	\param col_name - имя коллекции
+	*  \return Флаг успешности наличия коллекции(таблицы)
+	*/
+	bool hasCollection(const QString& col_name);
+	/**
+	*	\brief Установка текущую коллекцию(таблицу)
+	*	\param col_name - имя коллекции(таблицы)
+	*  \return Флаг успешности установки текущей коллекции(таблицы)
+	*/
+	bool setCurrentCollection(const QString& col_name);
+	/**
+	*	\brief Получение новых записей текущей коллекции(таблицы) с последнего вызова этой функции
+	*	\param ret_vect - новые записи
+	*  \return Флаг успешности получения новых записей 
+	*/
+	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect);
+	/**
+	*	\brief Выдача запроса БД
+	*	\param query - запрос
+	*	\param ret_vect - записи по запросу
+	*  \return Флаг успешности выполнения запроса
+	*/
+	bool query(mongo::Query query, std::vector<mongo::BSONObj>& ret_vect);
+	/**
+	*	\brief Запрос флага состояния подключения к БД
+	*  \return Флаг состояния подключения к БД
+	*/
+	bool isConnected() const;
+	/**
+	*	\brief Запрос списка коллекций(таблиц) текущей БД
+	*	\param col_list - список коллекций(таблиц)
+	*/
+	void getCurCollectionsNames(std::list<std::string>& col_list) const;
+	/**
+	*	\brief Генератор имени коллекции(таблицы)
+	*  \return Сгенерированное имя коллекции(таблицы)
+	*/
+	QString genColNameFroCurDB();
+protected:
+	/**
+	*	\brief Выдает указатель на объект-контроллер БД
+	*  \return Указатель на объект-контроллер БД
+	*/
+	mongo::DBClientConnection* getConnectPtr() const;
+private:
+	///Мьютекс
+	QMutex mtx;
+	///Количество новых записей в текущей коллекции(таблице)
+	int new_records_count;
+	///Количество прочитанных из текущей коллекции(таблицы)
+	quint64 cur_rec_readed;
+	///Адрес(сокет) сервера БД
+	std::string cur_server;
+	///Индентификатор последне прочитанной записи из текущей коллекции(таблицы)
+	std::string last_id;
+	///Имя БД + имя текущей коллекции(таблицы)
+	std::string ns;
+	///Текущая коллекция(таблица)
+	QString cur_col;
+	///Путь к директории с БД
+	QString db_path;
+	///Имя БД
+	QString db_name;
+	///Объект подключения к БД с репликацией данных
+	mongo::DBClientConnection* db_connect;
+private:
+	/**
+	*	\brief Получение последних добавленных n записей текущей коллекции(таблицы)
+	*	\param ret_vect - последние добавленные записи
+	*	\param n - количество записей
+	*  \return Флаг успешности получения последних добавленных n записей
+	*/
+	bool getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, const int n);
+	/**
+	*	\brief Формирователь полного имени коллекции(таблицы)
+	*	\param col_name - имя коллекции(таблицы)
+	*  \return Полное имя коллекции(таблицы)
+	*/
+	std::string fullColName(const QString& col_name);
+	///Отключение от БД
+	void disconnectFromDB();
+signals:
+	/**
+	*	\brief Функция сигнализации об ошибках БД
+	*	\param err_str - информация об ошибке
+	*/
+	void error(QString err_str);
+};
+
+#endif // MONGO_CONTROLLER_H
