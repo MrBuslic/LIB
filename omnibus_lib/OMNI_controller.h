@@ -2,7 +2,7 @@
 #define OMNI_CTR_H
 
 #include "defines.h"
-
+#include <memory>
 #pragma warning (push, 0)
 #include <map>
 #include <boost/noncopyable.hpp>

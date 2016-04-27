@@ -2,10 +2,8 @@
 #define OMNI_AB_H
 
 #pragma warning (push, 0)
-#include <boost/shared_ptr.hpp>
-#include <boost/shared_array.hpp>
 #include <boost/noncopyable.hpp>
-
+#include <memory>
 #include <vector>
 #include <map>
 #include <algorithm>
@@ -139,7 +137,7 @@ protected:
 	///Тип списка адресов для чтения данных
 	typedef std::vector<int> ADDRESS_LIST;
 	///Тип списка обработчиков сообщений
-	typedef std::vector<boost::shared_ptr<Listener> > LISTENERS_LIST;
+	typedef std::vector<std::shared_ptr<Listener> > LISTENERS_LIST;
 	///Тип таблицы привязки абонентов к адресам
 	typedef std::map<int/*подадрес*/, std::pair<LISTENERS_LIST, LISTADDR> > LISTENERS_BIND;
 	
@@ -233,7 +231,7 @@ public:
 	 * \param sub_addr - подадрес на который добавляется обработчик сообщений
 	 * \param listener - обработчик сообщений
 	 */
-	void add_listener(int sub_addr, boost::shared_ptr<Listener> listener);
+	void add_listener(int sub_addr, std::shared_ptr<Listener> listener);
 
 	/**
 	 * \brief Установить блокирующий обработчик сообщений.
@@ -244,7 +242,7 @@ public:
 	 * \param timeout - время ожидания сообщения
 	 * \remark Если active_listener уже добавлен в качестве обработчика сообщений, ему меняется статус на блокирующий. Если это новый обработчик, то он добавляется в список обработчиков.
 	 */
-	void setBlockingListener(int sub_adr, const boost::shared_ptr<Listener>& active_listener, int timeout = 3000);
+	void setBlockingListener(int sub_adr, const std::shared_ptr<Listener>& active_listener, int timeout = 3000);
 
 	/**
 	 * \brief Очистка списка зарегестрированных обработчиков сообщений

@@ -58,7 +58,7 @@ bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned
 	int tail_words = word_count % max_send_words;
 	
 	int msg_count = word_count / max_send_words;
-	boost::shared_ptr<unsigned short> tmp_words = boost::shared_ptr<unsigned short>(new unsigned short[max_send_words]);
+	std::shared_ptr<unsigned short> tmp_words = std::shared_ptr<unsigned short>(new unsigned short[max_send_words]);
 	LISTADDR list_addr = get_list_addr(sub_addr, msg_count+ ( (tail_words != 0) ? 1 : 0 ));
 
 	for (int i = 0; i< msg_count; i++)
@@ -213,7 +213,7 @@ void OMNI_Abonent::FormListenersData(bool timed_out, Listener::SAVER* sav)
 		blocking_listeners.end());
 }
 
-void OMNI_Abonent::add_listener(int sub_addr, boost::shared_ptr<Listener> listener)
+void OMNI_Abonent::add_listener(int sub_addr, std::shared_ptr<Listener> listener)
 {
 	//Trace T("OMNI_Controller::add_listener");
 	//T <<  QString("sub_addr %1 listeners_size before %2").arg(sub_addr).arg(listeners.size()).toStdString() << std::endl;
@@ -257,7 +257,7 @@ void OMNI_Abonent::clear_listeners(int sub_addr)
 												[&vec](const LISTENERS_LIST::value_type& val)
 												{
 													return std::find_if(vec.begin(), vec.end(), 
-																		[&val](const boost::shared_ptr<Listener>& vec_val)
+																		[&val](const std::shared_ptr<Listener>& vec_val)
 																		{
 																			return vec_val == val;
 																		}) == vec.end();
@@ -293,7 +293,7 @@ bool OMNI_Abonent::hasBlockingListeners()
 	return !blocking_listeners.empty();
 }
 
-void OMNI_Abonent::setBlockingListener(int sub_adr, const boost::shared_ptr<Listener>& active_listener, int timeout)
+void OMNI_Abonent::setBlockingListener(int sub_adr, const std::shared_ptr<Listener>& active_listener, int timeout)
 {
 	//Trace T("OMNI_Controller::setBlockingListener");
 	//T <<  QString("sub_addr %1 timeout %2 blocking_listeners_size(before) %3").arg(sub_adr).arg(timeout).arg(blocking_listeners.size()).toStdString() << std::endl;
@@ -306,7 +306,7 @@ void OMNI_Abonent::setBlockingListener(int sub_adr, const boost::shared_ptr<List
 	active_listener->setBlocker();
 
 	if(std::find_if(itr->second.first.begin(), itr->second.first.end(), //Если такого listener'a вообще нет
-					[&active_listener](const boost::shared_ptr<Listener>& val)
+					[&active_listener](const std::shared_ptr<Listener>& val)
 					{
 						return active_listener == val;
 					}) == itr->second.first.end())
@@ -317,7 +317,7 @@ void OMNI_Abonent::setBlockingListener(int sub_adr, const boost::shared_ptr<List
 	}
 
 	if(std::find_if(blocking_listeners.begin(), blocking_listeners.end(), //Если нет в списке активных listener
-					[&active_listener](const boost::shared_ptr<Listener>& val)
+					[&active_listener](const std::shared_ptr<Listener>& val)
 					{
 						return active_listener == val;
 					}) == blocking_listeners.end())
@@ -384,12 +384,12 @@ LISTADDR OMNI_Abonent::get_list_addr(int sub_addr, int msg_count)
 		throw OMNI_AB_Error("Не удалось создать список для записи", -1);
 	addrCacheList[sub_addr] = newEntry;
 
-	boost::shared_array<unsigned short> tmp_words = boost::shared_array<unsigned short>(new unsigned short[max_send_words]);
+	std::shared_ptr<unsigned short> tmp_words(new unsigned short[max_send_words], [](unsigned short *p) { delete[] p; });
 	std::fill(tmp_words.get(), tmp_words.get() + max_send_words-1, 0x5555);
 
 	for (int i =0; i< msg_count; i++)
 	{
-		tmp_words[0] = i;
+		tmp_words.get()[0] = i;
 		int tmp_count = BTI1553_ListDataWr(tmp_words.get(), max_send_words, newEntry, cur_core);
 		if (tmp_count == 0)
 			throw OMNI_AB_Error((boost::format("Не удалось осуществить запись при создании списка. Подадрес %i") % sub_addr).str().c_str(), -1);

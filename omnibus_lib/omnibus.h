@@ -58,11 +58,11 @@ private:
 	HCORE cur_core;
 
 	///Тип записи об абонентах на подадресе
-	typedef std::map<int, boost::shared_ptr<OMNI_Abonent> > ADDR_MAP;
+	typedef std::map<int, std::shared_ptr<OMNI_Abonent> > ADDR_MAP;
 	///Тип записи об абонентах на адресе
 	typedef std::map<int, ADDR_MAP> ABONENTS;
 	///Тип записи о контроллерах на адресе
-	typedef std::map<int, boost::shared_ptr<OMNI_Controller> > CONTROLLERS;
+	typedef std::map<int, std::shared_ptr<OMNI_Controller> > CONTROLLERS;
 	///Тип записи о мониторах на адресе
 	typedef std::unique_ptr<OMNI_Monitor> MONITOR;
 
@@ -248,7 +248,7 @@ protected:
 	void stopCore();
 
 	template <class T, class P>
-	boost::shared_ptr<T>& insert_objects(const P& params);
+	std::shared_ptr<T>& insert_objects(const P& params);
 	
 	template <class T, class P>
 	T* add(const P& params, bool refresh_state);
@@ -277,15 +277,15 @@ T* OMNIBUS_INTERFACE::get(const P& params) const
 template <class T, class P>
 T* OMNIBUS_INTERFACE::add(const P& params, bool refresh_state)
 {
-	boost::shared_ptr<CardReseter> refresh;
+	std::shared_ptr<CardReseter> refresh;
 	if(refresh_state)
-		refresh = boost::shared_ptr<CardReseter>(new CardReseter(this));
+		refresh = std::shared_ptr<CardReseter>(new CardReseter(this));
 
 	T *abn = NULL;
 	if((abn = get<T, P>(params)) != NULL)
 		return abn;
 
-	boost::shared_ptr<T>& ptr = insert_objects<T>(params);
+	std::shared_ptr<T>& ptr = insert_objects<T>(params);
 	ptr->BUS = base_bus ? MSGCRT1553_BUSA : MSGCRT1553_BUSB;
 
 	return ptr.get(); 

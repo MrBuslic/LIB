@@ -163,15 +163,15 @@ unsigned short OMNIBUS_INTERFACE::getAmplitude(CHANNELS chan)
 }
 
 template <>
-boost::shared_ptr<OMNI_Abonent>& OMNIBUS_INTERFACE::insert_objects(const AB_PARAMS& params)
+std::shared_ptr<OMNI_Abonent>& OMNIBUS_INTERFACE::insert_objects(const AB_PARAMS& params)
 {
-	return abonents[params.channel][params.address] =  boost::shared_ptr<OMNI_Abonent>(new OMNI_Abonent(this, params.channel, params.address));
+	return abonents[params.channel][params.address] =  std::shared_ptr<OMNI_Abonent>(new OMNI_Abonent(this, params.channel, params.address));
 }
 
 template <>
-boost::shared_ptr<OMNI_Controller>& OMNIBUS_INTERFACE::insert_objects(const CHANNELS& params)
+std::shared_ptr<OMNI_Controller>& OMNIBUS_INTERFACE::insert_objects(const CHANNELS& params)
 {
-	return controllers[params] =  boost::shared_ptr<OMNI_Controller>(new OMNI_Controller(this, params));
+	return controllers[params] =  std::shared_ptr<OMNI_Controller>(new OMNI_Controller(this, params));
 }
 
 template <>
