@@ -296,7 +296,7 @@ bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect)
 
 bool MongoController::isConnected() const
 {
-	return db_connect->isFailed();
+	return !db_connect->isFailed();
 	//return db_connect->isStillConnected();
 }
 
