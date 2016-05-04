@@ -8,7 +8,6 @@
 //#include "../client_options.h"
 #include <QTcpSocket>
 #include <QWaitCondition>
-#include "windows.h"
 #include "rpc_loger.h"
 
 class RPC_SLOT_Object : public QObject
