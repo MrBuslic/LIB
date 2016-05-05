@@ -7,12 +7,13 @@
 #include <map>
 #include <boost/noncopyable.hpp>
 #pragma warning (pop)
+#include <stdexcept>
 
 /**
 *	\class OMNI_CTRL_Error
 *	\brief Класс, обрабатывающий ошибки контроллера МКО
 */
-class OMNI_CTRL_Error : public std::exception
+class OMNI_CTRL_Error : public std::runtime_error
 {
 public:
 	/**
@@ -20,7 +21,7 @@ public:
 	*	\param msg - текст сообщения
 	*	\param err_code - код ошибки
 	*/
-	OMNI_CTRL_Error(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	explicit OMNI_CTRL_Error(const std::string& msg, int err_code) : std::runtime_error(msg), code(err_code){}
 public:
 	///Код ошибки
 	int code;
@@ -30,7 +31,7 @@ public:
 *	\class OMNI_OS_Error
 *	\brief Класс, обрабатывающий ошибки ответного слова
 */
-class OMNI_OS_Error : public std::exception
+class OMNI_OS_Error : public std::runtime_error
 {
 public:
 	/**
@@ -38,7 +39,7 @@ public:
 	*	\param msg - текст сообщения
 	*	\param err_code - код ошибки
 	*/
-	OMNI_OS_Error(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	OMNI_OS_Error(const char* msg, int err_code) : std::runtime_error(msg), code(err_code){}
 public:
 	///Код ошибки
 	int code;
@@ -98,7 +99,7 @@ public:
 	 * \param code - код команды
 	 * \param data - буфер для слов данных
 	 */
-	bool send_command(int address, F4_COMMAND code, USHORT* data);
+	bool send_command(int address, F4_COMMAND code, unsigned short* data);
 	/*!
 	 * \brief Запрос данных в формате Ф2
 	 * \param address - адрес(номер) терминала
@@ -155,7 +156,7 @@ private:
 	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox
 	OMNIBUS_INTERFACE *card_interface;
 	///Список имен ошибок
-	std::map<std::string, ULONG> error_names;
+	std::map<std::string, unsigned long> error_names;
 	///Текущий канал
 	CHANNELS cur_channel;
 	///Текущее ядро 

@@ -1,14 +1,16 @@
 #ifndef MONGO_CONTROLLER_H
 #define MONGO_CONTROLLER_H
-
+#ifdef WIN32
 #include <winsock2.h>
+#endif
 #pragma warning(push)
 #pragma warning(disable:4351)
-#include <mongo\client\dbclient.h>
-#include <mongo\bson\bson.h>
+#include <mongo/client/dbclient.h>
+#include <mongo/bson/bson.h>
 #pragma warning(pop)
 #include <qstring.h>
 #include <qobject.h>
+#include <qmutex.h>
 
 /**
 *!\class MongoController

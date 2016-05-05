@@ -17,7 +17,7 @@ void RPC_SLOT_Object::read_data()
 			char* tmp_char_buf = new char[read_size];
 			int tmp_ret = _sock->read(tmp_char_buf, read_size);
 			SRPCSignalClass::Instance().toLog(QString("================%1 READ  %2 %3 %3").arg(this->objectName()).arg(QString(QByteArray(tmp_char_buf).toHex().toUpper())).arg(tmp_ret).arg(_sock->error()));
-			Sleep(1000);
+			QThread::currentThread()->sleep(1000);
 			return;
 		}
 		else
@@ -27,7 +27,7 @@ void RPC_SLOT_Object::read_data()
 			if (size_arr.size() == read_size)
 				break;
 		}
-		Sleep(200);
+		QThread::currentThread()->sleep(200);
 
 	}
 	QDataStream tmp_stream(&size_arr, QIODevice::ReadOnly);
@@ -79,7 +79,8 @@ void RPC_SLOT_Object::stop_thread()
 
 QString RPC_SLOT_Object::get_slots()
 {
-	QString tmp_slots = dynamic_call("QuerySlots()", QVariantList()).toString();
+	QVariantList tmp;
+	QString tmp_slots = dynamic_call("QuerySlots()", tmp).toString();
 	return tmp_slots;
 }
 
@@ -136,7 +137,7 @@ bool RPC_SLOT_Thread::wait_connected(int _timeout)
 			SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected true");
 			return true;
 		}
-		Sleep(100);
+		QThread::currentThread()->sleep(100);
 		QApplication::processEvents();
 	}
 	SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected false");
@@ -170,7 +171,7 @@ bool RPC_SIGNAL_Thread::wait_connected(int _timeout)
 			SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected true");
 			return true;
 		}
-		Sleep(100);
+		QThread::currentThread()->sleep(100);
 		QApplication::processEvents();
 	}
 	SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected false");

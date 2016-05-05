@@ -145,7 +145,7 @@ bool OMNI_Controller::send_nep(int ks, int word_count, unsigned short* words)
 
 }
 
-bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
+bool OMNI_Controller::send_command(int address, F4_COMMAND code, unsigned short* data)
 {
 	//Trace T("OMNI_Controller::send_command");
 	//T <<  QString("adress %1 code %2").arg(address).arg(code).toStdString() << std::endl;
@@ -163,7 +163,7 @@ bool OMNI_Controller::send_command(int address, F4_COMMAND code, USHORT* data)
 	{
 		res = send(address, 31/*subaddress*/, code, itr->second.first/*Прием/передача*/, &Msg);
 	}
-	catch(USHORT err)
+	catch(unsigned short err)
 	{
 		throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера, формат Ф4. Адрес %i канал %i. Ошибка передачи команды 0x%X")%
 																							address % cur_channel % code).str().c_str(), err);

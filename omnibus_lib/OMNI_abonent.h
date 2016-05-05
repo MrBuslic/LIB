@@ -13,6 +13,7 @@
 #pragma warning (pop)
 
 #include "defines.h"
+#include <stdexcept>
 
 class OMNIBUS_INTERFACE;
 
@@ -114,7 +115,7 @@ typedef Base_Listener<BaseSaver> Listener;
  * \class OMNI_AB_Error
  * \brief Класс объектов ошибок абонентов МКО
  */
-class OMNI_AB_Error : public std::exception
+class OMNI_AB_Error : public std::runtime_error
 {
 public:
 	/**
@@ -122,7 +123,7 @@ public:
 	 * \param msg - сообщение об ошибке
 	 * \param err_code - код ошибки
 	 */
-	OMNI_AB_Error(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	OMNI_AB_Error(const char* msg, int err_code) : std::runtime_error(msg), code(err_code){}
 public:
 	///Код ошибки
 	int code;
@@ -334,7 +335,7 @@ private:
 	mutable int BUS;
 
 	///Количество слов на одном подадресе
-	static const int max_send_words = 32;
+	static const int max_send_words;
 	///Количество сообщений в буфере
 	//static const int LIST_SIZE = 511;
 	static const int LIST_SIZE = 100;

@@ -1,11 +1,12 @@
 #ifndef SOCKET_RPC_H
 #define SOCKET_RPC_H
+#ifdef WIN32
 #include "winsock2.h"
+#endif
 #include <QtCore>
 #include <QTime>
 #include <QtGui>
 #include <QApplication>
-//#include "../client_options.h"
 #include <QTcpSocket>
 #include <QWaitCondition>
 #include "rpc_loger.h"
@@ -119,7 +120,7 @@ public:
 	{
 		std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr->get_obj();
 		if ((!slot_obj)||(!slot_obj->is_connected()))
-			return false;
+			return "";
 
 		doc = slot_obj->get_slots();
 		return doc;

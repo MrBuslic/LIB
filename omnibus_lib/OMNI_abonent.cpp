@@ -13,6 +13,8 @@ namespace bl = boost::lambda;
 #include <algorithm>
 #pragma warning (pop)
 
+const int OMNI_Abonent::max_send_words = 32;
+
 OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr)
 {
 	//Trace T("OMNI_Abonent::OMNI_Abonent");
@@ -100,7 +102,7 @@ bool OMNI_Abonent::send_datablock_async(int sub_addr, int word_count, unsigned s
 		return get_msg_addr(startAddr++);
 	});
 
-	BTI1553_MsgGroupDataWr(nMessages,  reinterpret_cast<USHORT(*)[32]>(words), addrs.data(), cur_core);
+	BTI1553_MsgGroupDataWr(nMessages,  reinterpret_cast<unsigned short(*)[32]>(words), addrs.data(), cur_core);
 	return true;
 }
 
@@ -133,7 +135,7 @@ void OMNI_Abonent::clear_msg_list(int sub_addr)
 
 	MSGFIELDS1553 tmp_data[LIST_SIZE];
 	int len = LIST_SIZE;
-	BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, itr->second.second, cur_core);
+	BTI1553_ListMultiBlockRd(reinterpret_cast<unsigned short*>(tmp_data), &len, itr->second.second, cur_core);
 }
 
 bool OMNI_Abonent::read_data(int sub_addr)
@@ -149,7 +151,7 @@ bool OMNI_Abonent::read_data(int sub_addr)
 		throw std::invalid_argument("На указанном подадресе нет абонентов");
 
 	int len = LIST_SIZE;
-	if(!BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, itr->second.second, cur_core))
+	if(!BTI1553_ListMultiBlockRd(reinterpret_cast<unsigned short*>(tmp_data), &len, itr->second.second, cur_core))
 		return false;
 
 	for(int i = 0; i < len; ++i)
@@ -191,8 +193,12 @@ bool OMNI_Abonent::read_data()
 void OMNI_Abonent::wait_for_sending(int sub_addr)
 {
 	MSGADDR f2msg = BTI1553_RTGetMsg(SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
-	USHORT typeval;
-	ULONG infoval;
+	unsigned short typeval;
+#ifdef WIN32
+	unsigned long infoval;
+#else
+	unsigned int infoval;
+#endif
 	///todo Узнать что произошло с сообщением
 	while (!(BTICard_EventLogRd(&typeval, &infoval, NULL, cur_core) && (typeval == EVENTTYPE_1553MSG) && (infoval == f2msg)));
 }
@@ -280,7 +286,7 @@ void OMNI_Abonent::reset_listeners()
 	{
 		//Проходим по всем listeners, ищем те которые возвращают true на clearAll - это те которые ждут событий на подадресе
 		if(std::count_if(val.second.first.begin(), val.second.first.end(), std::bind(&Listener::isBlocker, std::placeholders::_1)) > 0)
-			BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, val.second.second, hc);//сбрасывает список данных подадреса
+			BTI1553_ListMultiBlockRd(reinterpret_cast<unsigned short*>(tmp_data), &len, val.second.second, hc);//сбрасывает список данных подадреса
 	});
 
 	//T <<  QString("listeners_size(after) %1").arg(listeners.size()).toStdString() << std::endl;

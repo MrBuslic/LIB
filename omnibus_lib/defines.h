@@ -3,8 +3,8 @@
 
 extern "C"
 {
-	#include "BTICARD.H"
-	#include "BTI1553.H"
+	#include "BTICard.h"
+	#include "BTI1553.h"
 }
 
 const int max_subaddress_data_size = 64;

@@ -17,10 +17,15 @@ cmake_minimum_required(VERSION 2.8)
 	add_definitions(${Qt5Core_DEFINITIONS})
 
 	set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
-	set(CMAKE_CXX_FLAGS "/EHa")
-
+	if(WIN32)
+		set(CMAKE_CXX_FLAGS "/EHa")
+		set(ADDITIONAL_LIBS BTI1553.LIB BTICARD.LIB)
+	else()
+		set(ADDITIONAL_LIBS btiCard bti1553 pthread)
+	endif()
+	
 FILE(GLOB MON_LIB_CPP "*.cpp")
 FILE(GLOB MON_LIB_H "*.h")
 
 add_library(omnibus_lib ${MON_LIB_H} ${MON_LIB_CPP})
-target_link_libraries (omnibus_lib ${Qt5Core_LIBRARIES} BTI1553.LIB BTICARD.LIB)
+target_link_libraries (omnibus_lib ${Qt5Core_LIBRARIES} ${ADDITIONAL_LIBS})

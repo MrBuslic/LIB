@@ -4,7 +4,6 @@
 #pragma warning (push, 0)
 #include <stdio.h>
 #include <stdlib.h>
-#include <conio.h>
 #include <time.h>
 
 #include <algorithm>
@@ -29,7 +28,7 @@ struct AB_PARAMS
  * \class OMNI_CORE_Error
  * \brief Класс ошибок устройства OMNIBusBox
  */
-class OMNI_CORE_Error : public std::exception
+class OMNI_CORE_Error : public std::runtime_error
 {
 public:
 	/**
@@ -37,7 +36,7 @@ public:
 	 * \param msg - сообщение об ошибке
 	 * \param err_code - код ошибки
 	 */
-	OMNI_CORE_Error(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	OMNI_CORE_Error(const char* msg, int err_code) : std::runtime_error(msg), code(err_code){}
 public:
 	///Код ошибки
 	int code;

@@ -111,7 +111,7 @@ private:
 *	\class OMNI_MON_Error
 *	\brief Класс, обрабатывающий ошибки монитора МКО
 */
-class OMNI_MON_Error : public std::exception
+class OMNI_MON_Error : public std::runtime_error
 {
 public:
 	enum MonFailureReason
@@ -127,8 +127,8 @@ public:
 	*	\param msg - текст сообщения
 	*	\param err_code - код ошибки
 	*/
-	OMNI_MON_Error(const char* msg, MonFailureReason _reason) 
-		: std::exception(msg), reason(_reason)
+	explicit OMNI_MON_Error(const char* msg, MonFailureReason _reason)
+		: std::runtime_error(msg), reason(_reason)
 	{ }
 public:
 	///Код ошибки
@@ -177,7 +177,7 @@ public:
 	*	\brief Вычитывает сообщения во внутренний буфер 
 	*	\return Число прочитанных слов данных
 	*/
-	ULONG read_avaliable_data();
+	unsigned long read_avaliable_data();
 private:
 	///Список сообщений монитора
 	//MSGMAP               msg_map;
@@ -189,10 +189,10 @@ private:
 	///Переменная для хранения формата времени
 	BOOL				 timetagIsBCD;
 	///Размер буфера сообщений
-	static const ULONG BUF_SIZE = \
+	static const unsigned long BUF_SIZE = \
 		80 * 1024; //2048;
 	/// Буфер чтения
-	USHORT seqbuf[BUF_SIZE];
+	unsigned short seqbuf[BUF_SIZE];
 
 	boost::format timeformat;
 };

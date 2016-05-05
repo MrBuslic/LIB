@@ -1,4 +1,6 @@
 #include "MonitorDBController.h"
+#include <qiodevice.h>
+#include <qdatastream.h>
 
 const QString MonitorDBCtrl::mon_db_name = "mon_db";
 const int MonitorDBReader::read_delay = 500;
@@ -48,7 +50,8 @@ bool MonitorDBCtrl::insertMKOData(const SEQ_Handler::MSGLIST& msg_list)
 			QByteArray ba;
 			QDataStream out_stream(&ba, QIODevice::WriteOnly);
 			foreach(const QVariant w, msg.words)
-				out_stream << unsigned short(w.toUInt());
+			   out_stream << static_cast<unsigned short>(w.toUInt());
+
 
 			builder.appendBinData("words", ba.size(), mongo::BinDataGeneral, ba.data());
 
@@ -57,7 +60,7 @@ bool MonitorDBCtrl::insertMKOData(const SEQ_Handler::MSGLIST& msg_list)
 	}
 	catch (std::exception& exp)
 	{
-		emit error(QString("Ошибка добавления данных сообщений MSGLIST") + exp.what());
+		emit error(QString("РћС€РёР±РєР° РґРѕР±Р°РІР»РµРЅРёСЏ РґР°РЅРЅС‹С… СЃРѕРѕР±С‰РµРЅРёР№ MSGLIST") + exp.what());
 	}
 	return res;
 }

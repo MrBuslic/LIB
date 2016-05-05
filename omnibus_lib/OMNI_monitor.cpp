@@ -99,10 +99,10 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 	time( &long_time );								/* Get time as long integer.			*/
 	curtime = localtime( &long_time );				/* Convert to local time.				*/
 
-	irigtime.days  = (USHORT)curtime->tm_yday;		/* Day of year (0 - 365; January 1 = 0) */
-	irigtime.hours = (USHORT)curtime->tm_hour;		/* Hours after midnight (0 - 23)		*/
-	irigtime.min   = (USHORT)curtime->tm_min;		/* Minutes after hour (0 - 59)			*/
-	irigtime.sec   = (USHORT)curtime->tm_sec;		/* Seconds after minute (0 - 59)		*/
+	irigtime.days  = (unsigned short)curtime->tm_yday;		/* Day of year (0 - 365; January 1 = 0) */
+	irigtime.hours = (unsigned short)curtime->tm_hour;		/* Hours after midnight (0 - 23)		*/
+	irigtime.min   = (unsigned short)curtime->tm_min;		/* Minutes after hour (0 - 59)			*/
+	irigtime.sec   = (unsigned short)curtime->tm_sec;		/* Seconds after minute (0 - 59)		*/
 	irigtime.msec  = 0;					/* The tm structure does not include milliseconds.	*/
 	irigtime.usec  = 0;					/* The tm structure does not include microseconds.	*/
 
@@ -114,16 +114,16 @@ SEQ_Handler::SEQ_Handler(OMNIBUS_INTERFACE *omni_interface)
 		OMNI_MON_Error::Mon_OtherHardFailure);
 }
 
-ULONG SEQ_Handler::read_avaliable_data()
+unsigned long SEQ_Handler::read_avaliable_data()
 {
 	std::fill(&seqbuf[0], &seqbuf[0] + BUF_SIZE, 0);
-	//ZeroMemory(&seqbuf[0], BUF_SIZE * sizeof(USHORT));
+	//ZeroMemory(&seqbuf[0], BUF_SIZE * sizeof(unsigned short));
 #ifdef SEQREAD_DMA
 	return BTICard_SeqDMARd(seqbuf, BUF_SIZE, cur_core);
 #elif defined(SEQREAD_COMM)
 	return BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core);
 #else
-	ULONG blkcnt;
+	unsigned long blkcnt;
 	return BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)
 #endif
 }
@@ -140,7 +140,7 @@ void SEQ_Handler::read_seq()
 	/* Empty entire contents of sequential monitor into a buffer. */
 	bool check_queue = true;
 	//static Counter seq_counter;
-	while (ULONG seqcount = read_avaliable_data())
+	while (unsigned long seqcount = read_avaliable_data())
 	{
 		//seq_counter.clear();
 		//seq_counter.start("мс");

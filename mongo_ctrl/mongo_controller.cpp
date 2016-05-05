@@ -4,9 +4,10 @@
 #include <boost/exception/exception.hpp>
 
 #include <qdatetime.h>
+#include <exception>
 
 MongoController::MongoController(QObject* parent) 
-	: db_connect(NULL), last_id(""), ns(""), 
+	: db_connect(NULL), last_id(""), ns(""),
 	new_records_count(0), cur_rec_readed(0),
 	cur_server("")
 {
@@ -36,6 +37,7 @@ std::string MongoController::fullColName(const QString& col_name)
 
 bool MongoController::connectToDB(const QString& database_name, const QString& socket)
 {
+
 	QString err_msg = "Ошибка подключения к БД: ";
 	try
 	{
@@ -45,12 +47,12 @@ bool MongoController::connectToDB(const QString& database_name, const QString& s
 		db_connect = new mongo::DBClientConnection(true);
 		cur_server = socket.isEmpty() ? "localhost" : socket.toStdString();
 
-		std::string err_msg;
-		if (!db_connect->connect(cur_server, err_msg))
-			throw std::exception(err_msg.c_str());
+		std::string internal_rr_msg;
+		if (!db_connect->connect(cur_server, internal_rr_msg))
+			throw std::runtime_error(internal_rr_msg.c_str());
 
 		return true;
-	
+
 	}
 	catch (boost::exception& exp)
 	{
@@ -68,7 +70,7 @@ bool MongoController::hasCollection(const QString& col_name)
 	try
 	{
 		if (db_connect == NULL)
-			throw std::exception("Ошибка: отсутствует подключение к БД");
+			throw std::runtime_error("Ошибка: отсутствует подключение к БД");
 
 		std::list<std::string> cols = db_connect->getCollectionNames(db_name.toStdString());
 		return (std::find(cols.begin(), cols.end(), col_name.toStdString()) != cols.end());
@@ -167,7 +169,7 @@ bool MongoController::insertData(const mongo::BSONObj & data)
 			return true;
 		}
 		else
-			throw std::exception(QString("Таблица %1 не задана")
+			throw std::runtime_error(QString("Таблица %1 не задана")
 							.arg(cur_col).toStdString().c_str());
 	}
 	catch (boost::exception& exp)
@@ -197,7 +199,7 @@ bool MongoController::insertData(const QString& data)
 			return true;
 		}
 		else
-			throw std::exception(QString("Таблица %1 не задана")
+			throw std::runtime_error(QString("Таблица %1 не задана")
 								.arg(cur_col).toStdString().c_str());
 	}
 	catch (boost::exception& exp)
@@ -227,7 +229,7 @@ bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret
 				ret_vect.push_back(cursor->next());
 		}
 		else
-			throw std::exception(QString("Таблица %1 не задана")
+			throw std::runtime_error(QString("Таблица %1 не задана")
 								.arg(cur_col).toStdString().c_str());
 		return true;
 	}
@@ -265,7 +267,7 @@ bool MongoController::getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, con
 			return true;
 		}
 		else
-			throw std::exception(QString("Таблица %1 не задана")
+			throw std::runtime_error(QString("Таблица %1 не задана")
 							.arg(cur_col).toStdString().c_str());
 	}
 	catch (boost::exception& exp)
@@ -296,7 +298,7 @@ bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect)
 
 bool MongoController::isConnected() const
 {
-	return !db_connect->isFailed();
+	return db_connect->isFailed();
 	//return db_connect->isStillConnected();
 }
 
