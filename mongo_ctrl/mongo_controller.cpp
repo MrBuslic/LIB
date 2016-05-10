@@ -285,6 +285,9 @@ bool MongoController::getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, con
 bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect)
 {
 	QMutexLocker lock(&mtx);
+	if (cur_col.isEmpty())
+		return false;
+
 	new_records_count = db_connect->count(ns) - cur_rec_readed;
 	if (!new_records_count)
 		return true;
@@ -298,8 +301,7 @@ bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect)
 
 bool MongoController::isConnected() const
 {
-	return db_connect->isFailed();
-	//return db_connect->isStillConnected();
+	return !db_connect->isFailed();
 }
 
 mongo::DBClientConnection* MongoController::getConnectPtr() const
