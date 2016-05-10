@@ -314,6 +314,8 @@ void MongoController::getCurCollectionsNames(std::list<std::string>& col_list) c
 	col_list.clear();
 	if (db_connect)
 		col_list = db_connect->getCollectionNames(db_name.toStdString());
+
+	col_list.sort();
 }
 
 QString MongoController::genColNameFroCurDB()
@@ -326,6 +328,18 @@ QString MongoController::genColNameFroCurDB()
 	QString cur_dt = QDateTime::currentDateTime().toString("hh_mm_ss_dd_MM_yyyy");
 
 	return QString("%1_%2_col").arg(index).arg(cur_dt);
+}
+
+QString MongoController::lastReadID()
+{
+	QMutexLocker lock(&mtx);
+	return QString::fromStdString(last_id);
+}
+
+void MongoController::setLastID(const QString& lastID)
+{
+	QMutexLocker lock(&mtx);
+	last_id = lastID.toStdString();
 }
 
 /*

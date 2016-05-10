@@ -1,16 +1,19 @@
 #include "MonitorDBController.h"
 #include <qiodevice.h>
 #include <qdatastream.h>
+#include <qcoreapplication.h>
 
 const QString MonitorDBCtrl::mon_db_name = "mon_db";
 const int MonitorDBReader::read_delay = 500;
+
+const QString MonitorDBReader::last_id_key = "last_read_id";
+const QString MonitorDBReader::col_name_key = "last_col_name";
 
 MonitorDBCtrl::MonitorDBCtrl(QObject* parent) 
 	: MongoController(parent)
 {
 
 }
-
 
 bool MonitorDBCtrl::tryConnect()
 {
@@ -66,7 +69,8 @@ bool MonitorDBCtrl::insertMKOData(const SEQ_Handler::MSGLIST& msg_list)
 }
 
 
-MonitorDBReader::MonitorDBReader(QObject* parent)
+MonitorDBReader::MonitorDBReader(QObject* parent) 
+	: settings(QCoreApplication::applicationDirPath() + "/db_set.conf", QSettings::IniFormat)
 {
 	connect(&timer, &QTimer::timeout, this, &MonitorDBReader::readDataFromDB);
 }
@@ -80,9 +84,12 @@ bool MonitorDBReader::tryConnect()
 		if (col_list.empty())
 			return false;
 
-		setCurrentCollection(QString::fromStdString(col_list.back()));
-		
-		return true;
+		QString col_name = QString::fromStdString(col_list.back());
+		bool res = setCurrentCollection(col_name);
+
+		setStartPosition(col_name);
+
+		return res;
 	}
 
 	return false;
@@ -93,11 +100,14 @@ void MonitorDBReader::readDataFromDB()
 	QMutexLocker lock(&mtx);
 
 	std::vector<mongo::BSONObj> ret_vect;
-	if (!getNewRecords(ret_vect))
+	getNewRecords(ret_vect);
+	if (ret_vect.empty())
 		return;
 
 	foreach(Callback func, callback_list)
 		func(&ret_vect);
+
+	saveLastData();
 }
 
 void MonitorDBReader::startRead()
@@ -120,4 +130,21 @@ void MonitorDBReader::clearCallBackList()
 {
 	QMutexLocker lock(&mtx);
 	callback_list.clear();
+}
+
+void MonitorDBReader::saveLastData()
+{
+	settings.setValue(last_id_key, lastReadID());
+	settings.sync();
+}
+
+void MonitorDBReader::setStartPosition(const QString& col_name)
+{
+	if (col_name == settings.value(col_name_key).toString())
+		setLastID(settings.value(last_id_key).toString());
+
+	///Сохраняем имя коллекции(таблицы) с которой работаем(нужно если упадет)
+	settings.setValue(col_name_key, col_name);
+	settings.sync();
+
 }
