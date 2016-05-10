@@ -19,7 +19,7 @@ public:
 	RPCSignalClass() : QObject() {}
 	void toLog(QString _str) 
 	{
-		//emit rpc_toLog(_str);
+		emit rpc_toLog(_str);
 	}
 signals:
 	void rpc_toLog(QString _str);
