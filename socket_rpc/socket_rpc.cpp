@@ -192,3 +192,98 @@ bool SrvData::connect_to_srv()
 
 	return true;
 }
+
+ServerInterface::ServerInterface(std::shared_ptr<RPC_SLOT_Thread> _slot_thr,
+	std::shared_ptr<RPC_SIGNAL_Thread> _signal_thr)
+	: slot_thr(_slot_thr), signal_thr(_signal_thr)
+{
+
+}
+
+bool ServerInterface::containsDirective(const QString& dir, bool is_property)
+{
+	std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr->get_obj();
+	if ((!slot_obj) || (!slot_obj->is_connected()))
+		return false;
+	if (doc == "")
+		generateDocs();
+
+	//return doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);
+	return doc.contains(dir);
+}
+
+QString ServerInterface::generateDocs()
+{
+	std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr->get_obj();
+	if ((!slot_obj) || (!slot_obj->is_connected()))
+		return "";
+
+	doc = slot_obj->get_slots();
+	return doc;
+}
+
+QString ServerInterface::getXml()
+{
+	std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr->get_obj();
+	if ((!slot_obj) || (!slot_obj->is_connected()))
+		return "";
+
+	doc = slot_obj->dynamic_call("getXML()", QVariantList()).toString();
+	return doc;
+}
+
+bool ServerInterface::connect_to_srv(const QString& ip, int slot_port, int signal_port)
+{
+	if (!slot_thr->isRunning())
+	{
+		slot_thr->set_connection_params(ip, slot_port);
+		slot_thr->start();
+	}
+	if (!slot_thr->wait_connected(3))
+		return false;
+
+	if (!signal_thr->isRunning())
+	{
+		signal_thr->set_connection_params(ip, signal_port);
+		signal_thr->start();
+	}
+
+	if (!signal_thr->wait_connected(3))
+		return false;
+
+	connect(signal_thr->get_obj().get(), SIGNAL(toProtocol(QString)),
+		this, SIGNAL(toProtocol(QString)));// , Qt::BlockingQueuedConnection);
+	connect(signal_thr->get_obj().get(), SIGNAL(toProtocol(QString)),
+		this, SIGNAL(toProtocol(QString)));// , Qt::BlockingQueuedConnection);
+
+	return true;
+}
+
+void ServerInterface::disconnect_from_srv()
+{
+	if (signal_thr->isRunning())
+	{
+		signal_thr->get_obj().get()->stop_thread();
+		signal_thr->quit();
+		if (!signal_thr->wait(3000))
+		{
+			SRPCSignalClass::Instance().toLog(this->objectName() +
+				"stop server_signal_thr failure");
+		}
+	}
+	if (slot_thr->isRunning())
+	{
+		slot_thr->get_obj().get()->stop_thread();
+		slot_thr->quit();
+		if (!slot_thr->wait(3000))
+		{
+			SRPCSignalClass::Instance().toLog(this->objectName() +
+				"stop server_slot_thr failure");
+		}
+	}
+}
+
+QVariant ServerInterface::dynamicCall(QString name, QVariantList& params)
+{
+	return slot_thr->get_obj()->dynamic_call(name, params);
+}

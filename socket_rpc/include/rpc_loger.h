@@ -7,6 +7,7 @@
 #include <QThread>
 #include <QTextEdit>
 #include <memory>
+#include <qlayout.h>
 #include <loki/Singleton.h>
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
@@ -33,12 +34,13 @@ class LogWidget : public QWidget
 public:
 	LogWidget() : QWidget() 
 	{
-		edit = new QTextEdit(this);
-		edit->setFixedSize(490, 490);
-		connect(&SRPCSignalClass::Instance(), SIGNAL(rpc_toLog(QString)), edit, SLOT(append(QString)));
-		setFixedSize(500, 500);
+		QVBoxLayout* v_lay = new QVBoxLayout(this);
+		connect(&SRPCSignalClass::Instance(), SIGNAL(rpc_toLog(QString)), &edit, SLOT(append(QString)));
+		setMinimumSize(490, 300);
+
+		v_lay->addWidget(&edit);
 	}
-	QTextEdit* edit;
+	QTextEdit edit;
 };
 
 #endif
