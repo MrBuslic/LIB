@@ -43,6 +43,11 @@ public:
 	*	\brief Вставляет данные в БД
 	*	\param data - данные
 	*/
+	bool insertData(const std::vector<mongo::BSONObj>& data);
+	/**
+	*	\brief Вставляет данные в БД
+	*	\param data - данные
+	*/
 	bool insertData(const QString& data);
 	/**
 	*	\brief Удаление коллекции(таблицы) БД

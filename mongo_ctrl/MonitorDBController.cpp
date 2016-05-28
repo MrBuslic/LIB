@@ -10,7 +10,7 @@ const QString MonitorDBReader::last_id_key = "last_read_id";
 const QString MonitorDBReader::col_name_key = "last_col_name";
 
 MonitorDBCtrl::MonitorDBCtrl(QObject* parent) 
-	: MongoController(parent)
+	: MongoController(parent), max_gr_insert(100)
 {
 
 }
@@ -32,7 +32,10 @@ bool MonitorDBCtrl::insertMKOData(const SEQ_Handler::MSGLIST& msg_list)
 		//mongo::BSONArrayBuilder bArr;
 		if (!isConnected())
 			return res;
+		
+		std::vector<mongo::BSONObj> obj_vect;
 
+		int j = -1;
 		foreach(const OMNI_msg& msg, msg_list)
 		{
 			mongo::BSONObjBuilder builder;
@@ -55,10 +58,21 @@ bool MonitorDBCtrl::insertMKOData(const SEQ_Handler::MSGLIST& msg_list)
 			foreach(const QVariant w, msg.words)
 			   out_stream << static_cast<unsigned short>(w.toUInt());
 
-
 			builder.appendBinData("words", ba.size(), mongo::BinDataGeneral, ba.data());
 
-			res = insertData(builder.obj());
+			obj_vect.push_back(builder.obj());
+
+			if (++j == max_gr_insert)
+			{
+				j = -1;
+				res = insertData(obj_vect);
+				obj_vect.clear();
+			}
+		}
+		if (j != -1)
+		{
+			res = insertData(obj_vect);
+			obj_vect.clear();
 		}
 	}
 	catch (std::exception& exp)

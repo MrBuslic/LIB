@@ -33,6 +33,8 @@ public:
 	*	\return Флаг успешности добавления
 	*/
 	bool insertMKOData(const SEQ_Handler::MSGLIST& msg_list);
+private:
+	const int max_gr_insert;//Максимальный размер посылки в БД(кол-во сообщений)
 };
 
 

@@ -183,6 +183,36 @@ bool MongoController::insertData(const mongo::BSONObj & data)
 	return false;
 }
 
+bool MongoController::insertData(const std::vector<mongo::BSONObj>& data)
+{
+	QMutexLocker lock(&mtx);
+	QString err_msg = QString("Ошибка добавления данных в таблицу \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			db_connect->insert(ns, data);
+			++new_records_count;
+			return true;
+		}
+		else
+			throw std::runtime_error(QString("Таблица %1 не задана")
+							.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
 bool MongoController::insertData(const QString& data)
 {
 	QMutexLocker lock(&mtx);
