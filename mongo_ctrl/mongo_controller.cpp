@@ -357,7 +357,7 @@ QString MongoController::genColNameFroCurDB()
 	QString index = QString("%1").arg(size, 6, 10, QChar('0'));
 	QString cur_dt = QDateTime::currentDateTime().toString("hh_mm_ss_dd_MM_yyyy");
 
-	return QString("%1_%2_col").arg(index).arg(cur_dt);
+	return QString("col_%1_%2").arg(index).arg(cur_dt);
 }
 
 QString MongoController::lastReadID()
