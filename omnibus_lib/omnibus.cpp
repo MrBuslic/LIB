@@ -128,7 +128,7 @@ void OMNIBUS_INTERFACE::stopCore()
 	BTICard_CardStop(cur_core);
 }
 
-bool OMNIBUS_INTERFACE::self_test()
+bool OMNIBUS_INTERFACE::selfTest()
 {
 	int errval = BTICard_CardTest(TEST_LEVEL_2, cur_core);
 	if (errval)

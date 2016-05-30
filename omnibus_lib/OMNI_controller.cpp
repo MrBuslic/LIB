@@ -67,7 +67,7 @@ bool OMNI_Controller::send(int address, int subaddress, int word_count, bool wit
 	//T <<  QString("adress %1 subaddress %2 word_count %3 with_answer % 4").arg(address).arg(subaddress).arg(word_count).arg(with_answer).toStdString() << std::endl;
 
 	Msg->ctrlflags = MSGCRT1553_BCRT | BUS;
-	Msg->cwd1      = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, with_answer);//term subadr word_count t/r
+	Msg->cwd1      = OMNIBUS_INTERFACE::formCmdWord(address, subaddress, word_count, with_answer);//term subadr word_count t/r
 	last_cwd = Msg->cwd1;
 	last_swd = OMNIBUS_INTERFACE::NO_SWD;
 	int errval = BTI1553_BCTransmitMsg(Msg, cur_channel, cur_core);
@@ -88,11 +88,11 @@ bool OMNI_Controller::send_data_cycle(int address, int subaddress, int word_coun
 	XMITFIELDS1553 Msg;
 	std::copy(WORDS, WORDS + word_count, Msg.data);
 	Msg.ctrlflags = MSGCRT1553_BCRT | MSGCRT1553_BUSA;
-	Msg.cwd1      = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, false);//term subadr word_count t/r
+	Msg.cwd1      = OMNIBUS_INTERFACE::formCmdWord(address, subaddress, word_count, false);//term subadr word_count t/r
 	BTICard_CardStop(cur_core);
 	BTI1553_BCSchedFrame(mcsecs_timeout, cur_channel, cur_core);
 
-	BTI1553_BCSchedMsg(BTI1553_BCCreateMsg(MSGCRT1553_BCRT | BUS, OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, word_count, false), 0, WORDS, cur_core), cur_channel, cur_core);
+	BTI1553_BCSchedMsg(BTI1553_BCCreateMsg(MSGCRT1553_BCRT | BUS, OMNIBUS_INTERFACE::formCmdWord(address, subaddress, word_count, false), 0, WORDS, cur_core), cur_channel, cur_core);
 
 	BTICard_CardStart(cur_core);
 

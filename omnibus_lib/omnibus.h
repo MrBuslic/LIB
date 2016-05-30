@@ -107,7 +107,7 @@ public:
 	 * \param read_flag - признак операции чтения
 	 * \return Сформированное КС в соответствии с ГОСТ Р 52070-2003
 	 */
-	static int FormCmdWord(int adr, int sub_adr, int count_words, bool read_flag)
+	static int formCmdWord(int adr, int sub_adr, int count_words, bool read_flag)
 	{
 		return BTI1553_ValPackCWD(adr, static_cast<int>(read_flag), sub_adr, count_words);//term t/r subadr word_count
 	}
@@ -127,7 +127,7 @@ public:
 	 * \return true в случае успешного завершения тестирования. 
 	 * \remark При возникновении ошибок формируются соответствующие исключительные ситуации.
 	 */
-	bool self_test();
+	bool selfTest();
 
 	///Получение идентификатора текущего ядра
 	HCORE getCurCore()
@@ -151,7 +151,7 @@ public:
 	/**
 	 * Очистить спики абонентов, контроллеров и мониторов
 	 */
-	void clear_objects()
+	void clearObjects()
 	{
 		abonents.clear();
 		controllers.clear();
