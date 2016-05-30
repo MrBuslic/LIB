@@ -149,4 +149,29 @@ private:
 	QString doc;
 };
 
+class ServerInterface : public QObject
+{
+	Q_OBJECT
+public:
+	ServerInterface(){}
+	ServerInterface(std::shared_ptr<RPC_SLOT_Thread> _slot_thr,
+		std::shared_ptr<RPC_SIGNAL_Thread> _signal_thr);
+	bool containsDirective(const QString& dir, bool is_property);
+	QString generateDocs();
+	QString getXml();
+	bool connect_to_srv(const QString& ip, int slot_port = 20001, int signal_port = 20002);
+	void disconnect_from_srv();
+	QVariant dynamicCall(QString name, QVariantList& params);
+private:
+	std::shared_ptr<RPC_SLOT_Thread> slot_thr;
+	std::shared_ptr<RPC_SIGNAL_Thread> signal_thr;
+	bool found;
+	QString doc;
+signals:
+	void toProtocol(QString msg);
+	void toLog(QString msg);
+	void error(QString msg);
+};
+
+
 #endif

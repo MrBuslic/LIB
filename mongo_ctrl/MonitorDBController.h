@@ -5,6 +5,7 @@
 #include "mongo_controller.h"
 #include <OMNI_monitor.h>
 #include <qtimer.h>
+#include <qsettings.h>
 
 /**
 *!\class MonitorDBCtrl
@@ -32,6 +33,8 @@ public:
 	*	\return Флаг успешности добавления
 	*/
 	bool insertMKOData(const SEQ_Handler::MSGLIST& msg_list);
+private:
+	const int max_gr_insert;//Максимальный размер посылки в БД(кол-во сообщений)
 };
 
 
@@ -72,9 +75,17 @@ public:
 	void addCallBack(Callback& func);
 	///Очистка списка функций обратного вызова
 	void clearCallBackList();
+	/**
+	*	\brief Установка начальной позиции чтения
+	*	\param col_name - имя текущей коллекции(таблицы)
+	*/
+	void setStartPosition(const QString& col_name);
 public slots:
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
 	void readDataFromDB();
+private slots:
+	///Сохраняет информации о последней прочитанной записи
+	void saveLastData();
 private:
 	///Мьютекс
 	QMutex mtx;
@@ -82,6 +93,12 @@ private:
 	QTimer timer;
 	///Список функций обратного вызова
 	QList<Callback> callback_list;
+	///Название записи в настройках для индентификатора последнего прочитанного сообщения
+	static const QString last_id_key;
+	///Название записи в настройках для имени коллекции на которой завершилась работа
+	static const QString col_name_key;
+	///Вспомогательные данные (настройки)
+	QSettings settings;
 };
 
 #endif // MONITORDBCONTROLLER_H

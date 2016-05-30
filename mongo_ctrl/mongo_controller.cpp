@@ -183,6 +183,36 @@ bool MongoController::insertData(const mongo::BSONObj & data)
 	return false;
 }
 
+bool MongoController::insertData(const std::vector<mongo::BSONObj>& data)
+{
+	QMutexLocker lock(&mtx);
+	QString err_msg = QString("Ошибка добавления данных в таблицу \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			db_connect->insert(ns, data);
+			++new_records_count;
+			return true;
+		}
+		else
+			throw std::runtime_error(QString("Таблица %1 не задана")
+							.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
 bool MongoController::insertData(const QString& data)
 {
 	QMutexLocker lock(&mtx);
@@ -314,6 +344,8 @@ void MongoController::getCurCollectionsNames(std::list<std::string>& col_list) c
 	col_list.clear();
 	if (db_connect)
 		col_list = db_connect->getCollectionNames(db_name.toStdString());
+
+	col_list.sort();
 }
 
 QString MongoController::genColNameFroCurDB()
@@ -325,7 +357,19 @@ QString MongoController::genColNameFroCurDB()
 	QString index = QString("%1").arg(size, 6, 10, QChar('0'));
 	QString cur_dt = QDateTime::currentDateTime().toString("hh_mm_ss_dd_MM_yyyy");
 
-	return QString("%1_%2_col").arg(index).arg(cur_dt);
+	return QString("col_%1_%2").arg(index).arg(cur_dt);
+}
+
+QString MongoController::lastReadID()
+{
+	QMutexLocker lock(&mtx);
+	return QString::fromStdString(last_id);
+}
+
+void MongoController::setLastID(const QString& lastID)
+{
+	QMutexLocker lock(&mtx);
+	last_id = lastID.toStdString();
 }
 
 /*
