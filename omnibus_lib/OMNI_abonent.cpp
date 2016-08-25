@@ -177,3 +177,10 @@ LISTADDR OMNI_Abonent::get_list_addr(int sub_addr, int msg_count)
 
 	return newEntry;
 }
+
+void OMNI_Abonent::reset_list(int sub_addr)
+{
+	auto itr = addrCacheList.find(sub_addr);
+	if (itr != addrCacheList.end())
+		addrCacheList.erase(sub_addr);
+}

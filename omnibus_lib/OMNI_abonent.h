@@ -101,7 +101,11 @@ public:
 	 * \param sub_addr - подадрес, с которого контроллер должен забрать данные
 	 */
 	void wait_for_sending(int sub_addr);
-
+	/**
+	* \brief Сброс списка сообщений для начала нового цикла выдачи
+	* \param sub_addr - подадрес, на котором нужно сбросить список
+	*/
+	void reset_list(int sub_addr);
 protected:
 	/**
 	 * \brief Функция асинхронного запроса на чтение данных
