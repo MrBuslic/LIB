@@ -378,11 +378,22 @@ bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect)
 
 int MongoController::getCountRecords(QString query_str)
 {
-	QMutexLocker lock(&mtx);
-	if (cur_col.isEmpty())
-		return 0;
-	mongo::Query query = mongo::Query(mongo::fromjson(query_str.toStdString()));
-	return db_connect->count(ns, query);
+	try
+	{
+
+		QMutexLocker lock(&mtx);
+		if (cur_col.isEmpty())
+			return 0;
+		mongo::Query query = mongo::Query(mongo::fromjson(query_str.toStdString()));
+		return db_connect->count(ns, query);
+	}
+	catch (const std::exception& err)
+	{
+	}
+	catch (...)
+	{
+	}
+	return 0;
 }
 
 bool MongoController::isConnected() const
