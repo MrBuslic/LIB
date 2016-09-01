@@ -37,7 +37,6 @@ std::string MongoController::fullColName(const QString& col_name)
 
 bool MongoController::connectToDB(const QString& database_name, const QString& socket)
 {
-
 	QString err_msg = "Ошибка подключения к БД: ";
 	try
 	{
@@ -84,6 +83,14 @@ bool MongoController::hasCollection(const QString& col_name)
 		emit error(exp.what());
 	}
 	return false;
+}
+
+std::list<std::string> MongoController::getCollectionList()
+{
+	QMutexLocker lock(&mtx);
+	std::list<std::string> collectionList = db_connect->getCollectionNames(db_name.toStdString());
+	collectionList.sort();
+	return collectionList;
 }
 
 bool MongoController::createCollection(QString col_name)
@@ -274,6 +281,46 @@ bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret
 	return false;
 }
 
+
+bool MongoController::getNRecords(std::vector<mongo::BSONObj>& ret_vect,
+	const int start_pos, const int n, QString query_str)
+{
+	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
+	try
+	{
+		mongo::Query query;
+		//if (!last_id.empty())
+		query = mongo::Query(mongo::fromjson(query_str.toStdString()));
+
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			db_connect->findN(ret_vect, ns, query, n, start_pos);
+			if (!ret_vect.empty())
+			{
+				last_id = ret_vect.back().getField("_id").toString();
+				last_id.erase(last_id.begin(), last_id.begin() + 5);
+			}
+			return true;
+		}
+		else
+			throw std::runtime_error(QString("Таблица %1 не задана")
+			.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	ret_vect.clear();
+	return false;
+}
+
 bool MongoController::getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, const int n)
 {
 	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
@@ -327,6 +374,15 @@ bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect)
 		cur_rec_readed += new_records_count;
 
 	return res;
+}
+
+int MongoController::getCountRecords(QString query_str)
+{
+	QMutexLocker lock(&mtx);
+	if (cur_col.isEmpty())
+		return 0;
+	mongo::Query query = mongo::Query(mongo::fromjson(query_str.toStdString()));
+	return db_connect->count(ns, query);
 }
 
 bool MongoController::isConnected() const

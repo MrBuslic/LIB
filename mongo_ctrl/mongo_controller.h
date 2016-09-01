@@ -116,6 +116,34 @@ protected:
 	*  \return Указатель на объект-контроллер БД
 	*/
 	mongo::DBClientConnection* getConnectPtr() const;
+	/**
+	*	\brief Получение последних добавленных n записей текущей коллекции(таблицы)
+	*	\param ret_vect - последние добавленные записи
+	*	\param n - количество записей
+	*  \return Флаг успешности получения последних добавленных n записей
+	*/
+	bool getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, const int n);
+	/**
+	*	\brief Получение n записей текущей коллекции(таблицы)
+	*	\param ret_vect - последние добавленные записи
+	*	\param start_pos - начальная позиция
+	*	\param n - количество записей
+	*	\param QString query_str - строка запроса
+	*  \return Флаг успешности получения n записей
+	*/
+	bool getNRecords(std::vector<mongo::BSONObj>& ret_vect,
+		const int start_pos, const int n, QString query_str = "{}");
+	/**
+	*	\brief Получение новых записей текущей коллекции(таблицы) с последнего вызова этой функции
+	*	\param ret_vect - новые записи
+	*  \return Флаг успешности получения новых записей
+	*/
+	int getCountRecords(QString query_str = "{}");
+	/**
+	*	\brief Получение имён коллекций
+	*  \return Лист с именами коллекций
+	*/
+	std::list<std::string> getCollectionList();
 private:
 	///Мьютекс
 	QMutex mtx;
@@ -138,13 +166,6 @@ private:
 	///Объект подключения к БД с репликацией данных
 	mongo::DBClientConnection* db_connect;
 private:
-	/**
-	*	\brief Получение последних добавленных n записей текущей коллекции(таблицы)
-	*	\param ret_vect - последние добавленные записи
-	*	\param n - количество записей
-	*  \return Флаг успешности получения последних добавленных n записей
-	*/
-	bool getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, const int n);
 	/**
 	*	\brief Формирователь полного имени коллекции(таблицы)
 	*	\param col_name - имя коллекции(таблицы)

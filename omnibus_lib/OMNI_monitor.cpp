@@ -277,7 +277,7 @@ OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	errParity(0), errWord(0), errRetry(0), errSystem(0)
 {
 	Parse1553(pRec1553, pRecMore);
-	BuildDescription();
+	//BuildDescription();
 }
 
 inline static std::string formatMsgPart(const std::string& descr, const int value)
@@ -287,10 +287,12 @@ inline static std::string formatMsgPart(const std::string& descr, const int valu
 	return boost::str(fmt % descr % value);
 }
 
+#include <QDateTime>
+
 void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore )
 {
-	static boost::format timeformat("%02i:%02i:%02i.%03i.%03i");
-	timeformat.clear();
+	//static boost::format timeformat("%02i:%02i:%02i.%03i.%03i");
+	//timeformat.clear();
 
 	int days = BTICard_IRIGFieldGetDays	(pRecMore->timestamph, pRec1553->timestamp);
 	int hours = BTICard_IRIGFieldGetHours	(pRecMore->timestamph, pRec1553->timestamp);
@@ -298,9 +300,19 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 	int seconds = BTICard_IRIGFieldGetSec		(pRecMore->timestamph, pRec1553->timestamp);
 	int millisec = BTICard_IRIGFieldGetMillisec	(pRecMore->timestamph, pRec1553->timestamp);
 	int microsec = BTICard_IRIGFieldGetMicrosec	(pRecMore->timestamph, pRec1553->timestamp);
-	this->time_stamp = (timeformat % hours %  minutes % seconds % millisec % microsec).str();
+	//this->time_stamp = (timeformat % hours %  minutes % seconds % millisec % microsec).str();
 
-	this->raw_time_stamp = 0;
+	QDate tmp_date(QDate::currentDate().year(), 1, 1);
+	//QString tmp_string1 = tmp_date.toString("dd.MM.yyyy");
+	tmp_date = tmp_date.addDays(days);
+	//QString tmp_string2 = tmp_date.toString("dd.MM.yyyy");
+	QTime tmp_time(hours, minutes, seconds, millisec);
+	QDateTime tmp_date_time(tmp_date, tmp_time);
+
+	this->raw_time_stamp = tmp_date_time.toMSecsSinceEpoch()*1000 + microsec;
+	//QString tmp_time_str = QDateTime::fromMSecsSinceEpoch(raw_time_stamp / 1000).toString("dd.MM.yyyy hh:mm:ss.zzz");
+	//tmp_time_str += QString(".%1").arg(raw_time_stamp % 1000);
+
 		//static_cast<uint64_t>(days) * 24 * 60 * 60 * 1e6 + 
 		//static_cast<uint64_t>(hours) * 60 * 60 * 1e6 +
 		//static_cast<uint64_t>(minutes) * 60 * 1e6 +
