@@ -78,7 +78,7 @@ public:
 	*	\param ret_vect - новые записи
 	*  \return Флаг успешности получения новых записей 
 	*/
-	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect);
+	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str = "");
 	/**
 	*	\brief Выдача запроса БД
 	*	\param query - запрос
@@ -122,7 +122,7 @@ protected:
 	*	\param n - количество записей
 	*  \return Флаг успешности получения последних добавленных n записей
 	*/
-	bool getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, const int n);
+	bool getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, const int n, QString query_str = "");
 	/**
 	*	\brief Получение n записей текущей коллекции(таблицы)
 	*	\param ret_vect - последние добавленные записи
