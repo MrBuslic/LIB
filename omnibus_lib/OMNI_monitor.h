@@ -12,6 +12,7 @@
 #include <string>
 #include <QVariant>
 #include <QList>
+#include <QDate>
 #include <cstdint>
 #include <memory>
 #pragma warning (pop)
@@ -103,6 +104,7 @@ public:
 	///Слова данных
 	QVariantList words;
 private:
+	static QDate cur_year;
 	void Parse1553(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
 	void BuildDescription();
 };
