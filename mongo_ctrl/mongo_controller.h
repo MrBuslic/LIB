@@ -12,6 +12,20 @@
 #include <qobject.h>
 #include <qmutex.h>
 
+class MongoSingleton
+{
+public:
+	static MongoSingleton* Instance();
+	//QMutex mtx;
+	//static QMutex mutex;
+private:
+	static QMutex* mutex;
+	MongoSingleton();
+	~MongoSingleton();
+	mongo::client::GlobalInstance glob_inst;
+	static MongoSingleton* _instance;
+};
+
 /**
 *!\class MongoController
 *	\brief Управление БД
@@ -78,7 +92,7 @@ public:
 	*	\param ret_vect - новые записи
 	*  \return Флаг успешности получения новых записей 
 	*/
-	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str = "");
+	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str = "{}");
 	/**
 	*	\brief Выдача запроса БД
 	*	\param query - запрос
@@ -145,6 +159,7 @@ protected:
 	*/
 	std::list<std::string> getCollectionList();
 private:
+	
 	///Мьютекс
 	QMutex mtx;
 	///Количество новых записей в текущей коллекции(таблице)

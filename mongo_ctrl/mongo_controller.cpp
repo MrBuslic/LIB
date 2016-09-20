@@ -6,18 +6,39 @@
 #include <qdatetime.h>
 #include <exception>
 
+MongoSingleton* MongoSingleton::_instance = 0;
+QMutex* MongoSingleton::mutex = new QMutex();
+MongoSingleton::MongoSingleton()
+{
+
+}
+
+MongoSingleton::~MongoSingleton()
+{
+	delete mutex;
+}
+
+
+MongoSingleton* MongoSingleton::Instance()
+{
+	QMutexLocker lock(mutex);
+	if (_instance == 0)
+		_instance = new MongoSingleton;
+	return _instance;
+}
+
 MongoController::MongoController(QObject* parent) 
 	: db_connect(NULL), last_id(""), ns(""),
 	new_records_count(0), cur_rec_readed(0),
 	cur_server("")
 {
-	mongo::client::initialize();
+	MongoSingleton::Instance();
 }
 
 MongoController::~MongoController()
 {
 	disconnectFromDB();
-	mongo::client::shutdown();
+	//mongo::client::shutdown();
 }
 
 void MongoController::disconnectFromDB()
@@ -47,6 +68,7 @@ bool MongoController::connectToDB(const QString& database_name, const QString& s
 		cur_server = socket.isEmpty() ? "localhost" : socket.toStdString();
 
 		std::string internal_rr_msg;
+
 		if (!db_connect->connect(cur_server, internal_rr_msg))
 			throw std::runtime_error(internal_rr_msg.c_str());
 
