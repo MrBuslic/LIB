@@ -267,6 +267,16 @@ std::string SEQ_Handler::timeStamp()
 //////////////////////////////////////////////////////////////////////////
 
 //#include "Counters.hpp"
+OMNI_msg::OMNI_msg()
+: chan(-1), swd(OMNIBUS_INTERFACE::NO_SWD), swd2(OMNIBUS_INTERFACE::NO_SWD),
+cwd(INVALID_CWD), cwd2(INVALID_CWD),
+receive(false), isF4(false), reserveBus(false),
+F4code(-1), addr(-1), saddr(-1),
+noReply(0), abMsgError(0), abServiceRequest(0), abBroadcast(0), abBusy(0),
+abFailure(0), abBusControl(0), abOuFailure(0),
+haveError(0), errProtocol(0), errSync(0), errDatacount(0), errManchester(0),
+errParity(0), errWord(0), errRetry(0), errSystem(0)
+{}
 
 OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	: chan(-1), swd(OMNIBUS_INTERFACE::NO_SWD), swd2(OMNIBUS_INTERFACE::NO_SWD), 

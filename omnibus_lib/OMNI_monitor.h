@@ -32,7 +32,7 @@ class OMNI_msg
 public:
 	static const int INVALID_CWD = 0xFFFF;
 	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
-
+	OMNI_msg();
 	typedef unsigned long BITFIELD;
 
 	/// Номер канала
