@@ -251,12 +251,17 @@ bool ServerInterface::connect_to_srv(const QString& ip, int slot_port, int signa
 	if (!signal_thr->wait_connected(3))
 		return false;
 
-	connect(signal_thr->get_obj().get(), SIGNAL(toProtocol(QString)),
-		this, SIGNAL(toProtocol(QString)));// , Qt::BlockingQueuedConnection);
-	connect(signal_thr->get_obj().get(), SIGNAL(toProtocol(QString)),
-		this, SIGNAL(toProtocol(QString)));// , Qt::BlockingQueuedConnection);
+	//connect(signal_thr->get_obj().get(), SIGNAL(toLog(QString)),
+	//	this, SIGNAL(toLog(QString)), Qt::BlockingQueuedConnection);
+	//connect(signal_thr->get_obj().get(), SIGNAL(toProtocol(QString)),
+	//	this, SIGNAL(toProtocol(QString)), Qt::BlockingQueuedConnection);
 
 	return true;
+}
+
+RPC_SIGNAL_Thread::SIGNAL_OBJ_PTR ServerInterface::get_signal_obj()
+{
+	return signal_thr->get_obj();
 }
 
 void ServerInterface::disconnect_from_srv()

@@ -162,15 +162,13 @@ public:
 	bool connect_to_srv(const QString& ip, int slot_port = 20001, int signal_port = 20002);
 	void disconnect_from_srv();
 	QVariant dynamicCall(QString name, QVariantList& params);
+	RPC_SIGNAL_Thread::SIGNAL_OBJ_PTR get_signal_obj();
 private:
 	std::shared_ptr<RPC_SLOT_Thread> slot_thr;
 	std::shared_ptr<RPC_SIGNAL_Thread> signal_thr;
 	bool found;
 	QString doc;
-signals:
-	void toProtocol(QString msg);
-	void toLog(QString msg);
-	void error(QString msg);
+
 };
 
 
