@@ -4,6 +4,8 @@
 //#include "Counters.hpp"
 #include <sstream>
 #include <iomanip>
+#include <QDateTime>
+
 #pragma warning (push, 0)
 #include <boost/format.hpp>
 #pragma warning (pop)
@@ -289,17 +291,7 @@ OMNI_msg::OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore)
 	errParity(0), errWord(0), errRetry(0), errSystem(0)
 {
 	Parse1553(pRec1553, pRecMore);
-	//BuildDescription();
 }
-
-inline static std::string formatMsgPart(const std::string& descr, const int value)
-{
-	static boost::format fmt(" %s 0x%04X");
-	fmt.clear();
-	return boost::str(fmt % descr % value);
-}
-
-#include <QDateTime>
 
 void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore )
 {
@@ -397,88 +389,3 @@ void OMNI_msg::Parse1553( LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore
 	}
 }
 
-void OMNI_msg::BuildDescription()
-{
-	std::stringstream msgDescr;
-	msgDescr << this->time_stamp;
-	msgDescr << " МКО " << this->chan;
-	msgDescr << (this->reserveBus ? ".Р" : ".О");
-
-	if (this->cwd != INVALID_CWD)
-	{
-		msgDescr << " КС 0x" <<  std::hex << std::setfill('0')
-			<< std::setw(4) << this->cwd << std::setfill(' ') << std::dec;
-
-		if (this->isF4)
-		{
-			msgDescr << " адрес " << this->addr << "/" << this->saddr <<
-				" команда Ф4 = " << this->F4code;
-		}
-		else
-		{
-			msgDescr << (this->receive ? " прием с адреса " : " передача на адрес ");
-			msgDescr << this->addr << "/" << this->saddr << " " << this->F4code << " сл.";
-		}
-	}
-
-	if (this->cwd2 != INVALID_CWD)
-	{
-		msgDescr << formatMsgPart("КС2", this->cwd2);
-	}
-
-	if (this->swd != OMNIBUS_INTERFACE::NO_SWD)
-	{
-		msgDescr << formatMsgPart("ОС", this->swd);
-		msgDescr << " (" << ((this->swd & SWD1553_TAMASK) >> 11) << " адр.";
-
-		if (this->abMsgError)
-			msgDescr << " 'ошибка в сообщении'";
-		if (this->abServiceRequest)
-			msgDescr << " 'запрос на обслуживание'";
-		if (this->abBroadcast)
-			msgDescr << " 'признак широковещания'";
-		if (this->abBusy)
-			msgDescr << " 'абонент занят'";
-		if (this->abFailure)
-			msgDescr << " 'неисправность абонента'";
-		if (this->abBusControl)
-			msgDescr << " 'принято управление интерфейсом'";
-		if (this->abOuFailure)
-			msgDescr << " 'неисправность ОУ'";
-		msgDescr << ")";
-	}
-
-	if (this->swd2 != OMNIBUS_INTERFACE::NO_SWD)
-	{
-		msgDescr << formatMsgPart("ОС2", this->swd2);
-	}
-
-	if (this->noReply)
-	{
-		msgDescr << " нет ответа";
-	}
-
-	if (this->haveError)
-	{
-		msgDescr << " ошибка: ";
-
-		if (this->errProtocol)
-			msgDescr << " 'ошибка протокола'";
-		if (this->errSync)
-			msgDescr << " 'ошибка синхронизации'";
-		if (this->errDatacount)
-			msgDescr << " 'ошибка в числе слов'";
-		if (this->errManchester)
-			msgDescr << " 'ошибка манчестера'";
-		if (this->errParity)
-			msgDescr << " 'ошибка контроля четности'";
-		if (this->errWord)
-			msgDescr << " 'ошибка в словах'";
-		if (this->errRetry)
-			msgDescr << " 'все попытки провалились'";
-		if (this->errSystem)
-			msgDescr << " 'системная ошибка'";
-	}
-
-	this->msg = msgDescr.str();
-}

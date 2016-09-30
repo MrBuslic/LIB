@@ -95,10 +95,6 @@ public:
 	int addr;
 	/// Подадрес
 	int saddr;
-	///Текстовая интерпретация
-	std::string msg;
-	///Метка времени
-	std::string time_stamp;
 	///Метка времени для сортировки сообщений
 	uint64_t raw_time_stamp;
 	///Слова данных
@@ -106,7 +102,6 @@ public:
 private:
 	static QDate cur_year;
 	void Parse1553(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore);
-	void BuildDescription();
 };
 
 /**
