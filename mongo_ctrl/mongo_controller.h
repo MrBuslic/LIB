@@ -142,6 +142,17 @@ protected:
 	*	\param ret_vect - последние добавленные записи
 	*	\param start_pos - начальная позиция
 	*	\param n - количество записей
+	*	\param sort - сортировка. 1 - обычная, -1 - обратная
+	*	\param QString query_str - строка запроса
+	*  \return Флаг успешности получения n записей
+	*/
+	bool getNRecordsSort(mongo::BSONObj &res,
+		const int start_pos, const int n, long long dt, int sort = 1);
+	/**
+	*	\brief Получение n записей текущей коллекции(таблицы)
+	*	\param ret_vect - последние добавленные записи
+	*	\param start_pos - начальная позиция
+	*	\param n - количество записей
 	*	\param QString query_str - строка запроса
 	*  \return Флаг успешности получения n записей
 	*/

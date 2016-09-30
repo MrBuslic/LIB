@@ -304,6 +304,70 @@ bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret
 }
 
 
+bool MongoController::getNRecordsSort(mongo::BSONObj &res,
+	const int start_pos, const int n, long long dt, int sort)
+{
+	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			//db_connect->findN(ret_vect, ns, query, n, start_pos);
+			//mongo::BSONArray pipeline = BSON_ARRAY(
+			//	BSON("$sort" << "sort_string.toStdString().c_str()" << BSON("$match" << query))
+			//	);
+			//mongo::fromjson("{$match:{dt:{$lte:1437132046563175}}},{$sort:{dt:-1}}");
+			//mongo::BSONObj pipeline = BSON("$sort" << BSON(sort_string.toStdString().c_str() << BSON("$match" << query)));
+			//mongo::BSONObj match = BSON("$match" << query);
+			//mongo::BSONObj match = BSON("$match" << BSON("bv" << mongo::GT << "1"));
+			//mongo::BSONObj pipeline = BSON("$group" << BSON("_id" << "null" << "totalAmount" << BSON("$sum" << "$amount")));
+
+			//db_connect->aggregate(ns, pipeline);
+		////mongo::BSONObj res;
+			//{$match:{dt:{$lte:1437132046563175}}}, { $sort:{dt:-1} }
+			//std::vector<mongo::BSONObj> pipeline;
+			//pipeline.push_back(BSON("$match" << BSON("bv" << mongo::LTE << "1437132046563175")));
+			//pipeline.push_back(BSON("$sort" << BSON("dt" << -1)));
+
+			//db_connect->runCommand(ns, BSON("aggregate" << "nac" <<"pipeline" << pipeline), res);	//err
+			//db_connect->runCommand(ns, BSON("aggregate" << pipeline), res); //ERR
+			//db_connect->runCommand(ns, BSON("aggregate" << match << "$sort" << "-1"), res);	//err
+			//db_connect->runCommand(ns, BSON("aggregate" << match), res);	//err
+			//db_connect->runCommand(ns, BSON("aggregate" << "$match" <<"dt" << mongo::GTE << 1437132046563175 << "$sort" << -1), res);	//err
+			//db_connect->runCommand(ns, BSON("bv" << mongo::GTE << "1" ), res);	//err
+
+
+			mongo::BSONArrayBuilder arrayBuilder;
+			arrayBuilder.append(BSON("$match" << BSON("dt" << mongo::LTE << dt/*1437132046563175*/)));
+			arrayBuilder.append(BSON("$sort" << BSON("dt" << sort)));
+			arrayBuilder.append(BSON("$limit" << 1));
+			auto pipeline = arrayBuilder.obj();
+			mongo::BSONObj aggregateOptions;// = BSON("explain" << true);
+			std::auto_ptr<mongo::DBClientCursor> cursor = db_connect->aggregate(ns, pipeline, &aggregateOptions);
+
+			if (cursor->more())
+				res = cursor->next().getOwned();
+
+			return true;
+		}
+		else
+			throw std::runtime_error(QString("Таблица %1 не задана")
+			.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
 bool MongoController::getNRecords(std::vector<mongo::BSONObj>& ret_vect,
 	const int start_pos, const int n, QString query_str)
 {
