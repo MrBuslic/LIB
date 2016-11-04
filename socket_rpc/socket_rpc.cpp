@@ -14,9 +14,9 @@ void RPC_SLOT_Object::read_data()
 		if (tmp_arr.size() == 0)
 		{
 			SRPCSignalClass::Instance().toLog(QString("================%1 READ 0 BYTES ERR %2").arg(this->objectName()).arg(_sock->error()));
-			char* tmp_char_buf = new char[read_size];
-			int tmp_ret = _sock->read(tmp_char_buf, read_size);
-			SRPCSignalClass::Instance().toLog(QString("================%1 READ  %2 %3 %3").arg(this->objectName()).arg(QString(QByteArray(tmp_char_buf).toHex().toUpper())).arg(tmp_ret).arg(_sock->error()));
+			//char* tmp_char_buf = new char[read_size];
+			//int tmp_ret = _sock->read(tmp_char_buf, read_size);
+			//SRPCSignalClass::Instance().toLog(QString("================%1 READ  %2 %3 %3").arg(this->objectName()).arg(QString(QByteArray(tmp_char_buf).toHex().toUpper())).arg(tmp_ret).arg(_sock->error()));
 			QThread::currentThread()->msleep(1000);
 			return;
 		}
