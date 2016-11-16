@@ -86,6 +86,53 @@ bool MongoController::connectToDB(const QString& database_name, const QString& s
 	return false;
 }
 
+bool MongoController::copyDB(const QString& db_name, const QString& from_host, const QString& new_db_name)
+{
+	mongo::BSONObj info;
+	bool res = db_connect->copyDatabase(db_name.toStdString(), new_db_name.toStdString(),
+										from_host.toStdString(), "DEFAULT", "", "", &info);
+	if (!res)
+		emit error(QString("Не удалось скопировать БД %1( с адресом %2) в %3:\n%4")
+				.arg(db_name).arg(from_host).arg(new_db_name).arg(info.toString().c_str()));
+	return res;
+}
+
+void MongoController::shutdownServer()
+{
+	try
+	{
+		mongo::BSONObj info;
+		db_connect->runCommand("admin", BSON("shutdown" << 1), info);
+	}
+	catch (const std::exception& e)
+	{
+		disconnectFromDB();
+	}
+}
+
+bool MongoController::copyCollection(const QString& col_name, const QString& db_name, const QString& from_host)
+{
+	if (hasCollection(db_name))
+	{
+		emit error(QString("Ошибка копирования. Коллекция %1 уже существует.").arg(col_name));
+		return false;
+	}
+	
+	mongo::BSONObj info;
+	bool res = db_connect->runCommand("admin", BSON("cloneCollection"
+					<< QString("%1.%2").arg(db_name).arg(col_name).toStdString() 
+					<< "from" << from_host.toStdString()), info);
+	if (!res)
+	{
+		emit error(QString("Не удалось скопировать Коллекцию %1 из БД %2( с адресом %3):\n %4")
+			.arg(col_name).arg(db_name).arg(from_host).arg(info.toString().c_str()));
+		
+		return false;
+	}
+		
+	return res;
+}
+
 bool MongoController::hasCollection(const QString& col_name)
 {
 	try
@@ -107,12 +154,37 @@ bool MongoController::hasCollection(const QString& col_name)
 	return false;
 }
 
-std::list<std::string> MongoController::getCollectionList()
+std::list<std::string> MongoController::getCollectionList(const QString& name)
 {
 	QMutexLocker lock(&mtx);
-	std::list<std::string> collectionList = db_connect->getCollectionNames(db_name.toStdString());
-	collectionList.sort();
-	return collectionList;
+	try
+	{
+		if (db_connect == NULL)
+			throw std::runtime_error("Ошибка: отсутствует подключение к БД");
+
+		std::list<std::string> collectionList = db_connect->getCollectionNames(name.toStdString());
+		collectionList.sort();
+		return collectionList;
+	}
+	catch (const std::exception& e)
+	{
+	}
+	return std::list<std::string>();
+}
+
+std::list<std::string> MongoController::getDatabasesList() const
+{
+	try
+	{
+		if (db_connect == NULL)
+			throw std::runtime_error("Ошибка: отсутствует подключение к БД");
+
+		return db_connect->getDatabaseNames();
+	}
+	catch (const std::exception& e)
+	{
+	}
+	return std::list<std::string>();
 }
 
 bool MongoController::createCollection(QString col_name)
@@ -181,7 +253,6 @@ bool MongoController::setCurrentCollection(const QString& col_name)
 	return res;
 }
 
-
 bool MongoController::insertData(const mongo::BSONObj & data)
 {
 	QMutexLocker lock(&mtx);
@@ -192,7 +263,6 @@ bool MongoController::insertData(const mongo::BSONObj & data)
 		{
 			if (!hasCollection(cur_col) && !createCollection(cur_col))
 				return false;
-
 			db_connect->insert(ns, data);
 			++new_records_count;
 			return true;
@@ -303,7 +373,6 @@ bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret
 	return false;
 }
 
-
 bool MongoController::getNRecordsSort(mongo::BSONObj &res,
 	const int start_pos, const int n, long long dt, int sort)
 {
@@ -314,31 +383,6 @@ bool MongoController::getNRecordsSort(mongo::BSONObj &res,
 		{
 			if (!hasCollection(cur_col) && !createCollection(cur_col))
 				return false;
-
-			//db_connect->findN(ret_vect, ns, query, n, start_pos);
-			//mongo::BSONArray pipeline = BSON_ARRAY(
-			//	BSON("$sort" << "sort_string.toStdString().c_str()" << BSON("$match" << query))
-			//	);
-			//mongo::fromjson("{$match:{dt:{$lte:1437132046563175}}},{$sort:{dt:-1}}");
-			//mongo::BSONObj pipeline = BSON("$sort" << BSON(sort_string.toStdString().c_str() << BSON("$match" << query)));
-			//mongo::BSONObj match = BSON("$match" << query);
-			//mongo::BSONObj match = BSON("$match" << BSON("bv" << mongo::GT << "1"));
-			//mongo::BSONObj pipeline = BSON("$group" << BSON("_id" << "null" << "totalAmount" << BSON("$sum" << "$amount")));
-
-			//db_connect->aggregate(ns, pipeline);
-		////mongo::BSONObj res;
-			//{$match:{dt:{$lte:1437132046563175}}}, { $sort:{dt:-1} }
-			//std::vector<mongo::BSONObj> pipeline;
-			//pipeline.push_back(BSON("$match" << BSON("bv" << mongo::LTE << "1437132046563175")));
-			//pipeline.push_back(BSON("$sort" << BSON("dt" << -1)));
-
-			//db_connect->runCommand(ns, BSON("aggregate" << "nac" <<"pipeline" << pipeline), res);	//err
-			//db_connect->runCommand(ns, BSON("aggregate" << pipeline), res); //ERR
-			//db_connect->runCommand(ns, BSON("aggregate" << match << "$sort" << "-1"), res);	//err
-			//db_connect->runCommand(ns, BSON("aggregate" << match), res);	//err
-			//db_connect->runCommand(ns, BSON("aggregate" << "$match" <<"dt" << mongo::GTE << 1437132046563175 << "$sort" << -1), res);	//err
-			//db_connect->runCommand(ns, BSON("bv" << mongo::GTE << "1" ), res);	//err
-
 
 			mongo::BSONArrayBuilder arrayBuilder;
 			arrayBuilder.append(BSON("$match" << BSON("dt" << mongo::LTE << dt/*1437132046563175*/)));
@@ -538,28 +582,10 @@ void MongoController::setLastID(const QString& lastID)
 	last_id = lastID.toStdString();
 }
 
-/*
-bool MongoController::getWords(const mongo::BSONObj& b_obj, std::vector<unsigned short>& ret_vect)
+QString MongoController::getDBPath()
 {
-	try
-	{
-		const std::string filed_name = "words";
-		ret_vect.clear();
-		QList<unsigned short> words;
-		int len = 0;
-		if (!b_obj.hasField(filed_name))
-			throw std::exception(("Отсутствует поле " + filed_name).c_str());
-		
-		const char* bytes = b_obj.getField(filed_name).binData(len);
-		for (int i = 0; i < len; i += 2)
-			words.push_back((unsigned short(bytes[i]) << 8) | bytes[i + 1]);
-
-		return true;
-	}
-	catch (std::exception& exp)
-	{
-		emit error(exp.what());
-	}
-	
-	return false;
-}*/
+	mongo::BSONObj info;
+	mongo::BSONElement ret;
+	bool res = db_connect->eval("admin", "db.serverCmdLineOpts().parsed.storage.dbPath", info, ret);
+	return res ? ret.String().c_str() : "";
+}

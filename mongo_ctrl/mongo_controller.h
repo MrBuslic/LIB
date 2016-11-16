@@ -115,6 +115,42 @@ public:
 	*  \return Сгенерированное имя коллекции(таблицы)
 	*/
 	QString genColNameFroCurDB();
+	/**
+	*	\brief Экспорт БД
+	*	\param db_name - имя БД
+	*	\param from_host - сокет сервера БД
+	*	\param to - новое имя БД
+	*  \return Сгенерированное имя коллекции(таблицы)
+	*/
+	bool copyDB(const QString& db_name, const QString& from_host, const QString& new_db_name);
+	/**
+	*	\brief Экспорт коллекции(таблицы)
+	*	\param col_name - имя коллекции(таблицы)
+	*	\param db_name - имя БД
+	*	\param from_host - сокет сервера БД
+	*  \return Сгенерированное имя коллекции(таблицы)
+	*/
+	bool copyCollection(const QString& col_name, const QString& db_name,  const QString& from_host);
+	/**
+	*	\brief Остановка сервера БД
+	*/
+	void shutdownServer();
+	/**
+	*	\brief Получение имён коллекций заданной БД
+	*	\param db_name - имя БД
+	*  \return Лист с именами коллекций заданной БД
+	*/
+	std::list<std::string> getCollectionList(const QString& name);
+	/**
+	*	\brief Получение имён БД
+	*  \return Лист с именами БД
+	*/
+	std::list<std::string> getDatabasesList() const;
+	/**
+	*	\brief Возвращает путь к БД
+	*  \return Путь к БД
+	*/
+	QString getDBPath();
 protected:
 	/**
 	*	\brief Возвращает индентификатор последней считанной записи из БД
@@ -164,11 +200,6 @@ protected:
 	*  \return Флаг успешности получения новых записей
 	*/
 	int getCountRecords(QString query_str = "{}");
-	/**
-	*	\brief Получение имён коллекций
-	*  \return Лист с именами коллекций
-	*/
-	std::list<std::string> getCollectionList();
 private:
 	
 	///Мьютекс
