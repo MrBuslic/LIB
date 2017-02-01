@@ -436,7 +436,7 @@ bool MongoController::getNRecords(std::vector<mongo::BSONObj>& ret_vect,
 			return true;
 		}
 		else
-			throw std::runtime_error(QString("Таблица %1 не задана")
+			throw std::runtime_error(QString("Таблица %1 не задана, либо отсутствует подключение к БД")
 			.arg(cur_col).toStdString().c_str());
 	}
 	catch (boost::exception& exp)
