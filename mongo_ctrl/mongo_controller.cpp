@@ -5,6 +5,7 @@
 
 #include <qdatetime.h>
 #include <exception>
+#include <QDebug>
 
 MongoSingleton* MongoSingleton::_instance = 0;
 QMutex* MongoSingleton::mutex = new QMutex();
@@ -413,13 +414,19 @@ bool MongoController::getNRecordsSort(mongo::BSONObj &res,
 }
 
 bool MongoController::getNRecords(std::vector<mongo::BSONObj>& ret_vect,
-	const int start_pos, const int n, QString query_str)
+	const int start_pos, const int n, QString query_str, int rezh)
 {
 	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
 	try
 	{
+		int _start_pos = start_pos;
+		if (rezh == 1)
+		{
+			_start_pos = 0;
+		}
+
 		mongo::Query query;
-		//if (!last_id.empty())
+		qDebug() << query_str;
 		query = mongo::Query(mongo::fromjson(query_str.toStdString()));
 
 		if (!cur_col.isEmpty())
@@ -427,7 +434,7 @@ bool MongoController::getNRecords(std::vector<mongo::BSONObj>& ret_vect,
 			if (!hasCollection(cur_col) && !createCollection(cur_col))
 				return false;
 
-			db_connect->findN(ret_vect, ns, query, (n == -1) ? 2147483647 : n, start_pos);
+			db_connect->findN(ret_vect, ns, query, (n == -1) ? 2147483647 : n, _start_pos);
 			if (!ret_vect.empty())
 			{
 				last_id = ret_vect.back().getField("_id").toString();
@@ -588,4 +595,9 @@ QString MongoController::getDBPath()
 	mongo::BSONElement ret;
 	bool res = db_connect->eval("admin", "db.serverCmdLineOpts().parsed.storage.dbPath", info, ret);
 	return res ? ret.String().c_str() : "";
+}
+
+QString MongoController::getLastId()
+{
+	return QString::fromStdString(last_id);
 }

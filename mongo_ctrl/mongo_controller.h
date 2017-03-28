@@ -151,6 +151,12 @@ public:
 	*  \return Путь к БД
 	*/
 	QString getDBPath();
+	/**
+	*	\brief Возвращает последний _id
+	*  \return последний _id
+	*/
+	QString getLastId();
+
 protected:
 	/**
 	*	\brief Возвращает индентификатор последней считанной записи из БД
@@ -175,11 +181,11 @@ protected:
 	bool getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, const int n, QString query_str = "");
 	/**
 	*	\brief Получение n записей текущей коллекции(таблицы)
-	*	\param ret_vect - последние добавленные записи
+	*	\param res - результативный объект
 	*	\param start_pos - начальная позиция
 	*	\param n - количество записей
+	*	\param dt - дата
 	*	\param sort - сортировка. 1 - обычная, -1 - обратная
-	*	\param QString query_str - строка запроса
 	*  \return Флаг успешности получения n записей
 	*/
 	bool getNRecordsSort(mongo::BSONObj &res,
@@ -193,7 +199,7 @@ protected:
 	*  \return Флаг успешности получения n записей
 	*/
 	bool getNRecords(std::vector<mongo::BSONObj>& ret_vect,
-		const int start_pos, const int n, QString query_str = "{}");
+		const int start_pos, const int n, QString query_str = "{}", int rezh = 0);
 	/**
 	*	\brief Получение новых записей текущей коллекции(таблицы) с последнего вызова этой функции
 	*	\param ret_vect - новые записи
