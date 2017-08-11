@@ -1,0 +1,242 @@
+#include "my_git.h"
+
+MyGit::MyGit()
+{
+	git_libgit2_init();
+}
+
+MyGit::~MyGit()
+{
+	git_libgit2_shutdown();
+}
+
+git_repository* MyGit::open_repository(QString name)
+{
+	git_repository* repo;
+	int error = git_repository_open(&repo, name.toStdString().c_str());
+	if (error != 0){
+		return NULL;
+	}
+	return repo;
+}
+
+int MyGit::commit(git_repository* repo, git_index* index, QString commit_message)
+{
+	if (repo != NULL){
+		git_signature *me = NULL;
+		int error = git_signature_default(&me, repo);
+
+		git_object *head_commit;
+		error = git_revparse_single(&head_commit, repo, "HEAD^{commit}");
+		git_commit *commit = (git_commit*)head_commit;
+		git_tree* tree = NULL;
+		git_oid tree_id;
+
+		error = git_index_write_tree(&tree_id, index);
+		error = git_tree_lookup(&tree, repo, &tree_id);
+
+		const git_commit *parents[] = { 0, 0 };
+		parents[0] = commit;
+		git_oid new_commit_id;
+		error = git_commit_create(
+			&new_commit_id,
+			repo,
+			"HEAD",
+			me,
+			me,
+			"UTF-8",
+			commit_message.toStdString().data(),
+			tree,
+			1,
+			parents
+			);
+
+		if (error != 0){
+			return -7;
+		}
+		return 0;
+	}
+	else{
+		return -7;
+	}
+}
+
+git_remote* MyGit::remote_connect(git_repository* repo)
+{
+	if (repo != NULL){
+		git_remote* remote = NULL;
+		git_strarray remotes = { 0 };
+		int error = git_remote_list(&remotes, repo);
+		QString remote_name = *remotes.strings;
+		error = git_remote_lookup(&remote, repo, remote_name.toStdString().c_str());
+		error = git_remote_connect(remote, GIT_DIRECTION_PUSH, NULL, NULL, NULL);
+		if (error != 0){
+			return NULL;
+		}
+		return remote;
+	}
+	else{
+		return NULL;
+	}
+}
+
+int MyGit::push(git_repository* repo)
+{
+	git_remote* remote = remote_connect(repo);
+	if (remote != NULL){
+		git_strarray push_refspecs = { 0 };
+		int error = git_remote_get_push_refspecs(&push_refspecs, remote);
+		if (error != 0){
+			return error;
+		}
+
+		error = git_remote_add_push(repo, git_remote_name(remote), "refs/heads/master:refs/heads/master");
+		if (error != 0){
+			return error;
+		}
+
+		git_push_options options;
+		error = git_push_init_options(&options, GIT_PUSH_OPTIONS_VERSION);
+		if (error != 0){
+			return error;
+		}
+
+		error = git_remote_upload(remote, &push_refspecs, &options);
+		if (error != 0){
+			return error;
+		}
+		if (error != 0){
+			return error;
+		}
+		return 0;
+	}
+	else{
+		return -7;
+	}
+}
+
+int MyGit::pull(git_repository* repo)
+{
+	git_remote* remote = remote_connect(repo);
+	if (remote != NULL){
+		int error = git_remote_fetch(remote, NULL, NULL, NULL); ///fetch
+		if (error != 0){
+			return error;
+		}
+
+		//merge начало
+		git_object* head_commit;
+		error = git_revparse_single(&head_commit, repo, "HEAD^{commit}");
+		if (error != 0){
+			return error;
+		}
+		git_commit *local_commit = (git_commit*)head_commit;
+
+		QString remote_name = git_remote_name(remote);
+		git_object* featch_commit;
+		error = git_revparse_single(&featch_commit, repo, (remote_name + "/master").toStdString().c_str());
+		if (error != 0){
+			return error;
+		}
+		git_commit* remote_commit = (git_commit*)featch_commit;
+
+		git_annotated_commit* their_heads;
+		error = git_annotated_commit_from_fetchhead(&their_heads, repo, (remote_name + "/master").toStdString().c_str(), git_remote_url(remote), git_commit_id(remote_commit));
+		if (error != 0){
+			return error;
+		}
+		const git_annotated_commit* annotated_commit = const_cast<const git_annotated_commit*>(their_heads);
+
+
+		git_merge_options merge_options;
+		error = git_merge_init_options(&merge_options, GIT_MERGE_OPTIONS_VERSION);
+		if (error != 0){
+			return error;
+		}
+		merge_options.file_favor = GIT_MERGE_FILE_FAVOR_UNION;
+
+		git_checkout_options checkout_options;
+		error = git_checkout_init_options(&checkout_options, GIT_CHECKOUT_OPTIONS_VERSION);
+		if (error != 0){
+			return error;
+		}
+		checkout_options.checkout_strategy = GIT_CHECKOUT_FORCE;
+
+		error = git_merge(repo, &annotated_commit, 1, &merge_options, &checkout_options);
+		if (error != 0){
+			return error;
+		}
+		//merge конец
+		//commit для merge начало
+		git_signature *me = NULL;
+		error = git_signature_default(&me, repo);
+		if (error != 0){
+			return error;
+		}
+
+		git_tree* tree;
+		git_object* tree_obj;
+		error = git_revparse_single(&tree_obj, repo, "HEAD^{tree}");
+		if (error != 0){
+			return error;
+		}
+
+		git_index *	index = NULL;
+		error = git_repository_index(&index, repo);
+		if (error != 0){
+			return error;
+		}
+		error = git_index_update_all(index, NULL, NULL, NULL);
+		if (error != 0){
+			return error;
+		}
+		error = git_index_write(index);
+		if (error != 0){
+			return error;
+		}
+
+		git_oid parentCommitId;
+		git_commit *parent;
+		git_oid remoteParentCommitId;
+		git_commit *remoteParent;
+		error = git_reference_name_to_id(&parentCommitId, repo, "ORIG_HEAD");
+		if (error != 0){
+			return error;
+		}
+		error = git_commit_lookup(&parent, repo, &parentCommitId);
+		if (error != 0){
+			return error;
+		}
+		error = git_reference_name_to_id(&remoteParentCommitId, repo, "MERGE_HEAD");
+		if (error != 0){
+			return error;
+		}
+		error = git_commit_lookup(&remoteParent, repo, &remoteParentCommitId);
+		if (error != 0){
+			return error;
+		}
+
+		const git_commit *parents[2] = { parent, remoteParent };
+
+		git_oid new_commit_id;
+		error = git_commit_create(
+			&new_commit_id,
+			repo,
+			"HEAD",
+			me,
+			me,
+			"UTF-8",
+			"Merge commit",
+			(git_tree *)tree_obj,
+			2,
+			parents);
+		if (error != 0){
+			return error;
+		}
+		//commit для merge конец
+		return 0;
+	}
+	else{
+			return -7;
+	}
+}
