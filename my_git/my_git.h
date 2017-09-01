@@ -1,14 +1,13 @@
 #ifndef MYGIT_H
 #define MYGIT_H
 
-#include "my_git_global.h"
 #include "git2.h"
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QSpacerItem>
 #include <QGridLayout>
 
-class MYGIT_EXPORT MyGit
+class MyGit
 {
 public:
 	MyGit();
