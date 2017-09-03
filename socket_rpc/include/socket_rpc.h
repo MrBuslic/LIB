@@ -41,6 +41,7 @@ protected:
 	int port;
 	static int call_number;
 	bool thread_stopped;
+	QMutex slot_mutex;
 };
 
 class RPC_SIGNAL_Object : public QObject

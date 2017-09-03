@@ -1,11 +1,17 @@
 #ifndef RPC_LOGER_H
 #define RPC_LOGER_H
-
+#ifdef WIN32
+#include "winsock2.h"
+#endif
 #include <QObject>
 #include <QString>
 #include <QWidget>
 #include <QThread>
 #include <QTextEdit>
+#include <QScrollBar>
+#include <QCheckBox>
+#include <QTimer>
+#include <QMutex>
 #include <memory>
 #include <qlayout.h>
 #include <loki/Singleton.h>
@@ -32,15 +38,22 @@ class LogWidget : public QWidget
 {
 	Q_OBJECT
 public:
-	LogWidget() : QWidget() 
-	{
-		QVBoxLayout* v_lay = new QVBoxLayout(this);
-		connect(&SRPCSignalClass::Instance(), SIGNAL(rpc_toLog(QString)), &edit, SLOT(append(QString)));
-		setMinimumSize(490, 300);
-
-		v_lay->addWidget(&edit);
-	}
-	QTextEdit edit;
+	LogWidget();
+public slots:
+	void log_append(QString _msg);
+	void auto_scroll_clicked(int _state);
+	void log_timer_ontimer();
+private:
+	QTextEdit* edit;
+	QScrollBar* _scroll_bar;
+	QTextDocument* _doc;
+	QTextCursor* _cursor;
+	QCheckBox* auto_scroll_box;
+	bool auto_scroll;
+	QString log_filename;
+	QTimer log_timer;
+	QStringList log_buffer;
+	QMutex log_mutex;
 };
 
 #endif

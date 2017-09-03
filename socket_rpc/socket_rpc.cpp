@@ -66,14 +66,14 @@ void RPC_SLOT_Thread::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		get_obj()->stop_thread();
-		quit();
-		emit thr_error(_err);
+		//quit();
+		//emit thr_error(_err);
 	}
 }
 
 void RPC_SLOT_Object::stop_thread()
 {
-	thread_stopped = false;
+	thread_stopped = true;
 	connected = false;
 }
 
@@ -86,25 +86,36 @@ QString RPC_SLOT_Object::get_slots()
 
 QVariant RPC_SLOT_Object::dynamic_call(QString name, QVariantList& params)
 {
+	slot_mutex.lock();
 	SRPCSignalClass::Instance().toLog("call thr " +QThread::currentThread()->objectName());
+	if (!connected)
+	{
+		SRPCSignalClass::Instance().toLog(QThread::currentThread()->objectName()+" connection lost");
+		return QVariant();
+	}
 	resp_data = params;
 	emit dynamic_call_signal(name);
 	if (got_res&&got_data)
 		params = resp_data;
-	return res;
+	QVariant tmp_res = res;
+	slot_mutex.unlock();
+	return tmp_res;
 }
 
 void RPC_SLOT_Object::dynamic_call_slot(QString name)
 {
 	call_number++;
 	SRPCSignalClass::Instance().toLog("slot thr " + QThread::currentThread()->objectName());
-	SRPCSignalClass::Instance().toLog(QString("%1 slot dynamic_call %2 call_n %3").arg(this->objectName()).arg(name).arg(call_number));
 	QByteArray tmp_arr;
 	QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 	tmp_stream << call_number;
 	tmp_stream << name;
 	tmp_stream << resp_data;
-	_sock->write(tmp_arr);
+	SRPCSignalClass::Instance().toLog(QString("%1 slot dynamic_call %2 call_n %3 bytes %4").arg(this->objectName()).arg(name).arg(call_number).arg(tmp_arr.size()));
+	QByteArray tmp_arr3;
+	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+	tmp_stream3 << tmp_arr.size();
+	_sock->write(tmp_arr3 + tmp_arr);
 	if (!_sock->waitForBytesWritten(3000))
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 call_n %2 slot dynamic_call write error %3").arg(this->objectName()).arg(call_number).arg(_sock->errorString()));
@@ -116,7 +127,7 @@ void RPC_SLOT_Object::dynamic_call_slot(QString name)
 	got_data = false;
 	while(!got_res)
 	{
-		if (_sock->waitForReadyRead(500))
+		if (_sock->waitForReadyRead(500)||_sock->bytesAvailable())
 		{
 			read_data();
 		}
@@ -146,7 +157,7 @@ bool RPC_SLOT_Thread::wait_connected(int _timeout)
 
 void RPC_SIGNAL_Object::stop_thread()
 {
-	thread_stopped = false;
+	thread_stopped = true;
 	connected = false;
 }
 
@@ -157,8 +168,8 @@ void RPC_SIGNAL_Thread::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		get_obj()->stop_thread();
-		quit();
-		emit thr_error(_err);
+		//quit();
+		//emit thr_error(_err);
 	}
 }
 
