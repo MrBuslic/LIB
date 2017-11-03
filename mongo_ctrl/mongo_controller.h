@@ -172,6 +172,8 @@ protected:
 	*  \return Указатель на объект-контроллер БД
 	*/
 	mongo::DBClientConnection* getConnectPtr() const;
+	bool getAggregateRecords(std::vector<mongo::BSONObj>& ret_vect, QStringList querys);
+
 	/**
 	*	\brief Получение последних добавленных n записей текущей коллекции(таблицы)
 	*	\param ret_vect - последние добавленные записи
@@ -189,7 +191,7 @@ protected:
 	*  \return Флаг успешности получения n записей
 	*/
 	bool getNRecordsSort(mongo::BSONObj &res,
-		const int start_pos, const int n, long long dt, int sort = 1);
+		const int start_pos, const int n, QString query_str = "{}", int sort = 1);
 	/**
 	*	\brief Получение n записей текущей коллекции(таблицы)
 	*	\param ret_vect - последние добавленные записи

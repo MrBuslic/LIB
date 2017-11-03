@@ -374,8 +374,48 @@ bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret
 	return false;
 }
 
+bool MongoController::getAggregateRecords(std::vector<mongo::BSONObj>& ret_vect, QStringList querys)\
+{
+	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			ret_vect.clear(); 
+			mongo::BSONArrayBuilder arrayBuilder;
+			for (QStringList::iterator itr = querys.begin(); itr != querys.end(); ++itr)
+			{
+				arrayBuilder.append(mongo::fromjson(itr->toStdString()));
+			}
+			auto pipeline = arrayBuilder.obj();
+			mongo::BSONObj aggregateOptions;// = BSON("explain" << true);
+			std::auto_ptr<mongo::DBClientCursor> cursor = db_connect->aggregate(ns, pipeline, &aggregateOptions);
+
+			while (cursor->more())
+				ret_vect.push_back(cursor->next().getOwned());
+
+			return true;
+		}
+		else
+			throw std::runtime_error(QString("Таблица %1 не задана")
+			.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
 bool MongoController::getNRecordsSort(mongo::BSONObj &res,
-	const int start_pos, const int n, long long dt, int sort)
+	const int start_pos, const int n, QString query_str, int sort)
 {
 	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
 	try
@@ -386,7 +426,7 @@ bool MongoController::getNRecordsSort(mongo::BSONObj &res,
 				return false;
 
 			mongo::BSONArrayBuilder arrayBuilder;
-			arrayBuilder.append(BSON("$match" << BSON("dt" << mongo::LTE << dt/*1437132046563175*/)));
+			arrayBuilder.append(BSON("$match" << mongo::fromjson(query_str.toStdString())));
 			arrayBuilder.append(BSON("$sort" << BSON("dt" << sort)));
 			arrayBuilder.append(BSON("$limit" << 1));
 			auto pipeline = arrayBuilder.obj();
