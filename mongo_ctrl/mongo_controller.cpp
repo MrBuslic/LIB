@@ -7,6 +7,11 @@
 #include <exception>
 #include <QDebug>
 
+const int MongoController::read_delay = 500;
+
+const QString MongoController::last_id_key = "last_read_id";
+const QString MongoController::col_name_key = "last_col_name";
+
 MongoSingleton* MongoSingleton::_instance = 0;
 QMutex* MongoSingleton::mutex = new QMutex();
 MongoSingleton::MongoSingleton()
@@ -28,10 +33,10 @@ MongoSingleton* MongoSingleton::Instance()
 	return _instance;
 }
 
-MongoController::MongoController(QObject* parent) 
+MongoController::MongoController(QString _settings_path, QObject* parent)
 	: db_connect(NULL), last_id(""), ns(""),
 	new_records_count(0), cur_rec_readed(0),
-	cur_server("")
+	cur_server(""), settings(_settings_path, QSettings::IniFormat)
 {
 	MongoSingleton::Instance();
 }

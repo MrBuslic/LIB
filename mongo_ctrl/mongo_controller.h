@@ -11,6 +11,7 @@
 #include <qstring.h>
 #include <qobject.h>
 #include <qmutex.h>
+#include <qsettings.h>
 
 class MongoSingleton
 {
@@ -39,9 +40,10 @@ public:
 	*	\brief Конструктор класса MongoController
 	*	\param parent - родительский объект
 	*/
-	MongoController(QObject* parent = 0);
+	MongoController(QString _settings_path, QObject* parent = 0);
 	/// Деструктор класса MongoController
 	~MongoController();
+
 	/**
 	*	\brief Подключение к БД
 	*	\param _db - имя БД
@@ -209,9 +211,6 @@ protected:
 	*/
 	int getCountRecords(QString query_str = "{}");
 private:
-	
-	///Мьютекс
-	QMutex mtx;
 	///Количество новых записей в текущей коллекции(таблице)
 	int new_records_count;
 	///Количество прочитанных из текущей коллекции(таблицы)
@@ -239,6 +238,20 @@ private:
 	std::string fullColName(const QString& col_name);
 	///Отключение от БД
 	void disconnectFromDB();
+protected:
+	///Мьютекс
+	QMutex mtx;
+	std::vector<mongo::BSONObj> last_block;
+	int count;
+	///Название записи в настройках для индентификатора последнего прочитанного сообщения
+	static const QString last_id_key;
+	///Название записи в настройках для имени коллекции на которой завершилась работа
+	static const QString col_name_key;
+	///Время задержки опроса БД на наличие новых записей
+	static const int read_delay;
+public:
+	///Вспомогательные данные (настройки)
+	QSettings settings;
 signals:
 	/**
 	*	\brief Функция сигнализации об ошибках БД
