@@ -48,6 +48,11 @@ bool MongoBVDBController::insertBVData(long long time_stamp, unsigned short bv, 
 	return insertData(builder.obj());
 }
 
+std::vector<MsgFromDB> MongoBVDBController::getDataBlock()
+{
+	return std::vector<MsgFromDB>();
+}
+
 
 //
 //void MongoBVDBController::readDataFromDB(QString query_str)

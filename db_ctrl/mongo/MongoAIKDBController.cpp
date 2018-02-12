@@ -7,9 +7,9 @@
 const QString MongoAIKDBController::mon_db_name = "tm_aik_db";
 
 MongoAIKDBController::MongoAIKDBController(QObject* parent)
-: AIKDBController(read_delay), MongoCommonDBController(QCoreApplication::applicationDirPath() + "/aikdb_set.conf", MongoAIKDBController::mon_db_name, 0)
+: AIKDBController(read_delay), MongoCommonDBController(QCoreApplication::applicationDirPath() + "/aikdb_set.conf", MongoAIKDBController::mon_db_name, parent)
 {
-	connect(&timer, &QTimer::timeout, this, &MongoAIKDBController::readDataFromDB);
+	QObject::connect(&timer, &QTimer::timeout, this, &MongoAIKDBController::readDataFromDB);
 }
 
 MongoAIKDBController::~MongoAIKDBController()
@@ -67,7 +67,7 @@ void MongoAIKDBController::readDataFromDB()
 		if (ret_vect.empty())
 			return;
 
-		std::list<MsgFromAIKDB> msg_list;
+		std::list<MsgFromDB> msg_list;
 		std::transform(ret_vect.begin(), ret_vect.end(), std::back_inserter(msg_list),
 			std::bind(&MongoAIKDBController::convertObjToMsg, this, std::placeholders::_1));
 
@@ -81,21 +81,7 @@ void MongoAIKDBController::readDataFromDB()
 	}
 }
 
-std::vector<MsgFromAIKDB> MongoAIKDBController::getDataBlock()
-{
-	QMutexLocker lock(&mtx);
-	msgVector.clear();
-	foreach(const mongo::BSONObj& obj, last_block)
-	{ 
-		msgVector.push_back(convertObjToMsg(obj));
-	}
-	qDebug("Time readBlockData : %d ms", testTime.elapsed());
-	return msgVector;
-}
-
-
-
-MsgFromAIKDB MongoAIKDBController::convertObjToMsg(const mongo::BSONObj& obj)
+MsgFromDB MongoAIKDBController::convertObjToMsg(const mongo::BSONObj& obj)
 {
 	QTime testTime2;
 	testTime2.start();
@@ -116,7 +102,7 @@ MsgFromAIKDB MongoAIKDBController::convertObjToMsg(const mongo::BSONObj& obj)
 		msg.bv = msg_BV.bv;
 	}
 
-	return msg;
+	return static_cast<MsgFromDB>(msg);
 }
 
 QString MongoAIKDBController::msgToQuery(QList<queryStruct*> *queryList)

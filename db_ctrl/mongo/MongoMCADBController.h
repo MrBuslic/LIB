@@ -36,9 +36,8 @@ public:
 	*/
 	bool tryConnect(QString col_name = "", QString bd_ip = "");
 
-	std::vector<MsgFromMCADB> getDataBlock();
-	MsgFromMCADB convertObjToMsg(const mongo::BSONObj& obj);
-	std::vector<MsgFromMCADB> msgVector;
+	MsgFromDB convertObjToMsg(const mongo::BSONObj& obj);
+
 
 	/**
 	*	\brief Запись значения ТМ в базу

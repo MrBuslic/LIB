@@ -11,8 +11,8 @@
 #include <list>
 #include <string>
 #include <functional>
-#include "CommonDBController.hpp"
-#include "mongo/MongoUserActionsDBCtrl.h"
+#include "CommonDBController.h"
+
 
 enum ACTION_TYPE
 {
@@ -40,7 +40,7 @@ struct ScriptInfo
 	ItemUpdate last_launch;
 };
 
-struct MsgFromUserActionsDB
+struct MsgFromUserActionsDB : public MsgFromDB
 {
 	MsgFromUserActionsDB(long long _dt = 0, int _action_code = 0, int _user_id = 0, QString _data = "") :
 		dt(_dt), action_code((ACTION_TYPE)_action_code), user_id(_user_id), data(_data) {}
@@ -55,7 +55,7 @@ struct MsgFromUserActionsDB
 *	\brief Управление БД монитора
 *
 */
-class UserActionsDBController : public CommonDBController<MsgFromUserActionsDB>
+class UserActionsDBController : public CommonDBController
 {
 public:
 	UserActionsDBController(int _read_delay) : CommonDBController(_read_delay) {}
@@ -141,5 +141,5 @@ public:
 //	///Список функций обратного вызова
 //	QList<MainSrvDBCallback> callback_list;
 //};
-
+#include "mongo/MongoUserActionsDBCtrl.h"
 #endif // USERACTIONSDBCONTROLLER_H

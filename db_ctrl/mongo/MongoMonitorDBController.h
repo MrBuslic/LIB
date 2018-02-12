@@ -38,9 +38,9 @@ public:
 	*	\return Флаг успешности подключения
 	*/
 	bool tryConnect(QString col_name = "", QString bd_ip = "");
-	std::vector<MsgFromMonitorDB> getDataBlock();
-	MsgFromMonitorDB convertObjToMsg(const mongo::BSONObj& obj);
-	std::vector<MsgFromMonitorDB> msgVector;
+	
+	MsgFromDB convertObjToMsg(const mongo::BSONObj& obj);
+	
 
 	/**
 	*	\brief Добавление сообщений в БД

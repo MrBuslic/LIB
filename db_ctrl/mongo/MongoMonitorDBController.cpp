@@ -80,7 +80,7 @@ mongo::BSONObj MongoMonitorDBController::convertToObj(const OMNI_msg& msg) const
 MongoMonitorDBController::MongoMonitorDBController(QObject* parent)
 : MonitorDBController(read_delay), MongoCommonDBController(QCoreApplication::applicationDirPath() + "/mkodb_set.conf", MongoMonitorDBController::mon_db_name, 0), max_gr_insert(100)
 {
-	connect(&timer, &QTimer::timeout, this, &MongoMonitorDBController::readDataFromDB);
+	QObject::connect(&timer, &QTimer::timeout, this, &MongoMonitorDBController::readDataFromDB);
 }
 
 MongoMonitorDBController::~MongoMonitorDBController()
@@ -144,7 +144,7 @@ void MongoMonitorDBController::readDataFromDB()
 		if (ret_vect.empty())
 			return;
 
-		std::list<MsgFromMonitorDB> msg_list;
+		std::list<MsgFromDB> msg_list;
 		std::transform(ret_vect.begin(), ret_vect.end(), std::back_inserter(msg_list),
 			std::bind(&MongoMonitorDBController::convertObjToMsg, this, std::placeholders::_1));
 
@@ -158,19 +158,9 @@ void MongoMonitorDBController::readDataFromDB()
 	}
 }
 
-std::vector<MsgFromMonitorDB> MongoMonitorDBController::getDataBlock()
-{
-	QMutexLocker lock(&mtx);
-	msgVector.clear();
-	foreach(const mongo::BSONObj& obj, last_block)
-	{ 
-		msgVector.push_back(convertObjToMsg(obj));
-	}
-	qDebug("Time readBlockData : %d ms", testTime.elapsed());
-	return msgVector;
-}
 
-MsgFromMonitorDB MongoMonitorDBController::convertObjToMsg(const mongo::BSONObj& obj)
+
+MsgFromDB MongoMonitorDBController::convertObjToMsg(const mongo::BSONObj& obj)
 {
 	QTime testTime2;
 	testTime2.start();
@@ -221,7 +211,7 @@ MsgFromMonitorDB MongoMonitorDBController::convertObjToMsg(const mongo::BSONObj&
 		msg.utc = msg_BV.utc;
 	}
 	QVariant tmp_var = QVariant::fromValue(msg);
-	return msg;
+	return static_cast<MsgFromDB>(msg);
 }
 
 QString MongoMonitorDBController::msgToQuery(QList<queryStruct*> *queryList)

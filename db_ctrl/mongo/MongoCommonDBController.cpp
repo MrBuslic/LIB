@@ -108,3 +108,15 @@ bool MongoCommonDBController::setIpMon(QString ip_str)
 {
 	return true;
 }
+
+std::vector<MsgFromDB> MongoCommonDBController::getDataBlock()
+{
+	QMutexLocker lock(&mtx);
+	msgVector.clear();
+	foreach(const mongo::BSONObj& obj, last_block)
+	{
+		msgVector.push_back(convertObjToMsg(obj));
+	}
+	qDebug("Time readBlockData : %d ms", testTime.elapsed());
+	return msgVector;
+}

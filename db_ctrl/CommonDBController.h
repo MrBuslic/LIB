@@ -4,59 +4,47 @@
 #include <QObject>
 #include <QMutexLocker>
 #include <QList>
+#include <QObject>
+#include <functional>
 
+class MsgFromDB
+{
+public:
+	MsgFromDB(){}
+};
 /**
 *!\class CommonDBController
 *	\brief Шаблонный класс управления БД
 *
 */
-template <class T>
 class CommonDBController
 {
 public:
 	CommonDBController(int _read_delay) : bd_read_delay(_read_delay)
 	{
-		
 	}
 	///Тип обработчика новых сообщений
-	typedef std::function<void(const std::list<T>& msg_list)> DBCallback;
+	typedef std::function<void(const std::list<MsgFromDB>& msg_list)> DBCallback;
 	/**
 	*	\brief Подключение к БД
 	*	\return Флаг успешности подключения
 	*/
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "") = 0;
+	///Получение блока данных
+	virtual std::vector<MsgFromDB> getDataBlock() = 0;
 	///Запуск таймера запроса новых сообщений
-	virtual void startRead()
-	{
-		timer.start(bd_read_delay);
-	}
+	virtual void startRead();
 	///Остановка таймера запроса новых сообщений
-	virtual void stopRead()
-	{
-		timer.stop();
-	}
+	virtual void stopRead();
 	/**
 	*	\brief Добавление функции обратного вызова в список
 	*	\param func - функция обратного вызова
 	*/
-	void addCallBack(DBCallback& func)
-	{
-		QMutexLocker lock(&callback_mtx);
-		callback_list.push_back(func);
-	}
+	void addCallBack(DBCallback& func);
 	///Очистка списка функций обратного вызова
-	void clearCallBackList()
-	{
-		QMutexLocker lock(&callback_mtx);
-		callback_list.clear();
-	}
+	void clearCallBackList();
 	///Обработка списка сообщений
-	void process(const std::list<T>& msg_list)
-	{
-		QMutexLocker lock(&callback_mtx);
-		foreach(DBCallback func, callback_list)
-			func(msg_list);
-	}
+	void process(const std::list<MsgFromDB>& msg_list);
 private:
 	int bd_read_delay;
 public:

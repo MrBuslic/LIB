@@ -36,9 +36,7 @@ public:
 	*/
 	bool tryConnect(QString col_name = "", QString bd_ip = "");
 
-	std::vector<MsgFromAIKDB> getDataBlock();
-	MsgFromAIKDB convertObjToMsg(const mongo::BSONObj& obj);
-	std::vector<MsgFromAIKDB> msgVector;
+	MsgFromDB convertObjToMsg(const mongo::BSONObj& obj);
 
 	/**
 	*	\brief Запись значения ТМ в базу

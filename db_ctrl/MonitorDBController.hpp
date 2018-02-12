@@ -2,7 +2,7 @@
 #define MONITORDBCONTROLLER_H
 
 #include <OMNI_monitor.h>
-#include "CommonDBController.hpp"
+#include "CommonDBController.h"
 
 
 //структура командного слова сообщения МКО
@@ -17,7 +17,7 @@ typedef union _COM_WORD{
 	};  // адрес
 } CW_MKO;
 
-struct MsgFromMonitorDB
+struct MsgFromMonitorDB : public MsgFromDB
 {
 	MsgFromMonitorDB(qint64 _dt = 0, int _addr = 0, int _saddr = 0, int _chan = 0,
 	int _nWords = 0, int _cwd = 0, bool _receive = true,
@@ -50,7 +50,7 @@ Q_DECLARE_METATYPE(MsgFromMonitorDB);
 *	\brief Управление БД монитора
 *
 */
-class MonitorDBController : public CommonDBController<MsgFromMonitorDB>
+class MonitorDBController : public CommonDBController
 {
 public:
 	MonitorDBController(int _read_delay) : CommonDBController(_read_delay) {}

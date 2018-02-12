@@ -9,9 +9,9 @@
 #include <list>
 #include <string>
 #include <functional>
-#include "CommonDBController.hpp"
+#include "CommonDBController.h"
 
-struct MsgFromMCADB
+struct MsgFromMCADB : public MsgFromDB
 {
 	MsgFromMCADB(long long _dt = 0, int _tm_code = 0, double _value = 0.0, unsigned short _bv = 0)
 	: dt(_dt), tm_code(_tm_code), value(_value), bv(_bv)
@@ -28,7 +28,7 @@ Q_DECLARE_METATYPE(MsgFromMCADB);
 *	\brief Управление БД монитора
 *
 */
-class MCADBController : public CommonDBController<MsgFromMCADB>
+class MCADBController : public CommonDBController
 {
 public:
 	MCADBController(int _read_delay) : CommonDBController(_read_delay) {}

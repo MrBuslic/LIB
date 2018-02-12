@@ -32,6 +32,9 @@ public:
 	std::list<std::string> collectionList;
 	std::list<std::string> getCollList();
 	bool setIpMon(QString ip_str);
+	std::vector<MsgFromDB> getDataBlock();
+	std::vector<MsgFromDB> msgVector;
+	virtual MsgFromDB convertObjToMsg(const mongo::BSONObj& obj) = 0;
 protected:
 	std::shared_ptr<BVDBController> BVController;
 	QMutex conn_mtx;

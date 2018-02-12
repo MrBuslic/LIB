@@ -9,7 +9,7 @@ const QString MongoMCADBController::mon_db_name = "tm_aik_db";
 MongoMCADBController::MongoMCADBController(QObject* parent)
 : MCADBController(read_delay), MongoCommonDBController(QCoreApplication::applicationDirPath() + "/mcadb_set.conf", MongoMCADBController::mon_db_name, 0)
 {
-	connect(&timer, &QTimer::timeout, this, &MongoMCADBController::readDataFromDB);
+	QObject::connect(&timer, &QTimer::timeout, this, &MongoMCADBController::readDataFromDB);
 }
 
 MongoMCADBController::~MongoMCADBController()
@@ -67,7 +67,7 @@ void MongoMCADBController::readDataFromDB()
 		if (ret_vect.empty())
 			return;
 
-		std::list<MsgFromMCADB> msg_list;
+		std::list<MsgFromDB> msg_list;
 		std::transform(ret_vect.begin(), ret_vect.end(), std::back_inserter(msg_list),
 			std::bind(&MongoMCADBController::convertObjToMsg, this, std::placeholders::_1));
 
@@ -81,21 +81,7 @@ void MongoMCADBController::readDataFromDB()
 	}
 }
 
-std::vector<MsgFromMCADB> MongoMCADBController::getDataBlock()
-{
-	QMutexLocker lock(&mtx);
-	msgVector.clear();
-	foreach(const mongo::BSONObj& obj, last_block)
-	{ 
-		msgVector.push_back(convertObjToMsg(obj));
-	}
-	qDebug("Time readBlockData : %d ms", testTime.elapsed());
-	return msgVector;
-}
-
-
-
-MsgFromMCADB MongoMCADBController::convertObjToMsg(const mongo::BSONObj& obj)
+MsgFromDB MongoMCADBController::convertObjToMsg(const mongo::BSONObj& obj)
 {
 	QTime testTime2;
 	testTime2.start();
@@ -116,7 +102,7 @@ MsgFromMCADB MongoMCADBController::convertObjToMsg(const mongo::BSONObj& obj)
 		msg.bv = msg_BV.bv;
 	}
 
-	return msg;
+	return static_cast<MsgFromDB>(msg);
 }
 
 QString MongoMCADBController::msgToQuery(QList<queryStruct*> *queryList)

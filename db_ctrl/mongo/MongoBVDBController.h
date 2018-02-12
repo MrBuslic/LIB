@@ -42,6 +42,8 @@ public:
 	std::list<std::string> collectionList;
 	std::list<std::string> getCollList();
 	MsgFromBVDB convertObjToMsg(const mongo::BSONObj& obj);
+
+	std::vector<MsgFromDB> getDataBlock();
 //	std::vector<MsgFromBVDB> BVvector;
 	/**
 	*	\brief Запись значения БВ в базу
@@ -66,6 +68,7 @@ public slots:
 private slots:
 	///Сохраняет информации о последней прочитанной записи
 	void saveLastData();
+	void readDataFromDB(){}
 signals:
 	//void finishedReadDataBlock();
 };

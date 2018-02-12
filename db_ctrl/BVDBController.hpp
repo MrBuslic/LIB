@@ -1,7 +1,7 @@
 #ifndef BVDBCONTROLLER_H
 #define BVDBCONTROLLER_H
 
-#include "CommonDBController.hpp"
+#include "CommonDBController.h"
 
 #include <QString>
 #include <QObject>
@@ -10,7 +10,7 @@
 #include <string>
 #include <functional>
 
-struct MsgFromBVDB
+struct MsgFromBVDB : public MsgFromDB
 {
 	MsgFromBVDB(long long _time_stamp = 0, unsigned short _bv = 0, long long _utc = 0)
 	: time_stamp(_time_stamp), bv(_bv), utc(_utc)
@@ -27,7 +27,7 @@ typedef std::function<void(const std::list<MsgFromBVDB>& msg_list)> BVDBCallback
 *	\brief Управление БД БВ
 *
 */
-class BVDBController : public CommonDBController<MsgFromBVDB>
+class BVDBController : public CommonDBController
 {
 public:
 	BVDBController(int _read_delay) : CommonDBController(_read_delay) {}

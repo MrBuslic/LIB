@@ -9,9 +9,9 @@
 #include <list>
 #include <string>
 #include <functional>
-#include "CommonDBController.hpp"
+#include "CommonDBController.h"
 
-struct MsgFromAIKDB
+struct MsgFromAIKDB : public MsgFromDB
 {
 	MsgFromAIKDB(long long _dt = 0, int _tm_code = 0, double _value = 0.0, unsigned short _bv = 0)
 	: dt(_dt), tm_code(_tm_code), value(_value), bv(_bv)
@@ -28,7 +28,7 @@ Q_DECLARE_METATYPE(MsgFromAIKDB);
 *	\brief Управление БД монитора
 *
 */
-class AIKDBController : public CommonDBController<MsgFromAIKDB>
+class AIKDBController : public CommonDBController
 {
 public:
 	AIKDBController(int _read_delay) : CommonDBController(_read_delay) {}
