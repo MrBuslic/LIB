@@ -1,6 +1,45 @@
 
 #include "CommonDBController.h"
 
+
+/**
+*	\brief Добавление функции обратного вызова в список
+*	\param func - функция обратного вызова
+*/
+void CommonDBInterface::addCallBack(DBCallback& func)
+{
+	QMutexLocker lock(&callback_mtx);
+	callback_list.push_back(func);
+}
+///Очистка списка функций обратного вызова
+void CommonDBInterface::clearCallBackList()
+{
+	QMutexLocker lock(&callback_mtx);
+	callback_list.clear();
+}
+
+///Обработка списка сообщений
+void CommonDBInterface::process(const std::vector<QVariant>& msg_list)
+{
+	QMutexLocker lock(&callback_mtx);
+	foreach(DBCallback func, callback_list)
+		func(msg_list);
+}
+
+/**
+*	\brief Добавление функции обратного вызова в список
+*	\param func - функция обратного вызова
+*/
+void CommonDBController::addCallBack(DBCallback& func)
+{
+	BDInterface->addCallBack(func);
+}
+///Очистка списка функций обратного вызова
+void CommonDBController::clearCallBackList()
+{
+	BDInterface->clearCallBackList();
+}
+
 void CommonDBController::startRead()
 {
 	timer.start(bd_read_delay);
@@ -10,25 +49,70 @@ void CommonDBController::stopRead()
 {
 	timer.stop();
 }
+
+
+void CommonDBController::readDataFromDB()
+{
+	BDInterface->readDataFromDB();
+}
+
+bool CommonDBController::tryConnect(QString col_name, QString bd_ip)
+{
+	return BDInterface->tryConnect(col_name, bd_ip);
+}
+///Получение блока данных
+std::vector<QVariant> CommonDBController::getDataBlock()
+{
+	return BDInterface->getDataBlock();
+}
+
+
+///Слот запроса и обработки новых сообщений(вызывается по таймеру)
+void CommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList)
+{
+	BDInterface->getDataBlock();
+}
+
 /**
-*	\brief Добавление функции обратного вызова в список
-*	\param func - функция обратного вызова
+*	brief Слот запроса и обработки сообщений
+*	\param _start_pos - стартовая позиция блока
+*	\param _block_size - количество блоков
+*	\param queryList - структура с данными для запроса
+*	\param rezh - режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз
+*	\param BV -
+*  \return
 */
-void CommonDBController::addCallBack(DBCallback& func)
+void CommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh, bool BV)
 {
-	QMutexLocker lock(&callback_mtx);
-	callback_list.push_back(func);
+	BDInterface->readBlockData(_start_pos, _block_size, queryList, rezh, BV);
 }
-///Очистка списка функций обратного вызова
-void CommonDBController::clearCallBackList()
+
+//Слот запроса количесва записей
+//void getCountRec(QString query_str);
+void CommonDBController::getCountRec(QList<queryStruct*> *queryList)
 {
-	QMutexLocker lock(&callback_mtx);
-	callback_list.clear();
+	BDInterface->getCountRec(queryList);
 }
-///Обработка списка сообщений
-void CommonDBController::process(const std::list<MsgFromDB>& msg_list)
+
+///Слот запроса коллекций
+void CommonDBController::getCollectionNames()
 {
-	QMutexLocker lock(&callback_mtx);
-	foreach(DBCallback func, callback_list)
-		func(msg_list);
+	BDInterface->getCollectionNames();
+}
+
+///Сохраняет информации о последней прочитанной записи
+void CommonDBController::saveLastData()
+{
+	BDInterface->saveLastData();
+}
+
+
+std::list<std::string> CommonDBController::getCollList()
+{
+	return BDInterface->getCollList();
+}
+
+int CommonDBController::getCount()
+{
+	return BDInterface->getCount();
 }

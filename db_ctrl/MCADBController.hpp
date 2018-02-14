@@ -11,7 +11,7 @@
 #include <functional>
 #include "CommonDBController.h"
 
-struct MsgFromMCADB : public MsgFromDB
+struct MsgFromMCADB
 {
 	MsgFromMCADB(long long _dt = 0, int _tm_code = 0, double _value = 0.0, unsigned short _bv = 0)
 	: dt(_dt), tm_code(_tm_code), value(_value), bv(_bv)

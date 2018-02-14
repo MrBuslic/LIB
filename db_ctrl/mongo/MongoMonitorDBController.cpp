@@ -6,11 +6,29 @@
 
 const QString MongoMonitorDBController::mon_db_name = "mon_db";
 
+MongoMonitorDBInterface::MongoMonitorDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
+: MongoViewerDBController(_settings_path, _db_name, _db_rusname, parent), max_gr_insert(100)
+{
 
-//QMutex MongoMonitorDBController::conn_mtx;
+}
 
+MongoMonitorDBController::MongoMonitorDBController(QObject* parent)
+: MonitorDBController(MongoController::read_delay)
+{
+	MonitorBDInterface = std::shared_ptr<MongoMonitorDBInterface>(new MongoMonitorDBInterface(QCoreApplication::applicationDirPath() + "/mondb_set.conf", MongoMonitorDBController::mon_db_name, "МКО", parent));
+	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(MonitorBDInterface);
 
-bool MongoMonitorDBController::insertMKOData(const SEQ_Handler::MSGLIST& msg_list)
+	connect(MonitorBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(MonitorBDInterface.get(), &MongoCommonDBController::chnageProgressMsg, this, &CommonDBController::chnageProgressMsg);
+	connect(MonitorBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
+}
+
+bool MongoMonitorDBController::insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list)
+{
+	return MonitorBDInterface->insertMKOData(msg_list);
+}
+
+bool MongoMonitorDBInterface::insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list)
 {
 	bool res = false;
 
@@ -32,7 +50,7 @@ bool MongoMonitorDBController::insertMKOData(const SEQ_Handler::MSGLIST& msg_lis
 				vect.resize(size);
 
 			std::transform(start_itr, end_itr, vect.begin(),
-				std::bind(&MongoMonitorDBController::convertToObj, this, std::placeholders::_1));
+				std::bind(&MongoMonitorDBInterface::convertToObj, this, std::placeholders::_1));
 
 			if (!vect.empty())
 				res = insertData(vect);
@@ -48,10 +66,10 @@ bool MongoMonitorDBController::insertMKOData(const SEQ_Handler::MSGLIST& msg_lis
 	return false;
 }
 
-mongo::BSONObj MongoMonitorDBController::convertToObj(const OMNI_msg& msg) const
+mongo::BSONObj MongoMonitorDBInterface::convertToObj(const MsgFromMonitorDB& msg) const
 {
 	mongo::BSONObjBuilder builder;
-	builder << "dt" << (long long)msg.raw_time_stamp
+	builder << "dt" << (long long)msg.dt
 		<< "addr" << msg.addr
 		<< "saddr" << msg.saddr
 		<< "chan" << msg.chan
@@ -68,99 +86,22 @@ mongo::BSONObj MongoMonitorDBController::convertToObj(const OMNI_msg& msg) const
 	QByteArray ba;
 	QDataStream out_stream(&ba, QIODevice::WriteOnly);
 	mongo::BSONArrayBuilder arr_builder;
-	foreach(const QVariant w, msg.words)
+	foreach(const unsigned short w, msg.data)
 		//out_stream << static_cast<unsigned short>(w.toUInt());
-		arr_builder.append(w.toUInt());
+		arr_builder.append(w);
 	builder.appendArray("words", arr_builder.obj());
 
 	return builder.obj();
 }
 
 
-MongoMonitorDBController::MongoMonitorDBController(QObject* parent)
-: MonitorDBController(read_delay), MongoCommonDBController(QCoreApplication::applicationDirPath() + "/mkodb_set.conf", MongoMonitorDBController::mon_db_name, 0), max_gr_insert(100)
-{
-	QObject::connect(&timer, &QTimer::timeout, this, &MongoMonitorDBController::readDataFromDB);
-}
-
 MongoMonitorDBController::~MongoMonitorDBController()
 {
-	BVController.reset();
-}
 
-bool MongoMonitorDBController::tryConnect(QString col_name, QString bd_ip)
-{
-	QMutexLocker lock(&conn_mtx);
-	bool res = false;
-	emit chnageProgressMsg(10, "Подключаюсь к БД МКО");
-	if (connectToDB(MongoMonitorDBController::mon_db_name, bd_ip/*, "10.44.4.112"*/))
-	{
-		int pos_col_list = 0;
-		std::list<std::string> col_list;
-
-		getCurCollectionsNames(col_list);
-		if (col_list.empty())
-			return false;
-
-		if (col_name.isEmpty())
-		{
-			col_name = QString::fromStdString(col_list.back());
-			if (col_name == "system.js")
-			{
-				col_list.pop_back();
-				if (col_list.size() > 0)
-				{
-					
-					col_name = QString::fromStdString(col_list.back());
-				}
-				else return false;
-			}
-		}
-
-		res = setCurrentCollection(col_name);
-
-		setStartPosition(col_name);
-		emit chnageProgressMsg(20, "Подключаюсь к БД БВ");
-		if (BVController->tryConnect(col_name, bd_ip))
-		{
-			emit chnageProgressMsg(0, "Завершено");
-			return res;
-		}
-	}
-	if (!res)
-		emit chnageProgressMsg(0, "Ошибка подключения к БД МКО");
-	else
-		emit chnageProgressMsg(0, "Ошибка подключения к БД БВ");
-	return false;
 }
 
 
-void MongoMonitorDBController::readDataFromDB()
-{
-	try
-	{
-		std::vector<mongo::BSONObj> ret_vect;
-		getNewRecords(ret_vect);
-		if (ret_vect.empty())
-			return;
-
-		std::list<MsgFromDB> msg_list;
-		std::transform(ret_vect.begin(), ret_vect.end(), std::back_inserter(msg_list),
-			std::bind(&MongoMonitorDBController::convertObjToMsg, this, std::placeholders::_1));
-
-		process(msg_list);
-
-		saveLastData();
-	}
-	catch (std::exception& e)
-	{
-		emit error(e.what());
-	}
-}
-
-
-
-MsgFromDB MongoMonitorDBController::convertObjToMsg(const mongo::BSONObj& obj)
+QVariant MongoMonitorDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 {
 	QTime testTime2;
 	testTime2.start();
@@ -173,6 +114,7 @@ MsgFromDB MongoMonitorDBController::convertObjToMsg(const mongo::BSONObj& obj)
 	msg.chan = obj.getIntField("chan");
 	msg.nWords = obj.getIntField("nWords");
 	msg.cwd = obj.getIntField("cwd");
+	msg.addr = msg.cwd & 0x5;
 	msg.receive = obj.getBoolField("receive");
 	msg.swd = obj.getIntField("swd");
 	msg.reserveBus = obj.getBoolField("reserveBus");
@@ -210,11 +152,10 @@ MsgFromDB MongoMonitorDBController::convertObjToMsg(const mongo::BSONObj& obj)
 		msg.bv = msg_BV.bv;
 		msg.utc = msg_BV.utc;
 	}
-	QVariant tmp_var = QVariant::fromValue(msg);
-	return static_cast<MsgFromDB>(msg);
+	return QVariant::fromValue(msg);
 }
 
-QString MongoMonitorDBController::msgToQuery(QList<queryStruct*> *queryList)
+QString MongoMonitorDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 {
 	QString stackQuery;
 	QString andQuery;
@@ -459,7 +400,7 @@ QString MongoMonitorDBController::msgToQuery(QList<queryStruct*> *queryList)
 	return query;
 }
 
-QString MongoMonitorDBController::strToHex(QString pole_name, QString pole_data)
+QString MongoMonitorDBInterface::strToHex(QString pole_name, QString pole_data)
 {
 	QString res_str;
 	QString tmp = pole_data;
@@ -479,7 +420,7 @@ QString MongoMonitorDBController::strToHex(QString pole_name, QString pole_data)
 	return res_str;
 }
 
-uint MongoMonitorDBController::strToHexOneWord(QString str)
+uint MongoMonitorDBInterface::strToHexOneWord(QString str)
 {
 	//QStringRef tmp_str(&str, 0, 4);
 	bool ok = false;

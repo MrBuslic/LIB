@@ -10,7 +10,7 @@
 #include <string>
 #include <functional>
 
-struct MsgFromBVDB : public MsgFromDB
+struct MsgFromBVDB
 {
 	MsgFromBVDB(long long _time_stamp = 0, unsigned short _bv = 0, long long _utc = 0)
 	: time_stamp(_time_stamp), bv(_bv), utc(_utc)
@@ -19,8 +19,8 @@ struct MsgFromBVDB : public MsgFromDB
 	unsigned short bv = 0;
 	long long utc = 0;
 };
+Q_DECLARE_METATYPE(MsgFromBVDB);
 
-typedef std::function<void(const std::list<MsgFromBVDB>& msg_list)> BVDBCallback;
 
 /**
 *!\class BVDBCtrl
@@ -44,5 +44,7 @@ public:
 	virtual QStringList getDTbyBV(QString query) = 0;
 	virtual QStringList getDTbyBV(int BV1, int BV2) = 0;
 };
+
+#include "mongo/MongoBVDBController.h"
 
 #endif // MAINSERVERDBCONTROLLER_H

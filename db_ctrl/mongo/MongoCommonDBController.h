@@ -1,8 +1,8 @@
 #ifndef MONGOCOMMONDBCONTROLLER_H
 #define MONGOCOMMONDBCONTROLLER_H
 
+#include "../CommonDBController.h"
 #include "mongo_controller.h"
-#include "../BVDBController.hpp"
 #include "../QueryClass.h"
 #include <qtimer.h>
 #include <qsettings.h>
@@ -13,7 +13,7 @@
 *	\brief Управление БД монитора
 *
 */
-class MongoCommonDBController : public MongoController
+class MongoCommonDBController : public MongoController, public CommonDBInterface
 {
 	Q_OBJECT
 public:
@@ -22,7 +22,7 @@ public:
 	*	\brief Конструктор класса MongoCommonDBController
 	*	\param parent - родительский объект
 	*/
-	MongoCommonDBController(QString _settings_path, QString db_name, QObject* parent = 0);
+	MongoCommonDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 	/**
 	*	\brief Установка начальной позиции чтения
 	*	\param col_name - имя текущей коллекции(таблицы)
@@ -32,11 +32,11 @@ public:
 	std::list<std::string> collectionList;
 	std::list<std::string> getCollList();
 	bool setIpMon(QString ip_str);
-	std::vector<MsgFromDB> getDataBlock();
-	std::vector<MsgFromDB> msgVector;
-	virtual MsgFromDB convertObjToMsg(const mongo::BSONObj& obj) = 0;
-protected:
-	std::shared_ptr<BVDBController> BVController;
+	void readDataFromDB();
+	std::vector<QVariant> getDataBlock();
+	std::vector<QVariant> msgVector;
+	virtual QVariant convertObjToMsg(const mongo::BSONObj& obj) = 0;
+	virtual bool tryConnect(QString col_name = "", QString bd_ip = "");
 	QMutex conn_mtx;
 	int start_pos;
 	int block_size;
@@ -45,6 +45,7 @@ protected:
 	// Флаг, отвечающий за дозапрос БВ
 	bool useBV;
 	QString db_name;
+	QString db_rus_name;
 	/// режим  режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз
 	int rezhim;
 public slots:
@@ -71,5 +72,16 @@ signals:
 	void finishedReadDataBlock();
 	void chnageProgressMsg(int value, QString msg);
 };
+#include "../BVDBController.hpp"
+class MongoViewerDBController : public MongoCommonDBController
+{
+public:
+	MongoViewerDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
+	~MongoViewerDBController();
+	virtual bool tryConnect(QString col_name = "", QString bd_ip = "");
+protected:
+	std::shared_ptr<BVDBController> BVController;
 
+
+};
 #endif // MONGOCOMMONDBCONTROLLER_H

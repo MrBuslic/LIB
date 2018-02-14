@@ -20,7 +20,7 @@ include_directories(${Qt5Network_INCLUDES})
 
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
-include_directories($ENV{OMNIBUS_HOME}/include $ENV{MONGO_HOME}/include ../mongo_ctrl ../omnibus_lib)
+include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl)
 
 set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
@@ -49,4 +49,3 @@ target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mong
 if(WIN32)
   qt5_use_modules(db_ctrl Core Network)
 endif()
-

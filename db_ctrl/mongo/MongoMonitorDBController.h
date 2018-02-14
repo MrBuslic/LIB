@@ -12,14 +12,45 @@
 #include <QTime>
 #include <QTcpSocket>
 
-typedef std::function<void(const std::list<MsgFromMonitorDB>& msg_list)> MonitorDBCallback;
+/**
+*!\class MonitorDBController
+*	\brief Управление БД монитора под MongoDB
+*
+*/
+class MongoMonitorDBInterface : public MongoViewerDBController
+{
+	Q_OBJECT
+public:
+	/**
+	*	\brief Конструктор класса MonitorDBReader
+	*	\param parent - родительский объект
+	*/
+	MongoMonitorDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
+
+	QVariant convertObjToMsg(const mongo::BSONObj& obj);
+
+
+	/**
+	*	\brief Добавление сообщений в БД
+	*	\param msg_list - сообщения
+	*	\return Флаг успешности добавления
+	*/
+	bool insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list);
+	mongo::BSONObj convertToObj(const MsgFromMonitorDB& msg) const;
+	QString msgToQuery(QList<queryStruct*> *queryList);
+private:
+	QString strToHex(QString pole_name, QString pole_data);
+	uint strToHexOneWord(QString str);
+	///Максимальный размер посылки в БД(кол-во сообщений)
+	const int max_gr_insert;
+};
 
 /**
 *!\class MonitorDBController
 *	\brief Управление БД монитора под MongoDB
 *
 */
-class MongoMonitorDBController : public MongoCommonDBController, public MonitorDBController
+class MongoMonitorDBController : public MonitorDBController
 {
 	Q_OBJECT
 public:
@@ -33,13 +64,6 @@ public:
 	*	\brief Деструктор класса MonitorDBReader
 	*/
 	~MongoMonitorDBController();
-	/**
-	*	\brief Подключение к БД
-	*	\return Флаг успешности подключения
-	*/
-	bool tryConnect(QString col_name = "", QString bd_ip = "");
-	
-	MsgFromDB convertObjToMsg(const mongo::BSONObj& obj);
 	
 
 	/**
@@ -47,17 +71,9 @@ public:
 	*	\param msg_list - сообщения
 	*	\return Флаг успешности добавления
 	*/
-	bool insertMKOData(const SEQ_Handler::MSGLIST& msg_list);
-	mongo::BSONObj convertToObj(const OMNI_msg& msg) const;
-public slots:
-	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-	void readDataFromDB();
+	bool insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list);
 private:
-	QString msgToQuery(QList<queryStruct*> *queryList);
-	QString strToHex(QString pole_name, QString pole_data);
-	uint strToHexOneWord(QString str);
-	///Максимальный размер посылки в БД(кол-во сообщений)
-	const int max_gr_insert;
+	std::shared_ptr<MongoMonitorDBInterface> MonitorBDInterface;
 };
 
 #endif // MONGOMONITORDBCONTROLLER_H

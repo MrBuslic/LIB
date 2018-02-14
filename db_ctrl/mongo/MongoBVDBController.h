@@ -3,16 +3,47 @@
 
 #include "mongo_controller.h"
 #include "../BVDBController.hpp"
+#include "MongoCommonDBController.h"
 #include <qtimer.h>
 #include <qsettings.h>
 #include <QDateTime>
+
+
+class MongoBVDBInterface : public MongoCommonDBController
+{
+	Q_OBJECT
+public:
+	/**
+	*	\brief Конструктор класса MonitorDBReader
+	*	\param parent - родительский объект
+	*/
+	MongoBVDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
+
+
+	QVariant convertObjToMsg(const mongo::BSONObj& obj);
+	MsgFromBVDB convertObjToMsgBV(const mongo::BSONObj& obj);
+	QString msgToQuery(QList<queryStruct*> *queryList);
+	//	std::vector<MsgFromBVDB> BVvector;
+	/**
+	*	\brief Запись значения БВ в базу
+	*	\param time_stamp - метка времени прихода БВ
+	*	\param bv - значение БВ в числе дискретов
+	*	\param utc - значение UTC в формате time_t
+	*/
+	virtual bool insertBVData(long long time_stamp, unsigned short bv, long long utc);
+	// Возвращает MSG с bv и utc по МСК.
+	virtual MsgFromBVDB getBVbyDT(long long dt);
+	virtual QStringList getDTbyBV(QString query);
+	virtual QStringList getDTbyBV(int BV1, int BV2);
+
+};
 
 /**
 *!\class MonitorDBReader
 *	\brief Управление БД монитора
 *
 */
-class MongoBVDBController : public MongoController, public BVDBController
+class MongoBVDBController : public BVDBController
 {
 	Q_OBJECT
 public:
@@ -23,28 +54,7 @@ public:
 	*	\param parent - родительский объект
 	*/
 	MongoBVDBController(QObject* parent = 0);
-	/**
-	*	\brief Подключение к БД
-	*	\return Флаг успешности подключения
-	*/
-	bool tryConnect(QString col_name = "", QString bd_ip = "");
-	///Запуск таймера запроса новых сообщений
-	//void startRead();
-	///Остановка таймера запроса новых сообщений
-	//void stopRead();
-	/**
-	*	\brief Установка начальной позиции чтения
-	*	\param col_name - имя текущей коллекции(таблицы)
-	*/
-	void setStartPosition(const QString& col_name);
-	//std::vector<MsgFromBVDB> getDataBlock();
-	int getCount();
-	std::list<std::string> collectionList;
-	std::list<std::string> getCollList();
-	MsgFromBVDB convertObjToMsg(const mongo::BSONObj& obj);
 
-	std::vector<MsgFromDB> getDataBlock();
-//	std::vector<MsgFromBVDB> BVvector;
 	/**
 	*	\brief Запись значения БВ в базу
 	*	\param time_stamp - метка времени прихода БВ
@@ -52,25 +62,12 @@ public:
 	*	\param utc - значение UTC в формате time_t
 	*/
 	virtual bool insertBVData(long long time_stamp, unsigned short bv, long long utc);
-public slots:
-	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-	//void readDataFromDB(QString query_str = "");
-	///Слот запроса и обработки сообщений
-	//void readBlockData(int start_pos, int block_size, QString query_str);
-	//Слот запроса количесва записей
-	void getCountRec(QString query_str);
-	//Слот запроса коллекций
-	void getCollectionNames();
 	// Возвращает MSG с bv и utc по МСК.
 	virtual MsgFromBVDB getBVbyDT(long long dt);
 	virtual QStringList getDTbyBV(QString query);
 	virtual QStringList getDTbyBV(int BV1, int BV2);
-private slots:
-	///Сохраняет информации о последней прочитанной записи
-	void saveLastData();
-	void readDataFromDB(){}
-signals:
-	//void finishedReadDataBlock();
+private:
+	std::shared_ptr<MongoBVDBInterface> BVBDInterface;
 };
 
 #endif // MONGOBVDBCONTROLLER_H

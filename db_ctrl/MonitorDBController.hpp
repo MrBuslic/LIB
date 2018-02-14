@@ -1,7 +1,6 @@
 #ifndef MONITORDBCONTROLLER_H
 #define MONITORDBCONTROLLER_H
 
-#include <OMNI_monitor.h>
 #include "CommonDBController.h"
 
 
@@ -17,7 +16,7 @@ typedef union _COM_WORD{
 	};  // адрес
 } CW_MKO;
 
-struct MsgFromMonitorDB : public MsgFromDB
+struct MsgFromMonitorDB
 {
 	MsgFromMonitorDB(qint64 _dt = 0, int _addr = 0, int _saddr = 0, int _chan = 0,
 	int _nWords = 0, int _cwd = 0, bool _receive = true,
@@ -59,7 +58,7 @@ public:
 	*	\param msg_list - сообщени€
 	*	\return ‘лаг успешности добавлени€
 	*/
-	virtual bool insertMKOData(const SEQ_Handler::MSGLIST& msg_list) = 0;
+	virtual bool insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list) = 0;
 };
 
 #include "mongo/MongoMonitorDBController.h"

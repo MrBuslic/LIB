@@ -6,10 +6,21 @@
 
 const QString MongoAIKDBController::mon_db_name = "tm_aik_db";
 
-MongoAIKDBController::MongoAIKDBController(QObject* parent)
-: AIKDBController(read_delay), MongoCommonDBController(QCoreApplication::applicationDirPath() + "/aikdb_set.conf", MongoAIKDBController::mon_db_name, parent)
+MongoAIKDBInterface::MongoAIKDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
+: MongoViewerDBController(_settings_path, _db_name, _db_rusname, parent)
 {
-	QObject::connect(&timer, &QTimer::timeout, this, &MongoAIKDBController::readDataFromDB);
+
+}
+
+MongoAIKDBController::MongoAIKDBController(QObject* parent)
+: AIKDBController(MongoController::read_delay)
+{
+	AIKBDInterface = std::shared_ptr<MongoAIKDBInterface>(new MongoAIKDBInterface(QCoreApplication::applicationDirPath() + "/aikdb_set.conf", MongoAIKDBController::mon_db_name, "ТМ АИК", parent));
+	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(AIKBDInterface);
+
+	connect(AIKBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(AIKBDInterface.get(), &MongoCommonDBController::chnageProgressMsg, this, &CommonDBController::chnageProgressMsg);
+	connect(AIKBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 
 MongoAIKDBController::~MongoAIKDBController()
@@ -17,71 +28,7 @@ MongoAIKDBController::~MongoAIKDBController()
 
 }
 
-bool MongoAIKDBController::tryConnect(QString col_name, QString mon_ip)
-{
-	bool res = false;
-	emit chnageProgressMsg(10, "Подключаюсь к БД ТМ АИК");
-	if (connectToDB(MongoAIKDBController::mon_db_name, mon_ip/*, "10.44.4.112"*/))
-	{
-		int pos_col_list = 0;
-		std::list<std::string> col_list;
-
-		getCurCollectionsNames(col_list);
-		if (col_list.empty())
-			return false;
-
-		if (col_name.isEmpty())
-		{
-			col_name = QString::fromStdString(col_list.back());
-			if (col_name == "system.js")
-			{
-				col_list.pop_back();
-				if (col_list.size() > 0)
-				{
-					col_name = QString::fromStdString(col_list.back());
-				}
-				else return false;
-			}
-		}
-
-		res = setCurrentCollection(col_name);
-
-		setStartPosition(col_name);
-		emit chnageProgressMsg(20, "Подключаюсь к БД БВ");
-		if (BVController->tryConnect(col_name, mon_ip))
-			return res;
-	}
-	if (!res)
-		emit chnageProgressMsg(0, "Ошибка подключения к БД ТМ АИК");
-	else
-		emit chnageProgressMsg(0, "Ошибка подключения к БД БВ");
-	return false;
-}
-
-void MongoAIKDBController::readDataFromDB()
-{
-	try
-	{
-		std::vector<mongo::BSONObj> ret_vect;
-		getNewRecords(ret_vect);
-		if (ret_vect.empty())
-			return;
-
-		std::list<MsgFromDB> msg_list;
-		std::transform(ret_vect.begin(), ret_vect.end(), std::back_inserter(msg_list),
-			std::bind(&MongoAIKDBController::convertObjToMsg, this, std::placeholders::_1));
-
-		process(msg_list);
-
-		saveLastData();
-	}
-	catch (std::exception& e)
-	{
-		emit error(e.what());
-	}
-}
-
-MsgFromDB MongoAIKDBController::convertObjToMsg(const mongo::BSONObj& obj)
+QVariant MongoAIKDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 {
 	QTime testTime2;
 	testTime2.start();
@@ -102,10 +49,10 @@ MsgFromDB MongoAIKDBController::convertObjToMsg(const mongo::BSONObj& obj)
 		msg.bv = msg_BV.bv;
 	}
 
-	return static_cast<MsgFromDB>(msg);
+	return QVariant::fromValue(msg);
 }
 
-QString MongoAIKDBController::msgToQuery(QList<queryStruct*> *queryList)
+QString MongoAIKDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 {
 	QString stackQuery;
 	QString andQuery;
@@ -228,7 +175,7 @@ QString MongoAIKDBController::msgToQuery(QList<queryStruct*> *queryList)
 }
 
 
-bool MongoAIKDBController::insertTMData(int tm_code, const QVariant& value)
+bool MongoAIKDBInterface::insertTMData(int tm_code, const QVariant& value)
 {
 	mongo::BSONObjBuilder builder;
 	builder << "dt" << (long long)(QDateTime::currentMSecsSinceEpoch()) << "tm_code" << tm_code;
@@ -251,9 +198,20 @@ bool MongoAIKDBController::insertTMData(int tm_code, const QVariant& value)
 	return insertData(builder.obj());
 }
 
-QVariant MongoAIKDBController::getTMData(int tm_code)
+QVariant MongoAIKDBInterface::getTMData(int tm_code)
 {
 	std::vector<mongo::BSONObj> tmp_ret;
 	getNRecords(tmp_ret, 0, 1, QString("{{tm_code:{$eq:%1}}}").arg(tm_code));
 	return QVariant();
+}
+
+bool MongoAIKDBController::insertTMData(int tm_code, const QVariant& value)
+{
+	return AIKBDInterface->insertTMData(tm_code, value);
+}
+
+
+QVariant MongoAIKDBController::getTMData(int tm_code)
+{
+	return AIKBDInterface->getTMData(tm_code);
 }

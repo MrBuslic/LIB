@@ -247,11 +247,12 @@ protected:
 	static const QString last_id_key;
 	///Название записи в настройках для имени коллекции на которой завершилась работа
 	static const QString col_name_key;
-	///Время задержки опроса БД на наличие новых записей
-	static const int read_delay;
 public:
 	///Вспомогательные данные (настройки)
 	QSettings settings;
+	///Время задержки опроса БД на наличие новых записей
+	static const int read_delay;
+
 signals:
 	/**
 	*	\brief Функция сигнализации об ошибках БД

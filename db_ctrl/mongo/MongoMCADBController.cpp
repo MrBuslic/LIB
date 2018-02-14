@@ -4,12 +4,23 @@
 #include <qcoreapplication.h>
 #include <qfile.h>
 
-const QString MongoMCADBController::mon_db_name = "tm_aik_db";
+const QString MongoMCADBController::mon_db_name = "tm_mca_db";
+
+MongoMCADBInterface::MongoMCADBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
+: MongoViewerDBController(_settings_path, _db_name, _db_rusname, parent)
+{
+
+}
 
 MongoMCADBController::MongoMCADBController(QObject* parent)
-: MCADBController(read_delay), MongoCommonDBController(QCoreApplication::applicationDirPath() + "/mcadb_set.conf", MongoMCADBController::mon_db_name, 0)
+: MCADBController(MongoController::read_delay)
 {
-	QObject::connect(&timer, &QTimer::timeout, this, &MongoMCADBController::readDataFromDB);
+	MCABDInterface = std::shared_ptr<MongoMCADBInterface>(new MongoMCADBInterface(QCoreApplication::applicationDirPath() + "/mcadb_set.conf", MongoMCADBController::mon_db_name, "ТМ МЦА", parent));
+	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(MCABDInterface);
+
+	connect(MCABDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(MCABDInterface.get(), &MongoCommonDBController::chnageProgressMsg, this, &CommonDBController::chnageProgressMsg);
+	connect(MCABDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 
 MongoMCADBController::~MongoMCADBController()
@@ -17,71 +28,7 @@ MongoMCADBController::~MongoMCADBController()
 
 }
 
-bool MongoMCADBController::tryConnect(QString col_name, QString mon_ip)
-{
-	bool res = false;
-	emit chnageProgressMsg(10, "Подключаюсь к БД ТМ МЦА");
-	if (connectToDB(MongoMCADBController::mon_db_name, mon_ip/*, "10.44.4.112"*/))
-	{
-		int pos_col_list = 0;
-		std::list<std::string> col_list;
-
-		getCurCollectionsNames(col_list);
-		if (col_list.empty())
-			return false;
-
-		if (col_name.isEmpty())
-		{
-			col_name = QString::fromStdString(col_list.back());
-			if (col_name == "system.js")
-			{
-				col_list.pop_back();
-				if (col_list.size() > 0)
-				{
-					col_name = QString::fromStdString(col_list.back());
-				}
-				else return false;
-			}
-		}
-
-		res = setCurrentCollection(col_name);
-
-		setStartPosition(col_name);
-		emit chnageProgressMsg(20, "Подключаюсь к БД БВ");
-		if (BVController->tryConnect(col_name, mon_ip))
-			return res;
-	}
-	if (!res)
-		emit chnageProgressMsg(0, "Ошибка подключения к БД ТМ МЦА");
-	else
-		emit chnageProgressMsg(0, "Ошибка подключения к БД БВ");
-	return false;
-}
-
-void MongoMCADBController::readDataFromDB()
-{
-	try
-	{
-		std::vector<mongo::BSONObj> ret_vect;
-		getNewRecords(ret_vect);
-		if (ret_vect.empty())
-			return;
-
-		std::list<MsgFromDB> msg_list;
-		std::transform(ret_vect.begin(), ret_vect.end(), std::back_inserter(msg_list),
-			std::bind(&MongoMCADBController::convertObjToMsg, this, std::placeholders::_1));
-
-		process(msg_list);
-
-		saveLastData();
-	}
-	catch (std::exception& e)
-	{
-		emit error(e.what());
-	}
-}
-
-MsgFromDB MongoMCADBController::convertObjToMsg(const mongo::BSONObj& obj)
+QVariant MongoMCADBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 {
 	QTime testTime2;
 	testTime2.start();
@@ -102,10 +49,10 @@ MsgFromDB MongoMCADBController::convertObjToMsg(const mongo::BSONObj& obj)
 		msg.bv = msg_BV.bv;
 	}
 
-	return static_cast<MsgFromDB>(msg);
+	return QVariant::fromValue(msg);
 }
 
-QString MongoMCADBController::msgToQuery(QList<queryStruct*> *queryList)
+QString MongoMCADBInterface::msgToQuery(QList<queryStruct*> *queryList)
 {
 	QString stackQuery;
 	QString andQuery;
@@ -114,7 +61,7 @@ QString MongoMCADBController::msgToQuery(QList<queryStruct*> *queryList)
 	{
 		stackQuery.clear();
 
-		if (!queryList->at(i)->BT1.isEmpty() || !queryList->at(i)->BT2.isEmpty() )
+		if (!queryList->at(i)->BT1.isEmpty() || !queryList->at(i)->BT2.isEmpty())
 		{
 			QTime c = QTime::fromString(queryList->at(i)->BT1, "hh:mm:ss");
 			int BVDiscret1 = c.second() + c.minute() * 60 + c.hour() * 3600;
@@ -143,7 +90,7 @@ QString MongoMCADBController::msgToQuery(QList<queryStruct*> *queryList)
 						and_string += QString("{$and:[%1]},").arg(tmp_string);
 						tmp_string.clear();
 					}
-						
+
 				}
 				if (!and)
 				{
@@ -228,7 +175,7 @@ QString MongoMCADBController::msgToQuery(QList<queryStruct*> *queryList)
 }
 
 
-bool MongoMCADBController::insertTMData(int tm_code, const QVariant& value)
+bool MongoMCADBInterface::insertTMData(int tm_code, const QVariant& value)
 {
 	mongo::BSONObjBuilder builder;
 	builder << "dt" << (long long)(QDateTime::currentMSecsSinceEpoch()) << "tm_code" << tm_code;
@@ -251,9 +198,20 @@ bool MongoMCADBController::insertTMData(int tm_code, const QVariant& value)
 	return insertData(builder.obj());
 }
 
-QVariant MongoMCADBController::getTMData(int tm_code)
+QVariant MongoMCADBInterface::getTMData(int tm_code)
 {
 	std::vector<mongo::BSONObj> tmp_ret;
 	getNRecords(tmp_ret, 0, 1, QString("{{tm_code:{$eq:%1}}}").arg(tm_code));
 	return QVariant();
+}
+
+bool MongoMCADBController::insertTMData(int tm_code, const QVariant& value)
+{
+	return MCABDInterface->insertTMData(tm_code, value);
+}
+
+
+QVariant MongoMCADBController::getTMData(int tm_code)
+{
+	return MCABDInterface->getTMData(tm_code);
 }
