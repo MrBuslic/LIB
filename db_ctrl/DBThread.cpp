@@ -1,0 +1,144 @@
+#include "DBThread.h"
+
+DBReaderThread::DBReaderThread(QString _BD, QObject* parent) : QThread(parent), currentBD(_BD)
+{
+
+}
+
+void DBReaderThread::run()
+{
+	if (currentBD == "MKO")
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMonitorDBController>(new MongoMonitorDBController)); 
+	if (currentBD == "MCA")
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMCADBController>(new MongoMCADBController));
+	if (currentBD == "AIK")
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoAIKDBController>(new MongoAIKDBController));
+	if (currentBD == "BV")
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoBVDBController>(new MongoBVDBController));
+
+
+	connect(DB_controller.get(),
+		&CommonDBController::error, this, &DBReaderThread::error);
+
+	//connect(this, &DBReaderThread::needDataBlock,
+	//	DB_controller.get(), &MongoMonitorDBReader::readBlockData);//del
+	connect(this, &DBReaderThread::needDataBlock,
+		DB_controller.get(), &CommonDBController::readBlockData);
+
+	connect(this, &DBReaderThread::needIntervalDataBlock,
+		DB_controller.get(), &CommonDBController::readDataFromDBQuery);
+
+	connect(DB_controller.get(), &CommonDBController::finishedReadDataBlock,
+								this, &DBReaderThread::finishedRead);
+
+	//connect(this, &DBReaderThread::needCount,
+	//	DB_controller.get(), &MongoMonitorDBReader::getCountRec/*, Qt::DirectConnection*/);
+
+	connect(this, &DBReaderThread::needCountNow,
+		DB_controller.get(), &CommonDBController::getCountRec, Qt::DirectConnection);
+
+	connect(this, &DBReaderThread::needCollectionNames,
+		DB_controller.get(), &CommonDBController::getCollectionNames, Qt::DirectConnection);
+
+	if (!DB_controller->tryConnect())
+		/*return*/ emit error("Ошибка подключения к БД");
+	timer = new QTimer(); // this);
+	connect(timer, &QTimer::timeout, this, &DBReaderThread::interval, Qt::DirectConnection);
+	connect(this, SIGNAL(startIntervalSignal_MKO(int)), timer, SLOT(start(int)), Qt::BlockingQueuedConnection);
+	connect(this, SIGNAL(stopIntervalSignal()), timer, SLOT(stop()), Qt::BlockingQueuedConnection);
+	connect(DB_controller.get(), &CommonDBController::chnageProgressMsg,
+		this, &DBReaderThread::chnageProgressMsg);
+	
+	foreach(DBCallback cb, cb_list)
+		DB_controller->addCallBack(cb);
+
+	exec();
+
+	disconnect(DB_controller.get(),
+		&CommonDBController::error, this, &DBReaderThread::error);
+
+	//disconnect(this, &DBReaderThread::needDataBlock,
+	//	DB_controller.get(), &MongoMonitorDBReader::readDataFromDB);
+
+	disconnect(this, &DBReaderThread::finishedRead,
+		DB_controller.get(), &CommonDBController::finishedReadDataBlock);
+}
+
+/*const std::shared_ptr<MongoMonitorDBReader>& DBThread::getReader() const
+{
+	return reader_BD_MKO;
+}*/
+
+void DBReaderThread::addCallBackFunction(DBCallback& func)
+{
+	cb_list.push_back(func);
+}
+
+void DBReaderThread::startRead()
+{
+	DB_controller->startRead();
+}
+
+std::vector<QVariant> DBReaderThread::getDataBlock() const //
+{
+	return DB_controller->getDataBlock();
+}
+
+int DBReaderThread::getCount()
+{
+	return DB_controller->getCount();
+}
+
+std::list<std::string> DBReaderThread::getCollList()
+{
+	return DB_controller->getCollList();
+}
+
+bool DBReaderThread::connectWithCollection(QString collectionName, QString mon_ip)
+{
+	return DB_controller->tryConnect(collectionName, mon_ip);
+}
+
+void DBReaderThread::interval()
+{
+	emit needIntervalDataBlock(&queryList);
+}
+
+void DBReaderThread::runInterval()
+{
+	emit startIntervalSignal(4000);
+}
+
+void DBReaderThread::offInterval()
+{
+	emit stopIntervalSignal();
+}
+
+void DBReaderThread::setQueryString(QString query_string)
+{
+	query_str = query_string;
+}
+
+void DBReaderThread::setQueryList(QList<queryStruct*> list)
+{
+	queryList.clear();
+	queryList = list;
+}
+
+void DBReaderThread::tryConnectWithMonIp(QString ip)
+{
+	if (DB_controller->tryConnect("", ip))
+		//return emit error("Ошибка подключения к БД");
+		DB_controller.get()->chnageProgressMsg(0, QString("Успешно подключился к %1").arg(ip));
+}
+
+
+void DBReaderThread::needDataBlock(int start_pos, int n, QList<queryStruct*> *queryList, int rezh, bool BV)
+{
+	emit needDataBlockSignal(start_pos, n, queryList, rezh, BV);
+}
+
+void DBReaderThread::needCount(QList<queryStruct*> *queryList)
+{
+	DB_controller->getCountRec(queryList);
+}
