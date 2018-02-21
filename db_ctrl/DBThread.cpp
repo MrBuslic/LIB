@@ -22,7 +22,7 @@ void DBReaderThread::run()
 
 	//connect(this, &DBReaderThread::needDataBlock,
 	//	DB_controller.get(), &MongoMonitorDBReader::readBlockData);//del
-	connect(this, &DBReaderThread::needDataBlock,
+	connect(this, &DBReaderThread::needDataBlockSignal,
 		DB_controller.get(), &CommonDBController::readBlockData);
 
 	connect(this, &DBReaderThread::needIntervalDataBlock,
