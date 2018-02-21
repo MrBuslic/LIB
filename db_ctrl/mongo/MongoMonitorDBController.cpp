@@ -114,7 +114,6 @@ QVariant MongoMonitorDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 	msg.chan = obj.getIntField("chan");
 	msg.nWords = obj.getIntField("nWords");
 	msg.cwd = obj.getIntField("cwd");
-	msg.addr = msg.cwd & 0x5;
 	msg.receive = obj.getBoolField("receive");
 	msg.swd = obj.getIntField("swd");
 	msg.reserveBus = obj.getBoolField("reserveBus");
