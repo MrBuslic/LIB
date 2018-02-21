@@ -37,6 +37,8 @@ public:
 	std::vector<QVariant> msgVector;
 	virtual QVariant convertObjToMsg(const mongo::BSONObj& obj) = 0;
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "");
+	///ћьютекс
+	QMutex mtx;
 	QMutex conn_mtx;
 	int start_pos;
 	int block_size;

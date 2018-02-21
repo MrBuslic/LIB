@@ -229,6 +229,8 @@ private:
 	QString db_name;
 	///Объект подключения к БД с репликацией данных
 	mongo::DBClientConnection* db_connect;
+	///Мьютекс
+	QMutex mtx;
 private:
 	/**
 	*	\brief Формирователь полного имени коллекции(таблицы)
@@ -239,8 +241,6 @@ private:
 	///Отключение от БД
 	void disconnectFromDB();
 protected:
-	///Мьютекс
-	QMutex mtx;
 	std::vector<mongo::BSONObj> last_block;
 	int count;
 	///Название записи в настройках для индентификатора последнего прочитанного сообщения
