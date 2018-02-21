@@ -16,7 +16,7 @@ MongoBVDBInterface::MongoBVDBInterface(QString _settings_path, QString _db_name,
 MongoBVDBController::MongoBVDBController(QObject* parent)
 : BVDBController(MongoController::read_delay)
 {
-	BVBDInterface = std::shared_ptr<MongoBVDBInterface>(new MongoBVDBInterface(QCoreApplication::applicationDirPath() + "/bvdb_set.conf", MongoBVDBController::mon_db_name, "БВ", parent));
+	BVBDInterface = std::shared_ptr<MongoBVDBInterface>(new MongoBVDBInterface(QCoreApplication::applicationDirPath() + "/bvdb_set.conf", MongoBVDBController::mon_db_name, "Р‘Р’", parent));
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(BVBDInterface);
 
 	connect(BVBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
@@ -89,11 +89,11 @@ QStringList MongoBVDBInterface::getDTbyBV(int BV1, int BV2)
 	
 	getNRecords(last_block, 0, count, bv_query);
 	MsgFromBVDB msg;
-	bool leftBV = true;		// БВ от
-	bool rightBV = false;	// БВ до
-	bool go = true;			// Защита для "БВ от". Смысл: т.к. "БВ от" ищется >=, то после нахождения "БВ до" сработает сразу на следующем дискрете. А надо дождаться дискрета <= "БВ от"
-	bool find = false;		// Поиск go
-	/// Для ситуации, когда бортовое время обнуляетя, не достигнув BV2
+	bool leftBV = true;		// Р‘Р’ РѕС‚
+	bool rightBV = false;	// Р‘Р’ РґРѕ
+	bool go = true;			// Р—Р°С‰РёС‚Р° РґР»СЏ "Р‘Р’ РѕС‚". РЎРјС‹СЃР»: С‚.Рє. "Р‘Р’ РѕС‚" РёС‰РµС‚СЃСЏ >=, С‚Рѕ РїРѕСЃР»Рµ РЅР°С…РѕР¶РґРµРЅРёСЏ "Р‘Р’ РґРѕ" СЃСЂР°Р±РѕС‚Р°РµС‚ СЃСЂР°Р·Сѓ РЅР° СЃР»РµРґСѓСЋС‰РµРј РґРёСЃРєСЂРµС‚Рµ. Рђ РЅР°РґРѕ РґРѕР¶РґР°С‚СЊСЃСЏ РґРёСЃРєСЂРµС‚Р° <= "Р‘Р’ РѕС‚"
+	bool find = false;		// РџРѕРёСЃРє go
+	/// Р”Р»СЏ СЃРёС‚СѓР°С†РёРё, РєРѕРіРґР° Р±РѕСЂС‚РѕРІРѕРµ РІСЂРµРјСЏ РѕР±РЅСѓР»СЏРµС‚СЏ, РЅРµ РґРѕСЃС‚РёРіРЅСѓРІ BV2
 	long long  second_dt;	
 	int second_BV2;		
 	///
@@ -140,7 +140,7 @@ QStringList MongoBVDBInterface::getDTbyBV(int BV1, int BV2)
 						second_BV2 = msg.bv;
 						second_dt = msg.time_stamp;
 					}
-					// Если бортовое время обнулилось, не достигнув BV2 - берём в качесте пары к первому БВ предыдущий дискрет(second_dt)
+					// Р•СЃР»Рё Р±РѕСЂС‚РѕРІРѕРµ РІСЂРµРјСЏ РѕР±РЅСѓР»РёР»РѕСЃСЊ, РЅРµ РґРѕСЃС‚РёРіРЅСѓРІ BV2 - Р±РµСЂС‘Рј РІ РєР°С‡РµСЃС‚Рµ РїР°СЂС‹ Рє РїРµСЂРІРѕРјСѓ Р‘Р’ РїСЂРµРґС‹РґСѓС‰РёР№ РґРёСЃРєСЂРµС‚(second_dt)
 					if (msg.bv < second_BV2)
 					{
 						listQuery.push_back(QString::number(second_dt));
@@ -155,7 +155,7 @@ QStringList MongoBVDBInterface::getDTbyBV(int BV1, int BV2)
 		}	//go
 
 	}
-	// Если для БВ1 не нашлось пары, берём наибольший дискрет после него
+	// Р•СЃР»Рё РґР»СЏ Р‘Р’1 РЅРµ РЅР°С€Р»РѕСЃСЊ РїР°СЂС‹, Р±РµСЂС‘Рј РЅР°РёР±РѕР»СЊС€РёР№ РґРёСЃРєСЂРµС‚ РїРѕСЃР»Рµ РЅРµРіРѕ
 	if (listQuery.size() % 2 != 0)
 		listQuery.push_back(QString::number(second_dt));
 	return listQuery;
@@ -173,7 +173,7 @@ bool MongoBVDBController::insertBVData(long long time_stamp, unsigned short bv, 
 {
 	return BVBDInterface->insertBVData(time_stamp, bv, utc);
 }
-// Возвращает MSG с bv и utc по МСК.
+// Р’РѕР·РІСЂР°С‰Р°РµС‚ MSG СЃ bv Рё utc РїРѕ РњРЎРљ.
 MsgFromBVDB MongoBVDBController::getBVbyDT(long long dt)
 {
 	return BVBDInterface->getBVbyDT(dt);

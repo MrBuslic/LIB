@@ -25,7 +25,7 @@ Q_DECLARE_METATYPE(MsgFromMCADB);
 
 /**
 *!\class MainSrvDBCtrl
-*	\brief Управление БД монитора
+*	\brief РЈРїСЂР°РІР»РµРЅРёРµ Р‘Р” РјРѕРЅРёС‚РѕСЂР°
 *
 */
 class MCADBController : public CommonDBController
@@ -34,15 +34,15 @@ public:
 	MCADBController(int _read_delay) : CommonDBController(_read_delay) {}
 
 	/**
-	*	\brief Запись значения ТМ в базу
-	*	\param tm_code - номер ТМ
-	*	\param value - значение
+	*	\brief Р—Р°РїРёСЃСЊ Р·РЅР°С‡РµРЅРёСЏ РўРњ РІ Р±Р°Р·Сѓ
+	*	\param tm_code - РЅРѕРјРµСЂ РўРњ
+	*	\param value - Р·РЅР°С‡РµРЅРёРµ
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value) = 0;
 	/**
-	*	\brief Запись значения ТМ в базу
-	*	\param tm_code - номер ТМ
-	*	\param value - значение
+	*	\brief Р—Р°РїРёСЃСЊ Р·РЅР°С‡РµРЅРёСЏ РўРњ РІ Р±Р°Р·Сѓ
+	*	\param tm_code - РЅРѕРјРµСЂ РўРњ
+	*	\param value - Р·РЅР°С‡РµРЅРёРµ
 	*/
 	virtual QVariant getTMData(int tm_code) = 0;
 };

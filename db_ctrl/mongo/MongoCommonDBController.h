@@ -10,7 +10,7 @@
 
 /**
 *!\class MonitorDBReader
-*	\brief Управление БД монитора
+*	\brief РЈРїСЂР°РІР»РµРЅРёРµ Р‘Р” РјРѕРЅРёС‚РѕСЂР°
 *
 */
 class MongoCommonDBController : public MongoController, public CommonDBInterface
@@ -19,13 +19,13 @@ class MongoCommonDBController : public MongoController, public CommonDBInterface
 public:
 
 	/**
-	*	\brief Конструктор класса MongoCommonDBController
-	*	\param parent - родительский объект
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° MongoCommonDBController
+	*	\param parent - СЂРѕРґРёС‚РµР»СЊСЃРєРёР№ РѕР±СЉРµРєС‚
 	*/
 	MongoCommonDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 	/**
-	*	\brief Установка начальной позиции чтения
-	*	\param col_name - имя текущей коллекции(таблицы)
+	*	\brief РЈСЃС‚Р°РЅРѕРІРєР° РЅР°С‡Р°Р»СЊРЅРѕР№ РїРѕР·РёС†РёРё С‡С‚РµРЅРёСЏ
+	*	\param col_name - РёРјСЏ С‚РµРєСѓС‰РµР№ РєРѕР»Р»РµРєС†РёРё(С‚Р°Р±Р»РёС†С‹)
 	*/
 	void setStartPosition(const QString& col_name);
 	int getCount();
@@ -37,38 +37,38 @@ public:
 	std::vector<QVariant> msgVector;
 	virtual QVariant convertObjToMsg(const mongo::BSONObj& obj) = 0;
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "");
-	///Мьютекс
+	///РњСЊСЋС‚РµРєСЃ
 	QMutex mtx;
 	QMutex conn_mtx;
 	int start_pos;
 	int block_size;
 	QTime testTime;
 	virtual QString msgToQuery(QList<queryStruct*> *queryList) = 0;
-	// Флаг, отвечающий за дозапрос БВ
+	// Р¤Р»Р°Рі, РѕС‚РІРµС‡Р°СЋС‰РёР№ Р·Р° РґРѕР·Р°РїСЂРѕСЃ Р‘Р’
 	bool useBV;
 	QString db_name;
 	QString db_rus_name;
-	/// режим  режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз
+	/// СЂРµР¶РёРј  СЂРµР¶РёРј СЂР°Р±РѕС‚С‹ СЃ _id РґР»СЏ СЃРєСЂРѕР»Р»РёРЅРіР°. 0 - РЅРµ СЂР°Р±РѕС‚Р°РµРј, 1 - СЃРєСЂРѕР»Р»РёРЅРі РІРЅРёР·
 	int rezhim;
 public slots:
-	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
+	///РЎР»РѕС‚ Р·Р°РїСЂРѕСЃР° Рё РѕР±СЂР°Р±РѕС‚РєРё РЅРѕРІС‹С… СЃРѕРѕР±С‰РµРЅРёР№(РІС‹Р·С‹РІР°РµС‚СЃСЏ РїРѕ С‚Р°Р№РјРµСЂСѓ)
 	void readDataFromDBQuery(QList<queryStruct*> *queryList);
 	/**
-	*	brief Слот запроса и обработки сообщений
-	*	\param _start_pos - стартовая позиция блока
-	*	\param _block_size - количество блоков
-	*	\param queryList - структура с данными для запроса
-	*	\param rezh - режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз
+	*	brief РЎР»РѕС‚ Р·Р°РїСЂРѕСЃР° Рё РѕР±СЂР°Р±РѕС‚РєРё СЃРѕРѕР±С‰РµРЅРёР№
+	*	\param _start_pos - СЃС‚Р°СЂС‚РѕРІР°СЏ РїРѕР·РёС†РёСЏ Р±Р»РѕРєР°
+	*	\param _block_size - РєРѕР»РёС‡РµСЃС‚РІРѕ Р±Р»РѕРєРѕРІ
+	*	\param queryList - СЃС‚СЂСѓРєС‚СѓСЂР° СЃ РґР°РЅРЅС‹РјРё РґР»СЏ Р·Р°РїСЂРѕСЃР°
+	*	\param rezh - СЂРµР¶РёРј СЂР°Р±РѕС‚С‹ СЃ _id РґР»СЏ СЃРєСЂРѕР»Р»РёРЅРіР°. 0 - РЅРµ СЂР°Р±РѕС‚Р°РµРј, 1 - СЃРєСЂРѕР»Р»РёРЅРі РІРЅРёР·
 	*	\param BV -
 	*  \return
 	*/
 	void readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true);
-	//Слот запроса количесва записей
+	//РЎР»РѕС‚ Р·Р°РїСЂРѕСЃР° РєРѕР»РёС‡РµСЃРІР° Р·Р°РїРёСЃРµР№
 	//void getCountRec(QString query_str);
 	void getCountRec(QList<queryStruct*> *queryList);
-	///Слот запроса коллекций
+	///РЎР»РѕС‚ Р·Р°РїСЂРѕСЃР° РєРѕР»Р»РµРєС†РёР№
 	void getCollectionNames();
-	///Сохраняет информации о последней прочитанной записи
+	///РЎРѕС…СЂР°РЅСЏРµС‚ РёРЅС„РѕСЂРјР°С†РёРё Рѕ РїРѕСЃР»РµРґРЅРµР№ РїСЂРѕС‡РёС‚Р°РЅРЅРѕР№ Р·Р°РїРёСЃРё
 	void saveLastData();
 signals:
 	void finishedReadDataBlock();

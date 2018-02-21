@@ -3,22 +3,22 @@
 
 
 /**
-*	\brief Добавление функции обратного вызова в список
-*	\param func - функция обратного вызова
+*	\brief Р”РѕР±Р°РІР»РµРЅРёРµ С„СѓРЅРєС†РёРё РѕР±СЂР°С‚РЅРѕРіРѕ РІС‹Р·РѕРІР° РІ СЃРїРёСЃРѕРє
+*	\param func - С„СѓРЅРєС†РёСЏ РѕР±СЂР°С‚РЅРѕРіРѕ РІС‹Р·РѕРІР°
 */
 void CommonDBInterface::addCallBack(DBCallback& func)
 {
 	QMutexLocker lock(&callback_mtx);
 	callback_list.push_back(func);
 }
-///Очистка списка функций обратного вызова
+///РћС‡РёСЃС‚РєР° СЃРїРёСЃРєР° С„СѓРЅРєС†РёР№ РѕР±СЂР°С‚РЅРѕРіРѕ РІС‹Р·РѕРІР°
 void CommonDBInterface::clearCallBackList()
 {
 	QMutexLocker lock(&callback_mtx);
 	callback_list.clear();
 }
 
-///Обработка списка сообщений
+///РћР±СЂР°Р±РѕС‚РєР° СЃРїРёСЃРєР° СЃРѕРѕР±С‰РµРЅРёР№
 void CommonDBInterface::process(const std::vector<QVariant>& msg_list)
 {
 	QMutexLocker lock(&callback_mtx);
@@ -27,14 +27,14 @@ void CommonDBInterface::process(const std::vector<QVariant>& msg_list)
 }
 
 /**
-*	\brief Добавление функции обратного вызова в список
-*	\param func - функция обратного вызова
+*	\brief Р”РѕР±Р°РІР»РµРЅРёРµ С„СѓРЅРєС†РёРё РѕР±СЂР°С‚РЅРѕРіРѕ РІС‹Р·РѕРІР° РІ СЃРїРёСЃРѕРє
+*	\param func - С„СѓРЅРєС†РёСЏ РѕР±СЂР°С‚РЅРѕРіРѕ РІС‹Р·РѕРІР°
 */
 void CommonDBController::addCallBack(DBCallback& func)
 {
 	BDInterface->addCallBack(func);
 }
-///Очистка списка функций обратного вызова
+///РћС‡РёСЃС‚РєР° СЃРїРёСЃРєР° С„СѓРЅРєС†РёР№ РѕР±СЂР°С‚РЅРѕРіРѕ РІС‹Р·РѕРІР°
 void CommonDBController::clearCallBackList()
 {
 	BDInterface->clearCallBackList();
@@ -60,25 +60,25 @@ bool CommonDBController::tryConnect(QString col_name, QString bd_ip)
 {
 	return BDInterface->tryConnect(col_name, bd_ip);
 }
-///Получение блока данных
+///РџРѕР»СѓС‡РµРЅРёРµ Р±Р»РѕРєР° РґР°РЅРЅС‹С…
 std::vector<QVariant> CommonDBController::getDataBlock()
 {
 	return BDInterface->getDataBlock();
 }
 
 
-///Слот запроса и обработки новых сообщений(вызывается по таймеру)
+///РЎР»РѕС‚ Р·Р°РїСЂРѕСЃР° Рё РѕР±СЂР°Р±РѕС‚РєРё РЅРѕРІС‹С… СЃРѕРѕР±С‰РµРЅРёР№(РІС‹Р·С‹РІР°РµС‚СЃСЏ РїРѕ С‚Р°Р№РјРµСЂСѓ)
 void CommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList)
 {
 	BDInterface->getDataBlock();
 }
 
 /**
-*	brief Слот запроса и обработки сообщений
-*	\param _start_pos - стартовая позиция блока
-*	\param _block_size - количество блоков
-*	\param queryList - структура с данными для запроса
-*	\param rezh - режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз
+*	brief РЎР»РѕС‚ Р·Р°РїСЂРѕСЃР° Рё РѕР±СЂР°Р±РѕС‚РєРё СЃРѕРѕР±С‰РµРЅРёР№
+*	\param _start_pos - СЃС‚Р°СЂС‚РѕРІР°СЏ РїРѕР·РёС†РёСЏ Р±Р»РѕРєР°
+*	\param _block_size - РєРѕР»РёС‡РµСЃС‚РІРѕ Р±Р»РѕРєРѕРІ
+*	\param queryList - СЃС‚СЂСѓРєС‚СѓСЂР° СЃ РґР°РЅРЅС‹РјРё РґР»СЏ Р·Р°РїСЂРѕСЃР°
+*	\param rezh - СЂРµР¶РёРј СЂР°Р±РѕС‚С‹ СЃ _id РґР»СЏ СЃРєСЂРѕР»Р»РёРЅРіР°. 0 - РЅРµ СЂР°Р±РѕС‚Р°РµРј, 1 - СЃРєСЂРѕР»Р»РёРЅРі РІРЅРёР·
 *	\param BV -
 *  \return
 */
@@ -87,20 +87,20 @@ void CommonDBController::readBlockData(int _start_pos, int _block_size, QList<qu
 	BDInterface->readBlockData(_start_pos, _block_size, queryList, rezh, BV);
 }
 
-//Слот запроса количесва записей
+//РЎР»РѕС‚ Р·Р°РїСЂРѕСЃР° РєРѕР»РёС‡РµСЃРІР° Р·Р°РїРёСЃРµР№
 //void getCountRec(QString query_str);
 void CommonDBController::getCountRec(QList<queryStruct*> *queryList)
 {
 	BDInterface->getCountRec(queryList);
 }
 
-///Слот запроса коллекций
+///РЎР»РѕС‚ Р·Р°РїСЂРѕСЃР° РєРѕР»Р»РµРєС†РёР№
 void CommonDBController::getCollectionNames()
 {
 	BDInterface->getCollectionNames();
 }
 
-///Сохраняет информации о последней прочитанной записи
+///РЎРѕС…СЂР°РЅСЏРµС‚ РёРЅС„РѕСЂРјР°С†РёРё Рѕ РїРѕСЃР»РµРґРЅРµР№ РїСЂРѕС‡РёС‚Р°РЅРЅРѕР№ Р·Р°РїРёСЃРё
 void CommonDBController::saveLastData()
 {
 	BDInterface->saveLastData();

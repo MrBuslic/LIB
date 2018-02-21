@@ -24,7 +24,7 @@ Q_DECLARE_METATYPE(MsgFromBVDB);
 
 /**
 *!\class BVDBCtrl
-*	\brief Управление БД БВ
+*	\brief РЈРїСЂР°РІР»РµРЅРёРµ Р‘Р” Р‘Р’
 *
 */
 class BVDBController : public CommonDBController
@@ -33,13 +33,13 @@ public:
 	BVDBController(int _read_delay) : CommonDBController(_read_delay) {}
 
 	/**
-	*	\brief Запись значения БВ в базу
-	*	\param time_stamp - метка времени прихода БВ
-	*	\param bv - значение БВ в числе дискретов
-	*	\param utc - значение UTC в формате time_t
+	*	\brief Р—Р°РїРёСЃСЊ Р·РЅР°С‡РµРЅРёСЏ Р‘Р’ РІ Р±Р°Р·Сѓ
+	*	\param time_stamp - РјРµС‚РєР° РІСЂРµРјРµРЅРё РїСЂРёС…РѕРґР° Р‘Р’
+	*	\param bv - Р·РЅР°С‡РµРЅРёРµ Р‘Р’ РІ С‡РёСЃР»Рµ РґРёСЃРєСЂРµС‚РѕРІ
+	*	\param utc - Р·РЅР°С‡РµРЅРёРµ UTC РІ С„РѕСЂРјР°С‚Рµ time_t
 	*/
 	virtual bool insertBVData(long long time_stamp, unsigned short bv, long long utc) = 0;
-	// Возвращает MSG с bv и utc по МСК.
+	// Р’РѕР·РІСЂР°С‰Р°РµС‚ MSG СЃ bv Рё utc РїРѕ РњРЎРљ.
 	virtual MsgFromBVDB getBVbyDT(long long dt) = 0;
 	virtual QStringList getDTbyBV(QString query) = 0;
 	virtual QStringList getDTbyBV(int BV1, int BV2) = 0;

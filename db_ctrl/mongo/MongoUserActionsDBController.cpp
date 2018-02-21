@@ -13,7 +13,7 @@ MongoUserActionsDBInterface::MongoUserActionsDBInterface(QString _settings_path,
 MongoUserActionsDBController::MongoUserActionsDBController(QObject* parent)
 : UserActionsDBController(MongoController::read_delay)
 {
-	UserActionsBDInterface = std::shared_ptr<MongoUserActionsDBInterface>(new MongoUserActionsDBInterface(QCoreApplication::applicationDirPath() + "/user_actionsdb_set.conf", MongoUserActionsDBController::user_actions_db_name, "событий", parent));
+	UserActionsBDInterface = std::shared_ptr<MongoUserActionsDBInterface>(new MongoUserActionsDBInterface(QCoreApplication::applicationDirPath() + "/user_actionsdb_set.conf", MongoUserActionsDBController::user_actions_db_name, "СЃРѕР±С‹С‚РёР№", parent));
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(UserActionsBDInterface);
 
 	connect(UserActionsBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
@@ -52,12 +52,12 @@ ScriptInfo MongoUserActionsDBInterface::getScriptInfo(QString script_name)
 	ScriptInfo tmp_info(script_name);
 
 	mongo::BSONObj tmp_ret;
-	//запрос коммита
+	//Р·Р°РїСЂРѕСЃ РєРѕРјРјРёС‚Р°
 	//getNRecords(tmp_ret, 0, 1, QString("{$query{{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}},{$orderby:{dt:-1}}}").arg(SCRIPT_COMMIT).arg(script_name));
 	getNRecordsSort(tmp_ret, 0, 1, QString("{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]}").arg(SCRIPT_COMMIT).arg(script_name), -1);
 	//getNRecords(tmp_ret, 0, 1, QString("{$query{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]},{$orderby:{dt:-1}}").arg(SCRIPT_COMMIT).arg(script_name));
 	tmp_info.commit_update = ItemUpdate(tmp_ret.getIntField("user_id"), QDateTime::fromMSecsSinceEpoch(tmp_ret.getField("dt").numberLong()));
-	//запрос запуска
+	//Р·Р°РїСЂРѕСЃ Р·Р°РїСѓСЃРєР°
 	//getNRecords(tmp_ret, 0, 1, QString("{$query{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]},{$orderby:{dt:-1}}").arg(SCRIPT_RUN).arg(script_name));
 	getNRecordsSort(tmp_ret, 0, 1, QString("{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]}").arg(SCRIPT_RUN).arg(script_name), -1);
 	tmp_info.last_launch = ItemUpdate(tmp_ret.getIntField("user_id"), QDateTime::fromMSecsSinceEpoch(tmp_ret.getField("dt").numberLong()));

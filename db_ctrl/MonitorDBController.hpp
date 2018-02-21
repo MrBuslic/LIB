@@ -4,16 +4,16 @@
 #include "CommonDBController.h"
 
 
-//структура командного слова сообщения МКО
+//СЃС‚СЂСѓРєС‚СѓСЂР° РєРѕРјР°РЅРґРЅРѕРіРѕ СЃР»РѕРІР° СЃРѕРѕР±С‰РµРЅРёСЏ РњРљРћ
 //
 typedef union _COM_WORD{
-	unsigned short cw;				 // командное слово целиком
+	unsigned short cw;				 // РєРѕРјР°РЅРґРЅРѕРµ СЃР»РѕРІРѕ С†РµР»РёРєРѕРј
 	struct{
-		unsigned short count : 5,    // число сл.данных / команда
-	subAdr : 5,   // подадрес
-		 tr : 1,       // направление передачи(1-чт.ОУ)
+		unsigned short count : 5,    // С‡РёСЃР»Рѕ СЃР».РґР°РЅРЅС‹С… / РєРѕРјР°РЅРґР°
+	subAdr : 5,   // РїРѕРґР°РґСЂРµСЃ
+		 tr : 1,       // РЅР°РїСЂР°РІР»РµРЅРёРµ РїРµСЂРµРґР°С‡Рё(1-С‡С‚.РћРЈ)
 		  adr : 5;
-	};  // адрес
+	};  // Р°РґСЂРµСЃ
 } CW_MKO;
 
 struct MsgFromMonitorDB
@@ -46,7 +46,7 @@ Q_DECLARE_METATYPE(MsgFromMonitorDB);
 
 /**
 *!\class MonitorDBCtrl
-*	\brief Управление БД монитора
+*	\brief РЈРїСЂР°РІР»РµРЅРёРµ Р‘Р” РјРѕРЅРёС‚РѕСЂР°
 *
 */
 class MonitorDBController : public CommonDBController
@@ -54,9 +54,9 @@ class MonitorDBController : public CommonDBController
 public:
 	MonitorDBController(int _read_delay) : CommonDBController(_read_delay) {}
 	/**
-	*	\brief Добавление сообщений в БД
-	*	\param msg_list - сообщения
-	*	\return Флаг успешности добавления
+	*	\brief Р”РѕР±Р°РІР»РµРЅРёРµ СЃРѕРѕР±С‰РµРЅРёР№ РІ Р‘Р”
+	*	\param msg_list - СЃРѕРѕР±С‰РµРЅРёСЏ
+	*	\return Р¤Р»Р°Рі СѓСЃРїРµС€РЅРѕСЃС‚Рё РґРѕР±Р°РІР»РµРЅРёСЏ
 	*/
 	virtual bool insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list) = 0;
 };

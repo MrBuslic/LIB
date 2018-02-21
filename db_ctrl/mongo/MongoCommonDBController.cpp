@@ -32,7 +32,7 @@ bool MongoCommonDBController::tryConnect(QString col_name, QString bd_ip)
 
 	QMutexLocker lock(&conn_mtx);
 	bool res = false;
-	emit chnageProgressMsg(10, "Подключаюсь к БД " + db_rus_name);
+	emit chnageProgressMsg(10, "РџРѕРґРєР»СЋС‡Р°СЋСЃСЊ Рє Р‘Р” " + db_rus_name);
 	if (connectToDB(db_name, bd_ip))
 	{
 		int pos_col_list = 0;
@@ -62,7 +62,7 @@ bool MongoCommonDBController::tryConnect(QString col_name, QString bd_ip)
 		setStartPosition(col_name);
 	}
 	if (!res)
-		emit chnageProgressMsg(0, "Ошибка подключения к БД "+db_rus_name);
+		emit chnageProgressMsg(0, "РћС€РёР±РєР° РїРѕРґРєР»СЋС‡РµРЅРёСЏ Рє Р‘Р” "+db_rus_name);
 	return res;
 }
 
@@ -70,7 +70,7 @@ bool MongoViewerDBController::tryConnect(QString col_name, QString bd_ip)
 {
 	QMutexLocker lock(&conn_mtx);
 	bool res = false;
-	emit chnageProgressMsg(10, "Подключаюсь к БД "+db_rus_name);
+	emit chnageProgressMsg(10, "РџРѕРґРєР»СЋС‡Р°СЋСЃСЊ Рє Р‘Р” "+db_rus_name);
 	if (connectToDB(db_name, bd_ip))
 	{
 		int pos_col_list = 0;
@@ -98,17 +98,17 @@ bool MongoViewerDBController::tryConnect(QString col_name, QString bd_ip)
 		res = setCurrentCollection(col_name);
 
 		setStartPosition(col_name);
-		emit chnageProgressMsg(20, "Подключаюсь к БД БВ");
+		emit chnageProgressMsg(20, "РџРѕРґРєР»СЋС‡Р°СЋСЃСЊ Рє Р‘Р” Р‘Р’");
 		if (BVController->tryConnect(col_name, bd_ip))
 		{
-			emit chnageProgressMsg(0, "Завершено");
+			emit chnageProgressMsg(0, "Р—Р°РІРµСЂС€РµРЅРѕ");
 			return res;
 		}
 	}
 	if (!res)
-		emit chnageProgressMsg(0, "Ошибка подключения к БД " + db_rus_name);
+		emit chnageProgressMsg(0, "РћС€РёР±РєР° РїРѕРґРєР»СЋС‡РµРЅРёСЏ Рє Р‘Р” " + db_rus_name);
 	else
-		emit chnageProgressMsg(0, "Ошибка подключения к БД БВ");
+		emit chnageProgressMsg(0, "РћС€РёР±РєР° РїРѕРґРєР»СЋС‡РµРЅРёСЏ Рє Р‘Р” Р‘Р’");
 	return false;
 }
 
@@ -144,7 +144,7 @@ void MongoCommonDBController::setStartPosition(const QString& col_name)
 	if (col_name == settings.value(col_name_key).toString())
 		setLastID(settings.value(last_id_key).toString());
 
-	///Сохраняем имя коллекции(таблицы) с которой работаем(нужно если упадет)
+	///РЎРѕС…СЂР°РЅСЏРµРј РёРјСЏ РєРѕР»Р»РµРєС†РёРё(С‚Р°Р±Р»РёС†С‹) СЃ РєРѕС‚РѕСЂРѕР№ СЂР°Р±РѕС‚Р°РµРј(РЅСѓР¶РЅРѕ РµСЃР»Рё СѓРїР°РґРµС‚)
 	settings.setValue(col_name_key, col_name);
 	settings.sync();
 
@@ -153,11 +153,11 @@ void MongoCommonDBController::setStartPosition(const QString& col_name)
 void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh, bool BV)
 {
 	QMutexLocker lock(&mtx);
-	emit chnageProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
+	emit chnageProgressMsg(30, "Р—Р°РїСЂР°С€РёРІР°СЋ РєРѕР»РёС‡РµСЃС‚РІРѕ РґР°РЅРЅС‹С… РёР· Р‘Р” " + db_rus_name);
 	QString query_str = msgToQuery(queryList);
 	count = getCountRecords(query_str);
 
-	emit chnageProgressMsg(35, "Запрашиваю данные из БД "+db_rus_name);
+	emit chnageProgressMsg(35, "Р—Р°РїСЂР°С€РёРІР°СЋ РґР°РЅРЅС‹Рµ РёР· Р‘Р” "+db_rus_name);
 	useBV = BV;
 	start_pos = _start_pos;
 	block_size = _block_size;
@@ -181,7 +181,7 @@ int MongoCommonDBController::getCount()
 
 void MongoCommonDBController::getCountRec(QList<queryStruct*> *queryList)
 {
-	emit chnageProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
+	emit chnageProgressMsg(30, "Р—Р°РїСЂР°С€РёРІР°СЋ РєРѕР»РёС‡РµСЃС‚РІРѕ РґР°РЅРЅС‹С… РёР· Р‘Р” " + db_rus_name);
 	QMutexLocker lock(&mtx);
 	QString query_str = msgToQuery(queryList);
 	count = getCountRecords(query_str);

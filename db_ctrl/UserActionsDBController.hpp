@@ -53,7 +53,7 @@ Q_DECLARE_METATYPE(MsgFromUserActionsDB);
 
 /**
 *!\class MainSrvDBCtrl
-*	\brief Управление БД монитора
+*	\brief РЈРїСЂР°РІР»РµРЅРёРµ Р‘Р” РјРѕРЅРёС‚РѕСЂР°
 *
 */
 class UserActionsDBController : public CommonDBController
@@ -62,10 +62,10 @@ public:
 	UserActionsDBController(int _read_delay) : CommonDBController(_read_delay) {}
 
 	/**
-	*	\brief Запись события в базу
-	*	\param action_code - тип события
-	*	\param user_id - id пользователя
-	*	\param data - строка с данными. для скриптов - имя скрипта
+	*	\brief Р—Р°РїРёСЃСЊ СЃРѕР±С‹С‚РёСЏ РІ Р±Р°Р·Сѓ
+	*	\param action_code - С‚РёРї СЃРѕР±С‹С‚РёСЏ
+	*	\param user_id - id РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ
+	*	\param data - СЃС‚СЂРѕРєР° СЃ РґР°РЅРЅС‹РјРё. РґР»СЏ СЃРєСЂРёРїС‚РѕРІ - РёРјСЏ СЃРєСЂРёРїС‚Р°
 	*/
 	virtual bool insertActionData(ACTION_TYPE action_code, int user_id, QString data, long long dt = 0) = 0;
 	virtual ScriptInfo getScriptInfo(QString script_name) = 0;

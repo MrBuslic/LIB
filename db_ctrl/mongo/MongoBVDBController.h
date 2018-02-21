@@ -14,8 +14,8 @@ class MongoBVDBInterface : public MongoCommonDBController
 	Q_OBJECT
 public:
 	/**
-	*	\brief Конструктор класса MonitorDBReader
-	*	\param parent - родительский объект
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° MonitorDBReader
+	*	\param parent - СЂРѕРґРёС‚РµР»СЊСЃРєРёР№ РѕР±СЉРµРєС‚
 	*/
 	MongoBVDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 
@@ -25,13 +25,13 @@ public:
 	QString msgToQuery(QList<queryStruct*> *queryList);
 	//	std::vector<MsgFromBVDB> BVvector;
 	/**
-	*	\brief Запись значения БВ в базу
-	*	\param time_stamp - метка времени прихода БВ
-	*	\param bv - значение БВ в числе дискретов
-	*	\param utc - значение UTC в формате time_t
+	*	\brief Р—Р°РїРёСЃСЊ Р·РЅР°С‡РµРЅРёСЏ Р‘Р’ РІ Р±Р°Р·Сѓ
+	*	\param time_stamp - РјРµС‚РєР° РІСЂРµРјРµРЅРё РїСЂРёС…РѕРґР° Р‘Р’
+	*	\param bv - Р·РЅР°С‡РµРЅРёРµ Р‘Р’ РІ С‡РёСЃР»Рµ РґРёСЃРєСЂРµС‚РѕРІ
+	*	\param utc - Р·РЅР°С‡РµРЅРёРµ UTC РІ С„РѕСЂРјР°С‚Рµ time_t
 	*/
 	virtual bool insertBVData(long long time_stamp, unsigned short bv, long long utc);
-	// Возвращает MSG с bv и utc по МСК.
+	// Р’РѕР·РІСЂР°С‰Р°РµС‚ MSG СЃ bv Рё utc РїРѕ РњРЎРљ.
 	virtual MsgFromBVDB getBVbyDT(long long dt);
 	virtual QStringList getDTbyBV(QString query);
 	virtual QStringList getDTbyBV(int BV1, int BV2);
@@ -40,7 +40,7 @@ public:
 
 /**
 *!\class MonitorDBReader
-*	\brief Управление БД монитора
+*	\brief РЈРїСЂР°РІР»РµРЅРёРµ Р‘Р” РјРѕРЅРёС‚РѕСЂР°
 *
 */
 class MongoBVDBController : public BVDBController
@@ -50,19 +50,19 @@ public:
 	static const QString mon_db_name;
 
 	/**
-	*	\brief Конструктор класса MonitorDBReader
-	*	\param parent - родительский объект
+	*	\brief РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєР»Р°СЃСЃР° MonitorDBReader
+	*	\param parent - СЂРѕРґРёС‚РµР»СЊСЃРєРёР№ РѕР±СЉРµРєС‚
 	*/
 	MongoBVDBController(QObject* parent = 0);
 
 	/**
-	*	\brief Запись значения БВ в базу
-	*	\param time_stamp - метка времени прихода БВ
-	*	\param bv - значение БВ в числе дискретов
-	*	\param utc - значение UTC в формате time_t
+	*	\brief Р—Р°РїРёСЃСЊ Р·РЅР°С‡РµРЅРёСЏ Р‘Р’ РІ Р±Р°Р·Сѓ
+	*	\param time_stamp - РјРµС‚РєР° РІСЂРµРјРµРЅРё РїСЂРёС…РѕРґР° Р‘Р’
+	*	\param bv - Р·РЅР°С‡РµРЅРёРµ Р‘Р’ РІ С‡РёСЃР»Рµ РґРёСЃРєСЂРµС‚РѕРІ
+	*	\param utc - Р·РЅР°С‡РµРЅРёРµ UTC РІ С„РѕСЂРјР°С‚Рµ time_t
 	*/
 	virtual bool insertBVData(long long time_stamp, unsigned short bv, long long utc);
-	// Возвращает MSG с bv и utc по МСК.
+	// Р’РѕР·РІСЂР°С‰Р°РµС‚ MSG СЃ bv Рё utc РїРѕ РњРЎРљ.
 	virtual MsgFromBVDB getBVbyDT(long long dt);
 	virtual QStringList getDTbyBV(QString query);
 	virtual QStringList getDTbyBV(int BV1, int BV2);
