@@ -30,6 +30,7 @@ public:
 	void setBD(QString BD);
 	void addCallBackFunction(DBCallback& func);
 	void startRead();
+	void waitForConnection();
 protected:
 	void run();
 	//QTimer* timer;
@@ -39,6 +40,8 @@ protected:
 	QList<queryStruct*> queryList;
 	QString currentBD;
 	QList<DBCallback> cb_list;
+	bool connected;
+	QMutex conn_mutex;
 signals:
 	void error(QString msg);
 	void finishedRead();

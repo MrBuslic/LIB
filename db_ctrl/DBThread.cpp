@@ -1,6 +1,6 @@
 #include "DBThread.h"
 
-DBReaderThread::DBReaderThread(QString _BD, QObject* parent) : QThread(parent), currentBD(_BD)
+DBReaderThread::DBReaderThread(QString _BD, QObject* parent) : QThread(parent), currentBD(_BD), connected(false)
 {
 
 }
@@ -54,6 +54,9 @@ void DBReaderThread::run()
 	foreach(DBCallback cb, cb_list)
 		DB_controller->addCallBack(cb);
 
+	conn_mutex.lock();
+	connected = true;
+	conn_mutex.unlock();
 	exec();
 
 	disconnect(DB_controller.get(),
@@ -70,6 +73,17 @@ void DBReaderThread::run()
 {
 	return reader_BD_MKO;
 }*/
+
+void DBReaderThread::waitForConnection()
+{
+	while (true)
+	{
+		QMutexLocker lock(&conn_mutex);
+		if (connected)
+			return;
+		Sleep(50);
+	}
+}
 
 void DBReaderThread::addCallBackFunction(DBCallback& func)
 {
