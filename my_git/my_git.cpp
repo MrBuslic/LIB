@@ -1,5 +1,16 @@
 #include "my_git.h"
 
+int cred_acquire_cb(git_cred **out,
+	const char * url,
+	const char * username_from_url,
+	unsigned int allowed_types,
+	void * payload)
+{
+	int error;
+	error = git_cred_ssh_key_new(out, "git", NULL, "C:/Users/speed/Documents/key3", NULL);
+	return error;
+}
+
 MyGit::MyGit()
 {
 	git_libgit2_init();
@@ -69,7 +80,16 @@ git_remote* MyGit::remote_connect(git_repository* repo)
 		int error = git_remote_list(&remotes, repo);
 		QString remote_name = *remotes.strings;
 		error = git_remote_lookup(&remote, repo, remote_name.toStdString().c_str());
-		error = git_remote_connect(remote, GIT_DIRECTION_PUSH, NULL, NULL, NULL);
+		QString url = git_remote_url(remote);
+		if (url.startsWith("git") || url.startsWith("ssh")){
+			git_remote_callbacks callbacks = GIT_REMOTE_CALLBACKS_INIT;
+			callbacks.credentials = cred_acquire_cb;
+
+			error = git_remote_connect(remote, GIT_DIRECTION_PUSH, &callbacks, NULL, NULL);
+		}
+		else{
+			error = git_remote_connect(remote, GIT_DIRECTION_PUSH, NULL, NULL, NULL);
+		}
 		if (error != 0){
 			return NULL;
 		}
