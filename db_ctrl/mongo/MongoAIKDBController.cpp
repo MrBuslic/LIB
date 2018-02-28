@@ -19,7 +19,7 @@ MongoAIKDBController::MongoAIKDBController(QObject* parent)
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(AIKBDInterface);
 
 	connect(AIKBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(AIKBDInterface.get(), &MongoCommonDBController::chnageProgressMsg, this, &CommonDBController::chnageProgressMsg);
+	connect(AIKBDInterface.get(), &MongoCommonDBController::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
 	connect(AIKBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 

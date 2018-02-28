@@ -610,7 +610,7 @@ void MongoController::getCurCollectionsNames(std::list<std::string>& col_list) c
 	col_list.sort();
 }
 
-QString MongoController::genColNameFroCurDB()
+QString MongoController::genColNameForCurDB()
 {
 	if (!db_connect)
 		return "";

@@ -19,7 +19,7 @@ MongoMCADBController::MongoMCADBController(QObject* parent)
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(MCABDInterface);
 
 	connect(MCABDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(MCABDInterface.get(), &MongoCommonDBController::chnageProgressMsg, this, &CommonDBController::chnageProgressMsg);
+	connect(MCABDInterface.get(), &MongoCommonDBController::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
 	connect(MCABDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 

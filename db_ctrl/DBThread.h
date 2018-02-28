@@ -10,6 +10,7 @@
 #include "AIKDBController.hpp"
 #include "MCADBController.hpp"
 #include "BVDBController.hpp"
+#include "ProtocolDBController.hpp"
 class DBReaderThread : public QThread
 {
 	Q_OBJECT
@@ -51,13 +52,13 @@ signals:
 
 	void startIntervalSignal(int ms);
 	void stopIntervalSignal();
-	void chnageProgressMsg(int value, QString msg);
+	void changeProgressMsg(int value, QString msg);
 
 	void needDataBlockSignal(int start_pos, int n, QList<queryStruct*> *queryList, int rezh, bool BV);
 
 public slots:
 	void interval();
-	void runInterval();
+	void runInterval(int ms = 4000);
 	void offInterval();
 	void tryConnectWithMonIp(QString ip);
 	void needDataBlock(int start_pos, int n, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true);

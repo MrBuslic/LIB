@@ -15,6 +15,8 @@ void DBReaderThread::run()
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoAIKDBController>(new MongoAIKDBController));
 	if (currentBD == "BV")
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoBVDBController>(new MongoBVDBController));
+	if (currentBD == "Protocol")
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoProtocolDBController>(new MongoProtocolDBController));
 
 
 	connect(DB_controller.get(),
@@ -41,13 +43,13 @@ void DBReaderThread::run()
 		DB_controller.get(), &CommonDBController::getCollectionNames, Qt::DirectConnection);
 
 	if (!DB_controller->tryConnect())
-		/*return*/ emit error("Ошибка подключения к БД");
+		/*return*/ emit error("Ошибка подключения к БД "+currentBD);
 	timer = new QTimer(); // this);
 	connect(timer, &QTimer::timeout, this, &DBReaderThread::interval, Qt::DirectConnection);
 	connect(this, SIGNAL(startIntervalSignal(int)), timer, SLOT(start(int)), Qt::BlockingQueuedConnection);
 	connect(this, SIGNAL(stopIntervalSignal()), timer, SLOT(stop()), Qt::BlockingQueuedConnection);
-	connect(DB_controller.get(), &CommonDBController::chnageProgressMsg,
-		this, &DBReaderThread::chnageProgressMsg);
+	connect(DB_controller.get(), &CommonDBController::changeProgressMsg,
+		this, &DBReaderThread::changeProgressMsg);
 	
 	foreach(DBCallback cb, cb_list)
 		DB_controller->addCallBack(cb);
@@ -104,9 +106,9 @@ void DBReaderThread::interval()
 	emit needIntervalDataBlock(&queryList);
 }
 
-void DBReaderThread::runInterval()
+void DBReaderThread::runInterval(int ms)
 {
-	emit startIntervalSignal(4000);
+	emit startIntervalSignal(ms);
 }
 
 void DBReaderThread::offInterval()
@@ -129,7 +131,7 @@ void DBReaderThread::tryConnectWithMonIp(QString ip)
 {
 	if (DB_controller->tryConnect("", ip))
 		//return emit error("Ошибка подключения к БД");
-		DB_controller.get()->chnageProgressMsg(0, QString("Успешно подключился к %1").arg(ip));
+		DB_controller.get()->changeProgressMsg(0, QString("Успешно подключился к %1").arg(ip));
 }
 
 

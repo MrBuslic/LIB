@@ -116,7 +116,7 @@ public:
 	*	\brief Генератор имени коллекции(таблицы)
 	*  \return Сгенерированное имя коллекции(таблицы)
 	*/
-	QString genColNameFroCurDB();
+	QString genColNameForCurDB();
 	/**
 	*	\brief Экспорт БД
 	*	\param db_name - имя БД

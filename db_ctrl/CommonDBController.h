@@ -22,7 +22,7 @@ public:
 	*	\brief Подключение к БД
 	*	\return Флаг успешности подключения
 	*/
-	virtual bool tryConnect(QString col_name = "", QString bd_ip = "") = 0;
+	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false) = 0;
 	///Получение блока данных
 	virtual std::vector<QVariant> getDataBlock() = 0;
 	/**
@@ -79,12 +79,14 @@ public:
 	CommonDBController(int _read_delay) : bd_read_delay(_read_delay)
 	{
 		connect(&timer, &QTimer::timeout, this, &CommonDBController::readDataFromDB);
+		connect(this, SIGNAL(startIntervalSignal()), &timer, SLOT(start(int)));
+		connect(this, &CommonDBController::stopIntervalSignal, &timer, &QTimer::stop);
 	}
 	/**
 	*	\brief Подключение к БД
 	*	\return Флаг успешности подключения
 	*/
-	virtual bool tryConnect(QString col_name = "", QString bd_ip = "");
+	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
 	///Получение блока данных
 	virtual std::vector<QVariant> getDataBlock();
 	///Запуск таймера запроса новых сообщений
@@ -132,12 +134,15 @@ public slots:
 	void saveLastData();
 signals:
 	void finishedReadDataBlock();
-	void chnageProgressMsg(int value, QString msg);
+	void changeProgressMsg(int value, QString msg);
 	/**
 	*	\brief Функция сигнализации об ошибках БД
 	*	\param err_str - информация об ошибке
 	*/
 	void error(QString err_str);
+
+	void startIntervalSignal(int ms);
+	void stopIntervalSignal();
 };
 
 

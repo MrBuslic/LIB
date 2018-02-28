@@ -17,7 +17,7 @@ MongoUserActionsDBController::MongoUserActionsDBController(QObject* parent)
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(UserActionsBDInterface);
 
 	connect(UserActionsBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(UserActionsBDInterface.get(), &MongoCommonDBController::chnageProgressMsg, this, &CommonDBController::chnageProgressMsg);
+	connect(UserActionsBDInterface.get(), &MongoCommonDBController::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
 	connect(UserActionsBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 

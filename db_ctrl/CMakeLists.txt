@@ -49,4 +49,3 @@ target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mong
 if(WIN32)
   qt5_use_modules(db_ctrl Core Network)
 endif()
-

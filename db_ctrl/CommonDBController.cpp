@@ -42,12 +42,12 @@ void CommonDBController::clearCallBackList()
 
 void CommonDBController::startRead()
 {
-	timer.start(bd_read_delay);
+	emit startIntervalSignal(bd_read_delay);
 }
 
 void CommonDBController::stopRead()
 {
-	timer.stop();
+	emit stopIntervalSignal();
 }
 
 
@@ -56,9 +56,9 @@ void CommonDBController::readDataFromDB()
 	BDInterface->readDataFromDB();
 }
 
-bool CommonDBController::tryConnect(QString col_name, QString bd_ip)
+bool CommonDBController::tryConnect(QString col_name, QString bd_ip, bool create)
 {
-	return BDInterface->tryConnect(col_name, bd_ip);
+	return BDInterface->tryConnect(col_name, bd_ip, create);
 }
 ///Получение блока данных
 std::vector<QVariant> CommonDBController::getDataBlock()
@@ -70,7 +70,7 @@ std::vector<QVariant> CommonDBController::getDataBlock()
 ///Слот запроса и обработки новых сообщений(вызывается по таймеру)
 void CommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList)
 {
-	BDInterface->getDataBlock();
+	BDInterface->readDataFromDBQuery(queryList);
 }
 
 /**

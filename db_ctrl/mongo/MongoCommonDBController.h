@@ -36,7 +36,7 @@ public:
 	std::vector<QVariant> getDataBlock();
 	std::vector<QVariant> msgVector;
 	virtual QVariant convertObjToMsg(const mongo::BSONObj& obj) = 0;
-	virtual bool tryConnect(QString col_name = "", QString bd_ip = "");
+	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
 	///Мьютекс
 	QMutex mtx;
 	QMutex conn_mtx;
@@ -72,7 +72,7 @@ public slots:
 	void saveLastData();
 signals:
 	void finishedReadDataBlock();
-	void chnageProgressMsg(int value, QString msg);
+	void changeProgressMsg(int value, QString msg);
 };
 #include "../BVDBController.hpp"
 class MongoViewerDBController : public MongoCommonDBController
@@ -80,7 +80,7 @@ class MongoViewerDBController : public MongoCommonDBController
 public:
 	MongoViewerDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 	~MongoViewerDBController();
-	virtual bool tryConnect(QString col_name = "", QString bd_ip = "");
+	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
 protected:
 	std::shared_ptr<BVDBController> BVController;
 

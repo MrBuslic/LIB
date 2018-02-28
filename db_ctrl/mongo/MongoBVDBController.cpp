@@ -20,7 +20,7 @@ MongoBVDBController::MongoBVDBController(QObject* parent)
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(BVBDInterface);
 
 	connect(BVBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(BVBDInterface.get(), &MongoCommonDBController::chnageProgressMsg, this, &CommonDBController::chnageProgressMsg);
+	connect(BVBDInterface.get(), &MongoCommonDBController::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
 	connect(BVBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 
