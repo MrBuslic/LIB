@@ -133,9 +133,9 @@ void DBReaderThread::tryConnectWithMonIp(QString ip)
 }
 
 
-void DBReaderThread::needDataBlock(int start_pos, int n, QList<queryStruct*> *queryList, int rezh, bool BV)
+void DBReaderThread::needDataBlock(int start_pos, int n, QList<queryStruct*> *queryList, bool needCount, int rezh)
 {
-	emit needDataBlockSignal(start_pos, n, queryList, rezh, BV);
+	emit needDataBlockSignal(start_pos, n, queryList, needCount, rezh);
 }
 
 void DBReaderThread::needCount(QList<queryStruct*> *queryList)

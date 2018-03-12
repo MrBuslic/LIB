@@ -150,15 +150,20 @@ void MongoCommonDBController::setStartPosition(const QString& col_name)
 
 }
 
-void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh, bool BV)
+void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, bool needCount, int rezh)
 {
 	QMutexLocker lock(&mtx);
-	emit chnageProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
+	rezhim = rezh;
 	QString query_str = msgToQuery(queryList);
-	count = getCountRecords(query_str);
+
+	if (needCount)
+	{
+		emit chnageProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
+		count = getCountRecords(query_str);
+	}
 
 	emit chnageProgressMsg(35, "Запрашиваю данные из БД "+db_rus_name);
-	useBV = BV;
+	
 	start_pos = _start_pos;
 	block_size = _block_size;
 	last_block.clear();
@@ -166,7 +171,6 @@ void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QLi
 		return;
 
 	testTime.start();
-	rezhim = rezh;
 	//	QString query_str = msgToQuery(queryList);
 	getNRecords(last_block, start_pos, block_size, query_str, rezh);
 	lock.unlock();

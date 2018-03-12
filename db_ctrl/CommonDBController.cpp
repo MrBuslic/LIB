@@ -82,9 +82,9 @@ void CommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList)
 *	\param BV -
 *  \return
 */
-void CommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh, bool BV)
+void CommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, bool needCount, int rezh)
 {
-	BDInterface->readBlockData(_start_pos, _block_size, queryList, rezh, BV);
+	BDInterface->readBlockData(_start_pos, _block_size, queryList, needCount, rezh);
 }
 
 //Слот запроса количесва записей

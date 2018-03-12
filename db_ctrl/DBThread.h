@@ -60,7 +60,7 @@ public slots:
 	void runInterval();
 	void offInterval();
 	void tryConnectWithMonIp(QString ip);
-	void needDataBlock(int start_pos, int n, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true);
+	void needDataBlock(int start_pos, int n, QList<queryStruct*> *queryList, bool needCount, int rezh = 0);
 	void needCount(QList<queryStruct*> *queryList);
 };
 
