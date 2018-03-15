@@ -17,6 +17,8 @@ void DBReaderThread::run()
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoBVDBController>(new MongoBVDBController));
 	if (currentBD == "Protocol")
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoProtocolDBController>(new MongoProtocolDBController));
+	if (currentBD == "Frame")
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoFrameDBController>(new MongoFrameDBController));
 
 
 	connect(DB_controller.get(),

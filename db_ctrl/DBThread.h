@@ -11,6 +11,8 @@
 #include "MCADBController.hpp"
 #include "BVDBController.hpp"
 #include "ProtocolDBController.hpp"
+#include "FrameDBController.hpp"
+
 class DBReaderThread : public QThread
 {
 	Q_OBJECT
