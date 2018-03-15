@@ -137,7 +137,7 @@ void DBReaderThread::setQueryString(QString query_string)
 	query_str = query_string;
 }
 
-void DBReaderThread::setQueryList(QList<queryStruct*> list)
+void DBReaderThread::setQueryList(QList<QMap<QString, QVariant> > list)
 {
 	queryList.clear();
 	queryList = list;
@@ -151,12 +151,12 @@ void DBReaderThread::tryConnectWithMonIp(QString ip)
 }
 
 
-void DBReaderThread::needDataBlock(int start_pos, int n, QList<queryStruct*> *queryList, int rezh, bool BV)
+void DBReaderThread::needDataBlock(int start_pos, int n, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
 {
-	emit needDataBlockSignal(start_pos, n, queryList, rezh, BV);
+	emit needDataBlockSignal(start_pos, n, queryList, needCount, rezh);
 }
 
-void DBReaderThread::needCount(QList<queryStruct*> *queryList)
+void DBReaderThread::needCount(QList<QMap<QString, QVariant> > *queryList)
 {
 	DB_controller->getCountRec(queryList);
 }

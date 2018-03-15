@@ -7,7 +7,7 @@
 
 
 MongoCommonDBController::MongoCommonDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
-: MongoController(_settings_path, parent), db_name(_db_name), db_rus_name(_db_rusname)
+: MongoController(_settings_path, parent), db_name(_db_name), db_rus_name(_db_rusname), useBV(true)
 {
 	QFile::remove(settings.fileName());
 	
@@ -119,7 +119,7 @@ bool MongoViewerDBController::tryConnect(QString col_name, QString bd_ip, bool c
 	return false;
 }
 
-void MongoCommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList)
+void MongoCommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	try
 	{
@@ -157,15 +157,21 @@ void MongoCommonDBController::setStartPosition(const QString& col_name)
 
 }
 
-void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh, bool BV)
+void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
 {
 	QMutexLocker lock(&mtx);
-	emit changeProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
+	
+	rezhim = rezh;
 	QString query_str = msgToQuery(queryList);
-	count = getCountRecords(query_str);
 
-	emit changeProgressMsg(35, "Запрашиваю данные из БД " + db_rus_name);
-	useBV = BV;
+	if (needCount)
+	{
+		emit changeProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
+		count = getCountRecords(query_str);
+	}
+
+	emit changeProgressMsg(35, "Запрашиваю данные из БД "+db_rus_name);
+	
 	start_pos = _start_pos;
 	block_size = _block_size;
 	last_block.clear();
@@ -173,7 +179,6 @@ void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QLi
 		return;
 
 	testTime.start();
-	rezhim = rezh;
 	//	QString query_str = msgToQuery(queryList);
 	getNRecords(last_block, start_pos, block_size, query_str, rezh);
 	lock.unlock();
@@ -186,7 +191,7 @@ int MongoCommonDBController::getCount()
 	return count;
 }
 
-void MongoCommonDBController::getCountRec(QList<queryStruct*> *queryList)
+void MongoCommonDBController::getCountRec(QList<QMap<QString, QVariant> > *queryList)
 {
 	emit changeProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
 	QMutexLocker lock(&mtx);

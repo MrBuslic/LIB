@@ -52,7 +52,7 @@ QVariant MongoAIKDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 	return QVariant::fromValue(msg);
 }
 
-QString MongoAIKDBInterface::msgToQuery(QList<queryStruct*> *queryList)
+QString MongoAIKDBInterface::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	QString stackQuery;
 	QString andQuery;
@@ -61,14 +61,14 @@ QString MongoAIKDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 	{
 		stackQuery.clear();
 
-		if (!queryList->at(i)->BT1.isEmpty() || !queryList->at(i)->BT2.isEmpty() )
+		if (queryList->at(i).contains("BT1") || queryList->at(i).contains("BT2"))
 		{
-			QTime c = QTime::fromString(queryList->at(i)->BT1, "hh:mm:ss");
+			QTime c = QTime::fromString(queryList->at(i)["BT1"].toString(), "hh:mm:ss");
 			int BVDiscret1 = c.second() + c.minute() * 60 + c.hour() * 3600;
-			queryList->at(i)->BT1.isEmpty() ? BVDiscret1 = 0 : BVDiscret1 /= 4;
-			c = QTime::fromString(queryList->at(i)->BT2, "hh:mm:ss");
+			queryList->at(i).contains("BT1") ? BVDiscret1 /= 4 : BVDiscret1 = 0;
+			c = QTime::fromString(queryList->at(i)["BT2"].toString(), "hh:mm:ss");
 			int BVDiscret2 = c.second() + c.minute() * 60 + c.hour() * 3600;
-			queryList->at(i)->BT2.isEmpty() ? BVDiscret2 = 21600 : BVDiscret2 /= 4;
+			queryList->at(i).contains("BT2") ? BVDiscret2 /= 4 : BVDiscret2 = 21600;
 			BVDiscret2 += 1;	// на дискрет больше, чтобы отображать все обмены введёного дискрета, а не один
 			QStringList dtList = BVController->getDTbyBV(BVDiscret1, BVDiscret2);
 
@@ -105,33 +105,33 @@ QString MongoAIKDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 				stackQuery += QString("{dt:{$eq: 0}},"); // Ломаю поиск, если БВ не нашёлся
 			}
 		}
-		if (!queryList->at(i)->MSK1.isEmpty())
+		if (queryList->at(i).contains("MSK1"))
 		{
-			qint64 tmp_time = QDateTime::fromString(queryList->at(i)->MSK1, "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
+			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			//tmp_time *= 1000;
 			stackQuery += QString("{dt:{$gte: %1}},").arg(QString::number(tmp_time));
 		}
-		if (!queryList->at(i)->MSK2.isEmpty())
+		if (queryList->at(i).contains("MSK2"))
 		{
-			qint64 tmp_time = QDateTime::fromString(queryList->at(i)->MSK2, "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
+			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			//tmp_time *= 1000;
 			stackQuery += QString("{dt:{$lte: %1}},").arg(QString::number(tmp_time));
 		}
-		if (!queryList->at(i)->signalTM1.isEmpty())
+		if (queryList->at(i).contains("signalTM1"))
 		{
-			stackQuery += QString("{tm_code:{$gte:%1}},").arg(queryList->at(i)->signalTM1);
+			stackQuery += QString("{tm_code:{$gte:%1}},").arg(queryList->at(i)["signalTM1"].toString());
 		}
-		if (!queryList->at(i)->signalTM2.isEmpty())
+		if (queryList->at(i).contains("signalTM2"))
 		{
-			stackQuery += QString("{tm_code:{$lte:%1}},").arg(queryList->at(i)->signalTM2);
+			stackQuery += QString("{tm_code:{$lte:%1}},").arg(queryList->at(i)["signalTM2"].toString());
 		}
-		if (!queryList->at(i)->signalValue1.isEmpty())
+		if (queryList->at(i).contains("signalValue1"))
 		{
-			stackQuery += QString("{value:{$gte:%1}},").arg(queryList->at(i)->signalValue1);
+			stackQuery += QString("{value:{$gte:%1}},").arg(queryList->at(i)["signalValue1"].toString());
 		}
-		if (!queryList->at(i)->signalValue2.isEmpty())
+		if (queryList->at(i).contains("signalValue2"))
 		{
-			stackQuery += QString("{value:{$lte:%1}},").arg(queryList->at(i)->signalValue2);
+			stackQuery += QString("{value:{$lte:%1}},").arg(queryList->at(i)["signalValue2"].toString());
 		}
 
 		QString last_id = getLastId();
