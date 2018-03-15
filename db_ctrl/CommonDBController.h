@@ -48,7 +48,7 @@ public:
 	*	\param BV -
 	*  \return
 	*/
-	virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, int rezh = 0, bool BV = true) = 0;
+	virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0) = 0;
 	//Слот запроса количесва записей
 	//void getCountRec(QString query_str);
 	virtual void getCountRec(QList<QMap<QString, QVariant> > *queryList) = 0;
@@ -121,7 +121,7 @@ public slots:
 	*	\param BV -
 	*  \return
 	*/
-	void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, int rezh = 0, bool BV = true);
+	void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
 	//Слот запроса количесва записей
 	//void getCountRec(QString query_str);
 	void getCountRec(QList<QMap<QString, QVariant> > *queryList);
