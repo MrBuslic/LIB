@@ -8,7 +8,6 @@
 #include <QVariant>
 #include <functional>
 #include <memory>
-#include "QueryClass.h"
 
 ///Тип обработчика новых сообщений
 typedef std::function<void(const std::vector<QVariant>& msg_list)> DBCallback;
@@ -39,7 +38,7 @@ public:
 
 
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-	virtual void readDataFromDBQuery(QList<queryStruct*> *queryList) = 0;
+	virtual void readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList) = 0;
 	/**
 	*	brief Слот запроса и обработки сообщений
 	*	\param _start_pos - стартовая позиция блока
@@ -49,10 +48,10 @@ public:
 	*	\param BV -
 	*  \return
 	*/
-	virtual void readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true) = 0;
+	virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, int rezh = 0, bool BV = true) = 0;
 	//Слот запроса количесва записей
 	//void getCountRec(QString query_str);
-	virtual void getCountRec(QList<queryStruct*> *queryList) = 0;
+	virtual void getCountRec(QList<QMap<QString, QVariant> > *queryList) = 0;
 	///Слот запроса коллекций
 	virtual void getCollectionNames() = 0;
 	///Сохраняет информации о последней прочитанной записи
@@ -112,7 +111,7 @@ private:
 
 public slots:
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-	void readDataFromDBQuery(QList<queryStruct*> *queryList);
+	void readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList);
 	/**
 	*	brief Слот запроса и обработки сообщений
 	*	\param _start_pos - стартовая позиция блока
@@ -122,10 +121,10 @@ public slots:
 	*	\param BV -
 	*  \return
 	*/
-	void readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true);
+	void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, int rezh = 0, bool BV = true);
 	//Слот запроса количесва записей
 	//void getCountRec(QString query_str);
-	void getCountRec(QList<queryStruct*> *queryList);
+	void getCountRec(QList<QMap<QString, QVariant> > *queryList);
 	///Слот запроса коллекций
 	void getCollectionNames();
 	///Сохраняет информации о последней прочитанной записи

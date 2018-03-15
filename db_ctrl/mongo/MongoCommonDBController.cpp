@@ -112,7 +112,7 @@ bool MongoViewerDBController::tryConnect(QString col_name, QString bd_ip)
 	return false;
 }
 
-void MongoCommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList)
+void MongoCommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	try
 	{
@@ -150,7 +150,7 @@ void MongoCommonDBController::setStartPosition(const QString& col_name)
 
 }
 
-void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh, bool BV)
+void MongoCommonDBController::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, int rezh, bool BV)
 {
 	QMutexLocker lock(&mtx);
 	emit chnageProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
@@ -179,7 +179,7 @@ int MongoCommonDBController::getCount()
 	return count;
 }
 
-void MongoCommonDBController::getCountRec(QList<queryStruct*> *queryList)
+void MongoCommonDBController::getCountRec(QList<QMap<QString, QVariant> > *queryList)
 {
 	emit chnageProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);
 	QMutexLocker lock(&mtx);

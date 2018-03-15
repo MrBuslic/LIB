@@ -3,7 +3,6 @@
 
 #include "../CommonDBController.h"
 #include "mongo_controller.h"
-#include "../QueryClass.h"
 #include <qtimer.h>
 #include <qsettings.h>
 #include <QDateTime>
@@ -43,7 +42,7 @@ public:
 	int start_pos;
 	int block_size;
 	QTime testTime;
-	virtual QString msgToQuery(QList<queryStruct*> *queryList) = 0;
+	virtual QString msgToQuery(QList<QMap<QString, QVariant> > *queryList) = 0;
 	// Флаг, отвечающий за дозапрос БВ
 	bool useBV;
 	QString db_name;
@@ -52,7 +51,7 @@ public:
 	int rezhim;
 public slots:
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-	void readDataFromDBQuery(QList<queryStruct*> *queryList);
+	void readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList);
 	/**
 	*	brief Слот запроса и обработки сообщений
 	*	\param _start_pos - стартовая позиция блока
@@ -62,10 +61,10 @@ public slots:
 	*	\param BV -
 	*  \return
 	*/
-	void readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true);
+	void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, int rezh = 0, bool BV = true);
 	//Слот запроса количесва записей
 	//void getCountRec(QString query_str);
-	void getCountRec(QList<queryStruct*> *queryList);
+	void getCountRec(QList<QMap<QString, QVariant> > *queryList);
 	///Слот запроса коллекций
 	void getCollectionNames();
 	///Сохраняет информации о последней прочитанной записи

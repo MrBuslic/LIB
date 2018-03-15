@@ -41,7 +41,7 @@ MsgFromBVDB MongoBVDBInterface::convertObjToMsgBV(const mongo::BSONObj& obj)
 	return msg;
 }
 
-QString MongoBVDBInterface::msgToQuery(QList<queryStruct*> *queryList)
+QString MongoBVDBInterface::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	return "FIXFIX";
 }

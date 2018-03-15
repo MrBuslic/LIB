@@ -154,7 +154,7 @@ QVariant MongoMonitorDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 	return QVariant::fromValue(msg);
 }
 
-QString MongoMonitorDBInterface::msgToQuery(QList<queryStruct*> *queryList)
+QString MongoMonitorDBInterface::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	QString stackQuery;
 	QString andQuery;
@@ -163,18 +163,18 @@ QString MongoMonitorDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 	{
 		stackQuery.clear();
 
-		if ((!queryList->at(i)->BT1.isEmpty()) || (!queryList->at(i)->BT2.isEmpty()) || (!queryList->at(i)->UTC1.isEmpty()) || (!queryList->at(i)->UTC2.isEmpty()))
+		if (queryList->at(i).contains("BT1") || queryList->at(i).contains("BT2") || queryList->at(i).contains("UTC1") || queryList->at(i).contains("UTC2"))
 		{
 			QString bv_query = "";
 
-			if (!queryList->at(i)->BT1.isEmpty() || !queryList->at(i)->BT2.isEmpty())
+			if (queryList->at(i).contains("BT1") || queryList->at(i).contains("BT2"))
 			{
-				QTime c = QTime::fromString(queryList->at(i)->BT1, "hh:mm:ss");
+				QTime c = QTime::fromString(queryList->at(i)["BT1"].toString(), "hh:mm:ss");
 				int BVDiscret1 = c.second() + c.minute() * 60 + c.hour() * 3600;
-				queryList->at(i)->BT1.isEmpty() ? BVDiscret1 = 0 : BVDiscret1 /= 4;
-				c = QTime::fromString(queryList->at(i)->BT2, "hh:mm:ss");
+				queryList->at(i).contains("BT1") ? BVDiscret1 /= 4 : BVDiscret1 = 0;
+				c = QTime::fromString(queryList->at(i)["BT2"].toString(), "hh:mm:ss");
 				int BVDiscret2 = c.second() + c.minute() * 60 + c.hour() * 3600;
-				queryList->at(i)->BT2.isEmpty() ? BVDiscret2 = 21600 : BVDiscret2 /= 4;
+				queryList->at(i).contains("BT2") ? BVDiscret2 /= 4 : BVDiscret2 = 21600;
 				BVDiscret2 += 1;	// на дискрет больше, чтобы отображать все обмены введёного дискрета, а не один
 				QStringList dtList = BVController->getDTbyBV(BVDiscret1, BVDiscret2);
 				QString tmp_string = "";
@@ -215,9 +215,9 @@ QString MongoMonitorDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 
 			}
 
-			if (!queryList->at(i)->UTC1.isEmpty())
+			if (queryList->at(i).contains("UTC1"))
 			{
-				qint64 tmp_time = QDateTime::fromString(queryList->at(i)->UTC1, "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
+				qint64 tmp_time = QDateTime::fromString(queryList->at(i)["UTC1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 				tmp_time *= 1000;
 				bv_query = QString("{utc:{$gte:%1}}").arg(QString::number(tmp_time));
 				QStringList dtList = BVController->getDTbyBV(bv_query);
@@ -232,9 +232,9 @@ QString MongoMonitorDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 					stackQuery += QString("{dt:{$eq: 0}},"); // Ломаю поиск, если БВ не нашёлся
 				}
 			}
-			if (!queryList->at(i)->UTC2.isEmpty())
+			if (queryList->at(i).contains("UTC2"))
 			{
-				qint64 tmp_time = QDateTime::fromString(queryList->at(i)->UTC2, "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
+				qint64 tmp_time = QDateTime::fromString(queryList->at(i)["UTC2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 				tmp_time *= 1000;
 				bv_query = QString("{utc:{$lte:%1}}").arg(QString::number(tmp_time));
 				QStringList dtList = BVController->getDTbyBV(bv_query);
@@ -250,35 +250,35 @@ QString MongoMonitorDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 				}
 			}
 		}
-		if (!queryList->at(i)->MSK1.isEmpty())
+		if (queryList->at(i).contains("MSK1"))
 		{
-			qint64 tmp_time = QDateTime::fromString(queryList->at(i)->MSK1, "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
+			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			tmp_time *= 1000;
 			stackQuery += QString("{dt:{$gte: %1}},").arg(QString::number(tmp_time));
 		}
-		if (!queryList->at(i)->MSK2.isEmpty())
+		if (queryList->at(i).contains("MSK2"))
 		{
-			qint64 tmp_time = QDateTime::fromString(queryList->at(i)->MSK2, "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
+			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			tmp_time *= 1000;
 			stackQuery += QString("{dt:{$lte: %1}},").arg(QString::number(tmp_time));
 		}
-		if (!queryList->at(i)->addr.isEmpty())
+		if (queryList->at(i).contains("addr"))
 		{
-			stackQuery += QString("{addr:{$eq:%1}},").arg(queryList->at(i)->addr);
+			stackQuery += QString("{addr:{$eq:%1}},").arg(queryList->at(i)["addr"].toInt());
 		}
-		if (!queryList->at(i)->paddr.isEmpty())
+		if (queryList->at(i).contains("paddr"))
 		{
-			stackQuery += QString("{saddr:{$eq:%1}},").arg(queryList->at(i)->paddr);
+			stackQuery += QString("{saddr:{$eq:%1}},").arg(queryList->at(i)["paddr"].toInt());
 		}
 
-		if (!queryList->at(i)->countSD.isEmpty())
+		if (queryList->at(i).contains("countSD"))
 		{
-			stackQuery += QString("{nWords:{$eq:%1}},").arg(queryList->at(i)->countSD);
+			stackQuery += QString("{nWords:{$eq:%1}},").arg(queryList->at(i)["countSD"].toInt());
 		}
-		if (!queryList->at(i)->SD.isEmpty())
+		if (queryList->at(i).contains("SD"))
 		{
 			//"{$or:[{$and:[{addr:{$eq:4}},{saddr:{$eq:4}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]},{$and:[{addr:{$eq:4}},{saddr:{$eq:3}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]}]}";
-			QStringList sd_list = queryList->at(i)->SD.split(" ");
+			QStringList sd_list = queryList->at(i)["SD"].toString().split(" ");
 			for (int i = 0; i < sd_list.size(); ++i)
 			{
 				if (sd_list.at(i).size() == 9)	//8000mFF00
@@ -325,39 +325,48 @@ QString MongoMonitorDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 		//{
 		//	stackQuery += QString("{saddr:{$eq:%1}},").arg(queryList->at(i)->OK);
 		//}
-		if (!queryList->at(i)->CW.isEmpty()) 
+		if (queryList->at(i).contains("CW"))
 		{
-			stackQuery += strToHex("cwd", queryList->at(i)->CW);
+			stackQuery += strToHex("cwd", queryList->at(i)["CW"].toString());
 			//stackQuery += QString("{cwd:{$eq:%1}},").arg(queryList->at(i)->CW);
 		}
-		if (!queryList->at(i)->AW.isEmpty())
+		if (queryList->at(i).contains("AW"))
 		{
-			stackQuery += strToHex("swd", queryList->at(i)->AW);
+			stackQuery += strToHex("swd", queryList->at(i)["AW"].toString());
 			//stackQuery += QString("{swd:{$eq:%1}},").arg(queryList->at(i)->AW);
 		}
-		if (!((queryList->at(i)->MMKO1) && (queryList->at(i)->MMKO2)))
-		{
-			if (queryList->at(i)->MMKO1)
-				stackQuery += QString("{chan:{$eq: 0}},");
-			if (queryList->at(i)->MMKO2)
-				stackQuery += QString("{chan:{$eq: 1}},");
-		}
-		if (!((queryList->at(i)->LMKO1) && (queryList->at(i)->LMKO2)))
-		{
-			if (queryList->at(i)->LMKO1)
-				stackQuery += QString("{reserveBus:{$eq: false}},");
-			if (queryList->at(i)->LMKO2)
-				stackQuery += QString("{reserveBus:{$eq: true}},");
-		}
-		if (queryList->at(i)->format3)
-			stackQuery += QString("{$or:[{saddr:{$eq: 0}}, {saddr:{$eq: 31}}]},");
-		if (!((queryList->at(i)->format1) && (queryList->at(i)->format2)))
-		{
-			if (queryList->at(i)->format1)
-				stackQuery += QString("{receive:{$eq: false}},");
-			if (queryList->at(i)->format2)
-				stackQuery += QString("{receive:{$eq: true}},");
-		}
+		if (queryList->at(i).contains("MMKO1") && !queryList->at(i)["MMKO1"].toBool())
+			stackQuery += QString("{chan:{$ne: 0}},");
+		if (queryList->at(i).contains("MMKO2") && !queryList->at(i)["MMKO2"].toBool())
+			stackQuery += QString("{chan:{$ne: 1}},");
+
+		if (queryList->at(i).contains("LMKO1") && !queryList->at(i)["LMKO1"].toBool())
+			stackQuery += QString("{reserveBus:{$ne: false}},");
+		if (queryList->at(i).contains("LMKO2") && !queryList->at(i)["LMKO2"].toBool())
+			stackQuery += QString("{reserveBus:{$ne: true}},");
+
+		bool tmp_format1 = true;
+		bool tmp_format2 = true;
+		bool tmp_format4 = true;
+		if (queryList->at(i).contains("format1") && !queryList->at(i)["format1"].toBool())
+			tmp_format1 = false;
+		if (queryList->at(i).contains("format2") && !queryList->at(i)["format2"].toBool())
+			tmp_format2 = false;
+		if (queryList->at(i).contains("format3") && !queryList->at(i)["format3"].toBool())
+			tmp_format4 = false;
+
+		if (!tmp_format1)
+			stackQuery += QString("{receive:{$eq: true}},");
+
+		if (!tmp_format2 && tmp_format4)
+			stackQuery += QString("{$or:[{receive:{$eq: false}}, {$or:[{saddr:{$eq: 0}}, {saddr:{$eq: 31}}]}]},");
+
+		if (!tmp_format2 && !tmp_format4)
+			stackQuery += QString("{receive:{$eq: false}},");
+
+		if (tmp_format2 && !tmp_format4)
+			stackQuery += QString("{$and:[{saddr:{$ne: 0}}, {saddr:{$ne: 31}}]},");
+
 		QString last_id = getLastId();
 
 		switch (rezhim)

@@ -6,7 +6,6 @@
 #include "MongoCommonDBController.h"
 #include "../AIKDBController.hpp"
 #include "../BVDBController.hpp"
-#include "../QueryClass.h"
 #include <qtimer.h>
 #include <qsettings.h>
 #include <QTime>
@@ -41,7 +40,7 @@ public:
 	*	\param value - значение
 	*/
 	virtual QVariant getTMData(int tm_code);
-	QString msgToQuery(QList<queryStruct*> *queryList);
+	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
 };
 
 /**

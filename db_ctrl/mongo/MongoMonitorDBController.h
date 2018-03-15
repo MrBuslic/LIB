@@ -6,7 +6,6 @@
 #include "MongoCommonDBController.h"
 #include "../MonitorDBController.hpp"
 #include "../BVDBController.hpp"
-#include "../QueryClass.h"
 #include <qtimer.h>
 #include <qsettings.h>
 #include <QTime>
@@ -37,7 +36,7 @@ public:
 	*/
 	bool insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list);
 	mongo::BSONObj convertToObj(const MsgFromMonitorDB& msg) const;
-	QString msgToQuery(QList<queryStruct*> *queryList);
+	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
 private:
 	QString strToHex(QString pole_name, QString pole_data);
 	uint strToHexOneWord(QString str);

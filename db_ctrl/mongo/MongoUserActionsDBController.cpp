@@ -28,7 +28,7 @@ QVariant MongoUserActionsDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 	return QVariant();
 }
 
-QString MongoUserActionsDBInterface::msgToQuery(QList<queryStruct*> *queryList)
+QString MongoUserActionsDBInterface::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	return "FIXFIX";
 }
