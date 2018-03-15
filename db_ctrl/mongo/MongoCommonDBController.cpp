@@ -7,7 +7,7 @@
 
 
 MongoCommonDBController::MongoCommonDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
-: MongoController(_settings_path, parent), db_name(_db_name), db_rus_name(_db_rusname)
+: MongoController(_settings_path, parent), db_name(_db_name), db_rus_name(_db_rusname), useBV(true)
 {
 	QFile::remove(settings.fileName());
 	
