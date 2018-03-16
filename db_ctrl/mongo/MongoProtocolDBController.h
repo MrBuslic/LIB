@@ -6,7 +6,6 @@
 #include "MongoCommonDBController.h"
 #include "../ProtocolDBController.hpp"
 #include "../BVDBController.hpp"
-#include "../QueryClass.h"
 #include <qtimer.h>
 #include <qsettings.h>
 #include <QTime>
@@ -32,7 +31,7 @@ public:
 	virtual bool insertProtocolData(QString _msg, qint64 dt = 0);
 
 	virtual bool insertProtocolDataArr(const std::vector<MsgFromProtocolDB> msg_list);
-	QString msgToQuery(QList<queryStruct*> *queryList);
+	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
 private:
 	mongo::BSONObj convertToObj(const MsgFromProtocolDB& msg) const;
 	///Максимальный размер посылки в БД(кол-во сообщений)

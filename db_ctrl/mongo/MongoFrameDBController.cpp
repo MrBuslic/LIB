@@ -51,7 +51,7 @@ QVariant MongoFrameDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 	return QVariant::fromValue(msg);
 }
 
-QString MongoFrameDBInterface::msgToQuery(QList<queryStruct*> *queryList)
+QString MongoFrameDBInterface::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	QString stackQuery;
 	QString andQuery;
@@ -60,15 +60,15 @@ QString MongoFrameDBInterface::msgToQuery(QList<queryStruct*> *queryList)
 	{
 		stackQuery.clear();
 
-		if (!queryList->at(i)->MSK1.isEmpty())
+		if (queryList->at(i).contains("MSK1"))
 		{
-			qint64 tmp_time = QDateTime::fromString(queryList->at(i)->MSK1, "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
+			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			//tmp_time *= 1000;
 			stackQuery += QString("{dt:{$gte: %1}},").arg(QString::number(tmp_time));
 		}
-		if (!queryList->at(i)->MSK2.isEmpty())
+		if (queryList->at(i).contains("MSK2"))
 		{
-			qint64 tmp_time = QDateTime::fromString(queryList->at(i)->MSK2, "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
+			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			//tmp_time *= 1000;
 			stackQuery += QString("{dt:{$lte: %1}},").arg(QString::number(tmp_time));
 		}
