@@ -224,6 +224,7 @@ std::vector<QVariant> MongoCommonDBController::getDataBlock()
 	foreach(const mongo::BSONObj& obj, last_block)
 	{
 		msgVector.push_back(convertObjToMsg(obj));
+		QCoreApplication::processEvents();
 	}
 	qDebug("Time readBlockData : %d ms", testTime.elapsed());
 	return msgVector;
