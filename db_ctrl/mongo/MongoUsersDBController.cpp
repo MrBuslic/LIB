@@ -23,19 +23,21 @@ MongoUsersDBController::MongoUsersDBController(QObject* parent)
 	connect(UsersBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 
-bool MongoUsersDBController::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization, QString subdivision, QString department, int accesss_rigts)
+bool MongoUsersDBController::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization, 
+	QString subdivision, QString department, int accesss_rigts)
 {
 	return UsersBDInterface->insertUsersData(firstName, middleName, lastName, tabNumber, password, organization, subdivision, department, accesss_rigts);
 }
 
-bool MongoUsersDBController::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, QString department, QString subdivision, int accesss_rigts)
+bool MongoUsersDBController::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, 
+	QString department, QString subdivision, int accesss_rigts)
 {
 	return UsersBDInterface->updateUserData(userId, firstName, middleName, lastName, tabNumber, organization, department, subdivision, accesss_rigts);
 }
 
-bool MongoUsersDBController::updatePassword(int userId, QString password)
+bool MongoUsersDBController::updatePassword(int userId, QString old_password, QString new_password)
 {
-	return UsersBDInterface->updatePassword(userId, password);
+	return UsersBDInterface->updatePassword(userId, old_password, new_password);
 }
 
 QMap<QString, int> MongoUsersDBController::getUsersLogins()
@@ -58,7 +60,8 @@ QList<MsgFromUsersDB> MongoUsersDBController::getAllUsers()
 	return UsersBDInterface->getAllUsers();
 }
 
-bool MongoUsersDBInterface::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization, QString subdivision, QString department, int accesss_rigts)
+bool MongoUsersDBInterface::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization, 
+	QString subdivision, QString department, int accesss_rigts)
 {
 	mongo::BSONObjBuilder builder;
 	QList<QMap<QString, QVariant>> query;
@@ -90,7 +93,8 @@ bool MongoUsersDBInterface::insertUsersData(QString firstName, QString middleNam
 	return insertData(builder.obj());
 }
 
-bool MongoUsersDBInterface::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, QString department, QString subdivision, int accesss_rigts)
+bool MongoUsersDBInterface::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, 
+	QString department, QString subdivision, int accesss_rigts)
 {
 	mongo::BSONObj tmp_ret;
 	getNRecordsSort(tmp_ret, 0, 1, QString("{userId:{$eq:%1}}").arg(userId));
@@ -112,14 +116,16 @@ bool MongoUsersDBInterface::updateUserData(int userId, QString firstName, QStrin
 	return updateData(builder.obj(), QString("{userId:{$eq:%1}}").arg(userId));
 }
 
-bool MongoUsersDBInterface::updatePassword(int userId, QString password)
+bool MongoUsersDBInterface::updatePassword(int userId, QString old_password, QString new_password)
 {
 	mongo::BSONObj tmp_ret;
 	getNRecordsSort(tmp_ret, 0, 1, QString("{userId:{$eq:%1}}").arg(userId));
-	QByteArray old_password_hash = tmp_ret.getStringField("password_hash");
+	QByteArray db_password_hash = tmp_ret.getStringField("password_hash");
 	QString salt = tmp_ret.getStringField("salt");
-	QByteArray new_password_hash = getHash(password, salt);
-	if (new_password_hash == old_password_hash){
+	QByteArray old_password_hash = getHash(old_password, salt);
+	if (old_password_hash == db_password_hash){
+		salt = getSalt();
+		QByteArray new_password_hash = getHash(new_password, salt);
 		mongo::BSONObjBuilder builder;
 		builder.append("userId", userId);
 		builder.append("firstName", tmp_ret.getStringField("firstName"));

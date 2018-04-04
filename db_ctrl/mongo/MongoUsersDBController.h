@@ -37,7 +37,7 @@ public:
 	*/
 	bool insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization, QString department, QString subdivision, int accesss_rigts);
 	bool updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, QString department, QString subdivision, int accesss_rigts);
-	bool updatePassword(int userId, QString password);
+	bool updatePassword(int userId, QString old_password, QString new_password);
 	QMap<QString, int> getUsersLogins();
 	bool authenticateUser(int userId, QString password);
 	MsgFromUsersDB getUserById(int userId);
@@ -80,7 +80,7 @@ public:
 	*/
 	bool insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization, QString subdivision, QString department, int accesss_rigts);
 	bool updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, QString department, QString subdivision, int accesss_rigts);
-	bool updatePassword(int userId, QString password);
+	bool updatePassword(int userId, QString old_password, QString new_password);
 	QMap<QString, int> getUsersLogins();
 	bool authenticateUser(int userId, QString password);
 	MsgFromUsersDB getUserById(int userId);
