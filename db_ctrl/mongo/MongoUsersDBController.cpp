@@ -159,10 +159,10 @@ QMap<QString, int> MongoUsersDBInterface::getUsersLogins()
 		tmp_info.firstName = ret_vect[i].getStringField("firstName");
 		tmp_info.middleName = ret_vect[i].getStringField("middleName");
 		tmp_info.lastName = ret_vect[i].getStringField("lastName");
-		tmp_info.tabNumber = ret_vect[i].getIntField("tabNumber");
+		//tmp_info.tabNumber = ret_vect[i].getIntField("tabNumber");
 		//tmp_info.organization = ret_vect[i].getStringField("organization");
 		tmp_info.subdivision = ret_vect[i].getStringField("subdivision");
-		tmp_string = QString("%1 %2. %3. %4 - %5").arg(tmp_info.lastName).arg(tmp_info.firstName.at(0)).arg(tmp_info.middleName.at(0)).arg(tmp_info.tabNumber).arg(tmp_info.subdivision);
+		tmp_string = tmp_info.getLogin();
 		tmp_map.insert(tmp_string, tmp_info.userId);
 	}
 	return tmp_map;

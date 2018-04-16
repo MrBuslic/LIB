@@ -22,8 +22,11 @@ include_directories(${Qt5Gui_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
 	include_directories(${Qt5Script_INCLUDES})
-	include_directories(../tools/QScintilla/core/Qt4)
+	include_directories(../../tools/QScintilla/core/Qt4)
 	include_directories(${QT_QTSCRIPTTOOLS_INCLUDE_DIR})
+	include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl ../db_ctrl)
+
+	add_definitions(-DSTATIC_LIBMONGOCLIENT)
 add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Gui_DEFINITIONS})
 add_definitions(${Qt5Widgets_DEFINITIONS})
@@ -43,5 +46,6 @@ file(GLOB COMMON_HEADERS *.h *.hpp)
 QT5_ADD_RESOURCES(RESOURCES common_functions.qrc)
 
 add_library(common_functions ${COMMON_SOURCES} ${COMMON_HEADERS} ${RESOURCES})
-target_link_libraries (common_functions ${Boost_LIBRARIES} ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5Widgets_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES} qscintilla)
+target_link_libraries (common_functions ${Boost_LIBRARIES} ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5Widgets_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES} qscintilla db_ctrl)
+
 

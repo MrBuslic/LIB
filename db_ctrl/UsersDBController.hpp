@@ -34,6 +34,7 @@ struct MsgFromUsersDB
 	ACCESS_RIGHTS access_rights = (ACCESS_RIGHTS)0;
 	QByteArray private_key = "";
 	QByteArray public_key = "";
+	QString getLogin(){ return QString("%1 %2. %3. %4").arg(lastName).arg(firstName.at(0)).arg(middleName.at(0)).arg(subdivision); }
 };
 
 Q_DECLARE_METATYPE(MsgFromUsersDB);
