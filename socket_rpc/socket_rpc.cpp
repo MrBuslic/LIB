@@ -71,6 +71,22 @@ void RPC_SLOT_Thread::sock_error(QAbstractSocket::SocketError _err)
 	}
 }
 
+void RPC_SLOT_Object::reconnect_timer_slot()
+{
+	reconnect_timer.stop();
+	reconnect_count++;
+	connect_to_server();
+	if (!connected)
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 Reconnect. Attempt %2 failed").arg(this->objectName()).arg(reconnect_count));
+		reconnect_timer.start(1000);
+	}
+	else
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 Reconnect. Attempt %2 succeded").arg(this->objectName()).arg(reconnect_count));
+	}
+}
+
 void RPC_SLOT_Object::stop_thread()
 {
 	thread_stopped = true;

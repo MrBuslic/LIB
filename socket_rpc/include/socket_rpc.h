@@ -18,6 +18,7 @@ public:
 	RPC_SLOT_Object(QString _addr, int _port) : QObject(), addr(_addr), port(_port), connected(false), thread_stopped(false) 
 	{
 		connect(this, SIGNAL(dynamic_call_signal(QString)), this, SLOT(dynamic_call_slot(QString)), Qt::BlockingQueuedConnection);
+		connect(&reconnect_timer, &QTimer::timeout, this, &RPC_SLOT_Object::reconnect_timer_slot);
 	}
 	QVariant dynamic_call(QString name, QVariantList& params);
 	QString get_slots();
@@ -27,6 +28,7 @@ public:
 public slots:
 	void read_data();
 	void dynamic_call_slot(QString name);
+	void reconnect_timer_slot();
 signals:
 	void dynamic_call_signal(QString name);
 	void sock_error(QAbstractSocket::SocketError _err);
@@ -42,6 +44,8 @@ protected:
 	static int call_number;
 	bool thread_stopped;
 	QMutex slot_mutex;
+	QTimer reconnect_timer;
+	int reconnect_count;
 };
 
 class RPC_SIGNAL_Object : public QObject

@@ -27,7 +27,8 @@ QStringList Functions::checkFile(const QString& fileName, int flags,
 		QTextStream in(&file);
 		in.setCodec("utf-8");
 
-		QFile v_file(":/JSLint/jslint.js");
+		//QFile v_file(":/jslint.js");
+		QFile v_file(QCoreApplication::applicationDirPath()+ "/jslint.js");
 		if(!v_file.open(QIODevice::ReadOnly))
 		{
 			QTextCodec* codec = QTextCodec::codecForName("CP1251");
