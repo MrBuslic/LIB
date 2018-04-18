@@ -11,6 +11,7 @@
 #include <qstring.h>
 #include <qobject.h>
 #include <qmutex.h>
+#include <qsettings.h>
 
 class MongoSingleton
 {
@@ -39,9 +40,10 @@ public:
 	*	\brief Конструктор класса MongoController
 	*	\param parent - родительский объект
 	*/
-	MongoController(QObject* parent = 0);
+	MongoController(QString _settings_path, QObject* parent = 0);
 	/// Деструктор класса MongoController
 	~MongoController();
+
 	/**
 	*	\brief Подключение к БД
 	*	\param _db - имя БД
@@ -63,6 +65,7 @@ public:
 	*	\param data - данные
 	*/
 	bool insertData(const QString& data);
+	bool updateData(mongo::BSONObj obj, QString query_str, int flags = 0,const mongo::WriteConcern* wc = NULL);
 	/**
 	*	\brief Удаление коллекции(таблицы) БД
 	*	\param col_name - имя коллекции(таблицы)
@@ -114,7 +117,7 @@ public:
 	*	\brief Генератор имени коллекции(таблицы)
 	*  \return Сгенерированное имя коллекции(таблицы)
 	*/
-	QString genColNameFroCurDB();
+	QString genColNameForCurDB();
 	/**
 	*	\brief Экспорт БД
 	*	\param db_name - имя БД
@@ -172,6 +175,8 @@ protected:
 	*  \return Указатель на объект-контроллер БД
 	*/
 	mongo::DBClientConnection* getConnectPtr() const;
+	bool getAggregateRecords(std::vector<mongo::BSONObj>& ret_vect, QStringList querys);
+
 	/**
 	*	\brief Получение последних добавленных n записей текущей коллекции(таблицы)
 	*	\param ret_vect - последние добавленные записи
@@ -189,7 +194,7 @@ protected:
 	*  \return Флаг успешности получения n записей
 	*/
 	bool getNRecordsSort(mongo::BSONObj &res,
-		const int start_pos, const int n, long long dt, int sort = 1);
+		const int start_pos, const int n, QString query_str = "{}", int sort = 1);
 	/**
 	*	\brief Получение n записей текущей коллекции(таблицы)
 	*	\param ret_vect - последние добавленные записи
@@ -207,9 +212,6 @@ protected:
 	*/
 	int getCountRecords(QString query_str = "{}");
 private:
-	
-	///Мьютекс
-	QMutex mtx;
 	///Количество новых записей в текущей коллекции(таблице)
 	int new_records_count;
 	///Количество прочитанных из текущей коллекции(таблицы)
@@ -228,6 +230,8 @@ private:
 	QString db_name;
 	///Объект подключения к БД с репликацией данных
 	mongo::DBClientConnection* db_connect;
+	///Мьютекс
+	QMutex mtx;
 private:
 	/**
 	*	\brief Формирователь полного имени коллекции(таблицы)
@@ -237,6 +241,19 @@ private:
 	std::string fullColName(const QString& col_name);
 	///Отключение от БД
 	void disconnectFromDB();
+protected:
+	std::vector<mongo::BSONObj> last_block;
+	int count;
+	///Название записи в настройках для индентификатора последнего прочитанного сообщения
+	static const QString last_id_key;
+	///Название записи в настройках для имени коллекции на которой завершилась работа
+	static const QString col_name_key;
+public:
+	///Вспомогательные данные (настройки)
+	QSettings settings;
+	///Время задержки опроса БД на наличие новых записей
+	static const int read_delay;
+
 signals:
 	/**
 	*	\brief Функция сигнализации об ошибках БД

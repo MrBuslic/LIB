@@ -26,7 +26,7 @@ if(WIN32)
 	set(CMAKE_CXX_FLAGS "/EHa")
 endif()
 
-SET(RPC_SOURCES socket_rpc.cpp include/socket_rpc.h include/rpc_loger.h)
+SET(RPC_SOURCES socket_rpc.cpp rpc_loger.cpp include/socket_rpc.h include/rpc_loger.h)
 
 add_library(socket_rpc ${RPC_SOURCES})
 target_link_libraries (socket_rpc ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5Widgets_LIBRARIES} ${Qt5Network_LIBRARIES})

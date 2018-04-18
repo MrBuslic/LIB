@@ -7,6 +7,11 @@
 #include <exception>
 #include <QDebug>
 
+const int MongoController::read_delay = 500;
+
+const QString MongoController::last_id_key = "last_read_id";
+const QString MongoController::col_name_key = "last_col_name";
+
 MongoSingleton* MongoSingleton::_instance = 0;
 QMutex* MongoSingleton::mutex = new QMutex();
 MongoSingleton::MongoSingleton()
@@ -28,10 +33,10 @@ MongoSingleton* MongoSingleton::Instance()
 	return _instance;
 }
 
-MongoController::MongoController(QObject* parent) 
+MongoController::MongoController(QString _settings_path, QObject* parent)
 	: db_connect(NULL), last_id(""), ns(""),
 	new_records_count(0), cur_rec_readed(0),
-	cur_server("")
+	cur_server(""), settings(_settings_path, QSettings::IniFormat)
 {
 	MongoSingleton::Instance();
 }
@@ -343,6 +348,36 @@ bool MongoController::insertData(const QString& data)
 	return false;
 }
 
+bool MongoController::updateData(mongo::BSONObj obj, QString query_str, int flags, const mongo::WriteConcern* wc)
+{
+	QMutexLocker lock(&mtx);
+	QString err_msg = QString("Ошибка обновления данных в таблице \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+			mongo::Query query;
+			query = mongo::Query(mongo::fromjson(query_str.toStdString()));
+			db_connect->update(ns, query, obj, flags, wc);
+			return true;
+		}
+		else
+			throw std::runtime_error(QString("Таблица %1 не задана")
+			.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
 bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret_vect)
 {
 	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
@@ -374,8 +409,48 @@ bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret
 	return false;
 }
 
+bool MongoController::getAggregateRecords(std::vector<mongo::BSONObj>& ret_vect, QStringList querys)\
+{
+	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+
+			ret_vect.clear(); 
+			mongo::BSONArrayBuilder arrayBuilder;
+			for (QStringList::iterator itr = querys.begin(); itr != querys.end(); ++itr)
+			{
+				arrayBuilder.append(mongo::fromjson(itr->toStdString()));
+			}
+			auto pipeline = arrayBuilder.obj();
+			mongo::BSONObj aggregateOptions;// = BSON("explain" << true);
+			std::auto_ptr<mongo::DBClientCursor> cursor = db_connect->aggregate(ns, pipeline, &aggregateOptions);
+
+			while (cursor->more())
+				ret_vect.push_back(cursor->next().getOwned());
+
+			return true;
+		}
+		else
+			throw std::runtime_error(QString("Таблица %1 не задана")
+			.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
 bool MongoController::getNRecordsSort(mongo::BSONObj &res,
-	const int start_pos, const int n, long long dt, int sort)
+	const int start_pos, const int n, QString query_str, int sort)
 {
 	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
 	try
@@ -386,7 +461,7 @@ bool MongoController::getNRecordsSort(mongo::BSONObj &res,
 				return false;
 
 			mongo::BSONArrayBuilder arrayBuilder;
-			arrayBuilder.append(BSON("$match" << BSON("dt" << mongo::LTE << dt/*1437132046563175*/)));
+			arrayBuilder.append(BSON("$match" << mongo::fromjson(query_str.toStdString())));
 			arrayBuilder.append(BSON("$sort" << BSON("dt" << sort)));
 			arrayBuilder.append(BSON("$limit" << 1));
 			auto pipeline = arrayBuilder.obj();
@@ -565,7 +640,7 @@ void MongoController::getCurCollectionsNames(std::list<std::string>& col_list) c
 	col_list.sort();
 }
 
-QString MongoController::genColNameFroCurDB()
+QString MongoController::genColNameForCurDB()
 {
 	if (!db_connect)
 		return "";
