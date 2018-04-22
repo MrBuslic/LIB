@@ -12,9 +12,14 @@
 ///Тип обработчика новых сообщений
 typedef std::function<void(const std::vector<QVariant>& msg_list)> DBCallback;
 
+/**
+*!class CommonDBInterface
+*	\brief Класс интерфейса доступа к БД
+*/
 class CommonDBInterface
 {
 public:
+	///Конструктор
 	CommonDBInterface(){}
 
 	/**
@@ -31,7 +36,10 @@ public:
 	void addCallBack(DBCallback& func);
 	///Очистка списка функций обратного вызова
 	void clearCallBackList();
-	///Обработка списка сообщений
+	/**
+	*	\brief Обработка списка сообщений
+	*	\param msg_list - список сообщений для обработки
+	*/
 	void process(const std::vector<QVariant>& msg_list);
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
 	virtual void readDataFromDB() = 0;
@@ -56,7 +64,9 @@ public:
 	virtual void getCollectionNames() = 0;
 	///Сохраняет информации о последней прочитанной записи
 	virtual void saveLastData() = 0;
+	///Получение списка коллекций
 	virtual std::list<std::string> getCollList() = 0;
+	///Получение числа записей, соответствующих последнему запросу
 	virtual int getCount() = 0;
 private:
 	///Список функций обратного вызова
@@ -75,6 +85,10 @@ class CommonDBController : public QObject
 {
 	Q_OBJECT
 public:
+	/**
+	*	\brief Конструктор
+	*	\param _read_delay - период для таймера опроса последних данных
+	*/
 	CommonDBController(int _read_delay) : bd_read_delay(_read_delay)
 	{
 		connect(&timer, &QTimer::timeout, this, &CommonDBController::readDataFromDB);
@@ -99,14 +113,18 @@ public:
 	void addCallBack(DBCallback& func);
 	///Очистка списка функций обратного вызова
 	void clearCallBackList();
+	///Получение списка коллекций
 	virtual std::list<std::string> getCollList();
+	///Получение числа записей, соответствующих последнему запросу
 	virtual int getCount();
 public:
+	///Указатель на интерфейс доступа к БД
 	std::shared_ptr<CommonDBInterface> BDInterface;
 private slots:
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
 	void readDataFromDB();
 private:
+	///Период тайера опорса последних сообщений
 	int bd_read_delay;
 	///Таймер запроса и обработки новых сообщений
 	QTimer timer;
@@ -132,15 +150,18 @@ public slots:
 	///Сохраняет информации о последней прочитанной записи
 	void saveLastData();
 signals:
+	///Сигнал о завершении чтения блока
 	void finishedReadDataBlock();
+	///Сигнал для изменения строки состояния
 	void changeProgressMsg(int value, QString msg);
 	/**
 	*	\brief Функция сигнализации об ошибках БД
 	*	\param err_str - информация об ошибке
 	*/
 	void error(QString err_str);
-
+	///Сигнал для запуска интервального поиска
 	void startIntervalSignal(int ms);
+	///Сигнал для останова интервального поиска
 	void stopIntervalSignal();
 };
 
