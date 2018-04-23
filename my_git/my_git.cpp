@@ -260,3 +260,54 @@ int MyGit::pull(git_repository* repo)
 			return -7;
 	}
 }
+
+int MyGit::create_new_repo(const QString& repo_path, bool bare)
+{
+	QDir repo_dir(repo_path);
+	if (!repo_dir.exists()){
+		repo_dir.mkdir(repo_path);
+	}
+	git_repository *repo = NULL;
+	int error = git_repository_init(&repo, repo_path.toStdString().data(), bare);
+	if (error != 0)
+		return error;
+	return 0;
+}
+
+int MyGit::set_remote(git_repository* repo, const QString& remote_path, const QString& remote_name)
+{
+	git_remote *new_remote = NULL;
+	int error = git_remote_create(&new_remote, repo, remote_name.toStdString().data(), remote_path.toStdString().data());
+	if (error != 0)
+		return error;
+	return 0;
+}
+
+int MyGit::create_initial_commit(git_repository* repo)
+{
+	git_signature *sig;
+	git_index *index;
+	git_oid tree_id, commit_id;
+	git_tree *tree;
+	int error = git_signature_default(&sig, repo);
+	if (error != 0)
+		return error;
+	error = git_repository_index(&index, repo);
+	if (error != 0)
+		return error;
+	error = git_index_write_tree(&tree_id, index);
+	if (error != 0)
+		return error;
+	git_index_free(index);
+	error = git_tree_lookup(&tree, repo, &tree_id);
+	if (error != 0)
+		return error;
+	error = git_commit_create_v(
+		&commit_id, repo, "HEAD", sig, sig,
+		NULL, "Initial commit", tree, 0);
+	if (error != 0)
+		return error;
+	git_tree_free(tree);
+	git_signature_free(sig);
+	return 0;
+}

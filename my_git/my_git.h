@@ -5,6 +5,7 @@
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QSpacerItem>
+#include <QDir>
 
 /**
 *	\class MainWidget
@@ -47,6 +48,9 @@ public:
 	*	\return 0, если pull выполнен успешно; иначе - код ошибки
 	*/
 	int pull(git_repository* repo);
+	int create_new_repo(const QString& repo_path, bool bare = false);
+	int set_remote(git_repository* repo, const QString& remote_path, const QString& remote_name);
+	int create_initial_commit(git_repository *repo);
 private:
 	/**
 	*	\brief Открытие удаленного репозитория
