@@ -2,7 +2,6 @@
 #define DBTHREAD_H
 
 #include <qthread.h>
-#include "QueryClass.h"
 #include <qmutex.h>
 #include <QEventLoop>
 
@@ -27,7 +26,7 @@ public:
 	//void runInterval();
 	//void offInterval();
 	void setQueryString(QString query_string);
-	void setQueryList(QList<queryStruct*> list);
+	void setQueryList(QList<QMap<QString, QVariant> > list);
 	QTimer* timer;
 	void setBD(QString BD);
 	void addCallBackFunction(DBCallback& func);
@@ -39,7 +38,7 @@ protected:
 //private:
 	std::shared_ptr<CommonDBController> DB_controller;
 	QString query_str;
-	QList<queryStruct*> queryList;
+	QList<QMap<QString, QVariant> > queryList;
 	QString currentBD;
 	QList<DBCallback> cb_list;
 	bool connected;
@@ -50,24 +49,24 @@ signals:
 	
 	//void needCount(QString query_str = "");
 	
-	void needCountNow(QList<queryStruct*> *queryList);
+	void needCountNow(QList<QMap<QString, QVariant> > *queryList);
 	void needCollectionNames();
 
-	void needIntervalDataBlock(QList<queryStruct*> *queryList);
+	void needIntervalDataBlock(QList<QMap<QString, QVariant> > *queryList);
 
 	void startIntervalSignal(int ms);
 	void stopIntervalSignal();
 	void changeProgressMsg(int value, QString msg);
 
-	void needDataBlockSignal(int start_pos, int n, QList<queryStruct*> *queryList, int rezh, bool BV);
+	void needDataBlockSignal(int start_pos, int n, QList<QMap<QString, QVariant> > *queryList, int rezh, bool BV);
 
 public slots:
 	void interval();
 	void runInterval(int ms = 4000);
 	void offInterval();
 	void tryConnectWithMonIp(QString ip);
-	void needDataBlock(int start_pos, int n, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true);
-	void needCount(QList<queryStruct*> *queryList);
+	void needDataBlock(int start_pos, int n, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
+	void needCount(QList<QMap<QString, QVariant> > *queryList);
 };
 
 

@@ -68,7 +68,7 @@ std::vector<QVariant> CommonDBController::getDataBlock()
 
 
 ///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-void CommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList)
+void CommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	BDInterface->readDataFromDBQuery(queryList);
 }
@@ -82,14 +82,14 @@ void CommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList)
 *	\param BV -
 *  \return
 */
-void CommonDBController::readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh, bool BV)
+void CommonDBController::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
 {
-	BDInterface->readBlockData(_start_pos, _block_size, queryList, rezh, BV);
+	BDInterface->readBlockData(_start_pos, _block_size, queryList, needCount, rezh);
 }
 
 //Слот запроса количесва записей
 //void getCountRec(QString query_str);
-void CommonDBController::getCountRec(QList<queryStruct*> *queryList)
+void CommonDBController::getCountRec(QList<QMap<QString, QVariant> > *queryList)
 {
 	BDInterface->getCountRec(queryList);
 }

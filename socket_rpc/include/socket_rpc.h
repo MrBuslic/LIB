@@ -18,6 +18,7 @@ public:
 	RPC_SLOT_Object(QString _addr, int _port) : QObject(), addr(_addr), port(_port), connected(false), thread_stopped(false) 
 	{
 		connect(this, SIGNAL(dynamic_call_signal(QString)), this, SLOT(dynamic_call_slot(QString)), Qt::BlockingQueuedConnection);
+		connect(&reconnect_timer, &QTimer::timeout, this, &RPC_SLOT_Object::reconnect_timer_slot);
 	}
 	QVariant dynamic_call(QString name, QVariantList& params);
 	QString get_slots();
@@ -27,6 +28,7 @@ public:
 public slots:
 	void read_data();
 	void dynamic_call_slot(QString name);
+	void reconnect_timer_slot();
 signals:
 	void dynamic_call_signal(QString name);
 	void sock_error(QAbstractSocket::SocketError _err);
@@ -42,6 +44,8 @@ protected:
 	static int call_number;
 	bool thread_stopped;
 	QMutex slot_mutex;
+	QTimer reconnect_timer;
+	int reconnect_count;
 };
 
 class RPC_SIGNAL_Object : public QObject
@@ -155,21 +159,25 @@ class ServerInterface : public QObject
 	Q_OBJECT
 public:
 	ServerInterface(){}
-	ServerInterface(std::shared_ptr<RPC_SLOT_Thread> _slot_thr,
+	ServerInterface(std::shared_ptr<RPC_SLOT_Thread> _slot_thr_dialog,
+		std::shared_ptr<RPC_SLOT_Thread> _slot_thr_auto,
 		std::shared_ptr<RPC_SIGNAL_Thread> _signal_thr);
 	bool containsDirective(const QString& dir, bool is_property);
 	QString generateDocs();
 	QString getXml();
 	bool connect_to_srv(const QString& ip, int slot_port = 20001, int signal_port = 20002);
 	void disconnect_from_srv();
-	QVariant dynamicCall(QString name, QVariantList& params);
+	QVariant dynamicCallDialog(QString name, QVariantList& params);
+	QVariant dynamicCallAuto(QString name, QVariantList& params);
 	RPC_SIGNAL_Thread::SIGNAL_OBJ_PTR get_signal_obj();
+	bool is_connected() { return connected; }
 private:
-	std::shared_ptr<RPC_SLOT_Thread> slot_thr;
+	std::shared_ptr<RPC_SLOT_Thread> slot_thr_dialog;
+	std::shared_ptr<RPC_SLOT_Thread> slot_thr_auto;
 	std::shared_ptr<RPC_SIGNAL_Thread> signal_thr;
 	bool found;
+	bool connected;
 	QString doc;
-
 };
 
 

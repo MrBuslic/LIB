@@ -27,7 +27,6 @@
 		{\
 		SRPCSignalClass::Instance().toLog(QString("мехгбеярмюъ ньхайю! Б ТСМЙЖХХ %1").arg(funcname)); \
 		}
-
 class RPCSignalClass : public QObject
 {
 	Q_OBJECT

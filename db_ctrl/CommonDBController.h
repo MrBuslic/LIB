@@ -8,14 +8,18 @@
 #include <QVariant>
 #include <functional>
 #include <memory>
-#include "QueryClass.h"
 
 ///Тип обработчика новых сообщений
 typedef std::function<void(const std::vector<QVariant>& msg_list)> DBCallback;
 
+/**
+*!class CommonDBInterface
+*	\brief Класс интерфейса доступа к БД
+*/
 class CommonDBInterface
 {
 public:
+	///Конструктор
 	CommonDBInterface(){}
 
 	/**
@@ -32,14 +36,17 @@ public:
 	void addCallBack(DBCallback& func);
 	///Очистка списка функций обратного вызова
 	void clearCallBackList();
-	///Обработка списка сообщений
+	/**
+	*	\brief Обработка списка сообщений
+	*	\param msg_list - список сообщений для обработки
+	*/
 	void process(const std::vector<QVariant>& msg_list);
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
 	virtual void readDataFromDB() = 0;
 
 
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-	virtual void readDataFromDBQuery(QList<queryStruct*> *queryList) = 0;
+	virtual void readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList) = 0;
 	/**
 	*	brief Слот запроса и обработки сообщений
 	*	\param _start_pos - стартовая позиция блока
@@ -49,15 +56,17 @@ public:
 	*	\param BV -
 	*  \return
 	*/
-	virtual void readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true) = 0;
+	virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0) = 0;
 	//Слот запроса количесва записей
 	//void getCountRec(QString query_str);
-	virtual void getCountRec(QList<queryStruct*> *queryList) = 0;
+	virtual void getCountRec(QList<QMap<QString, QVariant> > *queryList) = 0;
 	///Слот запроса коллекций
 	virtual void getCollectionNames() = 0;
 	///Сохраняет информации о последней прочитанной записи
 	virtual void saveLastData() = 0;
+	///Получение списка коллекций
 	virtual std::list<std::string> getCollList() = 0;
+	///Получение числа записей, соответствующих последнему запросу
 	virtual int getCount() = 0;
 private:
 	///Список функций обратного вызова
@@ -76,6 +85,10 @@ class CommonDBController : public QObject
 {
 	Q_OBJECT
 public:
+	/**
+	*	\brief Конструктор
+	*	\param _read_delay - период для таймера опроса последних данных
+	*/
 	CommonDBController(int _read_delay) : bd_read_delay(_read_delay)
 	{
 		connect(&timer, &QTimer::timeout, this, &CommonDBController::readDataFromDB);
@@ -100,21 +113,25 @@ public:
 	void addCallBack(DBCallback& func);
 	///Очистка списка функций обратного вызова
 	void clearCallBackList();
+	///Получение списка коллекций
 	virtual std::list<std::string> getCollList();
+	///Получение числа записей, соответствующих последнему запросу
 	virtual int getCount();
 public:
+	///Указатель на интерфейс доступа к БД
 	std::shared_ptr<CommonDBInterface> BDInterface;
 private slots:
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
 	void readDataFromDB();
 private:
+	///Период тайера опорса последних сообщений
 	int bd_read_delay;
 	///Таймер запроса и обработки новых сообщений
 	QTimer timer;
 
 public slots:
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-	void readDataFromDBQuery(QList<queryStruct*> *queryList);
+	void readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList);
 	/**
 	*	brief Слот запроса и обработки сообщений
 	*	\param _start_pos - стартовая позиция блока
@@ -124,24 +141,27 @@ public slots:
 	*	\param BV -
 	*  \return
 	*/
-	void readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true);
+	void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
 	//Слот запроса количесва записей
 	//void getCountRec(QString query_str);
-	void getCountRec(QList<queryStruct*> *queryList);
+	void getCountRec(QList<QMap<QString, QVariant> > *queryList);
 	///Слот запроса коллекций
 	void getCollectionNames();
 	///Сохраняет информации о последней прочитанной записи
 	void saveLastData();
 signals:
+	///Сигнал о завершении чтения блока
 	void finishedReadDataBlock();
+	///Сигнал для изменения строки состояния
 	void changeProgressMsg(int value, QString msg);
 	/**
 	*	\brief Функция сигнализации об ошибках БД
 	*	\param err_str - информация об ошибке
 	*/
 	void error(QString err_str);
-
+	///Сигнал для запуска интервального поиска
 	void startIntervalSignal(int ms);
+	///Сигнал для останова интервального поиска
 	void stopIntervalSignal();
 };
 

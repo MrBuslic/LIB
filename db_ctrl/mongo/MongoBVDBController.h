@@ -22,7 +22,7 @@ public:
 
 	QVariant convertObjToMsg(const mongo::BSONObj& obj);
 	MsgFromBVDB convertObjToMsgBV(const mongo::BSONObj& obj);
-	QString msgToQuery(QList<queryStruct*> *queryList);
+	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
 	//	std::vector<MsgFromBVDB> BVvector;
 	/**
 	*	\brief Запись значения БВ в базу

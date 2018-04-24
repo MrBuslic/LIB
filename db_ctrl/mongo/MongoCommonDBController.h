@@ -3,14 +3,13 @@
 
 #include "../CommonDBController.h"
 #include "mongo_controller.h"
-#include "../QueryClass.h"
 #include <qtimer.h>
 #include <qsettings.h>
 #include <QDateTime>
 
 /**
-*!\class MonitorDBReader
-*	\brief Управление БД монитора
+*!\class MongoCommonDBController
+*	\brief Общий интерфейс доступа к БД на основе MongoDB
 *
 */
 class MongoCommonDBController : public MongoController, public CommonDBInterface
@@ -20,6 +19,9 @@ public:
 
 	/**
 	*	\brief Конструктор класса MongoCommonDBController
+	*	\param _settings_path - путь до файла с настройками
+	*	\param _db_name - имя базы
+	*	\param _db_rusname - русское имя базы
 	*	\param parent - родительский объект
 	*/
 	MongoCommonDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
@@ -28,31 +30,51 @@ public:
 	*	\param col_name - имя текущей коллекции(таблицы)
 	*/
 	void setStartPosition(const QString& col_name);
+	///Получение числа записей
 	int getCount();
+	///Список коллекций
 	std::list<std::string> collectionList;
+	///Получение списка коллекций
 	std::list<std::string> getCollList();
+	///Установка соединения с удаленной базой по ip
 	bool setIpMon(QString ip_str);
+	///Обработчик чтения данных
 	void readDataFromDB();
+	///Получение блока данных
 	std::vector<QVariant> getDataBlock();
+	///Вектор данных
 	std::vector<QVariant> msgVector;
+	///Преобразование из типа BSONObj в QVariant
 	virtual QVariant convertObjToMsg(const mongo::BSONObj& obj) = 0;
+	/**
+	*	\brief Установка соединения с базой
+	*	\param col_name - имя коллекции
+	*	\param bd_ip - ip адрес базы для подключения
+	*	\param create - создавать коллекцию с именем #col_name при ее отсутствии
+	*/
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
 	///Мьютекс
 	QMutex mtx;
 	QMutex conn_mtx;
+	///Номер первого элемента при возврате блока
 	int start_pos;
+	///Размер запрашиваемого блока данных
 	int block_size;
+	///Таймер подсчета времени запроса
 	QTime testTime;
-	virtual QString msgToQuery(QList<queryStruct*> *queryList) = 0;
-	// Флаг, отвечающий за дозапрос БВ
+	///Преобразование списка условий в строку запроса
+	virtual QString msgToQuery(QList<QMap<QString, QVariant> > *queryList) = 0;
+	///Флаг, отвечающий за дозапрос БВ
 	bool useBV;
+	///Имя БД
 	QString db_name;
+	///Русское имя БД
 	QString db_rus_name;
-	/// режим  режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз
+	///Режим  режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз
 	int rezhim;
 public slots:
 	///Слот запроса и обработки новых сообщений(вызывается по таймеру)
-	void readDataFromDBQuery(QList<queryStruct*> *queryList);
+	void readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList);
 	/**
 	*	brief Слот запроса и обработки сообщений
 	*	\param _start_pos - стартовая позиция блока
@@ -62,26 +84,50 @@ public slots:
 	*	\param BV -
 	*  \return
 	*/
-	void readBlockData(int _start_pos, int _block_size, QList<queryStruct*> *queryList, int rezh = 0, bool BV = true);
+	void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
 	//Слот запроса количесва записей
 	//void getCountRec(QString query_str);
-	void getCountRec(QList<queryStruct*> *queryList);
+	void getCountRec(QList<QMap<QString, QVariant> > *queryList);
 	///Слот запроса коллекций
 	void getCollectionNames();
 	///Сохраняет информации о последней прочитанной записи
 	void saveLastData();
 signals:
+	///Сигнал о завершении чтения блока
 	void finishedReadDataBlock();
+	///Сигнал для изменения строки состояния
 	void changeProgressMsg(int value, QString msg);
 };
 #include "../BVDBController.hpp"
+
+/**
+*!\class MongoViewerDBController
+*	\brief Общий интерфейс доступа к БД для просмотра в виде таблиц
+*
+*/
 class MongoViewerDBController : public MongoCommonDBController
 {
 public:
+
+	/**
+	*	\brief Конструктор класса MongoViewerDBController
+	*	\param _settings_path - путь до файла с настройками
+	*	\param _db_name - имя базы
+	*	\param _db_rusname - русское имя базы
+	*	\param parent - родительский объект
+	*/
 	MongoViewerDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
+	///Деструктор
 	~MongoViewerDBController();
+	/**
+	*	\brief Установка соединения с базой
+	*	\param col_name - имя коллекции
+	*	\param bd_ip - ip адрес базы для подключения
+	*	\param create - создавать коллекцию с именем #col_name при ее отсутствии
+	*/
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
 protected:
+	///Указатель на контроллер доступа к базе БВ
 	std::shared_ptr<BVDBController> BVController;
 
 

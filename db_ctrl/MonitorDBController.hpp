@@ -4,8 +4,7 @@
 #include "CommonDBController.h"
 
 
-//структура командного слова сообщения МКО
-//
+///Структура командного слова сообщения МКО
 typedef union _COM_WORD{
 	unsigned short cw;				 // командное слово целиком
 	struct{

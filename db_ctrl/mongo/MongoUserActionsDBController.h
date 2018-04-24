@@ -21,7 +21,7 @@ public:
 	MongoUserActionsDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 
 	QVariant convertObjToMsg(const mongo::BSONObj& obj);
-	QString msgToQuery(QList<queryStruct*> *queryList);
+	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
 
 	/**
 	*	\brief Запись события в базу
