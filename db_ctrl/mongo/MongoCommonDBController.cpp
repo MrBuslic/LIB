@@ -127,8 +127,8 @@ void MongoCommonDBController::readDataFromDBQuery(QList<queryStruct*> *queryList
 		last_block.clear();
 		QString query_str = msgToQuery(queryList);
 		getNewRecords(last_block, query_str);
-		//if (last_block.empty())
-		//	return;
+		if (last_block.empty())
+			return;
 
 		saveLastData();
 
