@@ -31,11 +31,12 @@ git_repository* MyGit::open_repository(QString name)
 	return repo;
 }
 
-int MyGit::commit(git_repository* repo, git_index* index, QString commit_message)
+int MyGit::commit(git_repository* repo, QString name, QString email, git_index* index, QString commit_message)
 {
 	if (repo != NULL){
 		git_signature *me = NULL;
-		int error = git_signature_default(&me, repo);
+		//int error = git_signature_default(&me, repo);
+		int error = git_signature_now(&me, name.toStdString().data(), email.toStdString().data());
 
 		git_object *head_commit;
 		error = git_revparse_single(&head_commit, repo, "HEAD^{commit}");
@@ -144,7 +145,7 @@ int MyGit::pull(git_repository* repo)
 			return error;
 		}
 
-		//merge начало
+		//merge РЅР°С‡Р°Р»Рѕ
 		git_object* head_commit;
 		error = git_revparse_single(&head_commit, repo, "HEAD^{commit}");
 		if (error != 0){
@@ -186,8 +187,8 @@ int MyGit::pull(git_repository* repo)
 		if (error != 0){
 			return error;
 		}
-		//merge конец
-		//commit для merge начало
+		//merge РєРѕРЅРµС†
+		//commit РґР»СЏ merge РЅР°С‡Р°Р»Рѕ
 		git_signature *me = NULL;
 		error = git_signature_default(&me, repo);
 		if (error != 0){
@@ -253,7 +254,7 @@ int MyGit::pull(git_repository* repo)
 		if (error != 0){
 			return error;
 		}
-		//commit для merge конец
+		//commit РґР»СЏ merge РєРѕРЅРµС†
 		return 0;
 	}
 	else{

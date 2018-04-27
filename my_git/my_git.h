@@ -35,7 +35,7 @@ public:
 	*	\param commit_message - сообщение репозитори€
 	*	\return 0, если коммит выполнен успешно; иначе - код ошибки
 	*/
-	int commit(git_repository* repo, git_index* index, QString commit_message);	
+	int commit(git_repository* repo, QString name, QString email, git_index* index, QString commit_message);	
 	/**
 	*	\brief ќсуществление push
 	*	\param repo - репозиторий, дл€ которого требуетс€ выполнить push

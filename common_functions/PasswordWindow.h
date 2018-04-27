@@ -14,6 +14,7 @@ class PasswordWindow : public QDialog
 public:
 	PasswordWindow(QString _name, QWidget* parent = 0);
 	~PasswordWindow();
+	MsgFromUsersDB getCurrentUser();
 private:
 	SearchBox* login_edit;
 	QLineEdit* password_edit;
@@ -21,6 +22,7 @@ private:
 	QPushButton* exit_btn;
 	std::shared_ptr<UsersDBController> users_db_ctrl;
 	QMap<QString, int> users;
+	int user_id = 0;
 public slots:
 	void acceptBtnClicked();
 };
