@@ -23,21 +23,21 @@ MongoUsersDBController::MongoUsersDBController(QObject* parent)
 	connect(UsersBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 
-bool MongoUsersDBController::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization, 
+bool MongoUsersDBController::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization,
 	QString subdivision, QString department, int accesss_rigts)
 {
 	return UsersBDInterface->insertUsersData(firstName, middleName, lastName, tabNumber, password, organization, subdivision, department, accesss_rigts);
 }
 
-bool MongoUsersDBController::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, 
+bool MongoUsersDBController::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization,
 	QString department, QString subdivision, int accesss_rigts)
 {
 	return UsersBDInterface->updateUserData(userId, firstName, middleName, lastName, tabNumber, organization, department, subdivision, accesss_rigts);
 }
 
-bool MongoUsersDBController::updatePassword(int userId, QString old_password, QString new_password)
+bool MongoUsersDBController::updatePassword(int userId, QString new_password)
 {
-	return UsersBDInterface->updatePassword(userId, old_password, new_password);
+	return UsersBDInterface->updatePassword(userId, new_password);
 }
 
 QMap<QString, int> MongoUsersDBController::getUsersLogins()
@@ -60,7 +60,7 @@ QList<MsgFromUsersDB> MongoUsersDBController::getAllUsers()
 	return UsersBDInterface->getAllUsers();
 }
 
-bool MongoUsersDBInterface::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization, 
+bool MongoUsersDBInterface::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization,
 	QString subdivision, QString department, int accesss_rigts)
 {
 	mongo::BSONObjBuilder builder;
@@ -73,8 +73,8 @@ bool MongoUsersDBInterface::insertUsersData(QString firstName, QString middleNam
 	}
 	else{
 		std::vector<mongo::BSONObj> ret_vect;
-		getNRecords(ret_vect, count-1, 1);
-		userId = ret_vect[0].getIntField("userId")+1;
+		getNRecords(ret_vect, count - 1, 1);
+		userId = ret_vect[0].getIntField("userId") + 1;
 	}
 	builder.append("userId", userId);
 	builder.append("firstName", firstName.toStdString());
@@ -93,7 +93,7 @@ bool MongoUsersDBInterface::insertUsersData(QString firstName, QString middleNam
 	return insertData(builder.obj());
 }
 
-bool MongoUsersDBInterface::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, 
+bool MongoUsersDBInterface::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization,
 	QString department, QString subdivision, int accesss_rigts)
 {
 	mongo::BSONObj tmp_ret;
@@ -116,34 +116,26 @@ bool MongoUsersDBInterface::updateUserData(int userId, QString firstName, QStrin
 	return updateData(builder.obj(), QString("{userId:{$eq:%1}}").arg(userId));
 }
 
-bool MongoUsersDBInterface::updatePassword(int userId, QString old_password, QString new_password)
+bool MongoUsersDBInterface::updatePassword(int userId, QString new_password)
 {
 	mongo::BSONObj tmp_ret;
 	getNRecordsSort(tmp_ret, 0, 1, QString("{userId:{$eq:%1}}").arg(userId));
-	QByteArray db_password_hash = tmp_ret.getStringField("password_hash");
-	QString salt = tmp_ret.getStringField("salt");
-	QByteArray old_password_hash = getHash(old_password, salt);
-	if (old_password_hash == db_password_hash){
-		salt = getSalt();
-		QByteArray new_password_hash = getHash(new_password, salt);
-		mongo::BSONObjBuilder builder;
-		builder.append("userId", userId);
-		builder.append("firstName", tmp_ret.getStringField("firstName"));
-		builder.append("middleName", tmp_ret.getStringField("middleName"));
-		builder.append("lastName", tmp_ret.getStringField("lastName"));
-		builder.append("tabNumber", tmp_ret.getIntField("tabNumber"));
-		builder.append("email", tmp_ret.getStringField("email"));
-		builder.append("password_hash", new_password_hash.toStdString());
-		builder.append("salt", salt.toStdString());
-		builder.append("organization", tmp_ret.getStringField("organization"));
-		builder.append("subdivision", tmp_ret.getStringField("subdivision"));
-		builder.append("department", tmp_ret.getStringField("department"));
-		builder.append("access_rights", tmp_ret.getIntField("access_rights"));
-		return updateData(builder.obj(), QString("{userId:{$eq:%1}}").arg(userId));
-	}
-	else{
-		return false;
-	}
+	QString salt = getSalt();
+	QByteArray new_password_hash = getHash(new_password, salt);
+	mongo::BSONObjBuilder builder;
+	builder.append("userId", userId);
+	builder.append("firstName", tmp_ret.getStringField("firstName"));
+	builder.append("middleName", tmp_ret.getStringField("middleName"));
+	builder.append("lastName", tmp_ret.getStringField("lastName"));
+	builder.append("tabNumber", tmp_ret.getIntField("tabNumber"));
+	builder.append("email", tmp_ret.getStringField("email"));
+	builder.append("password_hash", new_password_hash.toStdString());
+	builder.append("salt", salt.toStdString());
+	builder.append("organization", tmp_ret.getStringField("organization"));
+	builder.append("subdivision", tmp_ret.getStringField("subdivision"));
+	builder.append("department", tmp_ret.getStringField("department"));
+	builder.append("access_rights", tmp_ret.getIntField("access_rights"));
+	return updateData(builder.obj(), QString("{userId:{$eq:%1}}").arg(userId));
 }
 
 QMap<QString, int> MongoUsersDBInterface::getUsersLogins()
@@ -247,7 +239,7 @@ QString MongoUsersDBInterface::getSalt()
 	QString possibleCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
 	int randomStringLength = 12;
 	QString salt;
-	for (int i = 0; i<randomStringLength; i++)
+	for (int i = 0; i < randomStringLength; i++)
 	{
 		int index = qrand() % possibleCharacters.length();
 		QChar nextChar = possibleCharacters.at(index);
