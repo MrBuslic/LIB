@@ -156,6 +156,25 @@ QString instr::CalcHash(const QString& path)
 	return crc;
 }
 
+QString instr::CalcFolderHash(const QString& path)
+{
+	QStringList tmp_paths;
+	QDirIterator it(path, QDir::Files, QDirIterator::Subdirectories);
+	while (it.hasNext()) {
+		tmp_paths << it.next();
+	}
+	tmp_paths.sort();
+	QByteArray tmp_files;
+	for (int i = 0; i < tmp_paths.size(); i++){
+		QFile fin(tmp_paths[i]);
+		fin.open(QIODevice::ReadOnly);
+		tmp_files.append(fin.readAll());
+		fin.close();
+	}
+	QString hash_sum = QCryptographicHash::hash(tmp_files, QCryptographicHash::Md5).toHex();
+	return hash_sum;
+}
+
 QString instr::readVersion()
 {
 	QString str = "";

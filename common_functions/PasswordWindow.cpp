@@ -83,8 +83,15 @@ void PasswordWindow::acceptBtnClicked()
 	QMap<QString, int>::iterator tmp_id = users.find(login_edit->currentText());
 	if (tmp_id == users.end())
 		return;
-	if (users_db_ctrl->authenticateUser(*tmp_id, password_edit->text()))
+	if (users_db_ctrl->authenticateUser(*tmp_id, password_edit->text())){
+		user_id = *tmp_id;
 		accept();
+	}
 	else
 		QMessageBox::critical(this, "Ошибка ввода пароля", QString("Ошибк ввода пароля. Проверьте текущий язык и нажата ли CAPSLOCK."));
+}
+
+MsgFromUsersDB PasswordWindow::getCurrentUser()
+{
+	return users_db_ctrl->getUserById(user_id);
 }
