@@ -5,6 +5,7 @@
 #include <qscriptengine.h>
 #include <qfont.h>
 #include "UsersDBController.hpp"
+#include <QDirIterator>
 
 namespace instr
 {
@@ -52,6 +53,12 @@ namespace instr
 	*	\return Контрольная сумма
 	*/
 	QString CalcHash(const QString& path);
+	/**
+	*	\brief Вычисление контрольной суммы папки
+	*	\param path - путь к папке
+	*	\return Контрольная сумма
+	*/
+	QString CalcFolderHash(const QString& path);
 
 	/**
 	*	\brief Перевод данных из QVariant в формат скрипта

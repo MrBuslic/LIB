@@ -61,7 +61,7 @@ public:
 	virtual MsgFromUsersDB getUserById(int userId) = 0;
 	virtual QList<MsgFromUsersDB> getAllUsers() = 0;
 	virtual bool updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization, QString department, QString subdivision, int accesss_rigts) = 0;
-	virtual bool updatePassword(int userId, QString old_password, QString new_password) = 0;
+	virtual bool updatePassword(int userId, QString new_password) = 0;
 };
 
 #include "mongo/MongoUsersDBController.h"

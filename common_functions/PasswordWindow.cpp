@@ -92,3 +92,4 @@ void PasswordWindow::acceptBtnClicked()
 	else
 		QMessageBox::critical(this, "Ошибка ввода пароля", QString("Ошибк ввода пароля. Проверьте текущий язык и нажата ли CAPSLOCK."));
 }
+
