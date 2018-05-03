@@ -84,7 +84,11 @@ void PasswordWindow::acceptBtnClicked()
 	if (tmp_id == users.end())
 		return;
 	if (users_db_ctrl->authenticateUser(*tmp_id, password_edit->text()))
+	{
+		instr::setCurrentUser(users_db_ctrl->getUserById(*tmp_id));
+
 		accept();
+	}
 	else
 		QMessageBox::critical(this, "Ошибка ввода пароля", QString("Ошибк ввода пароля. Проверьте текущий язык и нажата ли CAPSLOCK."));
 }

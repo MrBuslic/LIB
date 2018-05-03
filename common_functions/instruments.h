@@ -4,6 +4,7 @@
 #include <qvariant.h>
 #include <qscriptengine.h>
 #include <qfont.h>
+#include "UsersDBController.hpp"
 
 namespace instr
 {
@@ -71,6 +72,10 @@ namespace instr
 
 	bool showSimpleMsg(const QString& title, const QString& text);
 	int showSimpleMsgButtons(const QString& title, const QString& text, const QStringList& btns = QStringList());
+	void setCurrentUser(MsgFromUsersDB _user);
+	MsgFromUsersDB getCurrentUser();
+	int convertAccessRightsToInt(QString accessRiggts);
+	QString convertIntToAccessRights(int accessNumber);
 }
 
 #endif

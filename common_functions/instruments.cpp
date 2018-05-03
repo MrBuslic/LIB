@@ -5,6 +5,17 @@
 #include <qpushbutton.h>
 #include <qdatetime.h>
 
+MsgFromUsersDB currentUser;
+
+void instr::setCurrentUser(MsgFromUsersDB _user)
+{
+	currentUser = _user;
+}
+MsgFromUsersDB instr::getCurrentUser()
+{
+	return currentUser;
+}
+
 QString instr::displayString(const QString& str, bool hexformat)
 {	
 	try
@@ -279,4 +290,37 @@ int instr::showSimpleMsgButtons(const QString& title, const QString& text, const
 	msg.exec();
 
 	return btns.indexOf(msg.clickedButton()->text());
+}
+
+
+int instr::convertAccessRightsToInt(QString accessRights)
+{
+	int accessNumber;
+	if (accessRights == "Представитель МООТК")
+		accessNumber = 0;
+	if (accessRights == "Оператор")
+		accessNumber = 1;
+	if (accessRights == "Руководитель работ")
+		accessNumber = 2;
+	if (accessRights == "Администратор")
+		accessNumber = 3;
+	if (accessRights == "Главный администратор")
+		accessNumber = 4;
+	return accessNumber;
+}
+
+QString instr::convertIntToAccessRights(int accessNumber)
+{
+	QString acceessRights;
+	if (accessNumber == 0)
+		acceessRights = "Представитель МООТК";
+	if (accessNumber == 1)
+		acceessRights = "Оператор";
+	if (accessNumber == 2)
+		acceessRights = "Руководитель работ";
+	if (accessNumber == 3)
+		acceessRights = "Администратор";
+	if (accessNumber == 4)
+		acceessRights = "Главный администратор";
+	return acceessRights;
 }
