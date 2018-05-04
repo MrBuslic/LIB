@@ -20,7 +20,6 @@ private:
 	QLineEdit* password_edit;
 	QPushButton* accept_btn;
 	QPushButton* exit_btn;
-	std::shared_ptr<UsersDBController> users_db_ctrl;
 	QMap<QString, int> users;
 
 public slots:

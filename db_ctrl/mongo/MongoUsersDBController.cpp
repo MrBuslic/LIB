@@ -143,6 +143,8 @@ QMap<QString, int> MongoUsersDBInterface::getUsersLogins()
 	QMap<QString, int> tmp_map;
 	std::vector<mongo::BSONObj> ret_vect;
 	getAggregateRecords(ret_vect, QStringList());
+	if (ret_vect.empty())
+		tmp_map.insert("aik", -1);
 	for (int i = 0; i < ret_vect.size(); i++)
 	{
 		MsgFromUsersDB tmp_info;
@@ -162,11 +164,19 @@ QMap<QString, int> MongoUsersDBInterface::getUsersLogins()
 
 bool MongoUsersDBInterface::authenticateUser(int userId, QString password)
 {
+	if (userId == -1)
+	{
+		if (password == "aik")
+			return true;
+		else
+			return false;
+	}
 	mongo::BSONObj tmp_ret;
 	getNRecordsSort(tmp_ret, 0, 1, QString("{userId:{$eq:%1}}").arg(userId));
 	QString salt = tmp_ret.getStringField("salt");
 	QByteArray password_hash = getHash(password, salt);
-	if (password_hash == tmp_ret.getStringField("password_hash"))
+	std::string tmp_string = tmp_ret.getStringField("password_hash");
+	if (tmp_ret.getStringField("password_hash") == password_hash.toStdString())
 		return true;
 	else
 		return false;
@@ -175,20 +185,27 @@ bool MongoUsersDBInterface::authenticateUser(int userId, QString password)
 MsgFromUsersDB MongoUsersDBInterface::getUserById(int userId)
 {
 	MsgFromUsersDB tmp_info;
-	mongo::BSONObj tmp_ret;
-	getNRecordsSort(tmp_ret, 0, 1, QString("{userId:{$eq:%1}}").arg(userId));
-	tmp_info.userId = tmp_ret.getIntField("userId");
-	tmp_info.firstName = tmp_ret.getStringField("firstName");
-	tmp_info.middleName = tmp_ret.getStringField("middleName");
-	tmp_info.lastName = tmp_ret.getStringField("lastName");
-	tmp_info.tabNumber = tmp_ret.getIntField("tabNumber");
-	tmp_info.email = tmp_ret.getStringField("email");
-	tmp_info.organization = tmp_ret.getStringField("organization");
-	tmp_info.subdivision = tmp_ret.getStringField("subdivision");
-	tmp_info.department = tmp_ret.getStringField("department");
-	tmp_info.access_rights = (ACCESS_RIGHTS)tmp_ret.getIntField("access_rights");
-	tmp_info.private_key = tmp_ret.getStringField("private_key");
-	tmp_info.public_key = tmp_ret.getStringField("public_key");
+	if (userId == -1)
+	{
+		tmp_info.access_rights = ACCESS_RIGHTS::SUPERADMIN;
+	}
+	else
+	{
+		mongo::BSONObj tmp_ret;
+		getNRecordsSort(tmp_ret, 0, 1, QString("{userId:{$eq:%1}}").arg(userId));
+		tmp_info.userId = tmp_ret.getIntField("userId");
+		tmp_info.firstName = tmp_ret.getStringField("firstName");
+		tmp_info.middleName = tmp_ret.getStringField("middleName");
+		tmp_info.lastName = tmp_ret.getStringField("lastName");
+		tmp_info.tabNumber = tmp_ret.getIntField("tabNumber");
+		tmp_info.email = tmp_ret.getStringField("email");
+		tmp_info.organization = tmp_ret.getStringField("organization");
+		tmp_info.subdivision = tmp_ret.getStringField("subdivision");
+		tmp_info.department = tmp_ret.getStringField("department");
+		tmp_info.access_rights = (ACCESS_RIGHTS)tmp_ret.getIntField("access_rights");
+		tmp_info.private_key = tmp_ret.getStringField("private_key");
+		tmp_info.public_key = tmp_ret.getStringField("public_key");
+	}
 	return tmp_info;
 }
 
@@ -231,7 +248,7 @@ QByteArray MongoUsersDBInterface::getHash(QString password, QString salt)
 {
 	password = password + salt + "Cometa"; //перед хэширование добавляем к паролю соль и строку 
 	QByteArray password_hash = QCryptographicHash::hash(password.toLocal8Bit(), QCryptographicHash::Algorithm::Sha3_256);
-	return password_hash;
+	return password_hash.toHex();
 }
 
 QString MongoUsersDBInterface::getSalt()

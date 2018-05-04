@@ -6,6 +6,22 @@
 #include <qdatetime.h>
 
 MsgFromUsersDB currentUser;
+bool users_connected = false;
+std::shared_ptr<UsersDBController> users_db_ctrl;
+void instr::connectUsersDB()
+{
+	if (!users_connected)
+	{
+		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController);
+		if (users_db_ctrl->tryConnect("users", "10.44.4.6", true))
+			users_connected = true;
+	}
+}
+
+std::shared_ptr<UsersDBController> instr::getUsersCtrl()
+{
+	return users_db_ctrl;
+}
 
 void instr::setCurrentUser(MsgFromUsersDB _user)
 {

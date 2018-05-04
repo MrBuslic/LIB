@@ -83,6 +83,8 @@ namespace instr
 	MsgFromUsersDB getCurrentUser();
 	int convertAccessRightsToInt(QString accessRiggts);
 	QString convertIntToAccessRights(int accessNumber);
+	std::shared_ptr<UsersDBController> getUsersCtrl();
+	void connectUsersDB();
 }
 
 #endif
