@@ -1,5 +1,16 @@
 #include "my_git.h"
 
+int cred_acquire_cb(git_cred **out,
+	const char * url,
+	const char * username_from_url,
+	unsigned int allowed_types,
+	void * payload)
+{
+	int error;
+	error = git_cred_ssh_key_new(out, "git", NULL, "C:/Users/speed/Documents/key3", NULL);
+	return error;
+}
+
 MyGit::MyGit()
 {
 	git_libgit2_init();
@@ -20,11 +31,12 @@ git_repository* MyGit::open_repository(QString name)
 	return repo;
 }
 
-int MyGit::commit(git_repository* repo, git_index* index, QString commit_message)
+int MyGit::commit(git_repository* repo, QString name, QString email, git_index* index, QString commit_message)
 {
 	if (repo != NULL){
 		git_signature *me = NULL;
-		int error = git_signature_default(&me, repo);
+		//int error = git_signature_default(&me, repo);
+		int error = git_signature_now(&me, name.toStdString().data(), email.toStdString().data());
 
 		git_object *head_commit;
 		error = git_revparse_single(&head_commit, repo, "HEAD^{commit}");
@@ -69,7 +81,16 @@ git_remote* MyGit::remote_connect(git_repository* repo)
 		int error = git_remote_list(&remotes, repo);
 		QString remote_name = *remotes.strings;
 		error = git_remote_lookup(&remote, repo, remote_name.toStdString().c_str());
-		error = git_remote_connect(remote, GIT_DIRECTION_PUSH, NULL, NULL, NULL);
+		QString url = git_remote_url(remote);
+		if (url.startsWith("git") || url.startsWith("ssh")){
+			git_remote_callbacks callbacks = GIT_REMOTE_CALLBACKS_INIT;
+			callbacks.credentials = cred_acquire_cb;
+
+			error = git_remote_connect(remote, GIT_DIRECTION_PUSH, &callbacks, NULL, NULL);
+		}
+		else{
+			error = git_remote_connect(remote, GIT_DIRECTION_PUSH, NULL, NULL, NULL);
+		}
 		if (error != 0){
 			return NULL;
 		}
@@ -124,7 +145,7 @@ int MyGit::pull(git_repository* repo)
 			return error;
 		}
 
-		//merge начало
+		//merge РЅР°С‡Р°Р»Рѕ
 		git_object* head_commit;
 		error = git_revparse_single(&head_commit, repo, "HEAD^{commit}");
 		if (error != 0){
@@ -166,8 +187,8 @@ int MyGit::pull(git_repository* repo)
 		if (error != 0){
 			return error;
 		}
-		//merge конец
-		//commit для merge начало
+		//merge РєРѕРЅРµС†
+		//commit РґР»СЏ merge РЅР°С‡Р°Р»Рѕ
 		git_signature *me = NULL;
 		error = git_signature_default(&me, repo);
 		if (error != 0){
@@ -233,10 +254,61 @@ int MyGit::pull(git_repository* repo)
 		if (error != 0){
 			return error;
 		}
-		//commit для merge конец
+		//commit РґР»СЏ merge РєРѕРЅРµС†
 		return 0;
 	}
 	else{
 			return -7;
 	}
+}
+
+int MyGit::create_new_repo(const QString& repo_path, bool bare)
+{
+	QDir repo_dir(repo_path);
+	if (!repo_dir.exists()){
+		repo_dir.mkdir(repo_path);
+	}
+	git_repository *repo = NULL;
+	int error = git_repository_init(&repo, repo_path.toStdString().data(), bare);
+	if (error != 0)
+		return error;
+	return 0;
+}
+
+int MyGit::set_remote(git_repository* repo, const QString& remote_path, const QString& remote_name)
+{
+	git_remote *new_remote = NULL;
+	int error = git_remote_create(&new_remote, repo, remote_name.toStdString().data(), remote_path.toStdString().data());
+	if (error != 0)
+		return error;
+	return 0;
+}
+
+int MyGit::create_initial_commit(git_repository* repo)
+{
+	git_signature *sig;
+	git_index *index;
+	git_oid tree_id, commit_id;
+	git_tree *tree;
+	int error = git_signature_default(&sig, repo);
+	if (error != 0)
+		return error;
+	error = git_repository_index(&index, repo);
+	if (error != 0)
+		return error;
+	error = git_index_write_tree(&tree_id, index);
+	if (error != 0)
+		return error;
+	git_index_free(index);
+	error = git_tree_lookup(&tree, repo, &tree_id);
+	if (error != 0)
+		return error;
+	error = git_commit_create_v(
+		&commit_id, repo, "HEAD", sig, sig,
+		NULL, "Initial commit", tree, 0);
+	if (error != 0)
+		return error;
+	git_tree_free(tree);
+	git_signature_free(sig);
+	return 0;
 }

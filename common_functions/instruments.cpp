@@ -5,6 +5,33 @@
 #include <qpushbutton.h>
 #include <qdatetime.h>
 
+MsgFromUsersDB currentUser;
+bool users_connected = false;
+std::shared_ptr<UsersDBController> users_db_ctrl;
+void instr::connectUsersDB()
+{
+	if (!users_connected)
+	{
+		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController);
+		if (users_db_ctrl->tryConnect("users", "10.44.4.6", true))
+			users_connected = true;
+	}
+}
+
+std::shared_ptr<UsersDBController> instr::getUsersCtrl()
+{
+	return users_db_ctrl;
+}
+
+void instr::setCurrentUser(MsgFromUsersDB _user)
+{
+	currentUser = _user;
+}
+MsgFromUsersDB instr::getCurrentUser()
+{
+	return currentUser;
+}
+
 QString instr::displayString(const QString& str, bool hexformat)
 {	
 	try
@@ -156,6 +183,25 @@ QString instr::CalcHash(const QString& path)
 	return crc;
 }
 
+QString instr::CalcFolderHash(const QString& path)
+{
+	QStringList tmp_paths;
+	QDirIterator it(path, QDir::Files, QDirIterator::Subdirectories);
+	while (it.hasNext()) {
+		tmp_paths << it.next();
+	}
+	tmp_paths.sort();
+	QByteArray tmp_files;
+	for (int i = 0; i < tmp_paths.size(); i++){
+		QFile fin(tmp_paths[i]);
+		fin.open(QIODevice::ReadOnly);
+		tmp_files.append(fin.readAll());
+		fin.close();
+	}
+	QString hash_sum = QCryptographicHash::hash(tmp_files, QCryptographicHash::Md5).toHex();
+	return hash_sum;
+}
+
 QString instr::readVersion()
 {
 	QString str = "";
@@ -279,4 +325,37 @@ int instr::showSimpleMsgButtons(const QString& title, const QString& text, const
 	msg.exec();
 
 	return btns.indexOf(msg.clickedButton()->text());
+}
+
+
+int instr::convertAccessRightsToInt(QString accessRights)
+{
+	int accessNumber;
+	if (accessRights == "Представитель МООТК")
+		accessNumber = 0;
+	if (accessRights == "Оператор")
+		accessNumber = 1;
+	if (accessRights == "Руководитель работ")
+		accessNumber = 2;
+	if (accessRights == "Администратор")
+		accessNumber = 3;
+	if (accessRights == "Главный администратор")
+		accessNumber = 4;
+	return accessNumber;
+}
+
+QString instr::convertIntToAccessRights(int accessNumber)
+{
+	QString acceessRights;
+	if (accessNumber == 0)
+		acceessRights = "Представитель МООТК";
+	if (accessNumber == 1)
+		acceessRights = "Оператор";
+	if (accessNumber == 2)
+		acceessRights = "Руководитель работ";
+	if (accessNumber == 3)
+		acceessRights = "Администратор";
+	if (accessNumber == 4)
+		acceessRights = "Главный администратор";
+	return acceessRights;
 }

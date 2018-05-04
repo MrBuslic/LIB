@@ -5,6 +5,7 @@
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QSpacerItem>
+#include <QDir>
 
 /**
 *	\class MainWidget
@@ -34,7 +35,7 @@ public:
 	*	\param commit_message - сообщение репозитория
 	*	\return 0, если коммит выполнен успешно; иначе - код ошибки
 	*/
-	int commit(git_repository* repo, git_index* index, QString commit_message);	
+	int commit(git_repository* repo, QString name, QString email, git_index* index, QString commit_message);	
 	/**
 	*	\brief Осуществление push
 	*	\param repo - репозиторий, для которого требуется выполнить push
@@ -47,6 +48,9 @@ public:
 	*	\return 0, если pull выполнен успешно; иначе - код ошибки
 	*/
 	int pull(git_repository* repo);
+	int create_new_repo(const QString& repo_path, bool bare = false);
+	int set_remote(git_repository* repo, const QString& remote_path, const QString& remote_name);
+	int create_initial_commit(git_repository *repo);
 private:
 	/**
 	*	\brief Открытие удаленного репозитория

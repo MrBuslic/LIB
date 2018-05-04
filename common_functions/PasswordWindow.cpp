@@ -5,15 +5,16 @@
 
 PasswordWindow::PasswordWindow(QString _name, QWidget* parent) : QDialog(parent)
 {
-	users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController);
-	if (!users_db_ctrl->tryConnect("users", "127.0.0.1", true)){
-		QMessageBox *mbox = new QMessageBox(0);
-		mbox->setWindowTitle("Ошибка");
-		mbox->setText("Не удалось подключиться к базе!");
-		mbox->setStandardButtons(QMessageBox::Ok);
-		mbox->exec();
-	}
+	//users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController);
+	//if (!users_db_ctrl->tryConnect("users", "127.0.0.1", true)){
+	//	QMessageBox *mbox = new QMessageBox(0);
+	//	mbox->setWindowTitle("Ошибка");
+	//	mbox->setText("Не удалось подключиться к базе!");
+	//	mbox->setStandardButtons(QMessageBox::Ok);
+	//	mbox->exec();
+	//}
 
+	instr::connectUsersDB();
 
 	QVBoxLayout* main_lay = new QVBoxLayout;
 	QHBoxLayout* hor_lay = new QHBoxLayout;
@@ -37,7 +38,7 @@ PasswordWindow::PasswordWindow(QString _name, QWidget* parent) : QDialog(parent)
 	accept_btn = new QPushButton("ОК");
 	exit_btn = new QPushButton("Выход");
 
-	users = users_db_ctrl->getUsersLogins();
+	users = instr::getUsersCtrl()->getUsersLogins();
 	//QStringList login_list;
 	//login_list << "Калинин О.В. СОКБ-44";
 	//login_list << "Коротков Т.С. СОКБ-44";
@@ -83,8 +84,13 @@ void PasswordWindow::acceptBtnClicked()
 	QMap<QString, int>::iterator tmp_id = users.find(login_edit->currentText());
 	if (tmp_id == users.end())
 		return;
-	if (users_db_ctrl->authenticateUser(*tmp_id, password_edit->text()))
+	if (instr::getUsersCtrl()->authenticateUser(*tmp_id, password_edit->text()))
+	{
+		instr::setCurrentUser(instr::getUsersCtrl()->getUserById(*tmp_id));
+
 		accept();
+	}
 	else
-		QMessageBox::critical(this, "Ошибка ввода пароля", QString("Ошибк ввода пароля. Проверьте текущий язык и нажата ли CAPSLOCK."));
+		QMessageBox::critical(this, "Ошибка ввода пароля", QString("Ошибка ввода пароля. Проверьте текущий язык и нажата ли CAPSLOCK."));
 }
+

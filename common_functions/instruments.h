@@ -4,6 +4,8 @@
 #include <qvariant.h>
 #include <qscriptengine.h>
 #include <qfont.h>
+#include "UsersDBController.hpp"
+#include <QDirIterator>
 
 namespace instr
 {
@@ -51,6 +53,12 @@ namespace instr
 	*	\return Контрольная сумма
 	*/
 	QString CalcHash(const QString& path);
+	/**
+	*	\brief Вычисление контрольной суммы папки
+	*	\param path - путь к папке
+	*	\return Контрольная сумма
+	*/
+	QString CalcFolderHash(const QString& path);
 
 	/**
 	*	\brief Перевод данных из QVariant в формат скрипта
@@ -71,6 +79,12 @@ namespace instr
 
 	bool showSimpleMsg(const QString& title, const QString& text);
 	int showSimpleMsgButtons(const QString& title, const QString& text, const QStringList& btns = QStringList());
+	void setCurrentUser(MsgFromUsersDB _user);
+	MsgFromUsersDB getCurrentUser();
+	int convertAccessRightsToInt(QString accessRiggts);
+	QString convertIntToAccessRights(int accessNumber);
+	std::shared_ptr<UsersDBController> getUsersCtrl();
+	void connectUsersDB();
 }
 
 #endif
