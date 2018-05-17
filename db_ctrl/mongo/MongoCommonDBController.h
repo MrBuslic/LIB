@@ -28,6 +28,7 @@ public:
 	*/
 	void setStartPosition(const QString& col_name);
 	int getCount();
+	QString getQueryString(QList<QMap<QString, QVariant> > *list);
 	std::list<std::string> collectionList;
 	std::list<std::string> getCollList();
 	bool setIpMon(QString ip_str);

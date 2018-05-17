@@ -58,6 +58,7 @@ public:
 	virtual void saveLastData() = 0;
 	virtual std::list<std::string> getCollList() = 0;
 	virtual int getCount() = 0;
+	virtual QString getQueryString(QList<QMap<QString, QVariant> > *queryList) = 0;
 private:
 	///Список функций обратного вызова
 	QList<DBCallback> callback_list;
@@ -101,6 +102,7 @@ public:
 	void clearCallBackList();
 	virtual std::list<std::string> getCollList();
 	virtual int getCount();
+	virtual QString getQueryString(QList<QMap<QString, QVariant> > *list);
 public:
 	std::shared_ptr<CommonDBInterface> BDInterface;
 private slots:

@@ -19,6 +19,7 @@ public:
 	DBReaderThread(QString _BD, QObject* parent = 0);
 	std::vector<QVariant> getDataBlock() const;
 	int getCount();
+	QString getQueryString(QList<QMap<QString, QVariant> > *list);
 	std::list<std::string> getCollList();
 	bool connectWithCollection(QString collectionName, QString mon_ip = "");
 
@@ -59,7 +60,6 @@ signals:
 	void changeProgressMsg(int value, QString msg);
 
 	void needDataBlockSignal(int start_pos, int n, QList<QMap<QString, QVariant> > *queryList, int rezh, bool BV);
-
 public slots:
 	void interval();
 	void runInterval(int ms = 4000);

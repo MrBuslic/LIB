@@ -116,3 +116,9 @@ int CommonDBController::getCount()
 {
 	return BDInterface->getCount();
 }
+
+QString CommonDBController::getQueryString(QList<QMap<QString, QVariant> > *list)
+{
+	return BDInterface->getQueryString(list);
+}
+

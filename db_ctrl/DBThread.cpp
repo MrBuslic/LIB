@@ -29,6 +29,9 @@ void DBReaderThread::run()
 	connect(this, &DBReaderThread::needDataBlockSignal,
 		DB_controller.get(), &CommonDBController::readBlockData);
 
+	//connect(this, &DBReaderThread::needQueryStringSignal,
+	//	DB_controller.get(), &CommonDBController::getQueryString);
+
 	connect(this, &DBReaderThread::needIntervalDataBlock,
 		DB_controller.get(), &CommonDBController::readDataFromDBQuery);
 
@@ -105,6 +108,11 @@ std::vector<QVariant> DBReaderThread::getDataBlock() const //
 int DBReaderThread::getCount()
 {
 	return DB_controller->getCount();
+}
+
+QString DBReaderThread::getQueryString(QList<QMap<QString, QVariant> > *list)
+{
+	return DB_controller->getQueryString(list);
 }
 
 std::list<std::string> DBReaderThread::getCollList()
