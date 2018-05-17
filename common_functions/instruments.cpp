@@ -1,0 +1,361 @@
+#include "instruments.h"
+#include <qfile.h>
+#include <qcryptographichash.h>
+#include <qmessagebox.h>
+#include <qpushbutton.h>
+#include <qdatetime.h>
+
+MsgFromUsersDB currentUser;
+bool users_connected = false;
+std::shared_ptr<UsersDBController> users_db_ctrl;
+void instr::connectUsersDB()
+{
+	if (!users_connected)
+	{
+		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController);
+		if (users_db_ctrl->tryConnect("users", "10.44.4.6", true))
+			users_connected = true;
+	}
+}
+
+std::shared_ptr<UsersDBController> instr::getUsersCtrl()
+{
+	return users_db_ctrl;
+}
+
+void instr::setCurrentUser(MsgFromUsersDB _user)
+{
+	currentUser = _user;
+}
+MsgFromUsersDB instr::getCurrentUser()
+{
+	return currentUser;
+}
+
+QString instr::displayString(const QString& str, bool hexformat)
+{	
+	try
+	{
+		if(str.isEmpty())
+			return str;
+
+		if(QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str) 
+			  || QRegExp("^\\d+\\.\\d+$").exactMatch(str) 
+			  || QRegExp("^\\d+\\.\\d+e-?\\d+$").exactMatch(str)  
+			  || QRegExp("^\\[.*\\]$").exactMatch(str) 
+			  || QRegExp("^\".*\"$").exactMatch(str) 
+			  || QRegExp("^\'.*\'$").exactMatch(str)
+		  )
+			return str;
+		bool isValid = false;
+		long long int_val = str.toLongLong(&isValid);
+		
+		if(isValid)
+		{
+			unsigned short len = (int_val > 0xFFFF) ? 8 : ((int_val > 0xFF) ? 4 : 0);
+			if (hexformat && (int_val > 0))
+				return QString("0x%1").arg(int_val, len, 16, QChar('0')).toUpper();
+			else
+				return str;
+		}
+		else
+			return ("\""+str+"\"");
+	}
+	catch (std::exception& e)
+	{
+	}
+	catch (...)
+	{
+
+	}
+	return "";
+}
+
+QString instr::variantToString(const QVariant& val, bool hexformat)
+{
+	try
+	{
+		QVariantList list = val.toList();
+		if(val.isNull())
+			return "0";
+
+		if(val.canConvert<QVariantList>())
+			return variantListToString(list, hexformat);
+		else
+		{
+			if(val.canConvert<QVariantMap>())
+			{
+				QVariantMap v_map = val.toMap();
+			
+				QString ret_str = "[";
+				for (auto itr = v_map.begin(), end = v_map.end(); itr != end; ++itr)
+				{
+					ret_str += QString("%1 : %2, ").arg(itr.key())
+						.arg(variantToString(itr.value(), hexformat));
+				}
+				ret_str.chop(2);
+				ret_str += "]";
+
+				return ret_str;
+			}
+			else
+				return displayString(val.toString(), hexformat);
+		}
+	}
+	catch (std::exception& e)
+	{
+	}
+	catch (...)
+	{
+
+	}
+	return "";
+};
+
+QString instr::variantListToString(const QVariantList& list, bool hexformat)
+{
+	try
+	{
+		QString ret_str;
+		ret_str = "[";
+		for (QVariantList::const_iterator itr(list.begin()), end(list.end()); itr < end; ++itr)
+		{
+			ret_str += QString("%1,").arg(variantToString(*itr, hexformat)
+										.replace("\n", "\\n").replace("\f", "\\f"));
+		}
+		if(list.count() > 0)
+			ret_str.chop(1);
+
+		return (ret_str + "]");
+	}
+	catch (std::exception& e)
+	{
+	}
+	catch (...)
+	{
+
+	}
+	return "";
+};
+
+
+QVariant instr::convertToVariant(const QString& str, 
+								 const QVariant::Type type,
+								 QScriptEngine* eng)
+{
+	if (str.isEmpty())
+		return QVariant();
+
+	int base = (str.contains("0x")) ? 16 : 10;
+	switch (type)
+	{
+		case QVariant::Int: return str.toLongLong(0, base);
+		case QVariant::UInt: return str.toULongLong(0, base);
+		case QVariant::Double: return str.toDouble();
+		case QVariant::String: return str;
+		case QVariant::Bool: return str.toInt();
+		case QVariant::UserType:
+		case QVariant::List: 
+		default: 
+			if (eng == 0)
+			{
+				QScriptEngine tmp_eng;
+				QScriptValue val = tmp_eng.evaluate(str);
+				return val.toVariant();
+			}
+			else
+				return eng->evaluate(str).toVariant();
+	}
+}
+QString instr::CalcHash(const QString& path)
+{
+	QFile fin(path);
+	fin.open(QIODevice::ReadOnly);
+	QByteArray fcont = fin.readAll();
+	fin.close();
+
+	QByteArray ret = QCryptographicHash::hash(fcont, QCryptographicHash::Md5);
+
+	QString crc;
+	for (int i = 0; i < ret.count(); ++i)
+		crc += QString("%1").arg(unsigned char(ret.at(i)), 2, 16, QChar('0'));
+
+	return crc;
+}
+
+QString instr::CalcFolderHash(const QString& path)
+{
+	QStringList tmp_paths;
+	QDirIterator it(path, QDir::Files, QDirIterator::Subdirectories);
+	while (it.hasNext()) {
+		tmp_paths << it.next();
+	}
+	tmp_paths.sort();
+	QByteArray tmp_files;
+	for (int i = 0; i < tmp_paths.size(); i++){
+		QFile fin(tmp_paths[i]);
+		fin.open(QIODevice::ReadOnly);
+		tmp_files.append(fin.readAll());
+		fin.close();
+	}
+	QString hash_sum = QCryptographicHash::hash(tmp_files, QCryptographicHash::Md5).toHex();
+	return hash_sum;
+}
+
+QString instr::readVersion()
+{
+	QString str = "";
+	QFile f(":/version.txt");
+	if (f.open(QFile::ReadOnly | QFile::Text))
+	{
+		str = f.readAll();
+		f.close();
+	}
+
+	return str;
+}
+
+QFont instr::mainFont()
+{
+	//Trace T("instruments::mainFont");
+	//QVariant val = LOGSMODEL::Instance().optionFromDB(ClientOptions::LN_MAIN_FONT_SIZE);
+
+	QFont font;
+	//font.setPointSize(val.isNull() ? 11 : val.toInt());
+	font.setPointSize(11);
+	font.setBold(false);
+	font.setFamily(QString::fromUtf8("Calibri"));
+	return font;
+}
+
+
+QScriptValue instr::QVariantToScriptValue(QVariant val, QScriptEngine* eng)
+{
+	try
+	{
+		//Trace T("instruments::QVariantToScriptValue");
+		QScriptValue result;
+
+		if (val.canConvert<QVariantList>())
+		{
+			QVariantList tmp_list = val.toList();
+			result = eng->newArray(tmp_list.count());
+			for (int i = 0, end = tmp_list.count(); i < end; ++i)
+				result.setProperty(i, QVariantToScriptValue(tmp_list[i], eng));
+
+			return result;
+		}
+
+		if (val.canConvert<QVariantMap>())
+		{
+			result = eng->newObject();
+			QVariantMap v_map = val.toMap();
+			for (QVariantMap::const_iterator itr = v_map.begin(), end = v_map.end(); itr != end; ++itr)
+				result.setProperty(itr.key(), instr::QVariantToScriptValue(itr.value(), eng));
+
+			return result;
+		}
+		if (val.type() == QVariant::DateTime)
+			return eng->newDate(val.toDateTime());
+
+		bool isValid = false;
+
+		QString str_val = val.toString();
+		if (QRegExp("^[0][x][0-9a-fA-F]+$").exactMatch(str_val) || QRegExp("^\\d+\\.\\d+$").exactMatch(str_val)
+			|| QRegExp("^\\d+\\.\\d+e-?\\d+$").exactMatch(str_val) || QRegExp("^\\d+$").exactMatch(str_val))
+
+		{
+			result = str_val.toDouble(&isValid);
+			if (!isValid)
+			{
+				result = str_val.toInt();
+				if (!isValid)
+					return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
+			}
+		}
+		else
+			return (val.type() == QVariant::String) ? str_val : eng->newVariant(val);
+
+		return result;
+	}
+	//CATCH_EXCEPTION("instruments::QVariantToScriptValue()");
+	catch (...)
+	{
+
+	}
+	return QScriptValue();
+}
+
+QVariant instr::QScriptValueToVariant(QScriptValue val, QScriptEngine* /*eng*/)
+{
+	//Trace T("instruments::QScriptValueToVariant");
+	if (val.isString())
+		return val.toString();
+
+	if (val.isNumber())
+		return val.toNumber();
+
+	if (val.isUndefined() || val.isNull() || !val.isValid())
+		return "";
+
+	return val.toVariant();
+}
+
+bool instr::showSimpleMsg(const QString& title, const QString& text)
+{
+	//Trace T(QString("instruments::setFilterItemIcon title %1 text %2").arg(title).arg(text).toStdString());
+	QMessageBox msg(QMessageBox::Information, title, text);
+	msg.setFont(instr::mainFont());
+	msg.addButton(new QPushButton("Да"), QMessageBox::AcceptRole);
+	msg.addButton(new QPushButton("Нет"), QMessageBox::RejectRole);
+	return !msg.exec();
+}
+
+int instr::showSimpleMsgButtons(const QString& title, const QString& text, const QStringList& btns)
+{
+	QMessageBox msg;
+	msg.setIcon(QMessageBox::Information);
+	msg.setWindowTitle(title);
+	msg.setText(text);
+	msg.setFont(instr::mainFont());
+	QList<QPushButton> btn_list;
+	foreach(QString btn_text, btns)
+		msg.addButton(new QPushButton(btn_text), QMessageBox::NoRole);
+
+	msg.exec();
+
+	return btns.indexOf(msg.clickedButton()->text());
+}
+
+
+int instr::convertAccessRightsToInt(QString accessRights)
+{
+	int accessNumber;
+	if (accessRights == "Представитель МООТК")
+		accessNumber = 0;
+	if (accessRights == "Оператор")
+		accessNumber = 1;
+	if (accessRights == "Руководитель работ")
+		accessNumber = 2;
+	if (accessRights == "Администратор")
+		accessNumber = 3;
+	if (accessRights == "Главный администратор")
+		accessNumber = 4;
+	return accessNumber;
+}
+
+QString instr::convertIntToAccessRights(int accessNumber)
+{
+	QString acceessRights;
+	if (accessNumber == 0)
+		acceessRights = "Представитель МООТК";
+	if (accessNumber == 1)
+		acceessRights = "Оператор";
+	if (accessNumber == 2)
+		acceessRights = "Руководитель работ";
+	if (accessNumber == 3)
+		acceessRights = "Администратор";
+	if (accessNumber == 4)
+		acceessRights = "Главный администратор";
+	return acceessRights;
+}

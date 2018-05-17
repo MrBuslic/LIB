@@ -20,7 +20,7 @@ include_directories(${Qt5Network_INCLUDES})
 
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
-include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl)
+include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl ../common_functions)
 
 set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
@@ -44,7 +44,7 @@ source_group(mongo FILES ${DBCTRL_MONGO_SOURCES} ${DBCTRL_MONGO_HEADERS})
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
 
 add_library(db_ctrl ${DBCTRL_SOURCES} ${DBCTRL_HEADERS} ${DBCTRL_MONGO_SOURCES} ${DBCTRL_MONGO_HEADERS})
-target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mongo_controller ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
+target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mongo_controller common_functions ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
 
 if(WIN32)
   qt5_use_modules(db_ctrl Core Network)
