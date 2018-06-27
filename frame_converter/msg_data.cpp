@@ -8,12 +8,13 @@
 #include <boost/foreach.hpp>
 #include <qtextcodec.h>
 #include <qmessagebox.h>
+#include <qcoreapplication.h>
 #include <Qfile>
 
 MsgDataCompareClass::MsgDataCompareClass()
 {
 	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
-	QString path = QString("bkoi_si_data.xml");
+	QString path = QString(QCoreApplication::applicationDirPath() + "/bkoi_si_data.xml"); ///TODO FIX PATH
 	QFile file(path);
 	file.open(QIODevice::ReadOnly | QIODevice::Text);
 	QString res_data_str = file.readAll();
