@@ -59,8 +59,9 @@ ScriptInfo MongoUserActionsDBInterface::getScriptInfo(QString script_name)
 	tmp_info.commit_update = ItemUpdate(tmp_ret.getIntField("user_id"), QDateTime::fromMSecsSinceEpoch(tmp_ret.getField("dt").numberLong()));
 	//запрос запуска
 	//getNRecords(tmp_ret, 0, 1, QString("{$query{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]},{$orderby:{dt:-1}}").arg(SCRIPT_RUN).arg(script_name));
-	getNRecordsSort(tmp_ret, 0, 1, QString("{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]}").arg(SCRIPT_RUN).arg(script_name), -1);
-	tmp_info.last_launch = ItemUpdate(tmp_ret.getIntField("user_id"), QDateTime::fromMSecsSinceEpoch(tmp_ret.getField("dt").numberLong()));
+	mongo::BSONObj tmp_ret_last_launch; //Не нашел метода для чистки, поэтому создаем новый, т.к. скрипт мог ни разу не запускаться 
+	getNRecordsSort(tmp_ret_last_launch, 0, 1, QString("{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]}").arg(SCRIPT_RUN).arg(script_name), -1);
+	tmp_info.last_launch = ItemUpdate(tmp_ret_last_launch.getIntField("user_id"), QDateTime::fromMSecsSinceEpoch(tmp_ret_last_launch.getField("dt").numberLong()));
 
 	return tmp_info;
 }

@@ -331,7 +331,7 @@ int instr::showSimpleMsgButtons(const QString& title, const QString& text, const
 int instr::convertAccessRightsToInt(QString accessRights)
 {
 	int accessNumber;
-	if (accessRights == "Представитель МООТК")
+	if (accessRights == "Представитель МО\\ОТК")
 		accessNumber = 0;
 	if (accessRights == "Оператор")
 		accessNumber = 1;
@@ -348,7 +348,7 @@ QString instr::convertIntToAccessRights(int accessNumber)
 {
 	QString acceessRights;
 	if (accessNumber == 0)
-		acceessRights = "Представитель МООТК";
+		acceessRights = "Представитель МО\\ОТК";
 	if (accessNumber == 1)
 		acceessRights = "Оператор";
 	if (accessNumber == 2)
