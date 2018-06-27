@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document>
+    <PAR num ="1" name="tB" desc="Бортовое время с упреждением" msg_num="1" st_word="2" end_word="3" abbr="с" type="int"/>
+    <PAR num ="2" name="PR" desc="Признак использования АСН в расчётах" msg_num="1" st_word="4" end_word="4" st_bit="0" end_bit="3" type="int">
+        <VALUE val="0">используются данные из АСН</VALUE>
+        <VALUE val="1">данные из АСН не используются по команде с МКП</VALUE>
+        <VALUE val="2">данные из АСН не используются из-за их отсутствия</VALUE>
+        <VALUE val="3">данные из АСН не используются из-за недостоверности</VALUE>
+        <VALUE val="4">данные из АСН не используются из-за расхождения с расчётами</VALUE>
+    </PAR>
+    <PAR num ="3" name="Pzd" desc="Признак  выполнения  защитного  доворота" msg_num="1" st_word="4" end_word="4" st_bit="4" end_bit="4"/>
+    <PAR num ="4" name="Pzd*" desc="Признак выполнения защитного доворота на момент времени начала участка" msg_num="1" st_word="4" end_word="4"  st_bit="5" end_bit="5"/>
+    <PAR num ="5" name="Por" desc="Признак  возможности построения  ориентации" msg_num="1" st_word="4" end_word="4"  st_bit="6" end_bit="6"/>
+    <PAR num ="6" name="Por*" desc="Признак  возможности  построения  ориентации на  момент  времени  начала  участка" msg_num="1" st_word="4" end_word="4" st_bit="7" end_bit="7"/>
+    <PAR num ="7" name="Pzas" desc="Признак  засветки БАО" msg_num="1" st_word="4" end_word="4" st_bit="8" end_bit="8"/>
+    <PAR num ="8" name="Pzas*" desc="Признак  засветки БАО на  момент  начала  участка" msg_num="1" st_word="4" end_word="4" st_bit="9" end_bit="9"/>
+    <PAR num ="9" name="Pmna" desc="Признак  подключения  полукомплектов МНА  АФС БКУПИ" msg_num="1" st_word="4" end_word="4" st_bit="10" end_bit="10"/>
+    <PAR num ="10" name="PSR" desc="Признак  необходимости  изменения  режима  работы  УПК  (фрагмент / полный  растр)" msg_num="1" st_word="4" end_word="4" st_bit="11" end_bit="11"/>
+    <PAR num ="11" name="PUupk" desc="Признак необходимости смены углового  положения  СПН  УПК  БАО" msg_num="1" st_word="4" end_word="4" st_bit="12" end_bit="12"/>
+    <PAR num ="12" name="PFupk" desc="Признак  необходимости  смены  положения  фрагмента" msg_num="1" st_word="4" end_word="4" st_bit="13" end_bit="13"/>
+    <PAR num ="13" name="Pt" desc="Признак  необходимости  смены  положения  фрагмента" msg_num="1" st_word="4" end_word="4" st_bit="14" end_bit="15">
+        <VALUE val="0">тени нет</VALUE>
+        <VALUE val="1">при наличии тени от Земли или одновременно Земли и  Луны</VALUE>
+        <VALUE val="2">при наличии тени от Луны</VALUE>
+    </PAR>
+    <PAR num ="14" name="Pkor" desc="Признак  проведения  коррекции на  РУ" msg_num="1" st_word="5" end_word="5"  st_bit="0" end_bit="0"/>
+    <PAR num ="15" name="Dy" desc="Время с упреждением в формате UTC+3h" msg_num="1" st_word="6" end_word="7" rem="1" type="utc"/>
+    <PAR num ="16" name="Rka0" desc="X координата радиус-вектора КА в системе координат J2000" msg_num="1" st_word="10" end_word="13" abbr="км" err="0.001"/>
+    <PAR num ="17" name="Rka1" desc="Y координата радиус-вектора КА в системе координат J2000" msg_num="1" st_word="14" end_word="17" abbr="км" err="0.001"/>
+    <PAR num ="18" name="Rka2" desc="Z координата радиус-вектора КА в системе координат J2000" msg_num="1" st_word="18" end_word="21" abbr="км" err="0.001"/>
+    <PAR num ="19" name="Vka0" desc="X координата вектора скорости КА в системе координат J2000" msg_num="1" st_word="22" end_word="25" abbr="км/c" err="10e-006"/>
+    <PAR num ="20" name="Vka1" desc="Y координата вектора скорости КА в системе координат J2000" msg_num="1" st_word="26" end_word="29" abbr="км/c" err="10e-006"/>
+    <PAR num ="21" name="Vka2" desc="Z координата вектора скорости КА в системе координат J2000" msg_num="1" st_word="30" end_word="2" abbr="рад" err="10e-006"/>
+    <PAR num ="22" name="Sm" desc="Звездное время" msg_num="2" st_word="3" end_word="6" abbr="км/c" err="10e-008"/>
+    <PAR num ="23" name="deltaF" desc="Величина поправки несущей частоты БПА АТ, обусловленной эффектом Доплера" msg_num="9" st_word="26" end_word="29" abbr="ГГц" err="10e-003"/>
+    <PAR num ="24" name="Xs0" desc="Декартовы координаты Солнца в системе координат J2000. Координата X" msg_num="2" st_word="7" end_word="10" abbr="км" err="1.0"/>
+    <PAR num ="25" name="Xs1" desc="Декартовы координаты Солнца в системе координат J2000. Координата Y" msg_num="2" st_word="11" end_word="14" abbr="км" err="1.0"/>
+    <PAR num ="26" name="Xs2" desc="Декартовы координаты Солнца в системе координат J2000. Координата Z" msg_num="2" st_word="15" end_word="18" abbr="км" err="1.0"/>
+    <PAR num ="27" name="S0" desc="Направляющие косинусы вектора Солнца в ССК. Координата X" msg_num="2" st_word="19" end_word="22" err="10e-008"/>
+    <PAR num ="28" name="S1" desc="Направляющие косинусы вектора Солнца в ССК. Координата Y" msg_num="2" st_word="23" end_word="26" err="10e-008"/>
+    <PAR num ="29" name="S2" desc="Направляющие косинусы вектора Солнца в ССК. Координата Z" msg_num="2" st_word="27" end_word="30" err="10e-008"/>
+    <PAR num ="30" name="XL0" desc="Декартовы координаты Луны в системе координат J2000. Координата X" msg_num="2" st_word="31" end_word="3" abbr="км" err="10e-008"/>
+    <PAR num ="31" name="XL1" desc="Декартовы координаты Луны в системе координат J2000. Координата Y" msg_num="3" st_word="4" end_word="7" abbr="км" err="10e-008"/>
+    <PAR num ="32" name="XL2" desc="Декартовы координаты Луны в системе координат J2000. Координата Z" msg_num="3" st_word="8" end_word="11" abbr="км" err="10e-008"/>
+    <PAR num ="33" name="G00" desc="Элемент G00 матрицы ориентации КА" msg_num="3" st_word="12" end_word="15" err="10e-008"/>
+    <PAR num ="34" name="G01" desc="Элемент G01 матрицы ориентации КА" msg_num="3" st_word="16" end_word="19" err="10e-008"/>
+    <PAR num ="35" name="G02" desc="Элемент G02 матрицы ориентации КА" msg_num="3" st_word="20" end_word="23" err="10e-008"/>
+    <PAR num ="36" name="G10" desc="Элемент G10 матрицы ориентации КА" msg_num="3" st_word="24" end_word="27" err="10e-008"/>
+    <PAR num ="37" name="G11" desc="Элемент G11 матрицы ориентации КА" msg_num="3" st_word="28" end_word="31" err="10e-008"/>
+    <PAR num ="38" name="G12" desc="Элемент G12 матрицы ориентации КА" msg_num="3" st_word="32" end_word="4" err="10e-008"/>
+    <PAR num ="39" name="G20" desc="Элемент G20 матрицы ориентации КА" msg_num="4" st_word="5" end_word="8" err="10e-008"/>
+    <PAR num ="40" name="G21" desc="Элемент G21 матрицы ориентации КА" msg_num="4" st_word="9" end_word="12" err="10e-008"/>
+    <PAR num ="41" name="G22" desc="Элемент G22 матрицы ориентации КА" msg_num="4" st_word="13" end_word="16" err="10e-008"/>
+    <PAR num ="42" name="G*00" desc="Элемент G*00 матрицы ориентации КА на момент времени начала участка" msg_num="4" st_word="17" end_word="20" err="10e-003"/>
+    <PAR num ="43" name="G*01" desc="Элемент G*01 матрицы ориентации КА на момент времени начала участка" msg_num="4" st_word="21" end_word="24" err="10e-003"/>
+    <PAR num ="44" name="G*02" desc="Элемент G*02 матрицы ориентации КА на момент времени начала участка" msg_num="4" st_word="25" end_word="28" err="10e-003"/>
+    <PAR num ="45" name="G*10" desc="Элемент G*10 матрицы ориентации КА на момент времени начала участка" msg_num="4" st_word="29" end_word="32" err="10e-003"/>
+    <PAR num ="46" name="G*11" desc="Элемент G*11 матрицы ориентации КА на момент времени начала участка" msg_num="5" st_word="2" end_word="5" err="10e-003"/>
+    <PAR num ="47" name="G*12" desc="Элемент G*12 матрицы ориентации КА на момент времени начала участка" msg_num="5" st_word="6" end_word="9" err="10e-003"/>
+    <PAR num ="48" name="G*20" desc="Элемент G*20 матрицы ориентации КА на момент времени начала участка" msg_num="5" st_word="10" end_word="13" err="10e-003"/>
+    <PAR num ="49" name="G*21" desc="Элемент G*21 матрицы ориентации КА на момент времени начала участка" msg_num="5" st_word="14" end_word="17" err="10e-003"/>
+    <PAR num ="50" name="G*22" desc="Элемент G*22 матрицы ориентации КА на момент времени начала участка" msg_num="5" st_word="18" end_word="21" err="10e-003"/>
+    <PAR num ="51" name="Gd00" desc="Элемент Gd00 вспомогательной матрицы" msg_num="5" st_word="22" end_word="25" err="10e-008"/>
+    <PAR num ="52" name="Gd01" desc="Элемент Gd01 вспомогательной матрицы" msg_num="5" st_word="26" end_word="29" err="10e-008"/>
+    <PAR num ="53" name="Gd02" desc="Элемент Gd02 вспомогательной матрицы" msg_num="5" st_word="30" end_word="2" err="10e-008"/>
+    <PAR num ="54" name="Gd10" desc="Элемент Gd10 вспомогательной матрицы" msg_num="6" st_word="3" end_word="6" err="10e-008"/>
+    <PAR num ="55" name="Gd11" desc="Элемент Gd11 вспомогательной матрицы" msg_num="6" st_word="7" end_word="10" err="10e-008"/>
+    <PAR num ="56" name="Gd12" desc="Элемент Gd12 вспомогательной матрицы" msg_num="6" st_word="11" end_word="14" err="10e-008"/>
+    <PAR num ="57" name="Gd20" desc="Элемент Gd20 вспомогательной матрицы" msg_num="6" st_word="15" end_word="18" err="10e-008"/>
+    <PAR num ="58" name="Gd21" desc="Элемент Gd21 вспомогательной матрицы" msg_num="6" st_word="19" end_word="22" err="10e-008"/>
+    <PAR num ="59" name="Gd22" desc="Элемент Gd22 вспомогательной матрицы" msg_num="6" st_word="23" end_word="26" err="10e-008"/>
+    <PAR num ="60" name="e0" desc="Направляющие косинусы вектора, направленного от КА в центр Земли в ССК. Координата X" msg_num="6" st_word="27" end_word="30" err="10e-008"/>
+    <PAR num ="61" name="e1" desc="Направляющие косинусы вектора, направленного от КА в центр Земли в ССК. Координата Y" msg_num="6" st_word="31" end_word="3" err="10e-008"/>
+    <PAR num ="62" name="e2" desc="Направляющие косинусы вектора, направленного от КА в центр Земли в ССК. Координата Z" msg_num="7" st_word="4" end_word="7" err="10e-008"/>
+    <PAR num ="63" name="rz" desc="Расстояние от КА до центра Земли" msg_num="7" st_word="8" end_word="11" abbr="км" err="0.001"/>
+    <PAR num ="64" name="roz" desc="Видимый угловой радиус Земли" msg_num="7" st_word="12" end_word="15" abbr="рад" err="10e-008"/>
+    <PAR num ="65" name="w0" desc="Проекции вектора угловой скорости КА на ось X ССК" msg_num="7" st_word="16" end_word="19" abbr="рад/с" err="10e-008"/>
+    <PAR num ="66" name="w1" desc="Проекции вектора угловой скорости КА на ось Y ССК" msg_num="7" st_word="20" end_word="23" abbr="рад/с" err="10e-008"/>
+    <PAR num ="67" name="w2" desc="Проекции вектора угловой скорости КА на ось Z ССК" msg_num="7" st_word="24" end_word="27" abbr="рад/с" err="10e-008"/>
+    <PAR num ="68" name="w*0" desc="Проекции вектора угловой скорости КА на ось X ССК на момент начала участка" msg_num="7" st_word="28" end_word="31" abbr="рад/с" err="10e-003"/>
+    <PAR num ="69" name="w*1" desc="Проекции вектора угловой скорости КА на ось Y ССК на момент начала участка" msg_num="7" st_word="32" end_word="4" abbr="рад/с" err="10e-003"/>
+    <PAR num ="70" name="w*2" desc="Проекции вектора угловой скорости КА на ось Z ССК на момент начала участка" msg_num="8" st_word="5" end_word="8" abbr="рад/с" err="10e-003"/>
+    <PAR num ="71" name="teta_mt1" desc="Программный угол(υ) поворота привода СПСА ОНА1 МТ БРТК в системе координат ОНА1 " msg_num="8" st_word="9" end_word="12" abbr="рад" err="10e-008"/>
+    <PAR num ="72" name="phi_mt1" desc="Программный угол(φ) поворота привода СПСА ОНА1 МТ БРТК в системе координат ОНА1" msg_num="8" st_word="13" end_word="16" abbr="рад" err="10e-008"/>
+    <PAR num ="73" name="teta_mt1*" desc="Программный угол(υ) поворота привода СПСА ОНА1 МТ БРТК в системе координат ОНА1 на момент начала участка" msg_num="8" st_word="17" end_word="20" abbr="рад" err="10e-003"/>
+    <PAR num ="74" name="phi_mt1*" desc="Программный угол(φ) поворота привода СПСА ОНА1 МТ БРТК в системе координат ОНА1 на момент начала участка" msg_num="8" st_word="21" end_word="24" abbr="рад" err="10e-003"/>
+    <PAR num ="75" name="teta_mt2" desc="Программный угол(υ) поворота привода СПСА ОНА2 МТ БРТК в системе координат ОНА2 " msg_num="8" st_word="25" end_word="28" abbr="рад" err="10e-008"/>
+    <PAR num ="76" name="phi_mt2" desc="Программный угол(φ) поворота привода СПСА ОНА2 МТ БРТК в системе координат ОНА2" msg_num="8" st_word="29" end_word="32" abbr="рад" err="10e-008"/>
+    <PAR num ="77" name="teta_mt2*" desc="Программный угол(υ) поворота привода СПСА ОНА2 МТ БРТК в системе координат ОНА2 на момент начала участка" msg_num="9" st_word="2" end_word="5" abbr="рад" err="10e-003"/>
+    <PAR num ="78" name="phi_mt2*" desc="Программный угол(φ) поворота привода СПСА ОНА2 МТ БРТК в системе координат ОНА2 на момент начала участка" msg_num="9" st_word="6" end_word="9" abbr="рад" err="10e-003"/>
+    <PAR num ="79" name="teta_bkupi" desc="Программный угол(υ) поворота привода СУ ОНА БКУПИ в системе координат ОНА" msg_num="9" st_word="10" end_word="13" abbr="рад" err="10e-008"/>
+    <PAR num ="80" name="phi_bkupi" desc="Программный угол(φ) поворота привода СУ ОНА БКУПИ в системе координат ОНА" msg_num="9" st_word="14" end_word="17" abbr="рад" err="10e-008"/>
+    <PAR num ="81" name="teta_bkupi*" desc="Программный угол(υ) поворота привода СУ ОНА БКУПИ в системе координат ОНА на момент начала участка" msg_num="9" st_word="18" end_word="21" abbr="рад" err="10e-003"/>
+    <PAR num ="82" name="phi_bkupi*" desc="Программный угол(φ) поворота привода СУ ОНА БКУПИ в системе координат ОНА на момент начала участка" msg_num="9" st_word="22" end_word="25" abbr="рад" err="10e-003"/>
+    <PAR num ="83" name="PSI_Y" desc="Требуемое угловое положение СПН УПК БАО(Y)" msg_num="13" st_word="6" end_word="9" abbr="рад"/>
+    <PAR num ="84" name="PSI_Z" desc="Требуемое угловое положение СПН УПК БАО(Z)" msg_num="13" st_word="10" end_word="13" abbr="рад"/>
+    <PAR num ="85" name="iFR" desc="Требуемое положение фрагмента УПК по строкам (номер строки)" msg_num="13" st_word="14" end_word="14" type="int"/>
+    <PAR num ="86" name="jFR" desc="Требуемое положение фрагмента УПК по столбцам (номер такта)" msg_num="13" st_word="15" end_word="15" type="int"/>
+    <PAR num ="87" name="Q[0].Pdu" desc="Признак двигательной установки" msg_num="13" st_word="18" end_word="18" type="int">
+        <VALUE val="0">Нет коррекции</VALUE>
+        <VALUE val="1">ДДУ</VALUE>
+        <VALUE val="2">ОДУ</VALUE>
+    </PAR>
+    <PAR num ="88" name="Q[0].dTmax" desc="Максимальная длительность сеанса" msg_num="13" st_word="19" end_word="19" type="int"/>
+    <PAR num ="89" name="Q[0].dV" desc="Требуемое приращение скорости" msg_num="13" st_word="22" end_word="25" err="2e-007"/>
+    <PAR num ="90" name="Q[0].Pkd" desc="Признак коллектора ДДУ" msg_num="13" st_word="28" end_word="29" />
+    <PAR num ="91" name="Q[0].t_ddus" desc="Бортовое время сеанса коррекции ДДУ" msg_num="13" st_word="26" end_word="27" type="utc"/>
+    <PAR num ="92" name="Q[0].gam_odu" desc="Угол, определяющий направление ускорения для коррекции на ТМ ОДУ" msg_num="13" st_word="30" end_word="2" type="int">
+        <VALUE val="0">0гр.</VALUE>
+        <VALUE val="1">90гр.</VALUE>
+        <VALUE val="2">180гр.</VALUE>
+        <VALUE val="3">-90гр.</VALUE>
+    </PAR>
+    <PAR num ="93" name="Q[0].t_odun" desc="Бортовое время начала коррекции ОДУ" msg_num="14" st_word="3" end_word="4" type="utc"/>
+    <PAR num ="94" name="Q[0].t_oduk" desc="Бортовое время окончания коррекции ОДУ" msg_num="14" st_word="5" end_word="6" type="utc"/>
+    <PAR num ="95" name="Q[1].Pdu" desc="Признак двигательной установки" msg_num="14" st_word="7" end_word="7" type="int">
+        <VALUE val="0">Нет коррекции</VALUE>
+        <VALUE val="1">ДДУ</VALUE>
+        <VALUE val="2">ОДУ</VALUE>
+    </PAR>
+    <PAR num ="96" name="Q[1].dTmax" desc="Максимальная длительность сеанса" msg_num="14" st_word="8" end_word="8" type="int"/>
+    <PAR num ="97" name="Q[1].dV" desc="Требуемое приращение скорости" msg_num="14" st_word="11" end_word="14" err="2e-007"/>
+    <PAR num ="98" name="Q[1].Pkd" desc="Признак коллектора ДДУ" msg_num="14" st_word="17" end_word="18" />
+    <PAR num ="99" name="Q[1].t_ddus" desc="Бортовое время сеанса коррекции ДДУ" msg_num="14" st_word="15" end_word="16"  type="utc"/>
+    <PAR num ="100" name="Q[1].gam_odu" desc="Угол, определяющий направление ускорения для коррекции на ТМ ОДУ" msg_num="14" st_word="19" end_word="22" type="int">
+        <VALUE val="0">0гр.</VALUE>
+        <VALUE val="1">90гр.</VALUE>
+        <VALUE val="2">180гр.</VALUE>
+        <VALUE val="3">-90гр.</VALUE>
+    </PAR>
+    <PAR num ="101" name="Q[1].t_odun" desc="Бортовое время начала коррекции ОДУ" msg_num="14" st_word="23" end_word="24"  type="utc"/>
+    <PAR num ="102" name="Q[1].t_oduk" desc="Бортовое время окончания коррекции ОДУ" msg_num="14" st_word="25" end_word="26"  type="utc"/>
+    <PAR num ="103" name="Q[2].Pdu" desc="Признак двигательной установки" msg_num="14" st_word="27" end_word="27" type="int">
+        <VALUE val="0">Нет коррекции</VALUE>
+        <VALUE val="1">ДДУ</VALUE>
+        <VALUE val="2">ОДУ</VALUE>
+    </PAR>
+    <PAR num ="104" name="Q[2].dTmax" desc="Максимальная длительность сеанса" msg_num="14" st_word="28" end_word="28" type="int"/>
+    <PAR num ="105" name="Q[2].dV" desc="Требуемое приращение скорости" msg_num="14" st_word="31" end_word="3" err="2e-007"/>
+    <PAR num ="106" name="Q[2].Pkd" desc="Признак коллектора ДДУ" msg_num="15" st_word="6" end_word="7" />
+    <PAR num ="107" name="Q[2].t_ddus" desc="Бортовое время сеанса коррекции ДДУ" msg_num="15" st_word="4" end_word="5"  type="utc"/>
+    <PAR num ="108" name="Q[2].gam_odu" desc="Угол, определяющий направление ускорения для коррекции на ТМ ОДУ" msg_num="15" st_word="8" end_word="11" type="int">
+        <VALUE val="0">0гр.</VALUE>
+        <VALUE val="1">90гр.</VALUE>
+        <VALUE val="2">180гр.</VALUE>
+        <VALUE val="3">-90гр.</VALUE>
+    </PAR>
+    <PAR num ="109" name="Q[2].t_odun" desc="Бортовое время начала коррекции ОДУ" msg_num="15" st_word="12" end_word="13"  type="utc"/>
+    <PAR num ="110" name="Q[2].t_oduk" desc="Бортовое время окончания коррекции ОДУ" msg_num="15" st_word="14" end_word="15"  type="utc"/>
+    <PAR num ="111" name="Q[3].Pdu" desc="Признак двигательной установки" msg_num="15" st_word="16" end_word="16" type="int">
+        <VALUE val="0">Нет коррекции</VALUE>
+        <VALUE val="1">ДДУ</VALUE>
+        <VALUE val="2">ОДУ</VALUE>
+    </PAR>
+    <PAR num ="112" name="Q[3].dTmax" desc="Максимальная длительность сеанса" msg_num="15" st_word="17" end_word="17" type="int"/>
+    <PAR num ="113" name="Q[3].dV" desc="Требуемое приращение скорости" msg_num="15" st_word="20" end_word="23" err="2e-007"/>
+    <PAR num ="114" name="Q[3].Pkd" desc="Признак коллектора ДДУ" msg_num="15" st_word="26" end_word="27" />
+    <PAR num ="115" name="Q[3].t_ddus" desc="Бортовое время сеанса коррекции ДДУ" msg_num="15" st_word="24" end_word="25"  type="utc"/>
+    <PAR num ="116" name="Q[3].gam_odu" desc="Угол, определяющий направление ускорения для коррекции на ТМ ОДУ" msg_num="15" st_word="28" end_word="31" type="int">
+        <VALUE val="0">0гр.</VALUE>
+        <VALUE val="1">90гр.</VALUE>
+        <VALUE val="2">180гр.</VALUE>
+        <VALUE val="3">-90гр.</VALUE>
+    </PAR>
+    <PAR num ="117" name="Q[3].t_odun" desc="Бортовое время начала коррекции ОДУ" msg_num="15" st_word="32" end_word="2" type="utc"/>
+    <PAR num ="118" name="Q[3].t_oduk" desc="Бортовое время окончания коррекции ОДУ" msg_num="16" st_word="3" end_word="4"  type="utc"/>
+    <PAR num ="119" name="sigma0" desc="Вектор СКО определения ЦМ КА. Координата X" msg_num="16" st_word="5" end_word="6" abbr="км" err="2e-007"/>
+    <PAR num ="120" name="sigma1" desc="Вектор СКО определения ЦМ КА. Координата Y" msg_num="16" st_word="7" end_word="8" abbr="км" err="2e-007"/>
+    <PAR num ="121" name="sigma2" desc="Вектор СКО определения ЦМ КА. Координата Z" msg_num="16" st_word="9" end_word="10" abbr="км" err="2e-007"/>
+    <PAR num ="122" name="gamma" desc="Угол  крена  КА" msg_num="16" st_word="13" end_word="16"  abbr="рад" err="10e-008"/>
+    <PAR num ="123" name="ic" desc="Счетчик коррекций" msg_num="16" st_word="11" end_word="11" type="int"/>
+    <PAR num ="124" name="jc" desc="Текущий  номер  сеанса  коррекции" msg_num="16" st_word="12" end_word="12" type="int"/>
+</document>
+
+	
+	
