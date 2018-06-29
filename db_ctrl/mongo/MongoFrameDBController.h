@@ -28,14 +28,10 @@ public:
 
 	QVariant convertObjToMsg(const mongo::BSONObj& obj);
 
-	virtual bool insertFrameData(QString _msg, qint64 dt = 0);
+	virtual bool insertFrameData(MsgFromFrameDB _msg, qint64 dt = 0);
 
-	virtual bool insertFrameDataArr(const std::vector<MsgFromFrameDB> msg_list);
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
-private:
-	mongo::BSONObj convertToObj(const MsgFromFrameDB& msg) const;
-	///Максимальный размер посылки в БД(кол-во сообщений)
-	const int max_gr_insert;
+
 };
 
 /**
@@ -58,9 +54,8 @@ public:
 	*/
 	~MongoFrameDBController();
 
-	virtual bool insertFrameData(QString _msg, qint64 dt = 0);
+	virtual bool insertFrameData(MsgFromFrameDB _msg, qint64 dt = 0);
 
-	virtual bool insertFrameDataArr(const std::vector<MsgFromFrameDB> msg_list);
 private:
 	std::shared_ptr<MongoFrameDBInterface> FrameBDInterface;
 };

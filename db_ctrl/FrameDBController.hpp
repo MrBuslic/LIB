@@ -11,13 +11,29 @@
 #include <functional>
 #include "CommonDBController.h"
 
+enum FRAME_FLAGS
+{
+	KKS_FLAG = 1,
+	DTK_FLAG = 2,
+	KS_FLAG = 4
+};
+
 struct MsgFromFrameDB
 {
-	MsgFromFrameDB(qint64 _dt = 0, QString _msg = "", unsigned short _bv = 0)
-	:dt(_dt), msg(_msg), bv(_bv)
-	{}
+	MsgFromFrameDB() {}
 	qint64 dt = 0;
-	QString msg = "";
+	QString label = "";
+	QString folder = "";
+	qint32 frame_num = 0;
+	QString mode = "";
+	QString arrays = "";
+	QString kvit = "";
+	bool kks = false;
+	bool dtk = false;
+	bool ks = false;
+	qint32 kfk = 0;
+	QString path = "";
+	bool q10_exist = false;
 	unsigned short bv = 0;
 };
 Q_DECLARE_METATYPE(MsgFromFrameDB);
@@ -28,9 +44,8 @@ class FrameDBController : public CommonDBController
 public:
 	FrameDBController(int _read_delay) : CommonDBController(_read_delay) {}
 
-	virtual bool insertFrameData(QString _msg, qint64 dt = 0) = 0;
+	virtual bool insertFrameData(MsgFromFrameDB _msg, qint64 dt = 0) = 0;
 
-	virtual bool insertFrameDataArr(const std::vector<MsgFromFrameDB> msg_list) = 0;
 };
 
 #include "mongo/MongoFrameDBController.h"

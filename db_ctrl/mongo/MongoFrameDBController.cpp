@@ -7,7 +7,7 @@
 const QString MongoFrameDBController::mon_db_name = "frame_db";
 
 MongoFrameDBInterface::MongoFrameDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
-: MongoViewerDBController(_settings_path, _db_name, _db_rusname, parent), max_gr_insert(100)
+: MongoViewerDBController(_settings_path, _db_name, _db_rusname, parent)
 {
 
 }
@@ -36,7 +36,20 @@ QVariant MongoFrameDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 	MsgFromFrameDB msg;
 	MsgFromBVDB msg_BV;
 	msg.dt = obj.getField("dt").numberLong();
-	msg.msg = obj.getStringField("msg");
+	msg.folder = obj.getStringField("folder");
+	msg.frame_num = obj.getIntField("frame_num");
+	msg.mode = obj.getStringField("mode");
+	msg.arrays = obj.getStringField("arrays");
+	msg.kvit = obj.getStringField("kvit");
+	qint8 frame_flags = obj.getIntField("frame_flags");
+	msg.kks = ((frame_flags & KKS_FLAG) != 0);
+	msg.dtk = ((frame_flags & DTK_FLAG) != 0);
+	msg.ks = ((frame_flags & KS_FLAG) != 0);
+	msg.kfk = obj.getIntField("kfk");
+	msg.path = obj.getStringField("path");
+
+	///TODO FIX
+	msg.label = "ШВ";
 
 	if (useBV)
 	{
@@ -112,71 +125,36 @@ QString MongoFrameDBInterface::msgToQuery(QList<QMap<QString, QVariant> > *query
 }
 
 
-bool MongoFrameDBInterface::insertFrameData(QString _msg, qint64 dt)
+bool MongoFrameDBInterface::insertFrameData(MsgFromFrameDB _msg, qint64 dt)
 {
 	mongo::BSONObjBuilder builder;
-	builder << "dt" << ((dt==0) ? ((long long)(QDateTime::currentMSecsSinceEpoch())) : dt) << "msg" << _msg.toStdString();
+	qint8 frame_flags = 0;
+	if (_msg.kks)
+		frame_flags += KKS_FLAG;
+	if (_msg.dtk)
+		frame_flags += DTK_FLAG;
+	if (_msg.ks)
+		frame_flags += KS_FLAG;
+
+	builder << "dt" << ((dt == 0) ? ((long long)(QDateTime::currentMSecsSinceEpoch())) : dt)
+		<< "folder" << _msg.folder.toStdString()
+		<< "frame_num" << _msg.frame_num
+		<< "mode" << _msg.mode.toStdString()
+		<< "arrays" << _msg.arrays.toStdString()
+		<< "kvit" << _msg.kvit.toStdString()
+		<< "frame_flags" << frame_flags
+		<< "kfk" << _msg.kfk
+		<< "path" << _msg.path.toStdString();
 
 	return insertData(builder.obj());
 }
 
 
-bool MongoFrameDBInterface::insertFrameDataArr(const std::vector<MsgFromFrameDB> msg_list)
-{
-
-	bool res = false;
-
-	try
-	{
-		if (!isConnected())
-			return res;
-
-		const int n = msg_list.size();
-		auto start_itr = msg_list.begin(), end_itr = msg_list.begin();
-		std::vector<mongo::BSONObj> vect;
-		int size = 0, cur_ind = 0;
-		while (end_itr != msg_list.end())
-		{
-			size = ((cur_ind += max_gr_insert)  < n) ? max_gr_insert
-				: (n - cur_ind + max_gr_insert);
-			end_itr = std::next(start_itr, size);
-			if (vect.size() != size)
-				vect.resize(size);
-
-			std::transform(start_itr, end_itr, vect.begin(),
-				std::bind(&MongoFrameDBInterface::convertToObj, this, std::placeholders::_1));
-
-			if (!vect.empty())
-				res = insertData(vect);
-
-			start_itr = end_itr;
-		}
-		return res;
-	}
-	catch (std::exception& exp)
-	{
-		emit error(QString("Ошибка добавления данных сообщений MSGLIST") + exp.what());
-	}
-	return false;
-
-}
-
-mongo::BSONObj MongoFrameDBInterface::convertToObj(const MsgFromFrameDB& msg) const
-{
-	mongo::BSONObjBuilder builder;
-	builder << "dt" << (long long)msg.dt
-		<< "msg" << msg.msg.toStdString();
-
-	return builder.obj();
-}
 
 
-bool MongoFrameDBController::insertFrameData(QString _msg, qint64 dt)
+
+bool MongoFrameDBController::insertFrameData(MsgFromFrameDB _msg, qint64 dt)
 {
 	return FrameBDInterface->insertFrameData(_msg, dt);
 }
 
-bool MongoFrameDBController::insertFrameDataArr(const std::vector<MsgFromFrameDB> msg_list)
-{
-	return FrameBDInterface->insertFrameDataArr(msg_list);
-}
