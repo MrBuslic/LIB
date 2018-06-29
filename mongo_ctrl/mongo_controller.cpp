@@ -378,6 +378,36 @@ bool MongoController::updateData(mongo::BSONObj obj, QString query_str, int flag
 	return false;
 }
 
+bool MongoController::removeData(QString query_str, int flags, const mongo::WriteConcern* wc)
+{
+	QMutexLocker lock(&mtx);
+	QString err_msg = QString("Ошибка обновления данных в таблице \"%1\": ").arg(cur_col);
+	try
+	{
+		if (!cur_col.isEmpty())
+		{
+			if (!hasCollection(cur_col) && !createCollection(cur_col))
+				return false;
+			mongo::Query query;
+			query = mongo::Query(mongo::fromjson(query_str.toStdString()));
+			db_connect->remove(ns, query, flags, wc);
+			return true;
+		}
+		else
+			throw std::runtime_error(QString("Таблица %1 не задана")
+			.arg(cur_col).toStdString().c_str());
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
+	return false;
+}
+
 bool MongoController::query(mongo::Query query, std::vector<mongo::BSONObj>& ret_vect)
 {
 	QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);

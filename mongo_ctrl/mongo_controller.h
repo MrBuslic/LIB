@@ -65,6 +65,7 @@ public:
 	*	\param data - данные
 	*/
 	bool insertData(const QString& data);
+	bool removeData(QString query_str, int flags = 0, const mongo::WriteConcern* wc = NULL);
 	bool updateData(mongo::BSONObj obj, QString query_str, int flags = 0,const mongo::WriteConcern* wc = NULL);
 	/**
 	*	\brief Удаление коллекции(таблицы) БД
