@@ -364,6 +364,15 @@ public:
 		QMutexLocker lock(&mutex);
 		return frames_inf.size();
 	}
+	FrameInf* getFrameInf(int _ind = -1)
+	{
+		QMutexLocker lock(&mutex);
+		if (frames_inf.empty())
+			return NULL;
+		if (_ind == -1)
+			return &frames_inf[frames_inf.size() - 1];
+		return &frames_inf[_ind];
+	}
 	/**
 	*	\brief получить дескриптор массива
 	*
