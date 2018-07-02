@@ -47,7 +47,7 @@ void DBReaderThread::run()
 	connect(this, &DBReaderThread::needCollectionNames,
 		DB_controller.get(), &CommonDBController::getCollectionNames, Qt::DirectConnection);
 
-	if (!DB_controller->tryConnect())
+	if (!DB_controller->tryConnect("", "10.44.4.11"))
 		/*return*/ emit error("Ошибка подключения к БД "+currentBD);
 	timer = new QTimer(); // this);
 	connect(timer, &QTimer::timeout, this, &DBReaderThread::interval, Qt::DirectConnection);
