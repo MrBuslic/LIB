@@ -40,7 +40,7 @@ QVariant MongoFrameDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 	msg.frame_num = obj.getIntField("frame_num");
 	msg.mode = obj.getStringField("mode");
 	msg.arrays = obj.getStringField("arrays");
-	msg.kvit = obj.getStringField("kvit");
+	msg.kvit = obj.getIntField("kvit");
 	qint8 frame_flags = obj.getIntField("frame_flags");
 	msg.kks = ((frame_flags & KKS_FLAG) != 0);
 	msg.dtk = ((frame_flags & DTK_FLAG) != 0);
@@ -141,7 +141,7 @@ bool MongoFrameDBInterface::insertFrameData(MsgFromFrameDB _msg, qint64 dt)
 		<< "frame_num" << _msg.frame_num
 		<< "mode" << _msg.mode.toStdString()
 		<< "arrays" << _msg.arrays.toStdString()
-		<< "kvit" << _msg.kvit.toStdString()
+		<< "kvit" << _msg.kvit
 		<< "frame_flags" << frame_flags
 		<< "kfk" << _msg.kfk
 		<< "path" << _msg.path.toStdString();

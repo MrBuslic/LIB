@@ -27,7 +27,7 @@ struct MsgFromFrameDB
 	qint32 frame_num = 0;
 	QString mode = "";
 	QString arrays = "";
-	QString kvit = "";
+	qint32 kvit;
 	bool kks = false;
 	bool dtk = false;
 	bool ks = false;
@@ -35,9 +35,23 @@ struct MsgFromFrameDB
 	QString path = "";
 	bool q10_exist = false;
 	unsigned short bv = 0;
+	QString kvit_string()
+	{
+		QString ret_str = "";
+		if (kvit & 1)
+			ret_str += "мер йох ";
+
+		if (kvit & 2)
+			ret_str += "дю йох ";
+
+		if (kvit & 4)
+			ret_str += "мер явгй ";
+
+		if (kvit & 8)
+			ret_str += "дю явгй ";
+	}
 };
 Q_DECLARE_METATYPE(MsgFromFrameDB);
-
 
 class FrameDBController : public CommonDBController
 {
