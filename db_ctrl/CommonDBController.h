@@ -93,7 +93,7 @@ public:
 	CommonDBController(int _read_delay) : bd_read_delay(_read_delay)
 	{
 		connect(&timer, &QTimer::timeout, this, &CommonDBController::readDataFromDB);
-		connect(this, SIGNAL(startIntervalSignal()), &timer, SLOT(start(int)));
+		connect(this, SIGNAL(startIntervalSignal(int)), &timer, SLOT(start(int)));
 		connect(this, &CommonDBController::stopIntervalSignal, &timer, &QTimer::stop);
 	}
 	/**
