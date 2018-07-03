@@ -191,6 +191,13 @@ int MongoCommonDBController::getCount()
 	return count;
 }
 
+QString MongoCommonDBController::getQueryString(QList<QMap<QString, QVariant> > *list)
+{
+	QMutexLocker lock(&mtx);
+	return msgToQuery(list);
+	
+}
+
 void MongoCommonDBController::getCountRec(QList<QMap<QString, QVariant> > *queryList)
 {
 	emit changeProgressMsg(30, "Запрашиваю количество данных из БД " + db_rus_name);

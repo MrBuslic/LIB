@@ -245,6 +245,7 @@ private:
 protected:
 	std::vector<mongo::BSONObj> last_block;
 	int count;
+	QString QueryString;
 	///Название записи в настройках для индентификатора последнего прочитанного сообщения
 	static const QString last_id_key;
 	///Название записи в настройках для имени коллекции на которой завершилась работа

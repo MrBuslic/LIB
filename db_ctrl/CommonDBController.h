@@ -68,6 +68,7 @@ public:
 	virtual std::list<std::string> getCollList() = 0;
 	///Получение числа записей, соответствующих последнему запросу
 	virtual int getCount() = 0;
+	virtual QString getQueryString(QList<QMap<QString, QVariant> > *queryList) = 0;
 private:
 	///Список функций обратного вызова
 	QList<DBCallback> callback_list;
@@ -117,6 +118,7 @@ public:
 	virtual std::list<std::string> getCollList();
 	///Получение числа записей, соответствующих последнему запросу
 	virtual int getCount();
+	virtual QString getQueryString(QList<QMap<QString, QVariant> > *list);
 public:
 	///Указатель на интерфейс доступа к БД
 	std::shared_ptr<CommonDBInterface> BDInterface;

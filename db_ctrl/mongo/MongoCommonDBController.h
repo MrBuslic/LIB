@@ -32,7 +32,7 @@ public:
 	void setStartPosition(const QString& col_name);
 	///Получение числа записей
 	int getCount();
-	///Список коллекций
+	QString getQueryString(QList<QMap<QString, QVariant> > *list);
 	std::list<std::string> collectionList;
 	///Получение списка коллекций
 	std::list<std::string> getCollList();
