@@ -49,6 +49,7 @@ struct MsgFromFrameDB
 
 		if (kvit & 8)
 			ret_str += "ÄÀ Ñ×ÇÊ ";
+		return ret_str;
 	}
 };
 Q_DECLARE_METATYPE(MsgFromFrameDB);
