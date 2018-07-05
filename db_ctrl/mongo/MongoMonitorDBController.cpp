@@ -146,7 +146,7 @@ QVariant MongoMonitorDBInterface::convertObjToMsg(const mongo::BSONObj& obj)
 
 		QTime testTime3;
 		testTime3.start();
-		msg_BV = BVController->getBVbyDT(msg.dt);
+		msg_BV = BVController->getBVbyDT(msg.dt/1000);
 		//qDebug("Time to bv_query: %d ms", testTime3.elapsed());
 		msg.bv = msg_BV.bv;
 		msg.utc = msg_BV.utc;

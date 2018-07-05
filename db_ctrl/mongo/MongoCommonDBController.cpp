@@ -27,9 +27,6 @@ MongoViewerDBController::~MongoViewerDBController()
 
 bool MongoCommonDBController::tryConnect(QString col_name, QString bd_ip, bool create)
 {
-	if (col_name.isEmpty())
-		return false;
-
 	QMutexLocker lock(&conn_mtx);
 	bool res = false;
 	emit changeProgressMsg(10, "Подключаюсь к БД " + db_rus_name);
@@ -42,20 +39,28 @@ bool MongoCommonDBController::tryConnect(QString col_name, QString bd_ip, bool c
 		if (col_list.empty()&&!create)
 			return false;
 
-		//if (col_name.isEmpty())
-		//{
-		//	col_name = QString::fromStdString(col_list.back());
-		//	if (col_name == "system.js")
-		//	{
-		//		col_list.pop_back();
-		//		if (col_list.size() > 0)
-		//		{
+		if (col_name.isEmpty())
+		{
+			if (create)
+			{
+				col_name = genColNameForCurDB();
+			}
+			else
+			{
+				col_name = QString::fromStdString(col_list.back());
+				if (col_name == "system.js")
+				{
+					col_list.pop_back();
+					if (col_list.size() > 0)
+					{
 
-		//			col_name = QString::fromStdString(col_list.back());
-		//		}
-		//		else return false;
-		//	}
-		//}
+						col_name = QString::fromStdString(col_list.back());
+					}
+					else return false;
+				}
+			}
+		}
+
 		qDebug() << db_name << " " << col_name;
 		res = setCurrentCollection(col_name);
 
