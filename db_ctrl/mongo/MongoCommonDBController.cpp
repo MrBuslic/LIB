@@ -4,7 +4,7 @@
 #include <qdatastream.h>
 #include <qcoreapplication.h>
 #include <qfile.h>
-
+#include <qdebug.h>
 
 MongoCommonDBController::MongoCommonDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
 : MongoController(_settings_path, parent), db_name(_db_name), db_rus_name(_db_rusname), useBV(true)
@@ -27,9 +27,6 @@ MongoViewerDBController::~MongoViewerDBController()
 
 bool MongoCommonDBController::tryConnect(QString col_name, QString bd_ip, bool create)
 {
-	if (col_name.isEmpty())
-		return false;
-
 	QMutexLocker lock(&conn_mtx);
 	bool res = false;
 	emit changeProgressMsg(10, "Подключаюсь к БД " + db_rus_name);
@@ -42,21 +39,29 @@ bool MongoCommonDBController::tryConnect(QString col_name, QString bd_ip, bool c
 		if (col_list.empty()&&!create)
 			return false;
 
-		//if (col_name.isEmpty())
-		//{
-		//	col_name = QString::fromStdString(col_list.back());
-		//	if (col_name == "system.js")
-		//	{
-		//		col_list.pop_back();
-		//		if (col_list.size() > 0)
-		//		{
+		if (col_name.isEmpty())
+		{
+			if (create)
+			{
+				col_name = genColNameForCurDB();
+			}
+			else
+			{
+				col_name = QString::fromStdString(col_list.back());
+				if (col_name == "system.js")
+				{
+					col_list.pop_back();
+					if (col_list.size() > 0)
+					{
 
-		//			col_name = QString::fromStdString(col_list.back());
-		//		}
-		//		else return false;
-		//	}
-		//}
+						col_name = QString::fromStdString(col_list.back());
+					}
+					else return false;
+				}
+			}
+		}
 
+		qDebug() << db_name << " " << col_name;
 		res = setCurrentCollection(col_name);
 
 		setStartPosition(col_name);
@@ -101,7 +106,7 @@ bool MongoViewerDBController::tryConnect(QString col_name, QString bd_ip, bool c
 				}
 			}
 		}
-
+		qDebug() << db_name << " " << col_name;
 		res = setCurrentCollection(col_name);
 
 		setStartPosition(col_name);
@@ -127,8 +132,8 @@ void MongoCommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> 
 		last_block.clear();
 		QString query_str = msgToQuery(queryList);
 		getNewRecords(last_block, query_str);
-		//if (last_block.empty())
-		//	return;
+		if (last_block.empty())
+			return;
 
 		saveLastData();
 
