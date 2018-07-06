@@ -621,8 +621,11 @@ bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QStri
 	new_records_count = db_connect->count(ns) - cur_rec_readed;
 	if (!new_records_count)
 		return true;
+	int tmp_records_count = new_records_count;
+	if (tmp_records_count > 300)
+		tmp_records_count = 300;
 
-	bool res = getNLastRecords(ret_vect, new_records_count, query_str);
+	bool res = getNLastRecords(ret_vect, tmp_records_count, query_str);
 	if (res)
 		cur_rec_readed += new_records_count;
 
