@@ -758,6 +758,7 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 										  );
 		CHBN_cnt += fi.CHBN;
 		QString inf_str = "";
+		fi.bkoi_res = true;
 		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
 		{
 			typedef MessagesData MD;
@@ -765,7 +766,7 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 															 << MD::DLST << MD::T_OBN 
 															 << MD::AZST << MD::DAZST;
 			QString bkoi_str = "";
-			bool bkoi_res = getBKOIDesc().checkTextInf(receive_inf, bkoi_str);
+			fi.bkoi_res = getBKOIDesc().checkTextInf(receive_inf, bkoi_str);
 
 			inf_str += "\n-------------Результат анализа информации БКОИ-------------\n";
 			
@@ -786,7 +787,7 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 				}
 			}
 
-			inf_str += bkoi_res ? "\nУСПЕШНО: ошибок анализа нет." : bkoi_str;
+			inf_str += fi.bkoi_res ? "\nУСПЕШНО: ошибок анализа нет." : bkoi_str;
 			inf_str += "\n-----------------------------------------------------------\n";
 		}
 
@@ -1406,66 +1407,4 @@ bool ProcessFrameInf::checkUKPData(const QMap<int, QVariant>& et_map, int start_
 	}
 	ret_str = compareUkpData(et_map, full_data_list);
 	return ret_str.isEmpty();
-}
-
-void ReadFramesThread::run()
-{
-	while(working)
-	{
-		try
-		{
-			Sleep(wait_time);
-			QMutexLocker lock(&mtx);
-			QString fname = files.takeFirst();
-			static QRegExp rx("(\\d+).bin");
-			QString fname_with_psp = "";
-			if(rx.indexIn(fname) != -1)
-			{
-				QDir psp_dir(QString("%1/PSP").arg(dir_path));
-				if(psp_dir.exists())
-				{
-					QString tmpl_psp = "with_psp_frame";
-					fname_with_psp = QString("%1/%2%3.bin").arg(psp_dir.absolutePath())
-															.arg(tmpl_psp)
-															.arg(rx.cap(1));
-					if(!QFile::exists(fname_with_psp))
-						fname_with_psp.clear();
-				}
-
-			}
-			working = !files.isEmpty();
-			QFile file(QString("%1/%2").arg(dir_path).arg(fname));
-			if(!file.open(QIODevice::ReadOnly))
-			{
-				emit toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
-				continue;
-			}
-			if(file.size() > 0xA00000)
-				toProtocol("Размер файла превышает допустимые 10 МБайт");
-
-			if(((file.size() == 0x2500) && (mode != "ВТФ")) 
-				|| ((file.size() == 0x72A700) && (mode != "ПИ15"))
-				||((file.size() == 0x0EE8) && (mode != "ПИ8")))
-			{
-				emit toProtocol(QString("Размер файла %1 не соответствует режиму").arg(file.fileName()));
-			}
-			QByteArray ba = file.readAll();
-			file.close();
-
-			if(ba.isEmpty())
-				emit toProtocol(QString("Ошибка: открытия файла %1").arg(file.fileName()));
-
-			QString res_str = pfi.fetchInf(ba, false, false, fname_with_psp);
-			emit toProtocol(res_str);
-			emit toProtocol(QString("Прочитан файл %1").arg(file.fileName()));
-		}
-		catch(const std::exception& e)
-		{
-			emit toProtocol("Отладочная информация: исключение в ReadFramesThread::run" + QString(e.what()));
-		}
-		catch(...)
-		{
-			emit toProtocol("Отладочная информация: неизвестное исключение в ReadFramesThread::run");
-		}
-	}
 }

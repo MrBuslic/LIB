@@ -83,6 +83,7 @@ public:
 	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15, \
 						  bool imit_inf = false, QString& err_str = QString());
 	int CHBN;
+	bool bkoi_res;
 	/**
 	*	\brief получить счбк
 	*
@@ -226,6 +227,7 @@ private:
 	QByteArray sp;//СП
 	WORD dtk;//DTK
 	QByteArray kfk;//KFK
+	
 	QList<WORD> cbk_imit_inf;
 	/**
 	*	\brief проверка ДТК
@@ -364,6 +366,15 @@ public:
 		QMutexLocker lock(&mutex);
 		return frames_inf.size();
 	}
+	FrameInf* getFrameInf(int _ind = -1)
+	{
+		QMutexLocker lock(&mutex);
+		if (frames_inf.empty())
+			return NULL;
+		if (_ind == -1)
+			return &frames_inf[frames_inf.size() - 1];
+		return &frames_inf[_ind];
+	}
 	/**
 	*	\brief получить дескриптор массива
 	*
@@ -487,101 +498,5 @@ signals:
 	void frameReceived(FrameInf* fi, bool sync_flag);
 };
 
-/**
-*	\class поток чтения кадров
-*
-*/
-class ReadFramesThread : public QThread
-{
-	Q_OBJECT
-public:
-	/**
-	*	\brief конструктор
-	*
-	*/
-	ReadFramesThread(QObject* parent = 0) 
-		: QThread(parent), wait_time(0), working(true)
-	{
-		fpm = FrameParams().getParams();
-	}
-	/**
-	*	\brief старт чтения
-	*
-	*/
-	void startRead(QStringList files)
-	{
-		pfi.clearData();
-		QMutexLocker lock(&mtx);
-		working = true;
-		this->files = files;
-		start();
-	}
-	/**
-	*	\brief установка пути
-	*
-	*/
-	void setDirPath(QString path)
-	{
-		QMutexLocker lock(&mtx);
-		dir_path = path;
-	}
-	/**
-	*	\brief установка времени ожидания
-	*
-	*/
-	void setWaitTime(int time)
-	{
-		wait_time = time;
-	}
-	/**
-	*	\brief установка режима
-	*
-	*/
-	void setMode(QString mode)
-	{
-		QMutexLocker lock(&mtx);
-		QList<int> mode_params = fpm.value(mode, QList<int>());
-		QString err_str = pfi.setModeParams(mode, fpm.value(mode, QList<int>()));
-		this->mode = mode;
-		if(mode == "ВТФ")
-			wait_time = 11000;
-		else
-			wait_time = 4000;
-	}
-	/**
-	*	\brief остановка потока
-	*
-	*/
-	void stopThread()
-	{
-		working = false;
-		wait(30000);
-	}
-	/**
-	*	\brief запуск
-	*
-	*/
-	void run();
-private:
-	QString mode;
-	QString dir_path;
-	bool working;
-	int wait_time;
-	QMutex mtx;
-	QStringList files;
-	ProcessFrameInf pfi;
-	FrameParams::frameParmsMap fpm;
-signals:
-	/**
-	*	\brief занесение в протокол
-	*
-	*/
-	void toProtocol(QString str);
-	/**
-	*	\brief сохранение в файл
-	*
-	*/
-	void infToFile(QString str);
-};
 
 #endif
