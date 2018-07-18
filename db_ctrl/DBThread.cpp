@@ -38,8 +38,11 @@ void DBReaderThread::run()
 	//connect(this, &DBReaderThread::needCount,
 	//	DB_controller.get(), &MongoMonitorDBReader::getCountRec/*, Qt::DirectConnection*/);
 
-	connect(this, &DBReaderThread::needCountNow,
-		DB_controller.get(), &CommonDBController::getCountRec, Qt::DirectConnection);
+	connect(this, &DBReaderThread::needSynchronizeSignal,
+		DB_controller.get(), &CommonDBController::synchronize);
+
+	connect(DB_controller.get(), &CommonDBController::synchronizeFinished,
+		this, &DBReaderThread::synchronizeFinished);
 
 	connect(this, &DBReaderThread::needCollectionNames,
 		DB_controller.get(), &CommonDBController::getCollectionNames, Qt::DirectConnection);
@@ -159,4 +162,9 @@ void DBReaderThread::needDataBlock(int start_pos, int n, QList<QMap<QString, QVa
 void DBReaderThread::needCount(QList<QMap<QString, QVariant> > *queryList)
 {
 	DB_controller->getCountRec(queryList);
+}
+
+void DBReaderThread::synchronize(QList<QMap<QString, QVariant> > *queryList)
+{
+	emit needSynchronizeSignal(queryList);
 }

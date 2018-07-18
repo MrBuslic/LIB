@@ -200,6 +200,14 @@ void MongoCommonDBController::getCountRec(QList<QMap<QString, QVariant> > *query
 
 }
 
+void MongoCommonDBController::synchronize(QList<QMap<QString, QVariant> > *queryList)
+{
+	QMutexLocker lock(&mtx);
+	QString query_str = msgToQuery(queryList);
+	int tmp_count = getCountRecords(query_str);
+	emit synchronizeFinished(tmp_count);
+}
+
 void MongoCommonDBController::getCollectionNames()
 {
 	QMutexLocker lock(&mtx);

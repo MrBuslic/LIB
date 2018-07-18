@@ -92,11 +92,15 @@ public slots:
 	void getCollectionNames();
 	///Сохраняет информации о последней прочитанной записи
 	void saveLastData();
+	///Синхронизация с запросом
+	void synchronize(QList<QMap<QString, QVariant> > *queryList);
 signals:
 	///Сигнал о завершении чтения блока
 	void finishedReadDataBlock();
 	///Сигнал для изменения строки состояния
 	void changeProgressMsg(int value, QString msg);
+	///Сигнал окончания синхронизации
+	void synchronizeFinished(int count);
 };
 #include "../BVDBController.hpp"
 

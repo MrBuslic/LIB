@@ -94,6 +94,11 @@ void CommonDBController::getCountRec(QList<QMap<QString, QVariant> > *queryList)
 	BDInterface->getCountRec(queryList);
 }
 
+void CommonDBController::synchronize(QList<QMap<QString, QVariant> > *queryList)
+{
+	BDInterface->synchronize(queryList);
+}
+
 ///Слот запроса коллекций
 void CommonDBController::getCollectionNames()
 {

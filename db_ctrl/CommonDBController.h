@@ -68,6 +68,8 @@ public:
 	virtual std::list<std::string> getCollList() = 0;
 	///Получение числа записей, соответствующих последнему запросу
 	virtual int getCount() = 0;
+	///Синхронизация с запросом
+	virtual void synchronize(QList<QMap<QString, QVariant> > *queryList) = 0;
 private:
 	///Список функций обратного вызова
 	QList<DBCallback> callback_list;
@@ -149,6 +151,8 @@ public slots:
 	void getCollectionNames();
 	///Сохраняет информации о последней прочитанной записи
 	void saveLastData();
+	///Синхронизация с запросом
+	void synchronize(QList<QMap<QString, QVariant> > *queryList);
 signals:
 	///Сигнал о завершении чтения блока
 	void finishedReadDataBlock();
@@ -163,6 +167,8 @@ signals:
 	void startIntervalSignal(int ms);
 	///Сигнал для останова интервального поиска
 	void stopIntervalSignal();
+	///Сигнал окончания синхронизации
+	void synchronizeFinished(int count);
 };
 
 
