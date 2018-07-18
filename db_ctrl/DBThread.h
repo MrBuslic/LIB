@@ -47,10 +47,11 @@ protected:
 signals:
 	void error(QString msg);
 	void finishedRead();
-	
+	///Сигнал окончания синхронизации
+	void synchronizeFinished(int count);
 	//void needCount(QString query_str = "");
 	
-	void needCountNow(QList<QMap<QString, QVariant> > *queryList);
+	void needSynchronizeSignal(QList<QMap<QString, QVariant> > *queryList);
 	void needCollectionNames();
 
 	void needIntervalDataBlock(QList<QMap<QString, QVariant> > *queryList);
@@ -67,6 +68,7 @@ public slots:
 	void tryConnectWithMonIp(QString ip);
 	void needDataBlock(int start_pos, int n, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
 	void needCount(QList<QMap<QString, QVariant> > *queryList);
+	void synchronize(QList<QMap<QString, QVariant> > *queryList);
 };
 
 
