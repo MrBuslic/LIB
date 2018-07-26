@@ -18,7 +18,7 @@
 
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
 
-///Макрос обработки исключений
+/// -- Макрос обработки исключений.
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
 		{ \
 		SRPCSignalClass::Instance().toLog(QString("%1 %2").arg(funcname).arg(exp.what())); \
@@ -27,40 +27,79 @@
 		{\
 		SRPCSignalClass::Instance().toLog(QString("НЕИЗВЕСТНАЯ ОШИБКА! в функции %1").arg(funcname)); \
 		}
+
+
+/**
+* \class -- Класс-заглушка обработчик сигналов.
+*/
 class RPCSignalClass : public QObject
 {
 	Q_OBJECT
 public:
+	/// -- Конструктор;
 	RPCSignalClass() : QObject() {}
+	/**
+	* \brief -- Вызов сигнала журналирования.
+	* \param _str -- сообщение для записи в журнал.
+	*/
 	void toLog(QString _str) 
 	{
 		emit rpc_toLog(_str);
 	}
 signals:
+	/**
+	* \brief -- Сигнал журналирования.
+	* \param _str -- сообщение для записи в журнал.
+	*/
 	void rpc_toLog(QString _str);
 };
 
 SINGLETON_DEF(RPCSignalClass);
 
+/**
+* \class -- Графический вывод журналируемых сообщений.
+*/
 class LogWidget : public QWidget
 {
 	Q_OBJECT
 public:
+	/// -- Конструктор.
 	LogWidget();
 public slots:
+	/**
+	* \brief -- Добавление сообщения в очередь вывода;
+	* \param _str -- сообщение для добавления в очередь.
+	*/
 	void log_append(QString _msg);
+	/**
+	* \brief -- Обработчик флажка автопрокрутки;
+	* \param _state -- новое состояние флажка автопрокрутки.
+	*/
 	void auto_scroll_clicked(int _state);
+	/**
+	* \brief -- Обработчик таймера обработки очереди.
+	*/
 	void log_timer_ontimer();
 private:
+	/// -- Область для вывода сообщений;
 	QTextEdit* edit;
+	/// -- Полоса прокрутки;
 	QScrollBar* _scroll_bar;
+	/// -- Документ, связанный с областью edit;
 	QTextDocument* _doc;
+	/// -- Курсор, связанный с документом _doc;
 	QTextCursor* _cursor;
+	/// -- Флажок автопрокрутки;
 	QCheckBox* auto_scroll_box;
+	/// -- Состояние автопрокрутки;
 	bool auto_scroll;
+	/// -- Имя файла журнала;
 	QString log_filename;
+	/// -- Таймер обработки очереди сообщений;
 	QTimer log_timer;
+	/// -- Очередь сообщений для вывода;
 	QStringList log_buffer;
+	/// -- Мьютекс для синхронизации очереди сообщений.
 	QMutex log_mutex;
 };
 
