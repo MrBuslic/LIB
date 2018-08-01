@@ -5,31 +5,31 @@
 
 /**
 *	@struct MsgFromFavsDB
-*	\brief Структура сообщений БД пользователей
+*	\brief -- Структура сообщений БД избранных процесов.
 */
 struct MsgFromFavsDB
 {
 	/**
-	*	\brief Конструктор структуры MsgFromUsersDB
-	*	\param _userId - ID пользователя
-	*	\param _firstName - имя
-	*	\param _middle_name - отчество
-	*	\param _lastName - фамилия
-	*	\param _tabNumber - табельный номер
-	*	\param _email - адрес электронной почты
-	*	\param _orgamization - организация
-	*	\param _subdivision - подразделение
-	*	\param _department - отдел
-	*	\param _access_rights - права доступа
-	*	\param _private_key - закрытый ключ
-	*	\param _public_key - открытый ключ
+	*	\brief -- Конструктор структуры MsgFromUsersDB;
+	*	\param _userId -- ID пользователя;
+	*	\param _firstName -- имя;
+	*	\param _middle_name -- отчество;
+	*	\param _lastName -- фамилия;
+	*	\param _tabNumber -- табельный номер;
+	*	\param _email -- адрес электронной почты;
+	*	\param _orgamization -- организация;
+	*	\param _subdivision -- подразделение;
+	*	\param _department -- отдел;
+	*	\param _access_rights -- права доступа;
+	*	\param _private_key -- закрытый ключ;
+	*	\param _public_key -- открытый ключ.
 	*/
 	MsgFromFavsDB(int _userId = 0, QString _favScriptPath = "")
 	: userId(_userId), favScriptPath(_favScriptPath)
 	{}
-	///ID пользователя
+	/// -- ID пользователя;
 	int userId;
-	///Имя
+	/// -- Путь до из.
 	QString favScriptPath;
 };
 
