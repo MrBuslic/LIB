@@ -11,38 +11,54 @@
 #include <functional>
 #include "CommonDBController.h"
 
+/// -- Структура сообщений для БД ТМ МЦА.
 struct MsgFromMCADB
 {
+	/**
+	*	\brief -- Конструктор;
+	*	\param _dt -- метка времени;
+	*	\param _tm_code -- код сигнала;
+	*	\param _value -- значение;
+	*	\param _bv -- бортовое время.
+	*/
 	MsgFromMCADB(long long _dt = 0, int _tm_code = 0, double _value = 0.0, unsigned short _bv = 0)
 	: dt(_dt), tm_code(_tm_code), value(_value), bv(_bv)
 	{}
+	/// -- Метка времени;
 	long long dt = 0;
+	/// -- Код сигнала;
 	int tm_code = 0;
+	/// -- Значение;
 	double value = 0.0;
+	/// -- Бортовое время.
 	unsigned short bv = 0;
 };
 Q_DECLARE_METATYPE(MsgFromMCADB);
 
 /**
 *!\class MainSrvDBCtrl
-*	\brief Управление БД монитора
+*	\brief -- Управление БД ТМ МЦА.
 *
 */
 class MCADBController : public CommonDBController
 {
 public:
+	/**
+	*	\brief -- Конструктор класса MCADBController;
+	*	\param _read_delay -- задержка чтения.
+	*/
 	MCADBController(int _read_delay) : CommonDBController(_read_delay) {}
 
 	/**
-	*	\brief Запись значения ТМ в базу
-	*	\param tm_code - номер ТМ
-	*	\param value - значение
+	*	\brief -- Запись значения ТМ в базу;
+	*	\param tm_code -- код сигнала;
+	*	\param value -- значение.
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value) = 0;
 	/**
-	*	\brief Запись значения ТМ в базу
-	*	\param tm_code - номер ТМ
-	*	\param value - значение
+	*	\brief -- Чтение ТМ сигнала из БД АИК.
+	*	\param tm_code -- код сигнала;
+	*	\return -- значение.
 	*/
 	virtual QVariant getTMData(int tm_code) = 0;
 };

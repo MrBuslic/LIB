@@ -9,7 +9,7 @@
 #include <functional>
 #include <memory>
 
-/// --Тип обработчика новых сообщений.
+/// -- Тип обработчика новых сообщений.
 typedef std::function<void(const std::vector<QVariant>& msg_list)> DBCallback;
 
 /**

@@ -12,8 +12,8 @@
 #include <QTcpSocket>
 
 /**
-*!\class MonitorDBReader
-*	\brief Управление БД монитора
+*!\class MongoAIKDBInterface
+*	\brief -- Управление БД ТМ АИК.
 *
 */
 class MongoAIKDBInterface : public MongoViewerDBController
@@ -21,11 +21,18 @@ class MongoAIKDBInterface : public MongoViewerDBController
 	Q_OBJECT
 public:
 	/**
-	*	\brief Конструктор класса MonitorDBReader
-	*	\param parent - родительский объект
+	*	\brief -- Конструктор класса MongoAIKDBInterface;
+	*	\param _settings_path -- путь к файлу с настройками;
+	*	\param _db_name -- имя БД;
+	*	\param _db_rusname -- русское имя БД;
+	*	\param parent -- родительский объект.
 	*/
 	MongoAIKDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
-
+	/**
+	*	\brief -- Конвертация из объекта базы в структуру.
+	*	\param obj -- объект из базы;
+	*	\return -- сообщение в виде структуры.
+	*/
 	QVariant convertObjToMsg(const mongo::BSONObj& obj);
 
 	/**

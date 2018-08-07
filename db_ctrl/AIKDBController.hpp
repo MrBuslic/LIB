@@ -11,7 +11,7 @@
 #include <functional>
 #include "CommonDBController.h"
 
-/// -- Структура сообщений для БД АИК
+/// -- Структура сообщений для БД ТМ АИК.
 struct MsgFromAIKDB
 {
 	/**
@@ -37,7 +37,7 @@ Q_DECLARE_METATYPE(MsgFromAIKDB);
 
 /**
 *!\class MainSrvDBCtrl
-*	\brief Управление БД АИК
+*	\brief Управление БД АИК.
 *
 */
 class AIKDBController : public CommonDBController
@@ -52,13 +52,14 @@ public:
 	/**
 	*	\brief -- Запись значения ТМ в базу;
 	*	\param tm_code -- код сигнала;
-	*	\param value -- значение.
+	*	\param value -- значение;
+	*	\return -- признак успешности добавления данных.
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value) = 0;
 	/**
-	*	\brief Чтение ТМ сигнала из БД АИК.
+	*	\brief -- Чтение ТМ сигнала из БД АИК.
 	*	\param tm_code -- код сигнала;
-	*	\return -- значение.
+	*	\return -- значение ТМ.
 	*/
 	virtual QVariant getTMData(int tm_code) = 0;
 };

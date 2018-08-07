@@ -46,10 +46,10 @@ public:
 	BVDBController(int _read_delay) : CommonDBController(_read_delay) {}
 
 	/**
-	*	\brief Запись значения БВ в базу
-	*	\param time_stamp - метка времени прихода БВ
-	*	\param bv - значение БВ в числе дискретов
-	*	\param utc - значение UTC в формате time_t
+	*	\brief -- Запись значения БВ в базу
+	*	\param time_stamp -- метка времени прихода БВ
+	*	\param bv -- значение БВ в числе дискретов
+	*	\param utc -- значение UTC в формате time_t
 	*/
 	virtual bool insertBVData(long long time_stamp, unsigned short bv, long long utc) = 0;
 	/**
