@@ -20,6 +20,7 @@ MongoMonitorDBController::MongoMonitorDBController(QObject* parent)
 
 	connect(MonitorBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
 	connect(MonitorBDInterface.get(), &MongoCommonDBController::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(MonitorBDInterface.get(), &MongoCommonDBController::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
 	connect(MonitorBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 

@@ -26,11 +26,12 @@ void WordItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
 	painter->restore();
 }
 
-/*QSize WordItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const {
+QSize WordItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const {
 	QStyleOptionViewItemV4 options = option;
 	initStyleOption(&options, index);
 	QTextDocument doc;
 	doc.setHtml(options.text);
-	doc.setTextWidth(options.rect.width());
+//	doc.setTextWidth(options.rect.width());
 	return QSize(doc.idealWidth(), doc.size().height());
-}*/
+//	return QSize(doc.size().width(), doc.size().height());
+}
