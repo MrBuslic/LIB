@@ -96,7 +96,7 @@ public:
 	*/
 	UsersDBController(int _read_delay) : CommonDBController(_read_delay) {}
 	/**
-	*	\brief Добавление нового пользователя в БД;
+	*	\brief -- Добавление нового пользователя в БД;
 	*	\param firstName -- имя;
 	*	\param middleName -- отчество;
 	*	\param lastName -- фамилия;

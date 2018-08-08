@@ -114,7 +114,7 @@ public:
 	*/
 	virtual ScriptInfo getScriptInfo(QString script_name) = 0;
 	/**
-	*	\brief -- Получение списка последних запущенных скриптов;
+	*	\brief -- Получение списка последних запущенных скриптов.
 	*	\return -- список последних запущенных скриптов.
 	*/
 	virtual QList<ScriptInfo> getRecentProcesses() = 0;

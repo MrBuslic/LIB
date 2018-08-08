@@ -11,8 +11,8 @@
 #include <QTcpSocket>
 
 /**
-*!\class MongoUsersDBInterface
-*	\brief Интерфейс для управления БД пользователей под MongoDB
+*!\class MongoFavsDBInterface
+*	\brief -- Интерфейс для управления БД избранных процессов под MongoDB.
 *
 */
 class MongoFavsDBInterface : public MongoCommonDBController
@@ -21,74 +21,65 @@ class MongoFavsDBInterface : public MongoCommonDBController
 public:
 	/**
 	*	\brief Конструктор класса MongoUsersDBInterface
-	*	\param _settings_path - путь до файла с настройками
-	*	\param _db_name - имя базы
-	*	\param _db_rusname - русское имя базы
-	*	\param parent - родительский объект
+	*	\param _settings_path -- путь к файлу с настройками;
+	*	\param _db_name -- имя БД;
+	*	\param _db_rusname -- русское имя БД;
+	*	\param parent -- родительский объект.
 	*/
 	MongoFavsDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 	/**
-	*	\brief Конвертация объекта BSON в сообщение 
-	*	\param obj - объект для конвертации
-	*	\return Сообщение, полученное после конвертации 
+	*	\brief -- Конвертация объекта BSON в сообщение;
+	*	\param obj -- объект для конвертации;
+	*	\return -- сообщение, полученное после конвертации.
 	*/
 	QVariant convertObjToMsg(const mongo::BSONObj& obj);
 	/**
-	*	\brief Добавление нового пользователя в БД
-	*	\param firstName - имя
-	*	\param middleName - отчество
-	*	\param lastName - фамилия
-	*	\param tabNumber - табельный номер
-	*	\param password - пароль
-	*	\param organization - организация
-	*	\param subdivision - подразделение
-	*	\param department - отдел
-	*	\param accesss_rigts - права доступа
-	*	\return Флаг успешности добавления нового пользователя
+	*	\brief -- Добавление избранного процесса;
+	*	\param _userId -- ID пользователя;
+	*	\param _favScriptPath -- имя процесса;
+	*	\return -- флаг успешности добавления нового избранного процесса.
 	*/
 	bool insertFavsData(int userId, QString favScriptPath);
 	/**
-	*	\brief Обновление данных существующего пользователя в БД
-	*	\param userId - ID пользователя
-	*	\param firstName - имя
-	*	\param middleName - отчество
-	*	\param lastName - фамилия
-	*	\param tabNumber - табельный номер
-	*	\param organization - организация
-	*	\param department - отдел
-	*	\param subdivision - подразделение
-	*	\param accesss_rigts - права доступа
-	*	\return Флаг успешности изменения данных пользователя
+	*	\brief -- Удаление избранного процесса;
+	*	\param userId -- ID пользователя;
+	*	\param password -- пароль;
+	*	\return -- флаг успешности прохождения аутентификации.
 	*/
 	bool removeFavsData(int userId, QString favScriptPath);
+	/**
+	*	\brief -- Получение списка избранных процессов.
+	*	\param userId -- ID пользователя;
+	*	\return -- список избранных процессов.
+	*/
 	QStringList getUserFavsScripts(int userId);
 	/**
-	*	\brief Конвертация сообщения в объект BSON
-	*	\param msg - сообщение для конвертации
-	*	\return Объект BSON, полученный после конвертации
+	*	\brief -- Конвертация сообщения в объект BSON;
+	*	\param msg -- сообщение для конвертации;
+	*	\return -- объект BSON, полученный после конвертации.
 	*/
 	mongo::BSONObj convertToObj(const MsgFromFavsDB& msg) const;
 	/**
-	*	\brief Конвертация сообщения в запрос
-	*	\param msg - сообщение для конвертации
-	*	\return Запрос, полученный после конвертации
+	*	\brief -- Преобразование запроса из структуры в строку.
+	*	\param queryList -- запрос в виде структуры;
+	*	\return -- запрос в виде строки.
 	*/
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
 private:
-	///Максимальный размер посылки в БД(кол-во сообщений)
+	/// -- Максимальный размер посылки в БД(кол-во сообщений).
 	const int max_gr_insert;
 };
 
 /**
-*!\class MongoUsersDBController
-*	\brief Управление БД пользователей под MongoDB
+*!\class MongoFavsDBController
+*	\brief -- Управление БД избранных процессов под MongoDB.
 *
 */
 class MongoFavsDBController : public FavsDBController
 {
 	Q_OBJECT
 public:
-	///Имя БД
+	/// -- Имя БД;
 	static const QString mon_db_name;
 	/**
 	*	\brief Конструктор класса MongoUsersDBController
@@ -100,36 +91,27 @@ public:
 	*/
 	~MongoFavsDBController();
 	/**
-	*	\brief Добавление нового пользователя в БД
-	*	\param firstName - имя
-	*	\param middleName - отчество
-	*	\param lastName - фамилия
-	*	\param tabNumber - табельный номер
-	*	\param password - пароль
-	*	\param organization - организация
-	*	\param subdivision - подразделение
-	*	\param department - отдел
-	*	\param accesss_rigts - права доступа
-	*	\return Флаг успешности добавления нового пользователя
+	*	\brief -- Добавление избранного процесса;
+	*	\param _userId -- ID пользователя;
+	*	\param _favScriptPath -- имя процесса;
+	*	\return -- флаг успешности добавления нового избранного процесса.
 	*/
 	bool insertFavsData(int userId, QString favScriptPath);
 	/**
-	*	\brief Обновление данных существующего пользователя в БД
-	*	\param userId - ID пользователя
-	*	\param firstName - имя
-	*	\param middleName - отчество
-	*	\param lastName - фамилия
-	*	\param tabNumber - табельный номер
-	*	\param organization - организация
-	*	\param department - отдел
-	*	\param subdivision - подразделение
-	*	\param accesss_rigts - права доступа
-	*	\return Флаг успешности изменения данных пользователя
+	*	\brief -- Удаление избранного процесса;
+	*	\param userId -- ID пользователя;
+	*	\param password -- пароль;
+	*	\return -- флаг успешности прохождения аутентификации.
 	*/
 	bool removeFavsData(int userId, QString favScriptPath);
+	/**
+	*	\brief -- Получение списка избранных процессов.
+	*	\param userId -- ID пользователя;
+	*	\return -- список избранных процессов.
+	*/
 	QStringList getUserFavsScripts(int userId);
 private:
-	///Объект интерфейса для управления БД пользователей
+	/// -- Объект интерфейса для управления БД пользователей.
 	std::shared_ptr<MongoFavsDBInterface> FavsBDInterface;
 };
 

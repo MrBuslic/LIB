@@ -13,7 +13,7 @@
 
 /**
 *!\class MongoAIKDBInterface
-*	\brief -- Управление БД ТМ АИК.
+*	\brief -- Интерфейс связи с БД ТМ АИК.
 *
 */
 class MongoAIKDBInterface : public MongoViewerDBController
@@ -29,60 +29,69 @@ public:
 	*/
 	MongoAIKDBInterface(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 	/**
-	*	\brief -- Конвертация из объекта базы в структуру.
+	*	\brief -- Конвертация из объекта базы в структуру;
 	*	\param obj -- объект из базы;
 	*	\return -- сообщение в виде структуры.
 	*/
 	QVariant convertObjToMsg(const mongo::BSONObj& obj);
 
 	/**
-	*	\brief Запись значения ТМ в базу
-	*	\param tm_code - номер ТМ
-	*	\param value - значение
+	*	\brief -- Запись значения ТМ в базу;
+	*	\param tm_code -- код сигнала;
+	*	\param value -- значение;
+	*	\return -- признак успешности добавления данных.
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value);
 	/**
-	*	\brief Чтение значения ТМ из базы
-	*	\param tm_code - номер ТМ
-	*	\param value - значение
+	*	\brief -- Чтение ТМ сигнала из БД АИК;
+	*	\param tm_code -- код сигнала;
+	*	\return -- значение ТМ.
 	*/
 	virtual QVariant getTMData(int tm_code);
+	/**
+	*	\brief -- Преобразование запроса из структуры в строку.
+	*	\param queryList -- запрос в виде структуры;
+	*	\return -- запрос в виде строки.
+	*/
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
 };
 
 /**
-*!\class MonitorDBReader
-*	\brief Управление БД монитора
+*!\class MongoAIKDBController
+*	\brief -- Контроллер БД ТМ АИК.
 *
 */
 class MongoAIKDBController : public AIKDBController
 {
 	Q_OBJECT
 public:
+	/// -- Имя БД;
 	static const QString mon_db_name;
 	/**
-	*	\brief Конструктор класса MonitorDBReader
-	*	\param parent - родительский объект
+	*	\brief -- Конструктор класса MongoAIKDBController;
+	*	\param parent -- родительский объект.
 	*/
 	MongoAIKDBController(QObject* parent = 0);
 	/**
-	*	\brief Деструктор класса MonitorDBReader
+	*	\brief Деструктор класса MongoAIKDBController;
 	*/
 	~MongoAIKDBController();
 
 	/**
-	*	\brief Запись значения ТМ в базу
-	*	\param tm_code - номер ТМ
-	*	\param value - значение
+	*	\brief -- Запись значения ТМ в базу;
+	*	\param tm_code -- код сигнала;
+	*	\param value -- значение;
+	*	\return -- признак успешности добавления данных.
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value);
 	/**
-	*	\brief Чтение значения ТМ из базы
-	*	\param tm_code - номер ТМ
-	*	\param value - значение
+	*	\brief -- Чтение ТМ сигнала из БД АИК.
+	*	\param tm_code -- код сигнала;
+	*	\return -- значение ТМ.
 	*/
 	virtual QVariant getTMData(int tm_code);
 private:
+	/// -- Интерфейс связи с СУБД.
 	std::shared_ptr<MongoAIKDBInterface> AIKBDInterface;
 };
 

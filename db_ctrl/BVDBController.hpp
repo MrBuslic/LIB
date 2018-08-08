@@ -32,7 +32,7 @@ Q_DECLARE_METATYPE(MsgFromBVDB);
 
 
 /**
-*!\class BVDBCtrl
+*!\class BVDBController
 *	\brief Управление БД БВ
 *
 */
