@@ -210,7 +210,7 @@ public:
 	*/
 	QList<MsgFromUsersDB> getAllUsers();
 private:
-	///Объект интерфейса для управления БД пользователей
+	/// -- Объект интерфейса для управления БД пользователей.
 	std::shared_ptr<MongoUsersDBInterface> UsersBDInterface;
 };
 
