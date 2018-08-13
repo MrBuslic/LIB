@@ -10,7 +10,7 @@
 #include <string>
 #include <functional>
 
-/// -- Структура сообщений для БД БВ
+/// -- Структура сообщений для БД БВ.
 struct MsgFromBVDB
 {
 	/**
@@ -33,7 +33,7 @@ Q_DECLARE_METATYPE(MsgFromBVDB);
 
 /**
 *!\class BVDBController
-*	\brief Управление БД БВ
+*	\brief -- Управление БД БВ.
 *
 */
 class BVDBController : public CommonDBController

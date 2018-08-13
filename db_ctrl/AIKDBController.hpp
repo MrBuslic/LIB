@@ -37,7 +37,7 @@ Q_DECLARE_METATYPE(MsgFromAIKDB);
 
 /**
 *!\class MainSrvDBCtrl
-*	\brief Управление БД АИК.
+*	\brief -- Управление БД АИК.
 *
 */
 class AIKDBController : public CommonDBController
