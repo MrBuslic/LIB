@@ -4,7 +4,11 @@
 #include <qmessagebox.h>
 #include <qpushbutton.h>
 #include <qdatetime.h>
+#include <qcoreapplication.h>
+#include <qsettings.h>
 
+QSettings *inSettings, *ipSettings;
+QString inSettingsFile, ipSettingsFile;
 MsgFromUsersDB currentUser;
 bool users_connected = false;
 std::shared_ptr<UsersDBController> users_db_ctrl;
@@ -13,7 +17,7 @@ void instr::connectUsersDB()
 	if (!users_connected)
 	{
 		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController);
-		if (users_db_ctrl->tryConnect("users", "10.44.4.6", true))
+		if (users_db_ctrl->tryConnect("users", GetIpFromSettings("bd_users"), true))
 			users_connected = true;
 	}
 }
@@ -358,4 +362,35 @@ QString instr::convertIntToAccessRights(int accessNumber)
 	if (accessNumber == 4)
 		acceessRights = "Главный администратор";
 	return acceessRights;
+}
+
+
+QString instr::GetPathFromSettings(QString applname)
+{
+	QString tmp_frame_path;
+	//if (frame_settings_dir_path.isEmpty())
+		inSettingsFile= QString(QCoreApplication::applicationDirPath() + "/" + "%1.ini").arg(applname);
+		inSettings = new QSettings(inSettingsFile, QSettings::IniFormat,  NULL);
+	inSettings->beginGroup("PATH");
+	tmp_frame_path = inSettings->value("FRAME_PATH", "").toString();
+	inSettings->endGroup();
+	return tmp_frame_path;
+
+
+}
+
+
+
+QString instr::GetIpFromSettings(QString srver)
+{
+	QString tmp_srvr_ip;
+	
+	ipSettingsFile = QString(QCoreApplication::applicationDirPath() + "/" + "ipSettings.ini");
+	ipSettings = new QSettings(ipSettingsFile, QSettings::IniFormat, NULL);
+	ipSettings->beginGroup("IP");
+	tmp_srvr_ip = ipSettings->value(QString("%1").arg(srver), "").toString();
+	ipSettings->endGroup();
+	return tmp_srvr_ip;
+
+
 }

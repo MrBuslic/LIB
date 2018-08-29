@@ -74,6 +74,12 @@ namespace instr
 	*	\return Данные в формате QVariant
 	*/
 	QVariant QScriptValueToVariant(QScriptValue val, QScriptEngine* eng);
+	
+
+	QString GetPathFromSettings(QString applname);
+
+	QString GetIpFromSettings(QString srver);
+
 
 	QFont mainFont();
 
