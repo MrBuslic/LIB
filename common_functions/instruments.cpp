@@ -385,11 +385,9 @@ QString instr::GetIpFromSettings(QString srver)
 {
 	QString tmp_srvr_ip;
 	
-	ipSettingsFile = QString(QCoreApplication::applicationDirPath() + "/" + "ipSettings.ini");
-	ipSettings = new QSettings(ipSettingsFile, QSettings::IniFormat, NULL);
-	ipSettings->beginGroup("IP");
+	//ipSettingsFile = QString(QCoreApplication::applicationDirPath() + "/" + "ipSettings.ini");
+	ipSettings = new QSettings("Cometa", "СПО АИК");
 	tmp_srvr_ip = ipSettings->value(QString("%1").arg(srver), "").toString();
-	ipSettings->endGroup();
 	return tmp_srvr_ip;
 
 
