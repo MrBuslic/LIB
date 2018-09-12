@@ -307,10 +307,18 @@ public:
 		return signal_thr;
 	}
 	/**
-	* \brief -- Соединение с серверами.
+	* \brief -- Соединение с серверами;
 	* \return -- результат соединения.
 	*/
 	bool connect_to_srv();
+	/**
+	* \brief -- Соединение с серверами с указанием портов.
+	* \param ip -- IP адрес;
+	* \param slot_port -- порт для слотов;
+	* \param signal_port -- порт для сигналов;
+	* \return -- результат соединения.
+	*/
+	bool connect_to_srv(const QString& ip, int slot_port, int signal_port);
 private:
 	/// -- Указатель на поток для слотов;
 	std::shared_ptr<RPC_SLOT_Thread> slot_thr;

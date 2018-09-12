@@ -16,8 +16,9 @@
 #include <qlayout.h>
 #include <loki/Singleton.h>
 
+#ifndef SINGLETON_DEF
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
-
+#endif
 /// -- Макрос обработки исключений.
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
 		{ \

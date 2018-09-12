@@ -15,7 +15,7 @@ LogWidget::LogWidget() : QWidget(), auto_scroll(true)
 	edit->setDocument(_doc);
 	edit->setReadOnly(true);
 	_doc->setMaximumBlockCount(1000);
-	connect(&SRPCSignalClass::Instance(), SIGNAL(rpc_toLog(QString)), this, SLOT(log_append(QString)));
+	connect(&SRPCSignalClass::Instance(), &RPCSignalClass::rpc_toLog, this, &LogWidget::log_append, Qt::DirectConnection);
 	setMinimumSize(490, 300);
 	auto_scroll_box = new QCheckBox(this);
 	auto_scroll_box->setText("Автопрокрутка");
@@ -39,9 +39,7 @@ void LogWidget::log_append(QString _msg)
 		QMutexLocker lock(&log_mutex);
 		log_buffer << _msg;
 	}
-	_cursor->insertText(_msg+"\n");
-	if (auto_scroll)
-		_scroll_bar->setValue(_scroll_bar->maximum());
+
 }
 
 void LogWidget::auto_scroll_clicked(int _state)
@@ -64,6 +62,13 @@ void LogWidget::log_timer_ontimer()
 	QTextStream log_stream(&log_file);
 	log_file.open(QIODevice::Append);
 	for (QStringList::iterator itr = tmp_buffer.begin(); itr != tmp_buffer.end(); itr++)
+	{
 		log_stream << *itr << "\n";
+		_cursor->insertText(*itr + "\n");
+	}
+
+
+	if (auto_scroll)
+		_scroll_bar->setValue(_scroll_bar->maximum());
 	log_file.close();
 }
