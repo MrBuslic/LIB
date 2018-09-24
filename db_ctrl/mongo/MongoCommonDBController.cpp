@@ -131,13 +131,20 @@ void MongoCommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> 
 		QMutexLocker lock(&mtx);
 		last_block.clear();
 		QString query_str = msgToQuery(queryList);
-		getNewRecords(last_block, query_str);
+		getNewRecords(last_block, query_str, true);
 		if (last_block.empty())
 			return;
+		std::vector<QVariant> msg_list;
 
+		foreach(const mongo::BSONObj& obj, last_block)
+			msg_list.push_back(convertObjToMsg(obj));
+
+
+
+		addIntervalDataBlock(msg_list);
 		saveLastData();
 
-		emit finishedReadDataBlock();
+		 //emit finishedReadDataBlock(); 
 	}
 	catch (std::exception& e)
 	{

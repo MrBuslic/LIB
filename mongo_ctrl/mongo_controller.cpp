@@ -612,7 +612,7 @@ bool MongoController::getNLastRecords(std::vector<mongo::BSONObj>& ret_vect, con
 	return false;
 }
 
-bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str)
+bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str, bool chop)
 {
 	QMutexLocker lock(&mtx);
 	if (cur_col.isEmpty())
@@ -622,8 +622,8 @@ bool MongoController::getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QStri
 	if (!new_records_count)
 		return true;
 	int tmp_records_count = new_records_count;
-	if (tmp_records_count > 300)
-		tmp_records_count = 300;
+	if ((chop) && (tmp_records_count > 200))
+		tmp_records_count = 200;
 
 	bool res = getNLastRecords(ret_vect, tmp_records_count, query_str);
 	if (res)
