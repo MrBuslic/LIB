@@ -73,8 +73,7 @@ void DBReaderThread::run()
 	//disconnect(this, &DBReaderThread::needDataBlock,
 	//	DB_controller.get(), &MongoMonitorDBReader::readDataFromDB);
 
-	disconnect(this, &DBReaderThread::finishedRead,
-		DB_controller.get(), &CommonDBController::finishedReadDataBlock);
+	disconnect(DB_controller.get(), &CommonDBController::finishedReadDataBlock, this, &DBReaderThread::finishedRead);
 }
 
 /*const std::shared_ptr<MongoMonitorDBReader>& DBThread::getReader() const
@@ -106,6 +105,11 @@ void DBReaderThread::startRead()
 std::vector<QVariant> DBReaderThread::getDataBlock() const //
 {
 	return DB_controller->getDataBlock();
+}
+
+std::vector<QVariant> DBReaderThread::getIntervalDataBlock() const //
+{
+	return DB_controller->getIntervalDataBlock();
 }
 
 int DBReaderThread::getCount()

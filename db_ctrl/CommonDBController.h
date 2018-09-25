@@ -29,6 +29,8 @@ public:
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false) = 0;
 	/// -- Получение блока данных;
 	virtual std::vector<QVariant> getDataBlock() = 0;
+	virtual std::vector<QVariant> getIntervalDataBlock();
+	virtual void addIntervalDataBlock(std::vector<QVariant> add_list);
 	/**
 	*	\brief -- Добавление функции обратного вызова в список;
 	*	\param func -- функция обратного вызова.
@@ -85,6 +87,8 @@ private:
 	QList<DBCallback> callback_list;
 	/// -- Мьютекс обработчиков.
 	QMutex callback_mtx;
+	QMutex interval_list_mtx;
+	std::vector<QVariant> interval_msg_list;
 };
 
 
@@ -117,6 +121,7 @@ public:
 	*	\return -- последний блок данных.
 	*/
 	virtual std::vector<QVariant> getDataBlock();
+	virtual std::vector<QVariant> getIntervalDataBlock();
 	/// -- Запуск таймера запроса новых сообщений;
 	virtual void startRead();
 	/// -- Остановка таймера запроса новых сообщений;

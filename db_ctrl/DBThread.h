@@ -29,6 +29,11 @@ public:
 	*	\return -- последний блок данных.
 	*/
 	std::vector<QVariant> getDataBlock() const;
+	/**
+	*	\brief -- Получение последнего блока данных интервального поиска;
+	*	\return -- последний блок данных.
+	*/
+	std::vector<QVariant> getIntervalDataBlock() const;
 	/// -- Получение числа записей, соответствующих последнему запросу;
 	int getCount();
 	/**

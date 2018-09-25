@@ -66,6 +66,46 @@ std::vector<QVariant> CommonDBController::getDataBlock()
 	return BDInterface->getDataBlock();
 }
 
+std::vector<QVariant> CommonDBController::getIntervalDataBlock()
+{
+	return BDInterface->getIntervalDataBlock();
+}
+
+std::vector<QVariant> CommonDBInterface::getIntervalDataBlock()
+{
+	std::vector<QVariant> tmp_list;
+	QMutexLocker lock(&interval_list_mtx);
+	tmp_list.swap(interval_msg_list);
+	interval_msg_list.clear();
+	return tmp_list;
+}
+
+void CommonDBInterface::addIntervalDataBlock(std::vector<QVariant> add_list)
+{
+	QMutexLocker lock(&interval_list_mtx);
+	if (add_list.empty())
+		return;
+	if ((add_list.size() == 200) || interval_msg_list.empty())
+	{
+		interval_msg_list.swap(add_list);
+		return;
+	}
+
+	int msgs_to_pop = interval_msg_list.size() + add_list.size() - 200;
+	std::vector<QVariant> tmp_vector;
+	if (msgs_to_pop < 0)
+	{
+		msgs_to_pop = 0;
+	}
+
+	std::copy(interval_msg_list.begin() + msgs_to_pop, interval_msg_list.end(), std::back_inserter(tmp_vector));
+
+	std::copy(add_list.begin(), add_list.end(), std::back_inserter(tmp_vector));
+
+	interval_msg_list.swap(tmp_vector);
+
+
+}
 
 ///Слот запроса и обработки новых сообщений(вызывается по таймеру)
 void CommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList)
