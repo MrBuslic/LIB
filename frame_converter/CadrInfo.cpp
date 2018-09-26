@@ -742,7 +742,7 @@ TextInfo::TextInfo(QXmlStreamReader& xml_reader) //Структура с пар�
 					
 				//Если элемент считан успешно, то заносим его в массив
 				if (result == true)
-					element_array_list.push_back(element_position_set);
+					element_array_list.insert(element_position_set.element_name, element_position_set);
 			}
 			//Если считали тег массива сообщений
 			else if (xml_reader.name() == BM_TEG)
@@ -763,7 +763,7 @@ TextInfo::TextInfo(QXmlStreamReader& xml_reader) //Структура с пар�
 				//Если элемент считан успешно, то заносим его в массив
 				if (result == true)
 					//При необходимости увеличиваем массив
-					ks_list.push_back(ks);
+					ks_list.insert(ks.name, ks);
 			}
 			//Если считали тег сравнения массива с нулем
 			else if (xml_reader.name() == ISNULL_TEG)
@@ -1291,6 +1291,88 @@ QString TextInfo::GetBM(const QVector<quint8>& text_stream,	//Поток из к
 
 	//Возвращаем сформированную строку
 	return result;
+}
+
+QVariant TextInfo::GetElementVal(QVector<quint8>& text_stream,		//Текстовый массив для анализа
+	QString el_name)
+{
+	//Проверяем наличие в исходном кадре текстовой информации
+	if (ArrayIsNull(text_stream, 0, 0, (unsigned int)text_stream.size() * 8) == true)
+	{
+		return QVariant();
+	}
+
+
+	QVector<quint8> temp;
+	//Если порядок байт инверсный, то меняем их местами
+	if (direct_byte_order == false)
+	{
+		//Создаем новый поток для записи
+		//В цикле меняем байты местами
+		for (int i = 0; i < text_stream.size(); i = i + 2)
+		{
+			if (i + 1 >= text_stream.size())
+				break;
+
+			//Читаем байты, если их меньше, чем нужно, то выходим
+			temp.push_back(text_stream[i + 1]);
+			temp.push_back(text_stream[i]);
+		}
+
+		int left_over = (int)(text_stream.size() - temp.size());
+		if (left_over > 0)
+		{
+			int pos = temp.size() - 1;
+			std::copy_n(text_stream.begin() + pos, left_over, std::back_inserter(temp));
+		}
+		text_stream = temp;
+	}
+
+	return element_array_list[el_name].GetValue(text_stream);
+
+}
+
+QVector<quint8> TextInfo::GetKSStream(const QVector<quint8>& stream, QString ks_name)
+{
+	auto& ks = ks_list.find(ks_name);
+	if (ks == ks_list.end())
+		return QVector<quint8>();
+	//Определяем длину массива для контрольной суммы
+	int length = (ks->BitLength + 7) / 8;
+	if (length < 0)
+	{
+		return QVector<quint8>();
+	}
+	//Создаем массив для вычисления контрольной суммы
+	QVector<quint8> temp_array;
+	temp_array.resize(length);
+	std::fill(temp_array.begin(), temp_array.end(), 0);
+	//Копируем в массив нужное число байт
+	int end = ks->BeginByte + length;
+	std::copy(stream.begin() + ks->BeginByte, stream.begin() + end, temp_array.begin());
+	//Применяем маску для первого байта
+	unsigned short mask = 255;
+	mask = mask >> ks->BeginBit;
+	temp_array[0] = unsigned char(temp_array[0]) & mask;
+
+	//Сдвигаем элементы вправо
+	//Определяем сдвиг (в битах)
+	unsigned char shift = (unsigned char)(length * 8 - (ks->BeginBit + ks->BitLength));
+	if (shift > 0)
+	{
+		//Структура для преобразования
+		unsigned short var_short;
+		//Цикл преобразования
+		for (int j = length - 1; j >= 0; j--)
+		{
+			var_short = temp_array[j];
+			if (j - 1 >= 0)
+				var_short += unsigned char(temp_array[j - 1]) << 8;
+			var_short = var_short >> shift;
+			temp_array[j] = var_short & 255;
+		}
+	}
+	return temp_array;
 }
 
 //Процедура получения результата анализа, возвращает строку с результатом анализа

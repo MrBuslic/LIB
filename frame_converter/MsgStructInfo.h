@@ -104,6 +104,8 @@ public:
 	bool GetDoubleValue(const QVector<quint8>& ba,		//Указатель на файл, из которого читаются значения
 							int index,				//Индекс для массивов положения байта, бита, строки, предшествующей занчению
 							double& double_var) const;		//Ссылка на переменную для результата
+
+	QVariant GetValue(const QVector<quint8>& ba, int index = 0) const;
 public:
 	// Получение количества считываемых из файла значений (возвращает -1 в случае ошибки)
 	int GetLength() const;

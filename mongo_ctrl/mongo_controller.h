@@ -94,9 +94,11 @@ public:
 	/**
 	*	\brief Получение новых записей текущей коллекции(таблицы) с последнего вызова этой функции
 	*	\param ret_vect - новые записи
+	*	\param query_str - запрос
+	*	\param chop - признак обрезки пачки сообщений
 	*  \return Флаг успешности получения новых записей 
 	*/
-	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str = "{}");
+	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str = "{}", bool chop = false);
 	/**
 	*	\brief Выдача запроса БД
 	*	\param query - запрос

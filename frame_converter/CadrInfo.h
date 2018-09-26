@@ -247,8 +247,8 @@ public:
 	enum INF_TYPES{EL_INF = 1, BM_INF = 2, KS_ALL_INF = 4, IS_NULL_INF = 8, R1_INF = 16, ALL_INF = 0xFF};
 	//Массив для отобображения текстовых элементов в исходном кадре
 	QString cur_text;
-	QList<ElementPositionSet> element_array_list;
-	QList<KS> ks_list;
+	QMap<QString, ElementPositionSet> element_array_list;
+	QMap<QString, KS> ks_list;
 	QList<BM> bm_list;
 	QList<IsNull> isnull_list;
 	//Конструктор класса
@@ -280,6 +280,11 @@ public:
 	//Процедура получения результата анализа, возвращает строку с результатом анализа
 	bool GetAnalysisResult (QVector<quint8>& text_stream,		//Текстовый массив для анализа
 								QString &string_result, QString& err_str, INF_TYPES inf_types) const;
+
+	QVariant GetElementVal(QVector<quint8>& text_stream,		//Текстовый массив для анализа
+		QString el_name);
+
+	QVector<quint8> GetKSStream(const QVector<quint8>& stream, QString ks_name);
 };
 
 //Класс для описания структуры исходного кадра

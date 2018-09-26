@@ -783,6 +783,55 @@ QString ElementPositionSet::GetElementTegName()
 	return ELEMENT_TEG;
 }
 
+QVariant ElementPositionSet::GetValue(const QVector<quint8>& text_stream, int k) const
+{
+	unsigned char byte;
+	unsigned short uint16;
+	short int16;
+	unsigned int uint32;
+	int int32;
+	float float_var;
+	double double_var;
 
+	switch (var_type)
+	{
+		//Бит
+	case ElementPositionSet::Bit:
+		GetBitValue(text_stream, k, byte);
+		return byte;
+		//Байт
+	case ElementPositionSet::Byte:
+		GetByteValue(text_stream, k, byte);
+		return byte;
+		//Беззнаковое 16 битовое целое
+	case ElementPositionSet::UInt16:
+		GetUInt16Value(text_stream, k, uint16);
+		return uint16;
+		//16 битовое целое со знаком
+	case ElementPositionSet::Int16:
+		GetInt16Value(text_stream, k, int16);
+		return int16;
+		//Беззнаковое 32 битовое целое
+	case ElementPositionSet::UInt32:
+		GetUInt32Value(text_stream, k, uint32);
+		return uint32;
+		break;
+		//32 битовое целое со знаком
+	case ElementPositionSet::Int32:
+		GetInt32Value(text_stream, k, int32);
+		return int32;
+		//С плавающей точкой
+	case ElementPositionSet::Float:
+		GetFloatValue(text_stream, k, float_var);
+		return float_var;
+		//С плавающей точкой (двойной точности)
+	case ElementPositionSet::Double:
+		GetDoubleValue(text_stream, k, double_var);
+		return double_var;
+		//Тип переменной неизвестен
+	default:
+		return QVariant();
+	}
 
+}
 
