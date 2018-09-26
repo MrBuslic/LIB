@@ -5,6 +5,8 @@
 #include <qcoreapplication.h>
 #include <qfile.h>
 #include <qdebug.h>
+#include "instruments.h"
+
 
 MongoCommonDBController::MongoCommonDBController(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
 : MongoController(_settings_path, parent), db_name(_db_name), db_rus_name(_db_rusname), useBV(true)
@@ -111,7 +113,7 @@ bool MongoViewerDBController::tryConnect(QString col_name, QString bd_ip, bool c
 
 		setStartPosition(col_name);
 		emit changeProgressMsg(20, "Подключаюсь к БД БВ");
-		if (BVController->tryConnect(col_name, bd_ip))
+		if (BVController->tryConnect(col_name, instr::GetIpFromSettings("BV_bd")))
 		{
 			emit changeProgressMsg(0, "Завершено");
 			return res;
