@@ -27,6 +27,12 @@ MongoViewerDBController::~MongoViewerDBController()
 	BVController.reset();
 }
 
+
+bool MongoCommonDBController::isConnected()
+{
+	return isStillConnected();
+}
+
 bool MongoCommonDBController::tryConnect(QString col_name, QString bd_ip, bool create)
 {
 	QMutexLocker lock(&conn_mtx);

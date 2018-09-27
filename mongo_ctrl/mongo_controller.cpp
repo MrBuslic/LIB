@@ -659,6 +659,11 @@ bool MongoController::isConnected() const
 	return !db_connect->isFailed();
 }
 
+bool MongoController::isStillConnected() const
+{
+	return db_connect->isStillConnected();
+}
+
 mongo::DBClientConnection* MongoController::getConnectPtr() const
 {
 	return db_connect;

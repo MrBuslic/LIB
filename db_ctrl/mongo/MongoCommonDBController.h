@@ -66,6 +66,9 @@ public:
 	*	\param create -- создавать коллекцию с именем #col_name при ее отсутствии.
 	*/
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
+
+	/// -- Запрос состояния соединения с БД;
+	virtual bool isConnected();
 	/// -- Мьютекс на запросы;
 	QMutex mtx;
 	/// -- Мьютекс на соединение;

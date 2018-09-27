@@ -111,6 +111,8 @@ public:
 	*  \return Флаг состояния подключения к БД
 	*/
 	bool isConnected() const;
+	/// Запрос состояния соединения с БД
+	bool isStillConnected() const;
 	/**
 	*	\brief Запрос списка коллекций(таблиц) текущей БД
 	*	\param col_list - список коллекций(таблиц)

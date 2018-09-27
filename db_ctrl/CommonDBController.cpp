@@ -167,3 +167,8 @@ QString CommonDBController::getQueryString(QList<QMap<QString, QVariant> > *list
 	return BDInterface->getQueryString(list);
 }
 
+
+bool CommonDBController::isConnected()
+{
+	return BDInterface->isConnected();
+}
