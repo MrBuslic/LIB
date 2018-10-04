@@ -32,6 +32,8 @@ public:
 	QVector<short> array_CRC_error;
 	//Массив с отсчетами (с результатом)
 	QVector<unsigned short> array_video;
+	//Массив с подкадрами для ФКПЧ
+	QVector <QVector<unsigned short> > sub_frames;
 	//Количество строк, размещенных в исходном кадре
 	unsigned int string_number_extract;
 	//режим сжатия

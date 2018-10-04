@@ -7,6 +7,7 @@
 #include <qvector.h>
 #include <math.h>
 #include <qstringlist.h>
+#include "Proc_vosst_adapter.h"
 
 struct BKOI_D_val
 {
@@ -83,8 +84,8 @@ public:
 	*	\brief перевод из ку10 в вектор ворд
 	*
 	*/
-	static bool fileQ10ToWordVect(const QString& fname, QByteArray& header_data, 
-									QVector<quint16>& vect);
+	static bool fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
+									VideoCadrInfo& inf);
 	/**
 	*	\brief подсчет даных
 	*
