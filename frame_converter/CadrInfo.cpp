@@ -2773,7 +2773,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 		if (inf_types & TEXT_INF)
 		{
 			//В цикле производим анализ массивов текстовой информации
-			for (int i = 0; i < text_array_list.size(); i++)
+			for (int i = 0; i < 1; i++)	// Нужен только нулевой
 			{
 				//Создаем поток байт для текстовой информации
 				QVector<quint8> text_stream;
@@ -2797,14 +2797,28 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 
 				//Производим анализ массива текстовой информации
 				//QVariant ZagR1s = ti.GetElementVal(text_stream, "ZagR1s"); //2-раза 0x01006645, 1 раз-0x00014566
-				static const int q = sizeof(BitStruct);
-				qDebug() << q;
 				
 				QVector<quint8> KCR1s;
 				if (REZHIM == "SHPK")
+				{
 					KCR1s = ti.GetKSStream(text_stream, "КС R1s");
+					if (KCR1s.count() == 0)
+					{
+						result = QString("Ошибка чтения поля КС R1s.\r\n").arg(i);
+						error_message = QString("Ошибка чтения поля КС R1s.").arg(i);
+						return false;
+					}
+				}
 				if (REZHIM == "UPK" || REZHIM == "FKPCH")
+				{
 					KCR1s = ti.GetKSStream(text_stream, "КС R1u");
+					if (KCR1s.count() == 0)
+					{
+						result = QString("Ошибка чтения поля КС R1u.\r\n").arg(i);
+						error_message = QString("Ошибка чтения поля КС R1u.").arg(i);
+						return false;
+					}
+				}
 				for (int j = 0; j < KCR1s.count(); j += 4) // развернул инты
 				{
 					std::swap(KCR1s[j], KCR1s[j + 2]);
@@ -2842,14 +2856,27 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 						KCR1s.pop_front();
 				}
 
-				if (REZHIM == "UPK" && pr_u != 4 && pr_f != 0)
+				if (REZHIM == "SHPK" && pr_s != 1)
+				{
+					result = QString("Признак работы не ШПК.\r\n").arg(i);
+					error_message = QString("Признак работы не ШПК.").arg(i);
 					return false;
+				}
+
+				if (REZHIM == "UPK" && pr_u != 4 && pr_f != 0)
+				{
+					result = QString("Признак работы не УПК.\r\n");
+					error_message = QString("Признак работы не УПК");
+					return false;
+				}
 
 				if (REZHIM == "FKPCH" && pr_u != 5 && pr_f != 1)
+				{
+					result = QString("Признак работы не ФКПЧ.\r\n").arg(i);
+					error_message = QString("Признак работы не ФКПЧ.").arg(i);
 					return false;
+				}
 
-				//QVector<BitStruct> R1PointVector;
-				
 				if (REZHIM == "SHPK" || REZHIM == "UPK")
 					R1PointVector = AnalizBytesR1(KCR1s, Notm, XYPairVector);
 				
@@ -2866,164 +2893,10 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 						R1PointVector += AnalizBytesR1(KCR1s, Notm, XYPairVector);
 						for (int j = 0; j < Notm; ++j)	//выкинул n-ую пачку ФКПЧ из вектора
 							KCR1s.pop_front();
-					}
-					
-
+					}		
 				}
-
-				return true;
-				QFile file("t.bin");
-				if (file.open(QIODevice::WriteOnly)) {
-					QDataStream stream(&file);
-					
-					//stream.setByteOrder(QDataStream::LittleEndian);
-					stream << KCR1s;
-					file.close();
-				
-					file.open(QIODevice::ReadOnly);
-					QDataStream s(&file);
-					//stream >> players;
-					QVector<quint8> tmp;
-					
-					//QDataStream::skipRawData(int len)
-					// выбрасываем первые байты без полезной нагрузки
-					for (int j = 0; j < 68; j++)
-					{
-						quint8 t;
-						s >> t;
-						tmp.push_back(t);
-					}
-					
-					// читаем заголовок на 4 байта
-					ZagR1sStruct ZagR1sStruct_s;
-					s >> ZagR1sStruct_s;
-
-					// готовим буфер со структурами
-					QVector<quint8> struct_data_buf;
-					while (s.status() == QDataStream::Ok)
-					{
-						quint8 tmp;
-						s >> tmp;
-						struct_data_buf << tmp;
-					}
-
-					QVector<BitStruct_test> pix_structs;
-
-					qDebug() << "have " << struct_data_buf.count() << " bytes in buffer";
-					const quint32 n_structs = struct_data_buf.count() * 8 / BitStruct_test::DATA_BITS;
-					for (int point_idx = 0; point_idx < n_structs; ++point_idx)
-					{
-						const int start_bit_offset = BitStruct_test::DATA_BITS * point_idx;
-						const int start_byte_offset = start_bit_offset / 8;
-						const int struct_offset = start_bit_offset % 8;
-						qDebug() << "reading pix#" << point_idx << " byte offs =" << start_byte_offset << ", bit offs =" << struct_offset;
-						pix_structs << MakeStructFromUnalignedPtr(&struct_data_buf[start_byte_offset], struct_offset);
-					}
-					
-					//quint32 buff_offset = 0;
-					//while (buff_offset++ < struct_buf.length())
-					//{
-					//	BitStruct_test tmp(*reinterpret_cast<BitStruct_test*>(&struct_buf[buff_offset]));
-					//	pix_structs << tmp;
-					//	shift_buffer(struct_buf, buff_offset, BitStruct_test::DATA_BITS - 32);
-					//}
-
-					//// готовим буфер со структурами
-					//QVector<quint32> struct_buf;
-					//while (s.status() == QDataStream::Ok)
-					//{
-					//	quint32 tmp;
-					//	s >> tmp;
-					//	struct_buf << tmp;
-					//}
-
-					//qDebug() << "have " << struct_buf.count() << " uints in buffer";
-
-					//QVector<BitStruct_test> pix_structs;
-					//quint32 buff_offset = 0;
-					//while (buff_offset++ < struct_buf.length())
-					//{
-					//	BitStruct_test tmp(*reinterpret_cast<BitStruct_test*>(&struct_buf[buff_offset]));
-					//	pix_structs << tmp;
-					//	shift_buffer(struct_buf, buff_offset, BitStruct_test::DATA_BITS - 32);
-					//}
-
-					//QVector<ZagR1sStruct> ZagR1sStruct_struct;
-					//ZagR1sStruct ZagR1sStruct_s;
-					//s >> ZagR1sStruct_s;
-					//ZagR1sStruct_struct.push_back(ZagR1sStruct_s);
-					
-					/*
-					QVector<TestStruct> Test_struct;
-					TestStruct Test_s;
-					auto ttt = sizeof(Test_s);
-					s >> Test_s;
-					Test_struct.push_back(Test_s);
-					*/
-
-					//s.setByteOrder(QDataStream::LittleEndian);
-					QVector<BitStruct> pointVector;
-					BitStruct pointStruct;
-					for (int j = 0; j < 86; j++)
-					{
-						
-
-
-					}
-
-
-
-					/*QVector<BitStruct> tmp_struct;
-					BitStruct t_s;
-					for (int j = 0; j < 72; j++)
-					{
-						
-						s >> t_s;
-						//s.readRawData(reinterpret_cast<char*>(&t_s), sizeof(BitStruct));
-						tmp_struct.push_back(t_s);
-					}*/
-					file.close();
-				}
-
-				//QDataStream stream;
-				//stream.writeRawData((char*)&KCR1s[0], KCR1s.size() * sizeof(quint8));
-
-				
-				/*QString text_result = "", err_str = "";
-				if (ti.GetAnalysisResult(text_stream, text_result, err_str, static_cast<TextInfo::INF_TYPES>(ti_types)) == false)
-				{
-					res = false;
-					error_message += err_str;
-				}
-				result += text_result;*/
 			}
 		}
-		/*if (inf_types & VIDEO_INF)
-		{
-			//Анализируем видеоинформацию
-			if (video_params_array.size() > 0)
-			{
-				QString string;
-				QString temp_error_message;
-				bool video_res = GetVideoAnalysis(stream_without_psp, string, temp_error_message, vci_vect);
-				result += string;
-				if (video_res)
-					result += "Нет ошибок в видеоинформации.\r\n";
-				else
-				{
-					error_message += temp_error_message;
-					result += "Есть ошибки в видеоинформации.\r\n";
-					video_res = false;
-				}
-				res &= video_res;
-			}
-		}*/
-		/*if (res)
-		result += "Кадр верен.\r\n";
-		else
-		result += "Кадр содержит ошибки.\r\n";*/
-
-		//Возвращаем результат преобразования
 		return res;
 	}
 	catch (const std::exception& e)
