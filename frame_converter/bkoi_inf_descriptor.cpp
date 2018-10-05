@@ -38,6 +38,16 @@ bool BKOIInfDescriptor::checkTextInf(const QByteArray& ba, QString& str, int fla
 	return frame_converter.CadrAnalysis(ba, str, KadrStruct::TEXT_INF, flags);
 }
 
+bool BKOIInfDescriptor::checkR1(const QByteArray& ba, QString& str, int flags)
+{
+	frame_converter.setPSPRemoveFlag(false);
+	if (flags == 0)
+		flags = TextInfo::KS_ALL_INF | TextInfo::IS_NULL_INF;
+
+	return frame_converter.CadrAnalysisR1(ba, str, KadrStruct::TEXT_INF, flags);
+}
+
+
 bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba, 
 											QString& str, 
 											QLinkedList<VideoCadrInfo*>& video_inf)
