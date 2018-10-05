@@ -334,7 +334,7 @@ void shift_buffer(QVector<quint32>& in, const quint32 start_offs, const quint8 n
 //	}
 //}
 
-static_assert(sizeof(BitStruct_test) == 6, "wrong sizeof(BitStruct)!");
+static_assert(sizeof(BitStruct_test) == 6, "wrong sizeof(BitStruct_test)!");
 
 struct BitStruct_my
 {
@@ -427,6 +427,11 @@ private:
 	bool GetVideoParam(	ElementPositionSet element,	//Преобразуемый элемент
 						const QVector<quint8>& stream,				//Массив байт, из которого читается элемент
 						QVector<quint8> &result);
+
+	//Процедура анализа массива байтов Р1. KCR1s - массив байтов Р1(без шапки), Notm - реальное количество точек в массиве
+	QVector<BitStruct> AnalizBytesR1(QVector<quint8> KCR1s, quint16 Notm,
+		QVector<QPair<int, int>>& XYPairVector);
+
 public:
 	const QLinkedList<VideoCadrInfo*>& getVideoInf() const 
 	{
@@ -448,7 +453,9 @@ public:
 		QString &result,									//Строка с результатом анализа
 		QString &error_message,
 		int inf_types,
-		int ti_types);
+		int ti_types, QString REZHIM,
+		QVector<BitStruct>& R1PointVector,
+		QVector<QPair<int, int>>& XYPairVector);
 	//Процедура анализа видеоинформации
 	bool GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//Поток байт из кадрового файла (без ПСП)
 							QString &result,									//Строка с результатом анализа

@@ -18,7 +18,8 @@ public:
 	bool CadrAnalysis(const QString& fileName, QString& res_str, 
 		int inf_types, int ti_types);
 	bool CadrAnalysisR1(const QByteArray& ba, QString& res_str,
-		int inf_types, int ti_types);
+		int inf_types, int ti_types, QString REZHIM, QVector<BitStruct>& R1PointVector,
+		QVector<QPair<int, int>>& XYPairVector);
 	bool CadrAnalysis(const QByteArray& ba, QString& res_str, 
 		int inf_types, int ti_types = TextInfo::ALL_INF);
 	/**

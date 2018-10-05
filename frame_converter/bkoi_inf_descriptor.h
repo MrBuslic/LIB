@@ -100,7 +100,8 @@ public :
 	*	\brief проверка информации R1
 	*
 	*/
-	bool checkR1(const QByteArray& ba, QString& str, int flags);
+	bool checkR1(const QByteArray& ba, QString& str, int flags, QString REZHIM, QVector<BitStruct>& R1PointVector,
+		QVector<QPair<int, int>>& XYPairVector);
 	/**
 	*	\brief проверка видео и конфертирование
 	*
