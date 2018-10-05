@@ -2442,51 +2442,77 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		if (tepm_video_params_array[i].picture_type == PictureType::SPK)
 		{
 			type = PICT_TYPE_SPK;
+			output->sub_frames[0].resize(output->array_video.size());
 			std::copy(output->array_video.begin(), output->array_video.end(), output->sub_frames[0].begin());
 		}
 		else
 		{
+			static const int empty_str = 31; //строк в заполнителе
+			static const int upk_string_length = UPK.string_length; //длина полной строки УПК
+			static const int fkpch_groups = 163; //число групп строк фкпч, укладываемых в УПК
+			int first_string_cut;
+			int second_third_srting_cut;
+			if (input_data_IK15.mode == ConversionData::A2)
+			{
+				first_string_cut = 1239;
+				second_third_srting_cut = 1241;
+			}
+			else
+			{
+				first_string_cut = 930;
+				second_third_srting_cut = 931;
+			}
+
+
+			int aa_shift = fkpch_groups*upk_string_length;
+			int aa_count = std::count(output->array_video.begin() + aa_shift, output->array_video.begin() + aa_shift + 3000, 0xAA);
+			if (aa_count == 3000)
+				val_upk_fkpch = true;
 			if (val_upk_fkpch)
 			{
 				type = PICT_TYPE_FKPCH;
 
-				static const int empty_str = 31; //строк в заполнителе
-				static const int upk_string_length = 6408; //длина полной строки УПК
-				static const int fkpch_groups = 163; //число групп строк фкпч, укладываемых в УПК
-				int first_string_cut;
-				int second_third_srting_cut;
-				if (input_data_IK15.mode == ConversionData::A2)
-				{
-					first_string_cut = 1239;
-					second_third_srting_cut = 1241; 
-				}
-				else
-				{
-					first_string_cut = 930;
-					second_third_srting_cut = 931;
-				}
+				//Выводим заголовок о начале анализа картинки
+				result += "Анализ ФКПЧ.\r\n";
+				//Число строк в кадре
+				output->string_number = FKPCH.string_count;
+				//Число отсчетов в строке кадра
+				output->count_number = FKPCH.string_length;
+				//Число строк в полосе
+				output->string_strip_number = FKPCH.string_strip_number;
+				//Число зон в полосе
+				int zone_strip_number = FKPCH.string_length / FKPCH.zone_count_number + 1;
+				if (zone_strip_number > FKPCH.max_zone_number)
+					zone_strip_number = FKPCH.max_zone_number;
+				output->zone_strip_number = zone_strip_number;
+				//Число кадров (1 для ШПК или УПК 8 для ФКПЧ)
+				output->kadr_number = FKPCH.kadr_count;
+				//Число строк кадра обрабатываемых совместно
+				output->koef_string_number = FKPCH.koef_string_number;
 
 				QVector<unsigned short> tmp_frame;
 				tmp_frame.resize(output->array_video.size());
 				for (int i = 0; i < output->kadr_number; i++)
 				{
-					output->sub_frames[0].resize(output->count_number * output->string_number);
+					output->sub_frames[i].resize(output->count_number * output->string_number);
 					for (int j = 0; j < fkpch_groups; j++)
 					{
-						int shift = ((i*(fkpch_groups + empty_str) + empty_str)*upk_string_length) + (j * 3 *upk_string_length);
+						int shift = i * (fkpch_groups + empty_str) * upk_string_length + j * upk_string_length;
 						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + first_string_cut, output->sub_frames[i].begin() + j * 3 * output->count_number);
-						shift += upk_string_length;
+						shift += first_string_cut;
 						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_third_srting_cut, output->sub_frames[i].begin() + (j * 3 + 1)* output->count_number);
-						shift += upk_string_length;
+						shift += second_third_srting_cut;
 						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_third_srting_cut, output->sub_frames[i].begin() + (j * 3 + 2)* output->count_number);
 					}
 
 					std::copy(output->sub_frames[i].begin(), output->sub_frames[i].end(), tmp_frame.begin() + i * output->count_number * output->string_number);
 				}
+				output->array_video.swap(tmp_frame);
 			}
 			else
 			{
 				type = PICT_TYPE_UPK;
+				output->sub_frames[0].resize(output->array_video.size());
 				std::copy(output->array_video.begin(), output->array_video.end(), output->sub_frames[0].begin());
 			}
 		}
