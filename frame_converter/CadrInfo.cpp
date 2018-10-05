@@ -2359,13 +2359,13 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		else
 		{
 			//Задаем признак ФКПЧ
-			input_data_IK15.flag_FKPCH = val_upk_fkpch;
+			input_data_IK15.flag_FKPCH = false; // фкпч распаковываем как УПК обычный а потом распиливаем
 			//Задаем признак сжатия
 			input_data_IK15.compression = val_upk_compression;
 			//Задаем признак семплирования
 			input_data_IK15.sample = val_upk_sample;
 			//Определяем состояние флажка ФКПЧ
-			if (val_upk_fkpch == false)
+			if (input_data_IK15.flag_FKPCH == false)
 			{
 				//Количество байт занимаемых строкой (3 для ФКПЧ) в исходном кадре
 				input_data_IK15.byte_for_output_string = tepm_video_params_array.at(i).param_depend_from_FKPCH[0].length_compression_string;
@@ -2435,72 +2435,121 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			}
 		}
 
-			QString type = PICT_TYPE_UPK;
-			if(val_upk_fkpch)
+
+		output->sub_frames.clear();
+		output->sub_frames.resize(8);
+		QString type;
+		if (tepm_video_params_array[i].picture_type == PictureType::SPK)
+		{
+			type = PICT_TYPE_SPK;
+			std::copy(output->array_video.begin(), output->array_video.end(), output->sub_frames[0].begin());
+		}
+		else
+		{
+			if (val_upk_fkpch)
+			{
 				type = PICT_TYPE_FKPCH;
-			else 
-				if(tepm_video_params_array[i].picture_type == PictureType::SPK)
-					type = PICT_TYPE_SPK;
 
-			//Create mask
-			output->mask.resize(output->array_video.size());
-			std::fill(output->mask.begin(), output->mask.end() , 1);
-
-			int cur_str = 0;
-			for(int l = 0; l < output->border_array.size(); ++l)
-			{
-				Border border = output->border_array[l];
-				for(unsigned int j = 0; j < output->string_strip_number; ++j, ++cur_str)
+				static const int empty_str = 31; //строк в заполнителе
+				static const int upk_string_length = 6408; //длина полной строки УПК
+				static const int fkpch_groups = 163; //число групп строк фкпч, укладываемых в УПК
+				int first_string_cut;
+				int second_third_srting_cut;
+				if (input_data_IK15.mode == ConversionData::A2)
 				{
-					int start = cur_str * output->count_number;
-					if(start >= output->mask.size())
-						break;
-
-					int  m_str_count = border.right_border - border.left_border;
-
-					quint32 tmp_val =  start + border.left_border + m_str_count;
-					if(tmp_val > output->mask.size())
-						m_str_count = output->
-						mask.size() - start - border.left_border;
-
-					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
+					first_string_cut = 1239;
+					second_third_srting_cut = 1241; 
 				}
-			}
-			//Окончание кадра соотвествует 0xFF 0xFF
-			/*for(int i = 0; i < output->array_video.size(); ++i)
-			{
-				if(output->array_video[i] != 0xffff)
-					output->mask[i] = 1;
-			}*/
-			quint32 frame_stop_byte = output->array_video.size();
-			frame_stop_byte = output->array_video.count() - 1;
-			for(; frame_stop_byte > 0; --frame_stop_byte)
-			{
-				if(output->array_video[frame_stop_byte] != 0xffff)
+				else
 				{
-					WORD tmp = output->array_video[i];
-					break;
+					first_string_cut = 930;
+					second_third_srting_cut = 931;
 				}
-			}
 
-			if(frame_stop_byte > output->count_number)
-			{
-				int need_words_close = frame_stop_byte % output->count_number;//маскируем последнюю строку после получения символа окончания кадра
-				frame_stop_byte -= need_words_close;
-			}
-			std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
-			output->type = type;
-			vci_vect.push_back(output);
+				QVector<unsigned short> tmp_frame;
+				tmp_frame.resize(output->array_video.size());
+				for (int i = 0; i < output->kadr_number; i++)
+				{
+					output->sub_frames[0].resize(output->count_number * output->string_number);
+					for (int j = 0; j < fkpch_groups; j++)
+					{
+						int shift = ((i*(fkpch_groups + empty_str) + empty_str)*upk_string_length) + (j * 3 *upk_string_length);
+						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + first_string_cut, output->sub_frames[i].begin() + j * 3 * output->count_number);
+						shift += upk_string_length;
+						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_third_srting_cut, output->sub_frames[i].begin() + (j * 3 + 1)* output->count_number);
+						shift += upk_string_length;
+						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_third_srting_cut, output->sub_frames[i].begin() + (j * 3 + 2)* output->count_number);
+					}
 
-			//Если есть ошибки
-			if (CRC_error == true)
-			{
-				error_message += "Обнаружены ошибки контрольной суммы в строках:" + CRC_string_number_error + ".\r\n";
-				CRC_general_error = true;
+					std::copy(output->sub_frames[i].begin(), output->sub_frames[i].end(), tmp_frame.begin() + i * output->count_number * output->string_number);
+				}
 			}
 			else
-				error_message += "Ошибок упаковки кадра не обнаружено.\r\n";
+			{
+				type = PICT_TYPE_UPK;
+				std::copy(output->array_video.begin(), output->array_video.end(), output->sub_frames[0].begin());
+			}
 		}
+
+		//Create mask
+		output->mask.resize(output->array_video.size());
+		std::fill(output->mask.begin(), output->mask.end() , 1);
+
+		int cur_str = 0;
+		for(int l = 0; l < output->border_array.size(); ++l)
+		{
+			Border border = output->border_array[l];
+			for(unsigned int j = 0; j < output->string_strip_number; ++j, ++cur_str)
+			{
+				int start = cur_str * output->count_number;
+				if(start >= output->mask.size())
+					break;
+
+				int  m_str_count = border.right_border - border.left_border;
+
+				quint32 tmp_val =  start + border.left_border + m_str_count;
+				if(tmp_val > output->mask.size())
+					m_str_count = output->
+					mask.size() - start - border.left_border;
+
+				std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
+			}
+		}
+		//Окончание кадра соотвествует 0xFF 0xFF
+		/*for(int i = 0; i < output->array_video.size(); ++i)
+		{
+			if(output->array_video[i] != 0xffff)
+				output->mask[i] = 1;
+		}*/
+		quint32 frame_stop_byte = output->array_video.size();
+		frame_stop_byte = output->array_video.count() - 1;
+		for(; frame_stop_byte > 0; --frame_stop_byte)
+		{
+			if(output->array_video[frame_stop_byte] != 0xffff)
+			{
+				WORD tmp = output->array_video[i];
+				break;
+			}
+		}
+
+		if(frame_stop_byte > output->count_number)
+		{
+			int need_words_close = frame_stop_byte % output->count_number;//маскируем последнюю строку после получения символа окончания кадра
+			frame_stop_byte -= need_words_close;
+		}
+		std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
+		output->type = type;
+		vci_vect.push_back(output);
+
+		//Если есть ошибки
+		if (CRC_error == true)
+		{
+			error_message += "Обнаружены ошибки контрольной суммы в строках:" + CRC_string_number_error + ".\r\n";
+			CRC_general_error = true;
+		}
+		else
+			error_message += "Ошибок упаковки кадра не обнаружено.\r\n";
+	}
 	//Завершаем анализ и возвращаем результат анализа контрольных сумм и сравнения картинок (при других ошибках уже должен был произойти выход с отрицательным результатом)
 	if (CRC_general_error == true)
 	{
