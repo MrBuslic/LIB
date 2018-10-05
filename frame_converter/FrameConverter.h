@@ -17,6 +17,8 @@ public:
 	//Процедура анализа файлов
 	bool CadrAnalysis(const QString& fileName, QString& res_str, 
 		int inf_types, int ti_types);
+	bool CadrAnalysisR1(const QByteArray& ba, QString& res_str,
+		int inf_types, int ti_types);
 	bool CadrAnalysis(const QByteArray& ba, QString& res_str, 
 		int inf_types, int ti_types = TextInfo::ALL_INF);
 	/**

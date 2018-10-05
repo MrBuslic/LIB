@@ -97,6 +97,11 @@ public :
 	*/
 	bool checkTextInf(const QByteArray& ba, QString& str, int flags = 0);
 	/**
+	*	\brief проверка информации R1
+	*
+	*/
+	bool checkR1(const QByteArray& ba, QString& str, int flags);
+	/**
 	*	\brief проверка видео и конфертирование
 	*
 	*/

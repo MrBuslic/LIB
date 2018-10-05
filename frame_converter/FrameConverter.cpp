@@ -15,6 +15,19 @@ bool FrameConverter::CadrAnalysis(const QByteArray& ba, QString& res_str,
 	return res;
 }
 
+bool FrameConverter::CadrAnalysisR1(const QByteArray& ba, QString& res_str,
+	int inf_types, int ti_types)
+{
+	kadr_struct.clear();
+	//Создаем переменные для получения результатов преобразования
+	QString error_string = "", result_string = "";
+	bool res = kadr_struct.GetAnalysisResultR1(ba, result_string, error_string, inf_types, ti_types);
+	//Записываем итоговый результат анализа
+	res_str = res ? "Нет ошибок анализа.\n" + result_string
+		: "Есть ошибки анализа.\n Ошибки:\n" + error_string;
+	return res;
+}
+
 //Процедура анализа файлов
 bool FrameConverter::CadrAnalysis(const QString& fileName, QString& res_str, 
 	int inf_types, int ti_types)
