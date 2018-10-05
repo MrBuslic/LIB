@@ -36,7 +36,7 @@ void DBReaderThread::run()
 		DB_controller.get(), &CommonDBController::readDataFromDBQuery);
 
 	connect(DB_controller.get(), &CommonDBController::finishedReadDataBlock,
-								this, &DBReaderThread::finishedRead);
+								this, &DBReaderThread::finishedRead, Qt::DirectConnection);
 
 	//connect(this, &DBReaderThread::needCount,
 	//	DB_controller.get(), &MongoMonitorDBReader::getCountRec/*, Qt::DirectConnection*/);
@@ -134,11 +134,14 @@ bool DBReaderThread::connectWithCollection(QString collectionName, QString mon_i
 
 void DBReaderThread::interval()
 {
+	timer->stop();
 	emit needIntervalDataBlock(&queryList);
+	timer->start();
 }
 
 void DBReaderThread::runInterval(int ms)
 {
+	timer->setInterval(ms);
 	emit startIntervalSignal(ms);
 }
 

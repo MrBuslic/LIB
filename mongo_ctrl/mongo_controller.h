@@ -98,7 +98,7 @@ public:
 	*	\param chop - признак обрезки пачки сообщений
 	*  \return Флаг успешности получения новых записей 
 	*/
-	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str = "{}", bool chop = false);
+	bool getNewRecords(std::vector<mongo::BSONObj>& ret_vect, QString query_str = "{}", int chop = 0);
 	/**
 	*	\brief Выдача запроса БД
 	*	\param query - запрос

@@ -82,29 +82,29 @@ std::vector<QVariant> CommonDBInterface::getIntervalDataBlock()
 
 void CommonDBInterface::addIntervalDataBlock(std::vector<QVariant> add_list)
 {
-	QMutexLocker lock(&interval_list_mtx);
-	if (add_list.empty())
-		return;
-	if ((add_list.size() == 200) || interval_msg_list.empty())
-	{
-		interval_msg_list.swap(add_list);
-		return;
-	}
+	//QMutexLocker lock(&interval_list_mtx);
+	//if (add_list.empty())
+	//	return;
+	//if ((add_list.size() == INTERVAL_DATA_SIZE) || interval_msg_list.empty())
+	//{
+	//	interval_msg_list.swap(add_list);
+	//	return;
+	//}
 
-	int msgs_to_pop = interval_msg_list.size() + add_list.size() - 200;
-	std::vector<QVariant> tmp_vector;
-	if (msgs_to_pop < 0)
-	{
-		msgs_to_pop = 0;
-	}
+	//int msgs_to_pop = interval_msg_list.size() + add_list.size() - INTERVAL_DATA_SIZE;
+	//std::vector<QVariant> tmp_vector;
+	//if (msgs_to_pop < 0)
+	//{
+	//	msgs_to_pop = 0;
+	//}
 
-	std::copy(interval_msg_list.begin() + msgs_to_pop, interval_msg_list.end(), std::back_inserter(tmp_vector));
+	//std::copy(interval_msg_list.begin() + msgs_to_pop, interval_msg_list.end(), std::back_inserter(tmp_vector));
 
-	std::copy(add_list.begin(), add_list.end(), std::back_inserter(tmp_vector));
+	//std::copy(add_list.begin(), add_list.end(), std::back_inserter(tmp_vector));
 
-	interval_msg_list.swap(tmp_vector);
+	//interval_msg_list.swap(tmp_vector);
 
-
+	interval_msg_list.swap(add_list);
 }
 
 ///Слот запроса и обработки новых сообщений(вызывается по таймеру)

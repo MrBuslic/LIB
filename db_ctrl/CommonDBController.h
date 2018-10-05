@@ -21,6 +21,7 @@ class CommonDBInterface
 public:
 	/// -- Конструктор;
 	CommonDBInterface(){}
+	static const int INTERVAL_DATA_SIZE = 200;
 
 	/**
 	*	\brief -- Подключение к БД;
@@ -111,6 +112,7 @@ public:
 		connect(this, SIGNAL(startIntervalSignal(int)), &timer, SLOT(start(int)));
 		connect(this, &CommonDBController::stopIntervalSignal, &timer, &QTimer::stop);
 	}
+
 	/**
 	*	\brief -- Подключение к БД;
 	*	\return -- флаг успешности подключения.

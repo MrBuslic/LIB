@@ -131,7 +131,7 @@ void MongoCommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> 
 		QMutexLocker lock(&mtx);
 		last_block.clear();
 		QString query_str = msgToQuery(queryList);
-		getNewRecords(last_block, query_str, true);
+		getNewRecords(last_block, query_str, INTERVAL_DATA_SIZE);
 		if (last_block.empty())
 			return;
 		std::vector<QVariant> msg_list;
@@ -144,7 +144,7 @@ void MongoCommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> 
 		addIntervalDataBlock(msg_list);
 		saveLastData();
 
-		 //emit finishedReadDataBlock(); 
+		 emit finishedReadDataBlock(); 
 	}
 	catch (std::exception& e)
 	{
