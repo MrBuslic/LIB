@@ -52,6 +52,8 @@ bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 	header_data.resize(q10_header_size);
 	std::copy_n(ba.begin(), q10_header_size, header_data.begin());
 	QDataStream header_stream(header_data);
+	header_stream.setByteOrder(QDataStream::LittleEndian);
+	header_stream.setFloatingPointPrecision(QDataStream::SinglePrecision);
 	quint8 szk_flag;
 	header_stream >> szk_flag;
 	int x;
