@@ -2703,12 +2703,49 @@ BitStruct_test MakeStructFromUnalignedPtr(const void* ptr, const qint8 offset)
 	return converter.struct_data;
 }
 
+//Процедура анализа массива байтов Р1
+QVector<BitStruct> KadrStruct::AnalizBytesR1(QVector<quint8> KCR1s, quint16 Notm,
+	QVector<QPair<int, int>>& XYPairVector)
+{
+	QBitArray R1Bits(KCR1s.count() * 8);	// вектор R1 в види битов
+	for (int i = 0; i < KCR1s.count(); ++i)
+	for (int b = 0; b < 8; b++)
+		R1Bits.setBit(i * 8 + b, KCR1s.at(i) & (1 << (7 - b)));
+
+	QVector<BitStruct> R1PointVector;
+	//QVector<QPair<int, int>> XYPairVector;
+	bool test = false;
+	QVector<BitStruct> NKValue;
+	for (int i = 0; i < Notm; ++i) // цикл по точкам
+	{
+		BitStruct R1Struct;
+		QByteArray bytes;
+		bytes.resize(6);
+		bytes.fill(0);
+		for (int b = 0; b < 43; ++b)
+		{
+			bytes[b / 8] = (bytes.at(b / 8) | ((R1Bits[i * 43 + b] ? 1 : 0) << (7 - (b % 8))));
+		}
+		R1Struct.kn = static_cast<unsigned char>(bytes[5]) >> 5;
+		R1Struct.an = static_cast<unsigned char>(bytes[3]) << 8 | static_cast<unsigned char>(bytes[4]);
+		R1Struct.yn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[2]);
+		R1Struct.xn = static_cast<unsigned char>(bytes[0]) << 5 | static_cast<unsigned char>(bytes[1]) >> 3;
+		R1PointVector.push_back(R1Struct);
+		XYPairVector.push_back(qMakePair(R1Struct.xn, R1Struct.yn));
+		if (R1Struct.kn)
+			NKValue.push_back(R1Struct);
+	}
+	return R1PointVector;
+}
+
 //Процедура получения результата анализа, возвращает код ошибки (0 при отсутствии ошибок)
 bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя кадрового файла
 	QString &result,									//Строка с результатом анализа
 	QString &error_message,
 	int inf_types,
-	int ti_types)
+	int ti_types, QString REZHIM,
+	QVector<BitStruct>& R1PointVector,
+	QVector<QPair<int, int>>& XYPairVector)
 {
 	try
 	{
@@ -2762,65 +2799,76 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 				//QVariant ZagR1s = ti.GetElementVal(text_stream, "ZagR1s"); //2-раза 0x01006645, 1 раз-0x00014566
 				static const int q = sizeof(BitStruct);
 				qDebug() << q;
-
-				QVector<quint8> KCR1s = ti.GetKSStream(text_stream, "КС R1s");
-
-				for (int i = 0; i < KCR1s.count(); i += 4) // развернул инты
+				
+				QVector<quint8> KCR1s;
+				if (REZHIM == "SHPK")
+					KCR1s = ti.GetKSStream(text_stream, "КС R1s");
+				if (REZHIM == "UPK" || REZHIM == "FKPCH")
+					KCR1s = ti.GetKSStream(text_stream, "КС R1u");
+				for (int j = 0; j < KCR1s.count(); j += 4) // развернул инты
 				{
-					std::swap(KCR1s[i], KCR1s[i + 2]);
-					std::swap(KCR1s[i+1], KCR1s[i + 3]);
+					std::swap(KCR1s[j], KCR1s[j + 2]);
+					std::swap(KCR1s[j + 1], KCR1s[j + 3]);
+				}
+				quint16 pr_s = 0;
+				quint16 Notm = 0;
+				quint8 pr_u = 0;
+				quint8 pr_f = 0;
+				if (REZHIM == "SHPK")
+				{
+					QBitArray ZagR1s_bits(4 * 8);	// 4 байта шапки ZagR1s в виде бит
+					for (int j = 64, k = 0; j < 68; ++j, ++k)	// тут живёт шапка ZagR1s. Первый 64 байта не интересуют
+					for (int b = 0; b < 8; b++)
+						ZagR1s_bits.setBit(k * 8 + b, KCR1s.at(j) & (1 << (7 - b)));
+
+					QByteArray bytes;
+					bytes.resize(4);
+					bytes.fill(0);
+					for (int b = 0; b < 32; ++b)	//  4 байта шапки ZagR1s обратно в байты. Для проверки такого подхода
+						bytes[b / 8] = (bytes.at(b / 8) | ((ZagR1s_bits[b] ? 1 : 0) << (7 - (b % 8))));
+
+					pr_s = static_cast<unsigned char>(bytes[0]) << 8 | static_cast<unsigned char>(bytes[1]);
+					Notm = static_cast<unsigned char>(bytes[2]) << 8 | static_cast<unsigned char>(bytes[3]);
+
+					for (int j = 0; j < 68; ++j)	//выкинул шапку ZagR1s из вектора
+						KCR1s.pop_front();
+				}
+				if (REZHIM == "UPK" || REZHIM == "FKPCH")
+				{
+					pr_u = static_cast<unsigned char>(KCR1s[0]);
+					pr_f = static_cast<unsigned char>(KCR1s[1]);
+					Notm = static_cast<unsigned char>(KCR1s[10]) << 8 | static_cast<unsigned char>(KCR1s[11]);
+					for (int j = 0; j < 12; ++j)	//выкинул шапку ZagR1s из вектора
+						KCR1s.pop_front();
 				}
 
-				QBitArray ZagR1s_bits(4 * 8);	// 4 байта шапки ZagR1s в виде бит
-				for (int i = 64, j = 0; i < 68; ++i, ++j)	// тут живёт шапка ZagR1s. Первый 64 байта не интересуют
-					for (int b = 0; b < 8; b++)
-						ZagR1s_bits.setBit(j * 8 + b, KCR1s.at(i) & (1 << (7 - b)));
-				
-				QByteArray bytes;
-				bytes.resize(4);
-				bytes.fill(0);
-				for (int b = 0; b < 32; ++b)	//  4 байта шапки ZagR1s обратно в байты. Для проверки такого подхода
-					bytes[b / 8] = (bytes.at(b / 8) | ((ZagR1s_bits[b] ? 1 : 0) << (7 - (b % 8))));
+				if (REZHIM == "UPK" && pr_u != 4 && pr_f != 0)
+					return false;
 
-				quint16 pr_s = 0;
-				pr_s = static_cast<unsigned char>(bytes[0]) << 8 | static_cast<unsigned char>(bytes[1]);
-				quint16 Notm = 0;
-				Notm = static_cast<unsigned char>(bytes[2]) << 8 | static_cast<unsigned char>(bytes[3]);
-				
-				for (int i = 0; i < 68; ++i)	//выкинул шапку ZagR1s из вектора
-					KCR1s.pop_front();
+				if (REZHIM == "FKPCH" && pr_u != 5 && pr_f != 1)
+					return false;
 
-				QBitArray R1Bits(KCR1s.count() * 8);	// вектор R1 в види битов
-				for (int i = 0; i < KCR1s.count(); ++i)
-					for (int b = 0; b < 8; b++) 
-						R1Bits.setBit(i * 8 + b, KCR1s.at(i) & (1 << (7 - b)));
-
+				//QVector<BitStruct> R1PointVector;
 				
-				QVector<BitStruct> R1Vector;
-				QVector<QPair<int, int>> XYPairVector;
-				bool test = false;
-				int j = 0;
-				for (int i = 0; i < Notm; ++i) // цикл по точкам
+				if (REZHIM == "SHPK" || REZHIM == "UPK")
+					R1PointVector = AnalizBytesR1(KCR1s, Notm, XYPairVector);
+				
+				if (REZHIM == "FKPCH")
 				{
-					BitStruct R1Struct;
-					QByteArray bytes;
-					bytes.resize(6);
-					bytes.fill(0);
-					for (int b = 0; b < 43; ++b)
+					R1PointVector = AnalizBytesR1(KCR1s, Notm, XYPairVector);
+					for (int j = 0; j < Notm; ++j)	//выкинул 1-ую пачку ФКПЧ из вектора
+						KCR1s.pop_front();
+					for (int k = 0; k < 7; ++k)	//Оставшиеся 7 пачек
 					{
-						bytes[b / 8] = (bytes.at(b / 8) | ((R1Bits[i * 43 + b] ? 1 : 0) << (7 - (b % 8))));
+						Notm = static_cast<unsigned char>(KCR1s[10]) << 8 | static_cast<unsigned char>(KCR1s[11]);
+						for (int j = 0; j < 12; ++j)	//выкинул шапку ZagR1s из пачки
+							KCR1s.pop_front();
+						R1PointVector += AnalizBytesR1(KCR1s, Notm, XYPairVector);
+						for (int j = 0; j < Notm; ++j)	//выкинул n-ую пачку ФКПЧ из вектора
+							KCR1s.pop_front();
 					}
-					R1Struct.kn = static_cast<unsigned char>(bytes[5]) >> 5;
-					R1Struct.an = static_cast<unsigned char>(bytes[3]) << 8 | static_cast<unsigned char>(bytes[4]);
-					R1Struct.yn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[2]);
-					R1Struct.xn = static_cast<unsigned char>(bytes[0]) << 5 | static_cast<unsigned char>(bytes[1]) >> 3;
-					R1Vector.push_back(R1Struct);
-					XYPairVector.push_back(qMakePair(R1Struct.xn, R1Struct.yn));
-					if (R1Struct.kn )
-					{
-						
-						++j;
-					}
+					
+
 				}
 
 				return true;
@@ -2839,7 +2887,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 					
 					//QDataStream::skipRawData(int len)
 					// выбрасываем первые байты без полезной нагрузки
-					for (int i = 0; i < 68; i++)
+					for (int j = 0; j < 68; j++)
 					{
 						quint8 t;
 						s >> t;
@@ -2916,7 +2964,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 					//s.setByteOrder(QDataStream::LittleEndian);
 					QVector<BitStruct> pointVector;
 					BitStruct pointStruct;
-					for (int i = 0; i < 86; i++)
+					for (int j = 0; j < 86; j++)
 					{
 						
 
@@ -2927,7 +2975,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 
 					/*QVector<BitStruct> tmp_struct;
 					BitStruct t_s;
-					for (int i = 0; i < 72; i++)
+					for (int j = 0; j < 72; j++)
 					{
 						
 						s >> t_s;
@@ -2980,11 +3028,11 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 	}
 	catch (const std::exception& e)
 	{
-		result += "Отладочная информация : исключение в KadrStruct::GetAnalysisResult" + QString(e.what());
+		result += "Отладочная информация : исключение в KadrStruct::GetAnalysisResultR1" + QString(e.what());
 	}
 	catch (...)
 	{
-		result += "Отладочная информация: неизвестное исключение в KadrStruct::GetAnalysisResult";
+		result += "Отладочная информация: неизвестное исключение в KadrStruct::GetAnalysisResultR1";
 	}
 	return false;
 }

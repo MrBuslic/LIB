@@ -38,13 +38,14 @@ bool BKOIInfDescriptor::checkTextInf(const QByteArray& ba, QString& str, int fla
 	return frame_converter.CadrAnalysis(ba, str, KadrStruct::TEXT_INF, flags);
 }
 
-bool BKOIInfDescriptor::checkR1(const QByteArray& ba, QString& str, int flags)
+bool BKOIInfDescriptor::checkR1(const QByteArray& ba, QString& str, int flags, QString REZHIM, QVector<BitStruct>& R1PointVector,
+QVector<QPair<int, int>>& XYPairVector)
 {
 	frame_converter.setPSPRemoveFlag(false);
 	if (flags == 0)
 		flags = TextInfo::KS_ALL_INF | TextInfo::IS_NULL_INF;
 
-	return frame_converter.CadrAnalysisR1(ba, str, KadrStruct::TEXT_INF, flags);
+	return frame_converter.CadrAnalysisR1(ba, str, KadrStruct::TEXT_INF, flags, REZHIM, R1PointVector, XYPairVector);
 }
 
 

@@ -16,14 +16,16 @@ bool FrameConverter::CadrAnalysis(const QByteArray& ba, QString& res_str,
 }
 
 bool FrameConverter::CadrAnalysisR1(const QByteArray& ba, QString& res_str,
-	int inf_types, int ti_types)
+	int inf_types, int ti_types, QString REZHIM, QVector<BitStruct>& R1PointVector,
+	QVector<QPair<int, int>>& XYPairVector)
 {
 	kadr_struct.clear();
 	//Создаем переменные для получения результатов преобразования
 	QString error_string = "", result_string = "";
-	bool res = kadr_struct.GetAnalysisResultR1(ba, result_string, error_string, inf_types, ti_types);
+	bool res = kadr_struct.GetAnalysisResultR1(ba, result_string, error_string, inf_types, ti_types, REZHIM, R1PointVector,
+		XYPairVector);
 	//Записываем итоговый результат анализа
-	res_str = res ? "Нет ошибок анализа.\n" + result_string
+	res_str = res ? "Превышений порога нет.\n" + result_string
 		: "Есть ошибки анализа.\n Ошибки:\n" + error_string;
 	return res;
 }
