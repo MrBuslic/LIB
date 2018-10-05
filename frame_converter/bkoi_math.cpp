@@ -30,8 +30,11 @@ void BKOIMath::calcMask(const QByteArray& ba, QByteArray& Mask)
 	}
 }
 
-bool BKOIMath::fileQ10ToWordVect(const QString& fname, QByteArray& header_data, QVector<quint16>& vect)
+bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, VideoCadrInfo& inf)
 {
+	inf.array_video.clear();
+	inf.sub_frames.clear();
+	inf.sub_frames.resize(8);
 	int q10_header_size = getQ10HeaderSize();
 	QString f_name = fname;
 	if(f_name.trimmed().isEmpty())
@@ -48,9 +51,33 @@ bool BKOIMath::fileQ10ToWordVect(const QString& fname, QByteArray& header_data, 
 	file.close();
 	header_data.resize(q10_header_size);
 	std::copy_n(ba.begin(), q10_header_size, header_data.begin());
-
-	for(int i = q10_header_size; i < ba.size(); i += 2)
-		vect.push_back((quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8 )));
+	QDataStream header_stream(header_data);
+	quint8 szk_flag;
+	header_stream >> szk_flag;
+	int x;
+	int y;
+	header_stream >> x;
+	header_stream >> y;
+	bool fkpch = false;
+	if ((x*y * 2* 8) == (ba.size() - q10_header_size))
+	{
+		fkpch = true;
+		inf.type = "FKPCH";
+		inf.kadr_number = 8;
+	}
+	else
+	{
+		if (y == 2038)
+			inf.type = "SPK";
+		else
+			inf.type = "UPK";
+		inf.kadr_number = 1;
+	}
+	for (int i = q10_header_size; i < ba.size(); i += 2)
+	{
+		inf.array_video.push_back((quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8)));
+		inf.sub_frames[(i - q10_header_size) / (x*y*2)].push_back((quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8)));
+	}
 			
 	return true;
 }
@@ -75,12 +102,14 @@ QString BKOIMath::implDeterminateValsFiles(const QStringList& S_list,
 	{
 		int n = S_list.count();
 		QByteArray h_ba;
-		QVector<quint16> w_vect;
-		if(fileQ10ToWordVect(fname, h_ba, w_vect))
+		VideoCadrInfo tmp_inf;
+		if(fileQ10ToVideoInf(fname, h_ba, tmp_inf))
 		{
-			std::transform(D.begin(), D.end(), w_vect.begin(), D.begin(),
-							[n](double& val1, const quint16& val2){return val1 + double(val2) / n;}
-							);
+			int tmp_n = n*tmp_inf.kadr_number;
+			for (int i = 0; i < tmp_inf.kadr_number; i++)
+				std::transform(D.begin(), D.end(), tmp_inf.sub_frames[i].begin(), D.begin(),
+					[tmp_n](double& val1, const quint16& val2){return val1 + double(val2) / (tmp_n); }
+				);
 		}
 		else
 			ret_str += QString("Ошибка чтения файла %1\n").arg(fname);
@@ -405,10 +434,10 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 		return false;
 	}
 
-	QVector<quint16> et_vect;
-	fileQ10ToWordVect(еt_files[0], QByteArray(), et_vect);
+	VideoCadrInfo et_inf;
+	fileQ10ToVideoInf(еt_files[0], QByteArray(), et_inf);
 
-	QByteArray g_ba = calcG(et_vect);
+	QByteArray g_ba = calcG(et_inf.array_video);
 
 	int q10_header_size = getQ10HeaderSize();
 
@@ -450,8 +479,8 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 
 		res &= ok;
 		QString fname = in_path + "/" + frames_list[i];
-		QVector<quint16> s_vect;
-		if(!fileQ10ToWordVect(fname, QByteArray(), s_vect))
+		VideoCadrInfo s_inf;
+		if (!fileQ10ToVideoInf(fname, QByteArray(), s_inf))
 		{
 			msg_list.push_back(QString("Ошибка чтения файла %1\n").arg(fname));
 			return false;
@@ -461,9 +490,9 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 		msg += QString("Количество маркируемых элементов %1\n")
 						.arg(mark_count);
 
-		for(int j = 0; j < s_vect.count(); ++j)
+		for(int j = 0; j < s_inf.array_video.count(); ++j)
 		{	
-			if(!mask_ba[j] && (g_ba[j] != char(0x0)) && (s_vect[j] > 0))
+			if (!mask_ba[j] && (g_ba[j] != char(0x0)) && (s_inf.array_video[j] > 0))
 			{
 				//R[j*2 + q10_header_size] = 1;
 				++r_count;
