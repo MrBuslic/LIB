@@ -1,4 +1,5 @@
 #include "DBThread.h"
+#include "instruments.h"
 
 DBReaderThread::DBReaderThread(QString _BD, QObject* parent) : QThread(parent), currentBD(_BD), connected(false)
 {
@@ -50,7 +51,7 @@ void DBReaderThread::run()
 	connect(this, &DBReaderThread::needCollectionNames,
 		DB_controller.get(), &CommonDBController::getCollectionNames, Qt::DirectConnection);
 
-	if (!DB_controller->tryConnect())
+	if (!DB_controller->tryConnect("", instr::GetIpFromSettings(currentBD + "_bd")))
 		/*return*/ emit error("Ошибка подключения к БД "+currentBD);
 	timer = new QTimer(); // this);
 	connect(timer, &QTimer::timeout, this, &DBReaderThread::interval, Qt::DirectConnection);

@@ -20,7 +20,7 @@ include_directories(${Qt5Network_INCLUDES})
 
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
-include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl ../common_functions)
+include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl ../common_functions ${PROJECT_SOURCE_DIR})
 
 set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")

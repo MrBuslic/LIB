@@ -28,6 +28,8 @@ public:
 	*	\return -- флаг успешности подключения
 	*/
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false) = 0;
+	/// -- Запрос состояния соединения с БД;
+	virtual bool isConnected() = 0;
 	/// -- Получение блока данных;
 	virtual std::vector<QVariant> getDataBlock() = 0;
 	virtual std::vector<QVariant> getIntervalDataBlock();
@@ -118,6 +120,8 @@ public:
 	*	\return -- флаг успешности подключения.
 	*/
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
+	/// -- Запрос состояния соединения с БД;
+	virtual bool isConnected();
 	/**
 	*	\brief -- Получение блока данных;
 	*	\return -- последний блок данных.
