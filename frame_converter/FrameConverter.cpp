@@ -17,8 +17,42 @@ bool FrameConverter::CadrAnalysis(const QByteArray& ba, QString& res_str,
 
 bool FrameConverter::CadrAnalysisR1(const QByteArray& ba, QString& res_str,
 	int inf_types, int ti_types, QString REZHIM, QVector<BitStruct>& R1PointVector,
-	QVector<QPair<int, int>>& XYPairVector)
+	QVector<QPair<quint16, quint16>>& XYPairVector)
 {
+	kadr_struct.clear();
+	//Создаем переменные для получения результатов преобразования
+	QString error_string = "", result_string = "";
+	bool res = kadr_struct.GetAnalysisResultR1(ba, result_string, error_string, inf_types, ti_types, REZHIM, R1PointVector,
+		XYPairVector);
+	//Записываем итоговый результат анализа
+	res_str = res ? "Превышений порога нет.\n" + result_string
+		: "Есть ошибки анализа.\n Ошибки:\n" + error_string;
+	return res;
+}
+
+bool FrameConverter::CadrAnalysisR1(const QString& fileName, QString& res_str,
+	int inf_types, int ti_types, QString REZHIM, QVector<BitStruct>& R1PointVector,
+	QVector<QPair<quint16, quint16>>& XYPairVector)
+{
+
+	QString fname = QDir::toNativeSeparators(fileName);
+	if (!fname.contains(QDir::separator()))
+		fname = QCoreApplication::applicationDirPath() + "/" + fname;
+
+	QFile file(fname);
+	if (!file.exists())
+	{
+		res_str = QString("Ошибка: файл %1 не существует").arg(fname);
+		return false;
+	}
+	if (!file.open(QIODevice::ReadOnly))
+	{
+		res_str = QString("Ошибка при открытие файла %1").arg(fname);
+		return false;
+	}
+	QByteArray ba = file.readAll();
+	file.close();
+
 	kadr_struct.clear();
 	//Создаем переменные для получения результатов преобразования
 	QString error_string = "", result_string = "";

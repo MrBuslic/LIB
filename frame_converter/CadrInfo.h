@@ -430,7 +430,7 @@ private:
 
 	//Процедура анализа массива байтов Р1. KCR1s - массив байтов Р1(без шапки), Notm - реальное количество точек в массиве
 	QVector<BitStruct> AnalizBytesR1(QVector<quint8> KCR1s, quint16 Notm,
-		QVector<QPair<int, int>>& XYPairVector);
+		QVector<QPair<quint16, quint16>>& XYPairVector);
 
 public:
 	const QLinkedList<VideoCadrInfo*>& getVideoInf() const 
@@ -455,7 +455,7 @@ public:
 		int inf_types,
 		int ti_types, QString REZHIM,
 		QVector<BitStruct>& R1PointVector,
-		QVector<QPair<int, int>>& XYPairVector);
+		QVector<QPair<quint16, quint16>>& XYPairVector);
 	//Процедура анализа видеоинформации
 	bool GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//Поток байт из кадрового файла (без ПСП)
 							QString &result,									//Строка с результатом анализа

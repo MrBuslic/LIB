@@ -2231,6 +2231,24 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 	//Флаг наличия ошибко контрольной суммы
 	bool CRC_general_error = false;
+
+	static const int empty_str = 31; //строк в заполнителе
+	static const int upk_string_length = UPK.string_length; //длина полной строки УПК
+	static const int fkpch_groups = 163; //число групп строк фкпч, укладываемых в УПК
+	int first_string_cut;
+	int second_third_srting_cut;
+	if (tepm_video_params_array[0].mode == ConversionData::A2)
+	{
+		first_string_cut = 1239;
+		second_third_srting_cut = 1241;
+	}
+	else
+	{
+		first_string_cut = 930;
+		second_third_srting_cut = 931;
+	}
+
+
 	//В цикле производим анализ видеоинформации со всеми подходящими наборами параметров
 	for (int i = 0; i < tepm_video_params_array.size(); i++)
 	{
@@ -2248,7 +2266,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			//Число строк в полосе
 			output->string_strip_number = SPK.string_strip_number;
 			//Число зон в полосе
-			int zone_strip_number = SPK.string_length/SPK.zone_count_number + 1;
+			int zone_strip_number = SPK.string_length / SPK.zone_count_number + 1;
 			if (zone_strip_number > SPK.max_zone_number)
 				zone_strip_number = SPK.max_zone_number;
 			output->zone_strip_number = zone_strip_number;
@@ -2280,7 +2298,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 				//Число строк в полосе
 				output->string_strip_number = UPK.string_strip_number;
 				//Число зон в полосе
-				int zone_strip_number = UPK.string_length/UPK.zone_count_number + 1;
+				int zone_strip_number = UPK.string_length / UPK.zone_count_number + 1;
 				if (zone_strip_number > UPK.max_zone_number)
 					zone_strip_number = UPK.max_zone_number;
 				output->zone_strip_number = zone_strip_number;
@@ -2307,7 +2325,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 				//Число строк в полосе
 				output->string_strip_number = FKPCH.string_strip_number;
 				//Число зон в полосе
-				int zone_strip_number = FKPCH.string_length/FKPCH.zone_count_number + 1;
+				int zone_strip_number = FKPCH.string_length / FKPCH.zone_count_number + 1;
 				if (zone_strip_number > FKPCH.max_zone_number)
 					zone_strip_number = FKPCH.max_zone_number;
 				output->zone_strip_number = zone_strip_number;
@@ -2334,7 +2352,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		input_data_IK15.CRC_polynome = this->CRC_polynome;
 		//Массив с необработанной информацией
 		//input_data_IK15.input_cadr.resize(this->string_count*this->string_length);
-				
+
 		//Если тип картинки ШПК
 		if (tepm_video_params_array[i].picture_type == PictureType::SPK)
 		{
@@ -2397,7 +2415,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		for (unsigned short j = 0; j < this->string_count; j++)
 		{
 			unsigned int start = j * this->string_length;
-				
+
 			if (cadr_stream.size() < int(start + this->string_length))
 			{
 				error_message = "Ошибка чтения из кадрового файла";
@@ -2406,13 +2424,13 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			std::copy(cadr_stream.begin() + start, cadr_stream.begin() + start + this->string_length, std::back_inserter(input_data_IK15.input_cadr));
 		}
 
-		if(input_data_IK15.mode == ConversionData::A1)
+		if (input_data_IK15.mode == ConversionData::A1)
 			output->conversion_mode = "А1";
 
-		if(input_data_IK15.mode == ConversionData::A2)
+		if (input_data_IK15.mode == ConversionData::A2)
 			output->conversion_mode = "А2";
 
-		if(input_data_IK15.mode == ConversionData::A4)
+		if (input_data_IK15.mode == ConversionData::A4)
 			output->conversion_mode = "А4";
 
 		output->compression = input_data_IK15.compression;
@@ -2435,7 +2453,6 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			}
 		}
 
-
 		output->sub_frames.clear();
 		output->sub_frames.resize(8);
 		QString type;
@@ -2447,21 +2464,6 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		}
 		else
 		{
-			static const int empty_str = 31; //строк в заполнителе
-			static const int upk_string_length = UPK.string_length; //длина полной строки УПК
-			static const int fkpch_groups = 163; //число групп строк фкпч, укладываемых в УПК
-			int first_string_cut;
-			int second_third_srting_cut;
-			if (input_data_IK15.mode == ConversionData::A2)
-			{
-				first_string_cut = 1239;
-				second_third_srting_cut = 1241;
-			}
-			else
-			{
-				first_string_cut = 930;
-				second_third_srting_cut = 931;
-			}
 
 
 			int aa_shift = fkpch_groups*upk_string_length;
@@ -2518,52 +2520,67 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		}
 
 		//Create mask
-		output->mask.resize(output->array_video.size());
-		std::fill(output->mask.begin(), output->mask.end() , 1);
+		output->mask.resize(output->sub_frames[0].size());
+		std::fill(output->mask.begin(), output->mask.end(), 1);
 
-		int cur_str = 0;
-		for(int l = 0; l < output->border_array.size(); ++l)
+		if (val_upk_fkpch && (tepm_video_params_array[i].picture_type == PictureType::UPK))
 		{
-			Border border = output->border_array[l];
-			for(unsigned int j = 0; j < output->string_strip_number; ++j, ++cur_str)
+			for (int i = 0; i < fkpch_groups; i++)
 			{
-				int start = cur_str * output->count_number;
-				if(start >= output->mask.size())
-					break;
-
-				int  m_str_count = border.right_border - border.left_border;
-
-				quint32 tmp_val =  start + border.left_border + m_str_count;
-				if(tmp_val > output->mask.size())
-					m_str_count = output->
-					mask.size() - start - border.left_border;
-
-				std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
+				int shift = i * 3 * output->count_number;
+				std::fill_n(output->mask.begin() + shift, first_string_cut, 0);
+				shift += output->count_number;
+				std::fill_n(output->mask.begin() + shift, second_third_srting_cut, 0);
+				shift += output->count_number;
+				std::fill_n(output->mask.begin() + shift, second_third_srting_cut, 0);
 			}
 		}
-		//Окончание кадра соотвествует 0xFF 0xFF
-		/*for(int i = 0; i < output->array_video.size(); ++i)
+		else
 		{
+			int cur_str = 0;
+			for (int l = 0; l < output->border_array.size(); ++l)
+			{
+				Border border = output->border_array[l];
+				for (unsigned int j = 0; j < output->string_strip_number; ++j, ++cur_str)
+				{
+					int start = cur_str * output->count_number;
+					if (start >= output->mask.size())
+						break;
+
+					int  m_str_count = border.right_border - border.left_border;
+
+					quint32 tmp_val = start + border.left_border + m_str_count;
+					if (tmp_val > output->mask.size())
+						m_str_count = output->
+						mask.size() - start - border.left_border;
+
+					std::fill_n(output->mask.begin() + start + border.left_border, m_str_count, 0);
+				}
+			}
+			//Окончание кадра соотвествует 0xFF 0xFF
+			/*for(int i = 0; i < output->array_video.size(); ++i)
+			{
 			if(output->array_video[i] != 0xffff)
-				output->mask[i] = 1;
-		}*/
-		quint32 frame_stop_byte = output->array_video.size();
-		frame_stop_byte = output->array_video.count() - 1;
-		for(; frame_stop_byte > 0; --frame_stop_byte)
-		{
-			if(output->array_video[frame_stop_byte] != 0xffff)
+			output->mask[i] = 1;
+			}*/
+			quint32 frame_stop_byte = output->array_video.size();
+			frame_stop_byte = output->array_video.count() - 1;
+			for (; frame_stop_byte > 0; --frame_stop_byte)
 			{
-				WORD tmp = output->array_video[i];
-				break;
+				if (output->array_video[frame_stop_byte] != 0xffff)
+				{
+					WORD tmp = output->array_video[i];
+					break;
+				}
 			}
-		}
 
-		if(frame_stop_byte > output->count_number)
-		{
-			int need_words_close = frame_stop_byte % output->count_number;//маскируем последнюю строку после получения символа окончания кадра
-			frame_stop_byte -= need_words_close;
+			if (frame_stop_byte > output->count_number)
+			{
+				int need_words_close = frame_stop_byte % output->count_number;//маскируем последнюю строку после получения символа окончания кадра
+				frame_stop_byte -= need_words_close;
+			}
+			std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
 		}
-		std::fill(output->mask.begin() + frame_stop_byte, output->mask.end(), 1);//маскируем байты после окончания кадра
 		output->type = type;
 		vci_vect.push_back(output);
 
@@ -2731,7 +2748,7 @@ BitStruct_test MakeStructFromUnalignedPtr(const void* ptr, const qint8 offset)
 
 //Процедура анализа массива байтов Р1
 QVector<BitStruct> KadrStruct::AnalizBytesR1(QVector<quint8> KCR1s, quint16 Notm,
-	QVector<QPair<int, int>>& XYPairVector)
+	QVector<QPair<quint16, quint16>>& XYPairVector)
 {
 	QBitArray R1Bits(KCR1s.count() * 8);	// вектор R1 в види битов
 	for (int i = 0; i < KCR1s.count(); ++i)
@@ -2771,7 +2788,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 	int inf_types,
 	int ti_types, QString REZHIM,
 	QVector<BitStruct>& R1PointVector,
-	QVector<QPair<int, int>>& XYPairVector)
+	QVector<QPair<quint16, quint16>>& XYPairVector)
 {
 	try
 	{
@@ -2799,7 +2816,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 		if (inf_types & TEXT_INF)
 		{
 			//В цикле производим анализ массивов текстовой информации
-			for (int i = 0; i < text_array_list.size(); i++)
+			for (int i = 0; i < 1; i++)
 			{
 				//Создаем поток байт для текстовой информации
 				QVector<quint8> text_stream;
@@ -2827,7 +2844,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 				qDebug() << q;
 				
 				QVector<quint8> KCR1s;
-				if (REZHIM == "SHPK")
+				if (REZHIM == "SPK")
 					KCR1s = ti.GetKSStream(text_stream, "КС R1s");
 				if (REZHIM == "UPK" || REZHIM == "FKPCH")
 					KCR1s = ti.GetKSStream(text_stream, "КС R1u");
@@ -2840,7 +2857,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 				quint16 Notm = 0;
 				quint8 pr_u = 0;
 				quint8 pr_f = 0;
-				if (REZHIM == "SHPK")
+				if (REZHIM == "SPK")
 				{
 					QBitArray ZagR1s_bits(4 * 8);	// 4 байта шапки ZagR1s в виде бит
 					for (int j = 64, k = 0; j < 68; ++j, ++k)	// тут живёт шапка ZagR1s. Первый 64 байта не интересуют
@@ -2876,7 +2893,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 
 				//QVector<BitStruct> R1PointVector;
 				
-				if (REZHIM == "SHPK" || REZHIM == "UPK")
+				if (REZHIM == "SPK" || REZHIM == "UPK")
 					R1PointVector = AnalizBytesR1(KCR1s, Notm, XYPairVector);
 				
 				if (REZHIM == "FKPCH")
