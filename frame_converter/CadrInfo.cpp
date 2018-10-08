@@ -2493,7 +2493,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 				output->koef_string_number = FKPCH.koef_string_number;
 
 				QVector<unsigned short> tmp_frame;
-				tmp_frame.resize(output->array_video.size());
+				tmp_frame.resize(output->count_number * output->string_number*8);
 				for (int i = 0; i < output->kadr_number; i++)
 				{
 					output->sub_frames[i].resize(output->count_number * output->string_number);
