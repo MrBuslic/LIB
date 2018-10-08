@@ -2467,8 +2467,9 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 
 			int aa_shift = fkpch_groups*upk_string_length;
-			int aa_count = std::count(output->array_video.begin() + aa_shift, output->array_video.begin() + aa_shift + 3000, 0xAA);
-			if (aa_count == 3000)
+			int aa_count_et = 500;//first_string_cut + 2 * second_third_srting_cut;
+			int aa_count = std::count(output->array_video.begin() + aa_shift, output->array_video.begin() + aa_shift + aa_count_et, 0xAA);
+			if (aa_count == aa_count_et)
 				val_upk_fkpch = true;
 			if (val_upk_fkpch)
 			{
