@@ -2236,16 +2236,19 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 	static const int upk_string_length = UPK.string_length; //длина полной строки УПК
 	static const int fkpch_groups = 163; //число групп строк фкпч, укладываемых в УПК
 	int first_string_cut;
-	int second_third_srting_cut;
+	int second_string_cut;
+	int third_string_cut;
 	if (tepm_video_params_array[0].mode == ConversionData::A2)
 	{
 		first_string_cut = 1239;
-		second_third_srting_cut = 1241;
+		second_string_cut = 1239;
+		third_string_cut = 1241;
 	}
 	else
 	{
 		first_string_cut = 930;
-		second_third_srting_cut = 931;
+		second_string_cut = 930;
+		third_string_cut = 931;
 	}
 
 
@@ -2503,9 +2506,9 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 						int shift = i * (fkpch_groups + empty_str) * upk_string_length + j * upk_string_length;
 						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + first_string_cut, output->sub_frames[i].begin() + j * 3 * output->count_number);
 						shift += first_string_cut;
-						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_third_srting_cut, output->sub_frames[i].begin() + (j * 3 + 1)* output->count_number);
-						shift += second_third_srting_cut;
-						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_third_srting_cut, output->sub_frames[i].begin() + (j * 3 + 2)* output->count_number);
+						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_string_cut, output->sub_frames[i].begin() + (j * 3 + 1)* output->count_number);
+						shift += second_string_cut;
+						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + third_string_cut, output->sub_frames[i].begin() + (j * 3 + 2)* output->count_number);
 					}
 
 					std::copy(output->sub_frames[i].begin(), output->sub_frames[i].end(), tmp_frame.begin() + i * output->count_number * output->string_number);
@@ -2531,9 +2534,9 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 				int shift = i * 3 * output->count_number;
 				std::fill_n(output->mask.begin() + shift, first_string_cut, 0);
 				shift += output->count_number;
-				std::fill_n(output->mask.begin() + shift, second_third_srting_cut, 0);
+				std::fill_n(output->mask.begin() + shift, second_string_cut, 0);
 				shift += output->count_number;
-				std::fill_n(output->mask.begin() + shift, second_third_srting_cut, 0);
+				std::fill_n(output->mask.begin() + shift, third_string_cut, 0);
 			}
 		}
 		else
