@@ -2248,7 +2248,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 	{
 		first_string_cut = 930;
 		second_string_cut = 930;
-		third_string_cut = 929;
+		third_string_cut = 928;
 	}
 
 
@@ -2504,11 +2504,11 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 					for (int j = 0; j < fkpch_groups; j++)
 					{
 						int shift = i * (fkpch_groups + empty_str) * upk_string_length + j * upk_string_length;
-						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + first_string_cut-1, output->sub_frames[i].begin() + j * 3 * output->count_number);
+						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + first_string_cut, output->sub_frames[i].begin() + j * 3 * output->count_number);
 						shift += first_string_cut;
-						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_string_cut-1, output->sub_frames[i].begin() + (j * 3 + 1)* output->count_number);
+						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + second_string_cut, output->sub_frames[i].begin() + (j * 3 + 1)* output->count_number);
 						shift += second_string_cut;
-						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + third_string_cut-1, output->sub_frames[i].begin() + (j * 3 + 2)* output->count_number);
+						std::copy(output->array_video.begin() + shift, output->array_video.begin() + shift + third_string_cut, output->sub_frames[i].begin() + (j * 3 + 2)* output->count_number);
 					}
 
 					std::copy(output->sub_frames[i].begin(), output->sub_frames[i].end(), tmp_frame.begin() + i * output->count_number * output->string_number);
