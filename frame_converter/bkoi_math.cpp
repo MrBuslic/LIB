@@ -62,12 +62,19 @@ bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 	header_stream >> y;
 	if ((x == 0) || (y == 0))
 		return false;
+
+	const int sub_frame_pix = x * y;
+	const int sub_frame_bytes = sub_frame_pix * 2;
+
+
 	bool fkpch = false;
-	if ((x*y * 2* 8) == (ba.size() - q10_header_size))
+	if ((sub_frame_bytes * 8) == (ba.size() - q10_header_size))
 	{
 		fkpch = true;
 		inf.type = "FKPCH";
 		inf.kadr_number = 8;
+		for (auto frame : inf.sub_frames)
+			frame.reserve(sub_frame_pix);
 	}
 	else
 	{
@@ -77,10 +84,13 @@ bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 			inf.type = "UPK";
 		inf.kadr_number = 1;
 	}
-	for (int i = q10_header_size; i < ba.size(); i += 2)
+
+	inf.array_video.reserve(ba.size() - q10_header_size);
+	for (int i = q10_header_size, file_sz = ba.size(); i < file_sz; i += 2)
 	{
-		inf.array_video.push_back((quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8)));
-		inf.sub_frames[(i - q10_header_size) / (x*y*2)].push_back((quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8)));
+		quint16 chunk = (quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8));
+		inf.array_video.push_back(chunk);
+		inf.sub_frames[(i - q10_header_size) / sub_frame_bytes].push_back(chunk);
 	}
 			
 	return true;
@@ -405,12 +415,24 @@ QByteArray BKOIMath::calcG(const QVector<quint16>& S) const
 	return G;
 }
 
+bool BKOIMath::applySDToMask(const QVector<double>& in_sd, QByteArray& mask)
+{
+	if (mask.isEmpty())
+		mask.resize(in_sd.size());
+	else if (in_sd.length() != mask.length())
+		return false;
+
+	std::transform(in_sd.cbegin(), in_sd.cend(), mask.begin(), [](const double& val){
+		return (val == 0.0) ? 1 : 0;
+	});
+
+	return true;
+}
+
 //расчет "по гасящему"
 bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path, 
 				const QStringList& еt_files, QStringList& msg_list) const
 {
-	
-
 	bool res = true;
 	QDir dir(in_path);
 	QStringList frames_list = dir.entryList(QStringList() << QString("*frame*_SPK.q10"),
