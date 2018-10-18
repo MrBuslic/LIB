@@ -60,6 +60,8 @@ bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 	int y;
 	header_stream >> x;
 	header_stream >> y;
+	if ((x == 0) || (y == 0))
+		return false;
 	bool fkpch = false;
 	if ((x*y * 2* 8) == (ba.size() - q10_header_size))
 	{
@@ -437,7 +439,11 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 	}
 
 	VideoCadrInfo et_inf;
-	fileQ10ToVideoInf(еt_files[0], QByteArray(), et_inf);
+	if(!fileQ10ToVideoInf(еt_files[0], QByteArray(), et_inf))
+	{
+		msg_list.push_back(QString("Ошибка чтения файла %1\n").arg(еt_files[0]));
+		return false;
+	}
 
 	QByteArray g_ba = calcG(et_inf.array_video);
 
