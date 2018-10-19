@@ -86,6 +86,8 @@ public:
 	*/
 	static bool fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 									VideoCadrInfo& inf);
+
+	static bool applySDToMask(const QVector<double>& in_sd, QByteArray& mask);
 	/**
 	*	\brief подсчет даных
 	*
