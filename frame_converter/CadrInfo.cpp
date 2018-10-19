@@ -2702,52 +2702,11 @@ bool KadrStruct::GetAnalysisResult(const QByteArray& ba,								//Имя кад�
 	return false;
 }
 
-QDataStream &operator >>(QDataStream &st, BitStruct &a)
-{
-	st.readRawData(reinterpret_cast<char*>(&a), sizeof(BitStruct));
-	return st;
-}
 
 QDataStream &operator >>(QDataStream &st, ZagR1sStruct &a)
 {
 	st.readRawData(reinterpret_cast<char*>(&a), sizeof(ZagR1sStruct));
 	return st;
-}
-
-QDataStream &operator >>(QDataStream &st, TestStruct &a)
-{
-	st.readRawData(reinterpret_cast<char*>(&a), 8);
-	return st;
-}
-
-void shift_buffer(QVector<quint32>& in, const quint32 start_offs, const quint8 n_bits)
-{
-	for (int i = start_offs, len = in.count(); i < len; ++i)
-	{
-		in[i] = (in[i] << n_bits);
-		if (i < (len - 1))
-		{
-			in[i] |= (in[i + 1]) >> (32 - n_bits);
-		}
-	}
-}
-
-BitStruct_test MakeStructFromUnalignedPtr(const void* ptr, const qint8 offset)
-{
-	union StructBuf
-	{
-		quint64 raw_val;
-		BitStruct_test struct_data;
-	};
-	static_assert(sizeof(StructBuf) == 8, "wrong sizeof(StructBuf)!");
-
-	assert(offset >= 0);
-	quint64 raw_val = *reinterpret_cast<const quint64*>(ptr);
-	raw_val = raw_val << offset;
-
-	StructBuf converter;
-	converter.raw_val = raw_val;
-	return converter.struct_data;
 }
 
 //Процедура анализа массива байтов Р1
