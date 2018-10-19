@@ -10,7 +10,7 @@ bool Perv_obr::CadrToQ10(QString& processString)
 	QByteArray picture_array;
 	Par_com = new par_com_t;
 
-	if (rezhim == "SHPK"){
+	if (rezhim == "SPK"){
 		Par_com->ny = 2038;
 		Par_com->nx = 4608;
 	}
@@ -61,7 +61,7 @@ bool Perv_obr::CadrToQ10(QString& processString)
 			
 			array3.resize(48);
 
-			if (rezhim == "SHPK"){
+			if (rezhim == "SPK"){
 				// формирование "заголовка" (скопированы из настоящего q10)
 				array3[0] = 0x05; //0
 				array3[1] = 0xf6; // строки
@@ -164,7 +164,7 @@ bool Perv_obr::CadrToQ10(QString& processString)
 			}
 
 			
-			QString FileNameToSave1 = QString("%1/%2.q10").arg(FileNameToSave).arg(QString::number(i + 1));
+			QString FileNameToSave1 = QString("%1/frame%2_%3.q10").arg(FileNameToSave).arg(QString::number(i + 1)).arg(rezhim);
 			
 			QFile fileW(FileNameToSave1);
 			fileW.open(QIODevice::WriteOnly);
