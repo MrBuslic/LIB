@@ -36,7 +36,7 @@ namespace CadrUnpacker
 			n_tail_bytes{ static_cast<int>(file.size() % single_frame_bytes) };
 
 		if (n_tail_bytes != 0)
-			msgs += QString("В исходном файле %1 имеются лишние байты (%2)!\r\n").arg(f_in).arg(n_tail_bytes);
+			msgs += QString("В исходном файле %1 имеются лишние байты (%2)! Проверьте корректность выбора режима кадра!\r\n").arg(f_in).arg(n_tail_bytes);
 
 		QByteArray padding;
 		padding.resize(39);
