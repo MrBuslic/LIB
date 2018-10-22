@@ -2,6 +2,7 @@
 #include "frame_modes.h"
 
 #include <QFile>
+#include <QDir>
 #include <QDataStream>
 
 namespace CadrUnpacker
@@ -14,9 +15,12 @@ namespace CadrUnpacker
 			msgs += "Неверный тип режима кадра!\r\n";
 			return false;
 		}
-
-		msgs += "Начало преобразования формата Cadr в Q10.\r\n";
-
+		QDir dir(dest);
+		if (!dir.exists())
+		{
+			msgs += "Выходная директория не существует. \r\n";
+			return false;
+		}		
 
 		QFile file(f_in);
 		if (!file.exists())
@@ -30,6 +34,8 @@ namespace CadrUnpacker
 			msgs += "Ошибка открытия файла: " + f_in + "\r\n";
 			return false;
 		}
+
+		msgs += "Начало преобразования формата Cadr в Q10.\r\n";
 
 		int single_frame_bytes = frame_mode->n_pix * 2;
 		int n_frames{ static_cast<int>(file.size() / single_frame_bytes) }, 
