@@ -47,7 +47,11 @@ namespace CadrUnpacker
 			QString FileNameToSave = QString("%1/frame%2_%3.q10").arg(dest).arg(QString::number(i_frame + 1)).arg(frame_mode->name);
 
 			QFile fileW(FileNameToSave);
-			fileW.open(QIODevice::WriteOnly);
+			if (!fileW.open(QIODevice::WriteOnly))
+			{
+				msgs += QString("Файл %1 не записан \r\n").arg(FileNameToSave);
+				return false;
+			}
 			QDataStream streamW(&fileW);
 			streamW.setByteOrder(QDataStream::LittleEndian);
 
