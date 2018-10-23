@@ -548,7 +548,7 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 		r_file.close();*/
 		all_r_count += r_count;
 	}
-	return !all_r_count;
+	return all_r_count > 0 ? 1 : 0;
 }
 
 #endif
