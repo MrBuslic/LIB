@@ -50,7 +50,7 @@ namespace CadrUnpacker
 
 		for (int i_frame = 0; i_frame < n_frames; ++i_frame)
 		{
-			QString FileNameToSave = QString("%1/frame%2_%3.q10").arg(dest).arg(QString::number(i_frame + 1)).arg(frame_mode->name);
+			QString FileNameToSave = QString("%1/frame%2_%3.q10").arg(dest).arg((i_frame + 1), 5, 10, QLatin1Char('0')).arg(frame_mode->name);
 
 			QFile fileW(FileNameToSave);
 			if (!fileW.open(QIODevice::WriteOnly))
