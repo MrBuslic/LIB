@@ -4,12 +4,7 @@ cmake_minimum_required(VERSION 2.8)
 set(CMAKE_AUTOMOC ON)
 enable_language(CXX)
 
-set(Boost_USE_STATIC_LIBS   ON)
-set(Boost_USE_MULTITHREADED ON)
-set(BOOST_LIBRARYDIR ${BOOST_ROOT}/stage/lib/)
 
-find_package (Boost 1.55.0 REQUIRED)
-find_package(Boost 1.55.0 COMPONENTS thread filesystem system regex REQUIRED)
 find_package(Qt5Core)
 find_package(Qt5Widgets)   
 

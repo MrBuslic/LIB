@@ -4,11 +4,6 @@ cmake_minimum_required(VERSION 2.8)
 set(CMAKE_AUTOMOC ON)
 include_directories($ENV{LOKI_HOME}/include)	
 
-	find_package (Boost 1.55.0 REQUIRED)
-	if(NOT DEFINED WIN32)
-	  find_package(Boost 1.55.0 COMPONENTS thread filesystem system regex REQUIRED)
-	endif()
-
 find_package(Qt5Core)
 find_package(Qt5Gui)
 find_package(Qt5Widgets)
