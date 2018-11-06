@@ -357,6 +357,10 @@ bool BKOIMath::calcGeneralMask(const QString& path, const QString& type,
 	QStringList mask_list = dir.entryList(QStringList() << QString("*frame*%1_mask.bin").arg(type),
 																QDir::NoDotAndDotDot | QDir::Files);
 	int end = (mask_list.count() <= 10) || (max_count = -1) ? mask_list.count() : 10;
+	
+	if (mask_list.isEmpty())
+		return false;
+	
 	for(int i = 0; i < end; ++i)
 	{
 		bool ok = true;
@@ -544,7 +548,7 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 		r_file.close();*/
 		all_r_count += r_count;
 	}
-	return !all_r_count;
+	return all_r_count > 0 ? 1 : 0;
 }
 
 #endif

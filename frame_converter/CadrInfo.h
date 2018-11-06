@@ -299,70 +299,6 @@ struct BitStruct
 	
 };
 
-
-#pragma pack(push, 1)
-struct BitStruct_test
-{
-	// TODO: проверить порядок полей, мб перевернуть?
-	quint32		xn : 13;
-	quint32		yn : 11;
-	quint32		an_hi : 8;
-	quint8		an_lo;
-	quint8		kn : 3;
-	quint8		_fill : 5;
-
-	static const int DATA_BITS = 43;
-
-	quint16 an() const
-	{
-		return (an_hi << 8) | an_lo;
-	}
-};
-#pragma pack(pop)
-
-void shift_buffer(QVector<quint32>& in, const quint32 start_offs, const quint8 n_bits);
-
-//void shift_buffer(quint32 *in, quint32 buf_len, const quint8 n_bits)
-//{
-//	for (int i = 0; i < buf_len; ++i)
-//	{
-//		in[i] = (in[i] << n_bits);
-//		if (i < (buf_len - 1))
-//		{
-//			in[i] |= (in[i + 1]) >> (32 - n_bits);
-//		}
-//	}
-//}
-
-static_assert(sizeof(BitStruct_test) == 6, "wrong sizeof(BitStruct_test)!");
-
-struct BitStruct_my
-{
-	char raw_data[6];
-	quint16 xn() const
-	{
-		return 0;
-	}
-	quint16 yn() const
-	{
-		return 0;
-	}
-	quint16 an() const
-	{
-		return 0;
-	}
-	quint16 kn() const
-	{
-		return 0;
-	}
-};
-
-static_assert(sizeof(BitStruct_my) == 6, "wrong sizeof(BitStruct)!");
-
-//static_assert(sizeof(BitStruct) == 6, "wrong sizeof(BitStruct)!");
-
-QDataStream &operator >>(QDataStream &st, BitStruct &a);
-
 struct ZagR1sStruct
 {
 	quint16		Notm : 16;
@@ -371,14 +307,6 @@ struct ZagR1sStruct
 static_assert(sizeof(ZagR1sStruct) == 4, "wrong sizeof(ZagR1sStruct)!");
 
 QDataStream &operator >>(QDataStream &st, ZagR1sStruct &a);
-
-struct TestStruct
-{
-	uint64_t	test;
-
-};
-
-QDataStream &operator >>(QDataStream &st, TestStruct &a);
 
 //Класс для описания структуры исходного кадра
 class KadrStruct
