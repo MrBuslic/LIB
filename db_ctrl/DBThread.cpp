@@ -55,8 +55,8 @@ void DBReaderThread::run()
 		/*return*/ emit error("Ошибка подключения к БД "+currentBD);
 	timer = new QTimer(); // this);
 	connect(timer, &QTimer::timeout, this, &DBReaderThread::interval, Qt::DirectConnection);
-	connect(this, SIGNAL(startIntervalSignal(int)), timer, SLOT(start(int)), Qt::BlockingQueuedConnection);
-	connect(this, SIGNAL(stopIntervalSignal()), timer, SLOT(stop()), Qt::BlockingQueuedConnection);
+	connect(this, SIGNAL(startIntervalSignal(int)), timer, SLOT(start(int)), Qt::QueuedConnection);
+	connect(this, SIGNAL(stopIntervalSignal()), timer, SLOT(stop()), Qt::QueuedConnection);
 	connect(DB_controller.get(), &CommonDBController::changeProgressMsg,
 		this, &DBReaderThread::changeProgressMsg);
 	
