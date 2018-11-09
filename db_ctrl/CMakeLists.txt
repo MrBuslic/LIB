@@ -24,7 +24,7 @@ set(CMAKE_CXX_FLAGS "${Qt5Network_EXECUTABLE_COMPILE_FLAGS}")
 
 if(WIN32)
 	set(MY_WIN_FLAG WIN32)
-	set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t-")
+	set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t")
 	set(ADDITIONAL_LIBS ws2_32)
 else()
 	set(ADDITIONAL_LIBS pthread mongoclient)

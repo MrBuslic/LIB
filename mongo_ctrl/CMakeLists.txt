@@ -13,8 +13,8 @@ include_directories(${Qt5Core_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${DRIVER_HEADERS})
 include_directories($ENV{MONGO_HOME}/include)
-	
-add_definitions(-DSTATIC_LIBMONGOCLIENT)
+
+add_definitions(-DSTATIC_LIBMONGOCLIENT)	
 add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Widgets_DEFINITIONS})
                                                                                  
@@ -38,7 +38,7 @@ set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 
 if(WIN32)
-  set(CMAKE_CXX_FLAGS  "/EHa /Zc:wchar_t-")
+  set(CMAKE_CXX_FLAGS  "/EHa /Zc:wchar_t")
 	set(ADDITIONAL_LIBS ws2_32.lib)
 endif()
 

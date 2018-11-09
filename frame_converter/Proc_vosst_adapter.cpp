@@ -44,6 +44,14 @@
 #include "socket_rpc.h"
 
 
+#ifndef max
+#define max(a,b)    (((a) > (b))? (a): (b))
+#endif
+
+#ifndef min
+#define min(a,b)    (((a) < (b))? (a): (b))
+#endif
+
 int Bit_to_Str(int size, unsigned char *StrBit, unsigned char *Str)
 {
 	int i, j;
