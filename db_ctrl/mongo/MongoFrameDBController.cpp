@@ -20,6 +20,7 @@ MongoFrameDBController::MongoFrameDBController(QObject* parent)
 
 	connect(FrameBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
 	connect(FrameBDInterface.get(), &MongoCommonDBController::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(FrameBDInterface.get(), &MongoCommonDBController::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
 	connect(FrameBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 
