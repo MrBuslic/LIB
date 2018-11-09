@@ -20,6 +20,7 @@ MongoProtocolDBController::MongoProtocolDBController(QObject* parent)
 
 	connect(ProtocolBDInterface.get(), &MongoCommonDBController::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
 	connect(ProtocolBDInterface.get(), &MongoCommonDBController::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(ProtocolBDInterface.get(), &MongoCommonDBController::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
 	connect(ProtocolBDInterface.get(), &MongoController::error, this, &CommonDBController::error);
 }
 
