@@ -540,15 +540,15 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 			
 			res = false;
 		}
-		
+		*/
 		msg += QString("Сохранность по \"гасящему\" %1выполнена").arg(r_count ? "не " : "");
 		msg_list.push_back(msg);
-
+		/*
 		r_file.write(R);
 		r_file.close();*/
 		all_r_count += r_count;
 	}
-	return all_r_count > 0 ? 1 : 0;
+	return all_r_count > 0 ? false : true;
 }
 
 #endif
