@@ -5,6 +5,7 @@
 #include <qxmlstream.h>
 #include <qlinkedlist.h>
 #include <stdint.h>
+#include <memory>
 
 
 //Класс с описанием структуры одного сообщения
@@ -124,6 +125,11 @@ public:
 	bool ArrayIsNull(const QVector<quint8>& stream) const;
 };
 
+
+//Тип картинки (ШПК, УПК, ФКПЧ)
+enum PictureType { INVALID = 0, SPK, UPK, FKPCH };
+
+
 //Структура с данными картинки
 class PictStruct 
 {
@@ -144,9 +150,17 @@ public:
 	unsigned short koef_string_number;
 	//Отношение горизонтали пикселя к вертикали пиксыеля
 	float koef_v_to_h_pixel;
+	//Тип из перечисления
+	PictureType e_type;
+	//Число отсчётов в отдной картинке
+	unsigned int n_pix;
+	//Имя режима
+	QString cyr_name;
+	//Транслит имя режима
+	QString name;
 
 	//Конструктор
-	PictStruct()
+	PictStruct() : e_type{ PictureType::INVALID }
 	{
 		string_length = 0;
 		string_count = 0;
@@ -156,11 +170,15 @@ public:
 		string_strip_number = 0;
 		koef_string_number = 1;
 		koef_v_to_h_pixel = 1;
+		n_pix = 0;
 	};
 
 	//Задание параметров, считанных из файла xml
-	void Set (QXmlStreamReader& xml_reader);
+	void Set (const PictureType mode, QXmlStreamReader& xml_reader);
 };
+
+const PictStruct& GetPictStructParams(const QString& name);
+bool GetPictStructParams(const QString& name, PictStruct const** dest);
 
 //Структура с параметрами зависящими от состояния флага ФКПЧ
 class ParamDependFromFKPCH
@@ -194,10 +212,6 @@ public:
 	//Процедура чтения параметров, возвращает ложь в случае ошибки
 	bool ReadFKPCHDependParamInfo(QXmlStreamReader& xml_reader);
 };
-
-
-//Тип картинки (ШПК, УПК, ФКПЧ)
-enum PictureType {SPK, UPK, FKPCH};
 
 //Класс с параметрами режима упаковки видеоинформации в исходном кадре
 class VideoParams 
@@ -314,6 +328,7 @@ class KadrStruct
 public:
 	//Конструктор класса из файла xml
 	KadrStruct(const QString& file_data);
+	KadrStruct(const KadrStruct&) = delete;
 	~KadrStruct()
 	{
 		clear();
@@ -390,22 +405,24 @@ public:
 							QString &error_message,
 							QLinkedList<VideoCadrInfo*>& vci_vect);
 	void clear();
-	unsigned short getStringLength()
-	{
-		return string_length;
-	}
-	quint32 frameSize()
-	{
-		return string_length * string_count;
-	}
-	int getStrLength(const QString& type)
-	{
-		return (type == "SPK") ? SPK.string_length : UPK.string_length;
-	}
-	int getStrCount(const QString& type)
-	{
-		return (type == "SPK") ? SPK.string_count : UPK.string_count;
-	}
+	const PictStruct* const getPictParams(const QString& type) const;
+	const PictStruct* const getPictParams(PictureType type) const;
+	//unsigned short getStringLength()
+	//{
+	//	return string_length;
+	//}
+	//quint32 frameSize()
+	//{
+	//	return string_length * string_count;
+	//}
+	//int getStrLength(const QString& type)
+	//{
+	//	return (type == "SPK") ? SPK.string_length : UPK.string_length;
+	//}
+	//int getStrCount(const QString& type)
+	//{
+	//	return (type == "SPK") ? SPK.string_count : UPK.string_count;
+	//}
 private:
 	//Длина строки в исходном кадре
 	unsigned short string_length;
@@ -455,9 +472,13 @@ private:
 	//Массив видео информации
 	QLinkedList<VideoCadrInfo*> vci_vect;
 
-	PictStruct SPK;
-	PictStruct UPK;
-	PictStruct FKPCH;
+	std::shared_ptr<PictStruct> SPK;
+	std::shared_ptr<PictStruct> UPK;
+	std::shared_ptr<PictStruct> FKPCH;
+
+	QMap<QString, const PictStruct*> name2mode;
+	QMap<QString, const PictStruct*> cyrname2mode;
+	QMap<PictureType, const PictStruct*> enum2mode;
 };
 
 #endif

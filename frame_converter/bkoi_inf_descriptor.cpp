@@ -68,10 +68,12 @@ bool BKOIInfDescriptor::checkAllAndConvert(const QByteArray& ba,
 
 void BKOIInfDescriptor::switchFrameParams(const QString& type)
 {
-	int b_str = frame_converter.getStrLength(type);
-	int frame_size = b_str * frame_converter.getStrCount(type);
-	bkoi_math.setFrameSize(frame_size);
-	bkoi_math.setWordsInStr(b_str);
+	const PictStruct* mode = frame_converter.getPictParams(type);
+	if (!mode)
+		return; // throw?
+
+	bkoi_math.setFrameSize(mode->n_pix);
+	bkoi_math.setWordsInStr(mode->string_length);
 }
 
 int BKOIInfDescriptor::calcDefect(const QVector<BKOI_D_val>& D, int d1, int d2, int d3, VideoCadrInfo* vci, QVector<BKOI_D_val>& Df)
