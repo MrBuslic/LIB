@@ -16,11 +16,12 @@ namespace CadrUnpacker
 			return false;
 		}
 		QDir dir(dest);
-		if (!dir.exists())
-		{
-			msgs += "Выходная директория не существует. \r\n";
-			return false;
-		}		
+		dir.mkpath(dest);
+		//if (!dir.exists());
+		//{
+		//	msgs += "Не могу создать выходную жиректорию. \r\n";
+		//	return false;
+		//}
 
 		QFile file(f_in);
 		if (!file.exists())
