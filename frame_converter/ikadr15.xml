@@ -989,6 +989,8 @@
     <StripStringNumber>120</StripStringNumber>
     <KoefStringNumber>1</KoefStringNumber>
     <KoefVtoH>2.26</KoefVtoH>
+    <Name>SPK</Name>
+    <CyrName>ШПК</CyrName>
   </SPK>
   <!--Данные о результирующей картинке УПК-->
   <UPK>
@@ -1000,6 +1002,8 @@
     <StripStringNumber>96</StripStringNumber>
     <KoefStringNumber>1</KoefStringNumber>
     <KoefVtoH>3.015</KoefVtoH>
+    <Name>UPK</Name>
+    <CyrName>УПК</CyrName>
   </UPK>
   <!--Данные о результирующей картинке ФКПЧ-->
   <FKPCH>
@@ -1011,5 +1015,7 @@
     <StripStringNumber>120</StripStringNumber>
     <KoefStringNumber>1</KoefStringNumber>
     <KoefVtoH>1</KoefVtoH>
+    <Name>FKPCH</Name>
+    <CyrName>ФКПЧ</CyrName>
   </FKPCH>
 </Kadr>
