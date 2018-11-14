@@ -236,4 +236,9 @@ protected:
 	//qint64 get_data_size() const override;
 
 	void init_header() override;
+
+	qint32 get_n_subframes() const override
+	{
+		return 1;
+	}
 };
