@@ -131,6 +131,11 @@ public:
 		return reinterpret_cast<DataElement*>(p_image_data);
 	}
 
+	DataElement* get_subframe_data_ptr(const quint32 iFrame) const
+	{
+		return get_subframe(iFrame).begin();
+	}
+
 #pragma pack(push, 1)
 	struct Q10Header
 	{
