@@ -51,30 +51,24 @@ bool FrameFile::prepare_file(bool canCreate)
 
 qint32 Q10File::get_string_length() const
 {
-	if (!p_header_data)
-	{
-		if (!pic_mode)
-			return 0;
-		else
-			return pic_mode->string_length;
-	}
+	if (p_header_data)
+		return reinterpret_cast<Q10Header*>(p_header_data)->Coor_frag.string_len;
 
-	Q10Header* pHeader = reinterpret_cast<Q10Header*>(p_header_data);
-	return pHeader->Coor_frag.string_len;
+	if (pic_mode)
+		return pic_mode->string_length;
+
+	return 0;
 }
 
 qint32 Q10File::get_string_count() const
 {
-	if (!p_header_data)
-	{
-		if (!pic_mode)
-			return 0;
-		else
-			return pic_mode->string_count;
-	}
+	if (p_header_data)
+		return reinterpret_cast<Q10Header*>(p_header_data)->Coor_frag.string_count;
 
-	Q10Header* pHeader = reinterpret_cast<Q10Header*>(p_header_data);
-	return pHeader->Coor_frag.string_count;
+	if (pic_mode)
+		return pic_mode->string_count;
+
+	return 0;
 }
 
 void Q10File::init_header()
@@ -86,37 +80,26 @@ void Q10File::init_header()
 	pHeader->Coor_frag.string_len = pic_mode->string_length;
 }
 
-bool Q10File::check_data() const
-{
-	throw std::logic_error("The method or operation is not implemented.");
-}
-
 qint32 MapFile::get_string_length() const
 {
-	if (!p_header_data)
-	{
-		if (!pic_mode)
-			return 0;
-		else
-			return pic_mode->string_length;
-	}
+	if (p_header_data)
+		return reinterpret_cast<MapHeader*>(p_header_data)->string_len;
 
-	MapHeader* pHeader = reinterpret_cast<MapHeader*>(p_header_data);
-	return pHeader->string_len;
+	if (pic_mode)
+		return pic_mode->string_length;
+
+	return 0;
 }
 
 qint32 MapFile::get_string_count() const
 {
-	if (!p_header_data)
-	{
-		if (!pic_mode)
-			return 0;
-		else
-			return pic_mode->string_count;
-	}
+	if (p_header_data)
+		return reinterpret_cast<MapHeader*>(p_header_data)->string_count;
 
-	MapHeader* pHeader = reinterpret_cast<MapHeader*>(p_header_data);
-	return pHeader->string_count;
+	if (pic_mode)
+		return pic_mode->string_count;
+
+	return 0;
 }
 
 void MapFile::init_header()
@@ -126,9 +109,4 @@ void MapFile::init_header()
 	memset(pHeader, 0, sizeof(MapHeader));
 	pHeader->string_count = pic_mode->string_count;
 	pHeader->string_len = pic_mode->string_length;
-}
-
-bool MapFile::check_data() const
-{
-	throw std::logic_error("The method or operation is not implemented.");
 }

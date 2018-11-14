@@ -56,7 +56,7 @@ public:
 		if (pic_mode)
 			return pic_mode->kadr_count;
 		
-		return 0;
+		return 0; // shouldn't happen
 	}
 
 protected:
@@ -88,12 +88,11 @@ protected:
 
 		return ((get_string_count() == pic_mode->string_count) && (get_string_length() == pic_mode->string_length));
 	}
-	virtual bool check_data() const = 0;
 
 	QString filename;
 	const PictStruct* const pic_mode;
 	QFile file;
-	//qint32 string_length, string_count;
+
 	qint64 file_data_size;
 	qint32 n_fragments;
 
@@ -175,7 +174,6 @@ protected:
 	//qint64 get_data_size() const override;
 
 	void init_header() override;
-	bool check_data() const override;
 };
 
 class MapFile : public FrameFile
@@ -233,5 +231,4 @@ protected:
 	//qint64 get_data_size() const override;
 
 	void init_header() override;
-	bool check_data() const override;
 };
