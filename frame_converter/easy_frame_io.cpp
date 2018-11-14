@@ -52,7 +52,12 @@ bool FrameFile::prepare_file(bool canCreate)
 qint32 Q10File::get_string_length() const
 {
 	if (!p_header_data)
-		return -1;
+	{
+		if (!pic_mode)
+			return 0;
+		else
+			return pic_mode->string_length;
+	}
 
 	Q10Header* pHeader = reinterpret_cast<Q10Header*>(p_header_data);
 	return pHeader->Coor_frag.string_len;
@@ -61,7 +66,12 @@ qint32 Q10File::get_string_length() const
 qint32 Q10File::get_string_count() const
 {
 	if (!p_header_data)
-		return -1;
+	{
+		if (!pic_mode)
+			return 0;
+		else
+			return pic_mode->string_count;
+	}
 
 	Q10Header* pHeader = reinterpret_cast<Q10Header*>(p_header_data);
 	return pHeader->Coor_frag.string_count;
@@ -84,7 +94,12 @@ bool Q10File::check_data() const
 qint32 MapFile::get_string_length() const
 {
 	if (!p_header_data)
-		return -1;
+	{
+		if (!pic_mode)
+			return 0;
+		else
+			return pic_mode->string_length;
+	}
 
 	MapHeader* pHeader = reinterpret_cast<MapHeader*>(p_header_data);
 	return pHeader->string_len;
@@ -93,7 +108,12 @@ qint32 MapFile::get_string_length() const
 qint32 MapFile::get_string_count() const
 {
 	if (!p_header_data)
-		return -1;
+	{
+		if (!pic_mode)
+			return 0;
+		else
+			return pic_mode->string_count;
+	}
 
 	MapHeader* pHeader = reinterpret_cast<MapHeader*>(p_header_data);
 	return pHeader->string_count;

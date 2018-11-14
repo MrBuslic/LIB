@@ -5,6 +5,7 @@
 #include <boost/range/as_array.hpp>
 #include "CadrInfo.h"
 
+
 class FrameFile
 {
 public:
@@ -49,12 +50,18 @@ public:
 	virtual qint32 get_string_count() const = 0;
 	virtual qint32 get_n_subframes() const
 	{
-		return n_fragments;
+		if (n_fragments)
+			return n_fragments;
+		
+		if (pic_mode)
+			return pic_mode->kadr_count;
+		
+		return 0;
 	}
 
 protected:
 	FrameFile(const QString& fname, const PictStruct* const pMode = nullptr)
-		: pic_mode{ pMode }, p_header_data{ nullptr }, p_image_data{ nullptr }, was_created{ false }, file_data_size{ 0 }
+		: pic_mode{ pMode }, p_header_data{ nullptr }, p_image_data{ nullptr }, was_created{ false }, file_data_size{ 0 }, n_fragments{ 0 }
 	{
 		file.setFileName(fname);
 	}
