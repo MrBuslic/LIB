@@ -33,17 +33,17 @@ namespace CadrUnpacker
 
 		msgs += "Начало преобразования формата Cadr в Q10.\r\n";
 
-		int single_frame_bytes = pMode->n_pix * 2;
-		int n_frames{ static_cast<int>(file.size() / single_frame_bytes) },
+		const int single_frame_bytes = pMode->n_pix * 2;
+		const int n_src_frames{ static_cast<int>(file.size() / single_frame_bytes) },
 			n_tail_bytes{ static_cast<int>(file.size() % single_frame_bytes) };
 
 		if (n_tail_bytes != 0)
 			msgs += QString("В исходном файле %1 имеются лишние байты (%2)! Проверьте корректность выбора режима кадра!\r\n").arg(f_in).arg(n_tail_bytes);
 
-
-		for (int i_frame = 0; i_frame < n_frames; ++i_frame)
+		for (int i_frame = 0; i_frame < n_src_frames; )
 		{
-			QString FileNameToSave = QString("%1/frame%2_%3.q10").arg(dest).arg((i_frame + 1), 5, 10, QLatin1Char('0')).arg(pMode->name);
+			const int out_idx = i_frame / pMode->kadr_count + 1;
+			QString FileNameToSave = QString("%1/frame%2_%3.q10").arg(dest).arg(out_idx, 5, 10, QLatin1Char('0')).arg(pMode->name);
 			Q10File out_file{ FileNameToSave, pMode };
 			if (!out_file.open(true))
 			{
@@ -57,6 +57,10 @@ namespace CadrUnpacker
 				auto frame_raw_data = file.read(single_frame_bytes);
 				memcpy(reinterpret_cast<char*>(out_file.get_subframe_data_ptr(i_subframe)), 
 					frame_raw_data.data(), frame_raw_data.size());
+
+				// TODO: fixme
+				if (++i_frame >= n_src_frames)
+					break;
 			}
 
 			out_file.close();
