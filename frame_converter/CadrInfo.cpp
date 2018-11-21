@@ -2204,6 +2204,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 	unsigned char val_upk_mode = 0; //Режим УПК
 	bool val_upk_compression = false; //Флажок сжатия УПК
 	bool val_upk_fkpch = false; //Флажок режима ФКПЧ
+	bool val_flag_fkpch_new = false;
 	unsigned char val_upk_sample = 0; //Признак семплирования УПК
 	QVector<quint8> val_upk_border; //Массив левых границ
 	//Получаем режим упаковки видеоинформации
@@ -2221,9 +2222,9 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 	}
 	result += QString("Признак ФКПЧ = %1.\r\n").arg(byte);
 	if (byte == 0)
-		val_upk_fkpch = false;
+		val_flag_fkpch_new = false;
 	else
-		val_upk_fkpch = true;
+		val_flag_fkpch_new = true;
 	//Получаем признак сжатия
 	if (GetVideoParam(upk_compression, param_stream, byte) == false)
 	{
@@ -2511,13 +2512,15 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		else
 		{
 
-
-			int aa_shift = fkpch_groups*upk_string_length;
-			int aa_count_et = 500;//first_string_cut + 2 * second_third_srting_cut;
-			int aa_count = std::count(output->array_video.begin() + aa_shift, output->array_video.begin() + aa_shift + aa_count_et, 0xAA);
-			if (aa_count == aa_count_et)
-				val_upk_fkpch = true;
-			if (val_upk_fkpch)
+			if (!val_flag_fkpch_new)
+			{
+				int aa_shift = fkpch_groups*upk_string_length;
+				int aa_count_et = 500;//first_string_cut + 2 * second_third_srting_cut;
+				int aa_count = std::count(output->array_video.begin() + aa_shift, output->array_video.begin() + aa_shift + aa_count_et, 0xAA);
+				if (aa_count == aa_count_et)
+					val_upk_fkpch = true;
+			}
+			if (val_upk_fkpch || val_flag_fkpch_new)
 			{
 				type = PICT_TYPE_FKPCH;
 
