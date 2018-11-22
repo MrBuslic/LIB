@@ -2520,7 +2520,9 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 				if (aa_count == aa_count_et)
 					val_upk_fkpch = true;
 			}
-			if (val_upk_fkpch || val_flag_fkpch_new)
+			else
+				val_upk_fkpch = true;
+			if (val_upk_fkpch)
 			{
 				type = PICT_TYPE_FKPCH;
 
