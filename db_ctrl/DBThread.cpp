@@ -9,17 +9,17 @@ DBReaderThread::DBReaderThread(QString _BD, QObject* parent) : QThread(parent), 
 void DBReaderThread::run()
 {
 	if (currentBD == "MKO")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMonitorDBController>(new MongoMonitorDBController)); 
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMonitorDBController_v3>(new MongoMonitorDBController_v3)); 
 	if (currentBD == "MCA")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMCADBController>(new MongoMCADBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMCADBController_v3>(new MongoMCADBController_v3));
 	if (currentBD == "AIK")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoAIKDBController>(new MongoAIKDBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoAIKDBController_v3>(new MongoAIKDBController_v3));
 	if (currentBD == "BV")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoBVDBController>(new MongoBVDBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoBVDBController_v3>(new MongoBVDBController_v3));
 	if (currentBD == "Protocol")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoProtocolDBController>(new MongoProtocolDBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoProtocolDBController_v3>(new MongoProtocolDBController_v3));
 	if (currentBD == "Frame")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoFrameDBController>(new MongoFrameDBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoFrameDBController_v3>(new MongoFrameDBController_v3));
 
 
 	connect(DB_controller.get(),

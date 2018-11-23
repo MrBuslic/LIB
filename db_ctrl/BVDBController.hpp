@@ -74,5 +74,6 @@ public:
 };
 
 #include "mongo/MongoBVDBController.h"
+#include "mongo_v3/MongoBVDBController_v3.h"
 
 #endif // MAINSERVERDBCONTROLLER_H

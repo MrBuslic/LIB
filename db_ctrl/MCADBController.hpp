@@ -64,5 +64,6 @@ public:
 };
 
 #include "mongo/MongoMCADBController.h"
+#include "mongo_v3/MongoMCADBController_v3.h"
 
 #endif // MCADBCONTROLLER_H

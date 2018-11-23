@@ -16,8 +16,8 @@ void instr::connectUsersDB()
 {
 	if (!users_connected)
 	{
-		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController);
-		if (users_db_ctrl->tryConnect("users", GetIpFromSettings("bd_users"), true))
+		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController_v3);
+		if (users_db_ctrl->tryConnect("users", GetIpFromSettings("users_bd"), true))
 			users_connected = true;
 	}
 }

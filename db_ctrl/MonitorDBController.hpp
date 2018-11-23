@@ -100,4 +100,5 @@ public:
 };
 
 #include "mongo/MongoMonitorDBController.h"
+#include "mongo_v3/MongoMonitorDBController_v3.h"
 #endif // MONITORDBCONTROLLER_H

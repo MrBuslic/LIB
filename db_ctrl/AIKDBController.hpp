@@ -48,7 +48,6 @@ public:
 	*	\param _read_delay -- период опроса.
 	*/
 	AIKDBController(int _read_delay) : CommonDBController(_read_delay) {}
-
 	/**
 	*	\brief -- Запись значения ТМ в базу;
 	*	\param tm_code -- код сигнала;
@@ -65,5 +64,6 @@ public:
 };
 
 #include "mongo/MongoAIKDBController.h"
+#include "mongo_v3/MongoAIKDBController_v3.h"
 
 #endif // AIKDBCONTROLLER_H

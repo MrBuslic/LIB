@@ -10,13 +10,15 @@ find_package(Qt5Network)
 add_definitions(-DSTATIC_LIBMONGOCLIENT)
 add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Network_DEFINITIONS})
-
+add_definitions(-DNOMINMAX)
 include_directories(${Qt5Core_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
 
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
-include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl ../common_functions ${PROJECT_SOURCE_DIR})
+include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl ../mongo_ctrl_v3 ../common_functions ${PROJECT_SOURCE_DIR})
+include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
+
 
 set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
@@ -35,12 +37,18 @@ file(GLOB DBCTRL_HEADERS *.h *.hpp)
 file(GLOB DBCTRL_MONGO_SOURCES mongo/*.cpp)
 file(GLOB DBCTRL_MONGO_HEADERS mongo/*.h mongo/*.hpp)
 
+file(GLOB DBCTRL_MONGO_V3_SOURCES mongo_v3/*.cpp)
+file(GLOB DBCTRL_MONGO_V3_HEADERS mongo_v3/*.h mongo_v3/*.hpp)
+
+
 source_group(mongo FILES ${DBCTRL_MONGO_SOURCES} ${DBCTRL_MONGO_HEADERS})
+source_group(mongo_v3 FILES ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS})
+
 
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
 
-add_library(db_ctrl ${DBCTRL_SOURCES} ${DBCTRL_HEADERS} ${DBCTRL_MONGO_SOURCES} ${DBCTRL_MONGO_HEADERS})
-target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mongo_controller common_functions ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
+add_library(db_ctrl ${DBCTRL_SOURCES} ${DBCTRL_HEADERS} ${DBCTRL_MONGO_SOURCES} ${DBCTRL_MONGO_HEADERS} ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS})
+target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mongo_controller mongo_controller_v3 bsoncxx-static mongocxx-static common_functions ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
 
 if(WIN32)
   qt5_use_modules(db_ctrl Core Network)

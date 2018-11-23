@@ -1,0 +1,3 @@
+Build/*
+!Build/*.bat
+!Build/deploy_scripts

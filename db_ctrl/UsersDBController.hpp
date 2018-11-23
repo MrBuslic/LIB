@@ -156,4 +156,5 @@ public:
 };
 
 #include "mongo/MongoUsersDBController.h"
+#include "mongo_v3/MongoUsersDBController_v3.h"
 #endif // USERSDBCONTROLLER_H
