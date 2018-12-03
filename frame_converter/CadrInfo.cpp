@@ -2910,7 +2910,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 						KCR1s.pop_front();
 				}
 
-				if (REZHIM == "SHPK" && pr_s != 1)
+				if (REZHIM == "SPK" && pr_s != 1)
 				{
 					result = QString("Признак работы не ШПК.\r\n").arg(i);
 					error_message = QString("Признак работы не ШПК.").arg(i);
