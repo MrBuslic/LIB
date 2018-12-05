@@ -3013,6 +3013,11 @@ IniActionsO1(UVP_CTRL_t *uvp_ctrl)
                 (uvp_ctrl->uvp_to_ctrl->uvp_ctrl->input_mode == from_R1_H_film))))
 		SD1->whithout_vosst_bsi = 1;
 
+
+	///////////////////////////////////////////
+	SD1->whithout_vosst_bsi = 1;///FIXFIX!!!!
+	///////////////////////////////////////////
+
     if (SD1->fout_ctrl.OUT_UVP) {
         Print_Buf_zna4_sob(SD1->Nk, NULL, 1);
         Print_i18(NULL, 0, &SD1->diagn_i18, 1);
