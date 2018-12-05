@@ -2761,10 +2761,10 @@ QDataStream &operator >>(QDataStream &st, ZagR1sStruct &a)
 QVector<BitStruct> KadrStruct::AnalizBytesR1(QVector<quint8> KCR1s, quint16 Notm,
 	QVector<QPair<quint16, quint16>>& XYPairVector)
 {
-	QBitArray R1Bits(KCR1s.count() * 8);	// вектор R1 в види битов
+	QBitArray R1Bits(KCR1s.count() * 8);	// вектор R1 в виде битов
 	for (int i = 0; i < KCR1s.count(); ++i)
-	for (int b = 0; b < 8; b++)
-		R1Bits.setBit(i * 8 + b, KCR1s.at(i) & (1 << (7 - b)));
+		for (int b = 0; b < 8; b++)
+			R1Bits.setBit(i * 8 + b, KCR1s.at(i) & (1 << (7 - b)));
 
 	QVector<BitStruct> R1PointVector;
 	//QVector<QPair<int, int>> XYPairVector;
@@ -2910,7 +2910,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 						KCR1s.pop_front();
 				}
 
-				if (REZHIM == "SHPK" && pr_s != 1)
+				if (REZHIM == "SPK" && pr_s != 1)
 				{
 					result = QString("Признак работы не ШПК.\r\n").arg(i);
 					error_message = QString("Признак работы не ШПК.").arg(i);
@@ -2926,8 +2926,8 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 
 				if (REZHIM == "FKPCH" && pr_u != 5 && pr_f != 1)
 				{
-					result = QString("Признак работы не ФКПЧ.\r\n").arg(i);
-					error_message = QString("Признак работы не ФКПЧ.").arg(i);
+					result = QString("Признак работы не ФКПЧ.\r\n");
+					error_message = QString("Признак работы не ФКПЧ.");
 					return false;
 				}
 
@@ -2936,17 +2936,51 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 				
 				if (REZHIM == "FKPCH")
 				{
+					int countBytesFKPCH = 12192; // Количество байт в каждой пачке ФКПЧ. 2268 точек(по 43 бита) + 12 лишних бит
 					R1PointVector = AnalizBytesR1(KCR1s, Notm, XYPairVector);
-					for (int j = 0; j < Notm; ++j)	//выкинул 1-ую пачку ФКПЧ из вектора
+					for (int j = 0; j < countBytesFKPCH /*Notm*/; ++j)	//выкинул 1-ую пачку ФКПЧ из вектора
+					{
+						if (KCR1s.size() == 0)
+						{
+							result = QString("Кадр неожиданно закончился в 1-ой части.\r\n");
+							error_message = QString("Кадр неожиданно закончился в 1-ой части.");
+							return false;
+						}
 						KCR1s.pop_front();
+					}
 					for (int k = 0; k < 7; ++k)	//Оставшиеся 7 пачек
 					{
+						auto pr_u_tmp = static_cast<unsigned char>(KCR1s[0]);
+						auto pr_f_tmp = static_cast<unsigned char>(KCR1s[1]);
+						if (REZHIM == "FKPCH" && pr_u_tmp != 5 && pr_f_tmp != 1)
+						{
+							result = QString("В %1-ой части кадра признак работы не ФКПЧ.\r\n").arg(k + 2);
+							error_message = QString("В %1-ой части кадра признак работы не ФКПЧ.").arg(k + 2);
+							return false;
+						}
 						Notm = static_cast<unsigned char>(KCR1s[10]) << 8 | static_cast<unsigned char>(KCR1s[11]);
 						for (int j = 0; j < 12; ++j)	//выкинул шапку ZagR1s из пачки
+						{
+							if (KCR1s.size() == 0)
+							{
+								result = QString("Кадр неожиданно закончился в %1-ой части.\r\n").arg(k + 2);
+								error_message = QString("Кадр неожиданно закончился в %1-ой части.").arg(k + 2);
+								return false;
+							}
 							KCR1s.pop_front();
+						}
 						R1PointVector += AnalizBytesR1(KCR1s, Notm, XYPairVector);
-						for (int j = 0; j < Notm; ++j)	//выкинул n-ую пачку ФКПЧ из вектора
+						
+						for (int j = 0; j < countBytesFKPCH /*Notm*/; ++j)	//выкинул n-ую пачку ФКПЧ из вектора
+						{
+							if (KCR1s.size() == 0)
+							{
+								result = QString("Кадр неожиданно закончился в %1-ой части.\r\n").arg(k + 2);
+								error_message = QString("Кадр неожиданно закончился в %1-ой части.").arg(k + 2);
+								return false;
+							}
 							KCR1s.pop_front();
+						}
 					}		
 				}
 			}
