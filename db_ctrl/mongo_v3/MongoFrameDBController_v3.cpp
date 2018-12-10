@@ -25,6 +25,7 @@ MongoFrameDBController_v3::MongoFrameDBController_v3(QObject* parent)
 
 	connect(FrameBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
 	connect(FrameBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(FrameBDInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
 	connect(FrameBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
@@ -82,13 +83,13 @@ QString MongoFrameDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *qu
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			//tmp_time *= 1000;
-			stackQuery += QString("{dt:{$gte: %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString("{\"dt\":{\"$gte\": %1}},").arg(QString::number(tmp_time));
 		}
 		if (queryList->at(i).contains("MSK2"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			//tmp_time *= 1000;
-			stackQuery += QString("{dt:{$lte: %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(QString::number(tmp_time));
 		}
 		QString last_id = getLastId();
 
@@ -97,8 +98,8 @@ QString MongoFrameDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *qu
 		case 1:
 			if (last_id.isEmpty())
 				last_id = "ObjectId(\"000000000000000000000000\")";
-			stackQuery += QString("{_id:{$gt:%1}}").arg(last_id);
-			stackQuery = QString("{$and:[%1]},").arg(stackQuery);
+			stackQuery += QString("{\"_id\":{\"$gt\":%1}}").arg(last_id);
+			stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
 			andQuery += stackQuery;
 			break;
 		case 2:
@@ -113,7 +114,7 @@ QString MongoFrameDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *qu
 			if (!stackQuery.isEmpty())
 			{
 				stackQuery.remove(stackQuery.size() - 1, 1); //удалить последнюю запятую
-				stackQuery = QString("{$and:[%1]},").arg(stackQuery);
+				stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
 				andQuery += stackQuery;
 			}
 		}
@@ -122,7 +123,7 @@ QString MongoFrameDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *qu
 	if (!andQuery.isEmpty())
 	{
 		andQuery.remove(andQuery.size() - 1, 1); //удалить последнюю запятую
-		query = QString("$or:[%1]").arg(andQuery);
+		query = QString("\"$or\":[%1]").arg(andQuery);
 	}
 	query = QString("{%1}").arg(query);
 	qDebug(query.toStdString().c_str());

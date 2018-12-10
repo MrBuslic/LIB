@@ -58,13 +58,13 @@ ScriptInfo MongoUserActionsDBInterface_v3::getScriptInfo(QString script_name)
 	QVariantMap tmp_ret;
 	//запрос коммита
 	//getNRecords(tmp_ret, 0, 1, QString("{$query{{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}},{$orderby:{dt:-1}}}").arg(SCRIPT_COMMIT).arg(script_name));
-	get1Record(tmp_ret, 0, QString("{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]}").arg(SCRIPT_COMMIT).arg(script_name), -1);
+	get1Record(tmp_ret, 0, QString("{\"$and\":[{\"action_code\":{\"$eq\":%1}},{\"data\":{\"$eq\":\"%2\"}}]}").arg(SCRIPT_COMMIT).arg(script_name), -1);
 	//getNRecords(tmp_ret, 0, 1, QString("{$query{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]},{$orderby:{dt:-1}}").arg(SCRIPT_COMMIT).arg(script_name));
 	tmp_info.commit_update = ItemUpdate(tmp_ret["user_id"].toInt(), QDateTime::fromMSecsSinceEpoch(tmp_ret["dt"].toLongLong()));
 	//запрос запуска
 	//getNRecords(tmp_ret, 0, 1, QString("{$query{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]},{$orderby:{dt:-1}}").arg(SCRIPT_RUN).arg(script_name));
 	QVariantMap tmp_ret_last_launch; //Не нашел метода для чистки, поэтому создаем новый, т.к. скрипт мог ни разу не запускаться 
-	get1Record(tmp_ret_last_launch, 0, QString("{$and:[{action_code:{$eq:%1}},{data:{$eq:\"%2\"}}]}").arg(SCRIPT_RUN).arg(script_name), -1);
+	get1Record(tmp_ret_last_launch, 0, QString("{\"$and\":[{\"action_code\":{\"$eq\":%1}},{\"data\":{\"$eq\":\"%2\"}}]}").arg(SCRIPT_RUN).arg(script_name), -1);
 	tmp_info.last_launch = ItemUpdate(tmp_ret_last_launch["user_id"].toInt(), QDateTime::fromMSecsSinceEpoch(tmp_ret_last_launch["dt"].toLongLong()));
 
 	return tmp_info;
@@ -74,7 +74,13 @@ QList<ScriptInfo> MongoUserActionsDBInterface_v3::getRecentProcesses()
 {
 	std::vector<QVariantMap> ret_vect;
 	QList<ScriptInfo> tmp_ret;
-	getAggregateRecords(ret_vect, QStringList() << QString("{$match:{action_code:%1}}").arg(SCRIPT_RUN) << "{$sort:{dt:-1}}" << "{$group:{_id:\"$data\", last_user_id:{$first:\"$user_id\"}, last_dt:{$first:\"$dt\"}}}");
+	QMap<int, QString> aggregate_query;
+
+	aggregate_query.insert(AggregateCodes::AGG_MATCH, QString("{\"action_code\":%1}").arg(SCRIPT_RUN));
+	aggregate_query.insert(AggregateCodes::AGG_SORT, "{\"dt\":-1}");
+	aggregate_query.insert(AggregateCodes::AGG_GROUP, "{\"_id\":\"$data\", \"last_user_id\":{\"$first\":\"$user_id\"}, \"last_dt\":{\"$first\":\"$dt\"}}");
+	getAggregateRecords(ret_vect, aggregate_query);
+	//getAggregateRecords(ret_vect, QStringList() << QString("{$match:{action_code:%1}}").arg(SCRIPT_RUN) << "{$sort:{dt:-1}}" << "{$group:{_id:\"$data\", last_user_id:{$first:\"$user_id\"}, last_dt:{$first:\"$dt\"}}}");
 	for (int i = 0; i < ret_vect.size(); i++)
 	{
 		QVariantMap& tmp_msg = ret_vect[i];

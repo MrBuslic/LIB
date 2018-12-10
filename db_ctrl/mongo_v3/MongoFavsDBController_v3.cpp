@@ -54,14 +54,14 @@ bool MongoFavsDBInterface_v3::insertFavsData(int userId, QString favScriptPath)
 
 bool MongoFavsDBInterface_v3::removeFavsData(int userId, QString favScriptPath)
 {
-	return removeData(QString("{$and:[{userId:{$eq:%1}},{favScriptPath:{$eq:\"%2\"}}]}").arg(userId).arg(favScriptPath));
+	return removeData(QString("{\"$and\":[{\"userId\":{\"$eq\":%1}},{\"favScriptPath\":{\"$eq\":\"%2\"}}]}").arg(userId).arg(favScriptPath));
 }
 
 QStringList MongoFavsDBInterface_v3::getUserFavsScripts(int userId)
 {
 	QStringList tmp_info;
 	std::vector<QVariantMap> ret_vect;
-	query(bsoncxx::from_json(QString("{userId:%1}").arg(userId).toStdString()), ret_vect);
+	query(bsoncxx::from_json(QString("{\"userId\":%1}").arg(userId).toStdString()), ret_vect);
 	for (int i = 0; i < ret_vect.size(); i++)
 	{
 		tmp_info.push_back(ret_vect[i]["favScriptPath"].toString());

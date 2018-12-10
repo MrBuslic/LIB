@@ -188,13 +188,13 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 					{
 						and = false;
 						if (i % 2 == 0)
-							tmp_string += QString("{dt:{$gte:%1}},").arg(dtList.at(i));
+							tmp_string += QString("{\"dt\":{\"$gte\":%1}},").arg(dtList.at(i));
 						else
 						{
 							and = true;
-							tmp_string += QString("{dt:{$lte:%1}},").arg(dtList.at(i));
+							tmp_string += QString("{\"dt\":{\"$lte\":%1}},").arg(dtList.at(i));
 							tmp_string.remove(tmp_string.size() - 1, 1);
-							and_string += QString("{$and:[%1]},").arg(tmp_string);
+							and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
 							tmp_string.clear();
 						}
 						
@@ -202,17 +202,17 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 					if (!and)
 					{
 						tmp_string.remove(tmp_string.size() - 1, 1);
-						and_string += QString("{$and:[%1]},").arg(tmp_string);
+						and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
 					}
 					and_string.remove(and_string.size() - 1, 1);
-					stackQuery += QString("{$or:[%1]},").arg(and_string);
+					stackQuery += QString("{\"$or\":[%1]},").arg(and_string);
 
 					//QString dt = dtList.at(dtList.size() - 1);
 					//stackQuery += QString("{dt:{$lt: %1}},").arg(dt);
 				}
 				else
 				{
-					stackQuery += QString("{dt:{$eq: 0}},"); // Ломаю поиск, если БВ не нашёлся
+					stackQuery += QString("{\"dt\":{\"$eq\": 0}},"); // Ломаю поиск, если БВ не нашёлся
 				}
 
 			}
@@ -221,34 +221,34 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 			{
 				qint64 tmp_time = QDateTime::fromString(queryList->at(i)["UTC1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 				tmp_time *= 1000;
-				bv_query = QString("{utc:{$gte:%1}}").arg(QString::number(tmp_time));
+				bv_query = QString("{\"utc\":{\"$gte\":%1}}").arg(QString::number(tmp_time));
 				QStringList dtList = BVController->getDTbyBV(bv_query);
 				if (!dtList.isEmpty())
 				{
 
 					QString dt = dtList.at(0);
-					stackQuery += QString("{dt:{$gte: %1}},").arg(dt);
+					stackQuery += QString("{\"dt\":{\"$gte\": %1}},").arg(dt);
 				}
 				else
 				{
-					stackQuery += QString("{dt:{$eq: 0}},"); // Ломаю поиск, если БВ не нашёлся
+					stackQuery += QString("{\"dt\":{\"$eq\": 0}},"); // Ломаю поиск, если БВ не нашёлся
 				}
 			}
 			if (queryList->at(i).contains("UTC2"))
 			{
 				qint64 tmp_time = QDateTime::fromString(queryList->at(i)["UTC2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 				tmp_time *= 1000;
-				bv_query = QString("{utc:{$lte:%1}}").arg(QString::number(tmp_time));
+				bv_query = QString("{\"utc\":{\"$lte\":%1}}").arg(QString::number(tmp_time));
 				QStringList dtList = BVController->getDTbyBV(bv_query);
 				if (!dtList.isEmpty())
 				{
 
 					QString dt = dtList.at(0);
-					stackQuery += QString("{dt:{$lte: %1}},").arg(dt);
+					stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(dt);
 				}
 				else
 				{
-					stackQuery += QString("{dt:{$eq: 0}},"); // Ломаю поиск, если БВ не нашёлся
+					stackQuery += QString("{\"dt\":{\"$eq\": 0}},"); // Ломаю поиск, если БВ не нашёлся
 				}
 			}
 		}
@@ -256,26 +256,26 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			tmp_time *= 1000;
-			stackQuery += QString("{dt:{$gte: %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString("{\"dt\":{\"$gte\": %1}},").arg(QString::number(tmp_time));
 		}
 		if (queryList->at(i).contains("MSK2"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			tmp_time *= 1000;
-			stackQuery += QString("{dt:{$lte: %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(QString::number(tmp_time));
 		}
 		if (queryList->at(i).contains("addr"))
 		{
-			stackQuery += QString("{addr:{$eq:%1}},").arg(queryList->at(i)["addr"].toInt());
+			stackQuery += QString("{\"addr\":{\"$eq\":%1}},").arg(queryList->at(i)["addr"].toInt());
 		}
 		if (queryList->at(i).contains("paddr"))
 		{
-			stackQuery += QString("{saddr:{$eq:%1}},").arg(queryList->at(i)["paddr"].toInt());
+			stackQuery += QString("{\"saddr\":{\"$eq\":%1}},").arg(queryList->at(i)["paddr"].toInt());
 		}
 
 		if (queryList->at(i).contains("countSD"))
 		{
-			stackQuery += QString("{nWords:{$eq:%1}},").arg(queryList->at(i)["countSD"].toInt());
+			stackQuery += QString("{\"nWords\":{\"$eq\":%1}},").arg(queryList->at(i)["countSD"].toInt());
 		}
 		if (queryList->at(i).contains("SD"))
 		{
@@ -289,21 +289,21 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 					uint etalon = strToHexOneWord(tmp_sd_list.at(0));
 					uint maska = strToHexOneWord(tmp_sd_list.at(1));
 					uint res = etalon & maska;
-					stackQuery += QString("{$where: \"sdmask(this.words[%1], %2) == %3\"},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
+					stackQuery += QString("{\"$where\": \"sdmask(this.words[%1], %2) == %3\"},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
 				}
 
 				if (sd_list.at(i).size() == 5)	//!8000
 				{
 					QString tmp_str = sd_list.at(i);
 					tmp_str.remove(0, 1);
-					stackQuery += QString("{$where: \"this.words[%1] != testprint(%2)\"},").arg(QString::number(i)).arg(QString::number(strToHexOneWord(tmp_str)));
+					stackQuery += QString("{\"$where\": \"this.words[%1] != testprint(%2)\"},").arg(QString::number(i)).arg(QString::number(strToHexOneWord(tmp_str)));
 				}
 
 				if (sd_list.at(i).size() == 4)	//
 				{
 					if (sd_list.at(i) != "xxxx")	//8000
 					{
-						stackQuery += QString("{$where: \"this.words[%1] == testprint(%2)\"},").arg(QString::number(i)).arg(QString::number(strToHexOneWord(sd_list.at(i))));
+						stackQuery += QString("{\"$where\": \"this.words[%1] == testprint(%2)\"},").arg(QString::number(i)).arg(QString::number(strToHexOneWord(sd_list.at(i))));
 					}
 				}
 
@@ -329,23 +329,23 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 		//}
 		if (queryList->at(i).contains("CW"))
 		{
-			stackQuery += strToHex("cwd", queryList->at(i)["CW"].toString());
+			stackQuery += strToHex("\"cwd\"", queryList->at(i)["CW"].toString());
 			//stackQuery += QString("{cwd:{$eq:%1}},").arg(queryList->at(i)->CW);
 		}
 		if (queryList->at(i).contains("AW"))
 		{
-			stackQuery += strToHex("swd", queryList->at(i)["AW"].toString());
+			stackQuery += strToHex("\"swd\"", queryList->at(i)["AW"].toString());
 			//stackQuery += QString("{swd:{$eq:%1}},").arg(queryList->at(i)->AW);
 		}
 		if (queryList->at(i).contains("MMKO1") && !queryList->at(i)["MMKO1"].toBool())
-			stackQuery += QString("{chan:{$ne: 0}},");
+			stackQuery += QString("{\"chan\":{\"$ne\": 0}},");
 		if (queryList->at(i).contains("MMKO2") && !queryList->at(i)["MMKO2"].toBool())
-			stackQuery += QString("{chan:{$ne: 1}},");
+			stackQuery += QString("{\"chan\":{\"$ne\": 1}},");
 
 		if (queryList->at(i).contains("LMKO1") && !queryList->at(i)["LMKO1"].toBool())
-			stackQuery += QString("{reserveBus:{$ne: false}},");
+			stackQuery += QString("{\"reserveBus\":{\"$ne\": false}},");
 		if (queryList->at(i).contains("LMKO2") && !queryList->at(i)["LMKO2"].toBool())
-			stackQuery += QString("{reserveBus:{$ne: true}},");
+			stackQuery += QString("{\"reserveBus\":{\"$ne\": true}},");
 
 		bool tmp_format1 = true;
 		bool tmp_format2 = true;
@@ -358,16 +358,16 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 			tmp_format4 = false;
 
 		if (!tmp_format1)
-			stackQuery += QString("{receive:{$eq: true}},");
+			stackQuery += QString("{\"receive\":{\"$eq\": true}},");
 
 		if (!tmp_format2 && tmp_format4)
-			stackQuery += QString("{$or:[{receive:{$eq: false}}, {$or:[{saddr:{$eq: 0}}, {saddr:{$eq: 31}}]}]},");
+			stackQuery += QString("{\"$or\":[{\"receive\":{\"$eq\": false}}, {\"$or\":[{\"saddr\":{\"$eq\": 0}}, {\"saddr\":{\"$eq\": 31}}]}]},");
 
 		if (!tmp_format2 && !tmp_format4)
-			stackQuery += QString("{receive:{$eq: false}},");
+			stackQuery += QString("{\"receive\":{\"$eq\": false}},");
 
 		if (tmp_format2 && !tmp_format4)
-			stackQuery += QString("{$and:[{saddr:{$ne: 0}}, {saddr:{$ne: 31}}]},");
+			stackQuery += QString("{\"$and\":[{\"saddr\":{\"$ne\": 0}}, {\"saddr\":{\"$ne\": 31}}]},");
 
 		QString last_id = getLastId();
 
@@ -376,8 +376,8 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 		case 1:
 			if (last_id.isEmpty())
 				last_id = "ObjectId(\"000000000000000000000000\")";
-			stackQuery += QString("{_id:{$gt:%1}}").arg(last_id);
-			stackQuery = QString("{$and:[%1]},").arg(stackQuery);
+			stackQuery += QString("{\"_id\":{\"$gt\":%1}}").arg(last_id);
+			stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
 			andQuery += stackQuery;
 			break;
 		case 2:
@@ -392,7 +392,7 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 			if (!stackQuery.isEmpty())
 			{
 				stackQuery.remove(stackQuery.size() - 1, 1); //удалить последнюю запятую
-				stackQuery = QString("{$and:[%1]},").arg(stackQuery);
+				stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
 				andQuery += stackQuery;
 			}
 		}
@@ -401,7 +401,7 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 	if (!andQuery.isEmpty())
 	{
 		andQuery.remove(andQuery.size() - 1, 1); //удалить последнюю запятую
-		query = QString("$or:[%1]").arg(andQuery);
+		query = QString("\"$or\":[%1]").arg(andQuery);
 	}
 	//query = "{$or:[{$and:[{addr:{$eq:4}},{saddr:{$eq:4}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]},{$and:[{addr:{$eq:4}},{saddr:{$eq:3}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]}]}";
 	query = QString("{%1}").arg(query);

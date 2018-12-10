@@ -20,6 +20,13 @@
 #include <qmutex.h>
 #include <qsettings.h>
 
+enum AggregateCodes
+{
+	AGG_MATCH,
+	AGG_SORT,
+	AGG_GROUP
+};
+
 class MongoSingleton_v3
 {
 public:
@@ -183,7 +190,7 @@ protected:
 	*  \return Указатель на объект-контроллер БД
 	*/
 	mongocxx::client* getConnectPtr() const;
-	bool getAggregateRecords(std::vector<QVariantMap>& ret_vect, QStringList querys);
+	bool getAggregateRecords(std::vector<QVariantMap>& ret_vect, QMap<int, QString> querys);
 
 	/**
 	*	\brief Получение последних добавленных n записей текущей коллекции(таблицы)

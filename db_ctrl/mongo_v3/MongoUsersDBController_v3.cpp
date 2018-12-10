@@ -110,7 +110,7 @@ bool MongoUsersDBInterface_v3::updateUserData(int userId, QString firstName, QSt
 	QString department, QString subdivision, int accesss_rigts)
 {
 	QVariantMap tmp_ret;
-	get1Record(tmp_ret, 0, QString("{userId:{$eq:%1}}").arg(userId));
+	get1Record(tmp_ret, 0, QString("{\"userId\":{\"$eq\":%1}}").arg(userId));
 	QString password_hash = tmp_ret["password_hash"].toString();
 	QString salt = tmp_ret["salt"].toString();
 	bsoncxx::document::value obj = make_document(
@@ -132,13 +132,13 @@ bool MongoUsersDBInterface_v3::updateUserData(int userId, QString firstName, QSt
 
 	);
 
-	return updateData(obj.view(), QString("{userId:{$eq:%1}}").arg(userId));
+	return updateData(obj.view(), QString("{\"userId\":{\"$eq\":%1}}").arg(userId));
 }
 
 bool MongoUsersDBInterface_v3::updatePassword(int userId, QString new_password)
 {
 	QVariantMap tmp_ret;
-	get1Record(tmp_ret, 0, QString("{userId:{$eq:%1}}").arg(userId));
+	get1Record(tmp_ret, 0, QString("{\"userId\":{\"$eq\":%1}}").arg(userId));
 	QString salt = getSalt();
 	QByteArray new_password_hash = getHash(new_password, salt);
 
@@ -155,20 +155,20 @@ bool MongoUsersDBInterface_v3::updatePassword(int userId, QString new_password)
 		kvp("password_hash", new_password_hash.toStdString()),
 		kvp("salt", salt.toStdString()),
 		kvp("organization", tmp_ret["organization"].toString().toStdString()),
-		kvp("subdivision", tmp_ret[" subdivision"].toString().toStdString()),
+		kvp("subdivision", tmp_ret["subdivision"].toString().toStdString()),
 		kvp("department", tmp_ret["department"].toString().toStdString()),
-		kvp("access_rights", tmp_ret["accesss_rigts"].toInt())
+		kvp("access_rights", tmp_ret["access_rights"].toInt())
 
 	);
 
-	return updateData(obj.view(), QString("{userId:{$eq:%1}}").arg(userId));
+	return updateData(obj.view(), QString("{\"userId\":{\"$eq\":%1}}").arg(userId));
 }
 
 QMap<QString, int> MongoUsersDBInterface_v3::getUsersLogins()
 {
 	QMap<QString, int> tmp_map;
 	std::vector<QVariantMap> ret_vect;
-	getAggregateRecords(ret_vect, QStringList());
+	query(bsoncxx::from_json("{}"), ret_vect);
 	if (ret_vect.empty())
 		tmp_map.insert("aik", -1);
 	for (int i = 0; i < ret_vect.size(); i++)
@@ -192,7 +192,7 @@ bool MongoUsersDBInterface_v3::authenticateUser(int userId, QString password)
 			return false;
 	}
 	QVariantMap tmp_ret;
-	get1Record(tmp_ret, 0, QString("{userId:{$eq:%1}}").arg(userId));
+	get1Record(tmp_ret, 0, QString("{\"userId\":{\"$eq\":%1}}").arg(userId));
 	QString password_hash_bd = tmp_ret["password_hash"].toString();
 	QString salt = tmp_ret["salt"].toString();
 
@@ -213,7 +213,7 @@ MsgFromUsersDB MongoUsersDBInterface_v3::getUserById(int userId)
 	else
 	{
 		QVariantMap tmp_ret;
-		get1Record(tmp_ret, 0, QString("{userId:{$eq:%1}}").arg(userId));
+		get1Record(tmp_ret, 0, QString("{\"userId\":{\"$eq\":%1}}").arg(userId));
 		tmp_info = convertObjToMsgUsers(tmp_ret);
 		tmp_info.private_key = tmp_ret["private_key"].toByteArray();
 		tmp_info.public_key = tmp_ret["public_key"].toByteArray();
@@ -309,9 +309,9 @@ MsgFromUsersDB MongoUsersDBInterface_v3::convertObjToMsgUsers(const QVariantMap&
 	msg.tabNumber = obj["tabNumber"].toInt();
 	msg.email = obj["email"].toString();
 	msg.organization = obj["organization"].toString();
-	msg.subdivision = obj[" subdivision"].toString();
+	msg.subdivision = obj["subdivision"].toString();
 	msg.department = obj["department"].toString();
-	msg.access_rights = (ACCESS_RIGHTS)(obj["accesss_rigts"].toInt());
+	msg.access_rights = (ACCESS_RIGHTS)(obj["access_rights"].toInt());
 
 	return msg;
 }

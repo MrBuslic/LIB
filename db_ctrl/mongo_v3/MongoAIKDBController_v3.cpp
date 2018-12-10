@@ -86,13 +86,13 @@ QString MongoAIKDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 				{
 					and = false;
 					if (i % 2 == 0)
-						tmp_string += QString("{dt:{$gte:%1}},").arg(dtList.at(i));
+						tmp_string += QString("{\"dt\":{\"$gte\":%1}},").arg(dtList.at(i));
 					else
 					{
 						and = true;
-						tmp_string += QString("{dt:{$lte:%1}},").arg(dtList.at(i));
+						tmp_string += QString("{\"dt\":{\"$lte\":%1}},").arg(dtList.at(i));
 						tmp_string.remove(tmp_string.size() - 1, 1);
-						and_string += QString("{$and:[%1]},").arg(tmp_string);
+						and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
 						tmp_string.clear();
 					}
 						
@@ -100,43 +100,43 @@ QString MongoAIKDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 				if (!and)
 				{
 					tmp_string.remove(tmp_string.size() - 1, 1);
-					and_string += QString("{$and:[%1]},").arg(tmp_string);
+					and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
 				}
 				and_string.remove(and_string.size() - 1, 1);
-				stackQuery += QString("{$or:[%1]},").arg(and_string);
+				stackQuery += QString("{\"$or\":[%1]},").arg(and_string);
 			}
 			else
 			{
-				stackQuery += QString("{dt:{$eq: 0}},"); // Ломаю поиск, если БВ не нашёлся
+				stackQuery += QString("{\"dt\":{\"$eq\": 0}},"); // Ломаю поиск, если БВ не нашёлся
 			}
 		}
 		if (queryList->at(i).contains("MSK1"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			//tmp_time *= 1000;
-			stackQuery += QString("{dt:{$gte: %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString("{\"dt\":{\"$gte\": %1}},").arg(QString::number(tmp_time));
 		}
 		if (queryList->at(i).contains("MSK2"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
 			//tmp_time *= 1000;
-			stackQuery += QString("{dt:{$lte: %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(QString::number(tmp_time));
 		}
 		if (queryList->at(i).contains("signalTM1"))
 		{
-			stackQuery += QString("{tm_code:{$gte:%1}},").arg(queryList->at(i)["signalTM1"].toString());
+			stackQuery += QString("{\"tm_code\":{\"$gte\":%1}},").arg(queryList->at(i)["signalTM1"].toString());
 		}
 		if (queryList->at(i).contains("signalTM2"))
 		{
-			stackQuery += QString("{tm_code:{$lte:%1}},").arg(queryList->at(i)["signalTM2"].toString());
+			stackQuery += QString("{\"tm_code\":{\"$lte\":%1}},").arg(queryList->at(i)["signalTM2"].toString());
 		}
 		if (queryList->at(i).contains("signalValue1"))
 		{
-			stackQuery += QString("{value:{$gte:%1}},").arg(queryList->at(i)["signalValue1"].toString());
+			stackQuery += QString("{\"value\":{\"$gte\":%1}},").arg(queryList->at(i)["signalValue1"].toString());
 		}
 		if (queryList->at(i).contains("signalValue2"))
 		{
-			stackQuery += QString("{value:{$lte:%1}},").arg(queryList->at(i)["signalValue2"].toString());
+			stackQuery += QString("{\"value\":{\"$lte\":%1}},").arg(queryList->at(i)["signalValue2"].toString());
 		}
 
 		QString last_id = getLastId();
@@ -146,8 +146,8 @@ QString MongoAIKDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 		case 1:
 			if (last_id.isEmpty())
 				last_id = "ObjectId(\"000000000000000000000000\")";
-			stackQuery += QString("{_id:{$gt:%1}}").arg(last_id);
-			stackQuery = QString("{$and:[%1]},").arg(stackQuery);
+			stackQuery += QString("{\"_id\":{\"$gt\":%1}}").arg(last_id);
+			stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
 			andQuery += stackQuery;
 			break;
 		case 2:
@@ -162,7 +162,7 @@ QString MongoAIKDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 			if (!stackQuery.isEmpty())
 			{
 				stackQuery.remove(stackQuery.size() - 1, 1); //удалить последнюю запятую
-				stackQuery = QString("{$and:[%1]},").arg(stackQuery);
+				stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
 				andQuery += stackQuery;
 			}
 		}
@@ -171,7 +171,7 @@ QString MongoAIKDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 	if (!andQuery.isEmpty())
 	{
 		andQuery.remove(andQuery.size() - 1, 1); //удалить последнюю запятую
-		query = QString("$or:[%1]").arg(andQuery);
+		query = QString("\"$or\":[%1]").arg(andQuery);
 	}
 	query = QString("{%1}").arg(query);
 	//mon_th->setQueryString(query);
@@ -209,7 +209,7 @@ bool MongoAIKDBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 QVariant MongoAIKDBInterface_v3::getTMData(int tm_code)
 {
 	QVariantMap tmp_data;
-	get1Record(tmp_data, 0, QString("{{tm_code:{$eq:%1}}}").arg(tm_code), -1);
+	get1Record(tmp_data, 0, QString("{{\"tm_code\":{\"$eq\":%1}}}").arg(tm_code), -1);
 	return tmp_data["value"];
 }
 

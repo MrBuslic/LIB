@@ -59,7 +59,7 @@ MsgFromBVDB MongoBVDBInterface_v3::getBVbyDT(long long dt)
 	//getNRecords(last_block, 0, 1, QString("{dt:{$lte:%1}}").arg(dt));
 	//getNRecordsSort(last_block, 0, 1, -1, QString("{dt:{$lte:%1}}").arg(dt));
 	QVariantMap obj;
-	get1Record(obj, 0, QString("{dt:{$lte:%1}}").arg(dt), -1);
+	get1Record(obj, 0, QString("{\"dt\":{\"$lte\":%1}}").arg(dt), -1);
 	return convertObjToMsgBV(obj);
 }
 
@@ -88,7 +88,7 @@ QStringList MongoBVDBInterface_v3::getDTbyBV(int BV1, int BV2)
 	QMutexLocker lock(&mtx);
 	QStringList listQuery;
 	last_block.clear();
-	QString bv_query = QString("{$and:[{bv:{$gte:%1}, bv:{$lte:%2}}]}").arg(QString::number(BV1)).arg(QString::number(BV2));//{bv:{$gte:%1}, bv:{$lte:%2}}
+	QString bv_query = QString("{\"$and\":[{\"bv\":{\"$gte\":%1}, \"bv\":{\"$lte\":%2}}]}").arg(QString::number(BV1)).arg(QString::number(BV2));//{bv:{$gte:%1}, bv:{$lte:%2}}
 	count = getCountRecords(bv_query);
 	
 	getNRecords(last_block, 0, count, bv_query);

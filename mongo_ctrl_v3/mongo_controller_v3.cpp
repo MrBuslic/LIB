@@ -3,6 +3,11 @@
 #include <boost/exception/diagnostic_information.hpp>
 #include <boost/exception/exception.hpp>
 
+#include <bsoncxx/builder/stream/array.hpp>
+#include <bsoncxx/builder/stream/document.hpp>
+#include <bsoncxx/builder/stream/helpers.hpp>
+#include <bsoncxx/types.hpp>
+
 #include <qdatetime.h>
 #include <exception>
 #include <QDebug>
@@ -11,6 +16,10 @@ using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::sub_array;
 using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
+using bsoncxx::builder::stream::document;
+using bsoncxx::builder::stream::array;
+using bsoncxx::builder::stream::open_document;
+using bsoncxx::builder::stream::close_document;
 
 const int MongoController_v3::read_delay = 500;
 
@@ -58,14 +67,16 @@ void MongoController_v3::disconnectFromDB()
 	{
 		delete client_connect;
 		client_connect = nullptr;
-		db_connect = mongocxx::database();
+		db_connect = mongocxx::database{};
+		cur_col = mongocxx::collection{};
 	}
 	new_records_count = 0;
 }
 
 std::string MongoController_v3::fullColName(const QString& col_name)
 {
-	return QString("%1.%2").arg(db_name).arg(col_name).toStdString();
+	return col_name.toStdString();
+	//return QString("%1.%2").arg(db_name).arg(col_name).toStdString();
 }
 
 bool MongoController_v3::connectToDB(const QString& database_name, const QString& socket)
@@ -76,10 +87,15 @@ bool MongoController_v3::connectToDB(const QString& database_name, const QString
 		//system("taskkill /IM mongod.exe /F");
 		db_name = database_name;
 		disconnectFromDB();
-		cur_server = socket.isEmpty() ? "localhost" : socket.toStdString();
+		cur_server = "mongodb://" + (socket.isEmpty() ? "localhost" : socket.toStdString());
 
-		mongocxx::uri uri("mongodb://localhost:27018");
+		mongocxx::uri uri(cur_server);
 		client_connect = new mongocxx::client(uri);
+
+		auto& db_cursor = client_connect->list_databases();
+		for (auto& db : db_cursor)
+			qDebug() << db["name"].get_utf8().value.to_string().c_str();
+
 		db_connect = client_connect->database(database_name.toStdString());
 		return true;
 
@@ -262,7 +278,8 @@ bool MongoController_v3::setCurrentCollection(const QString& col_name)
 
 	if (!hasCollection(col_name))
 		cur_col = createCollection(col_name);
-
+	else
+		cur_col = db_connect[fullColName(col_name)];
 	QMutexLocker lock(&mtx);
 	if (db_connect)
 	{
@@ -368,7 +385,7 @@ bool MongoController_v3::updateData(const bsoncxx::document::view_or_value& obj,
 		if (cur_col)
 		{
 			QString err_msg = QString("Ошибка обновления данных в таблице \"%1\": ").arg(cur_col.name().to_string().c_str());
-			cur_col.update_one(bsoncxx::from_json(query_str.toStdString()), obj);
+			cur_col.replace_one(bsoncxx::from_json(query_str.toStdString()), obj);
 			return true;
 		}
 		else
@@ -514,11 +531,59 @@ bool MongoController_v3::query(const bsoncxx::document::view_or_value& query, st
 	return false;
 }
 
-bool MongoController_v3::getAggregateRecords(std::vector<QVariantMap>& ret_vect, QStringList querys)\
+bool MongoController_v3::getAggregateRecords(std::vector<QVariantMap>& ret_vect, QMap<int, QString> querys)
 {
-	ret_vect.clear();
+
+	QString err_msg = QString("Ошибка запроса данных из таблицы");
+	try
+	{
+
+		ret_vect.clear();
+		if (cur_col)
+		{
+			QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col.name().to_string().c_str());
+			mongocxx::pipeline p{};
+
+			for (QMap<int, QString>::iterator query_itr = querys.begin(); query_itr != querys.end(); query_itr++)
+			{
+				switch (query_itr.key())
+				{
+				case AGG_MATCH:
+					p.match(bsoncxx::from_json(query_itr.value().toStdString()));
+					break;
+				case AGG_SORT:
+					p.sort(bsoncxx::from_json(query_itr.value().toStdString()));
+					break;
+				case AGG_GROUP:
+					p.group(bsoncxx::from_json(query_itr.value().toStdString()));
+					break;
+				default:
+					;
+				}
+			}
+
+			mongocxx::cursor cursor = cur_col.aggregate(p);
+
+			for (auto obj : cursor)
+				ret_vect.push_back(convertObjToMap(obj));
+
+			return true;
+
+		}
+		else
+			throw std::runtime_error("Таблица не задана");
+
+	}
+
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + boost::diagnostic_information(exp).c_str());
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + exp.what());
+	}
 	return false;
-	///TODO FIX!!
 
 	//QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col);
 	//try
@@ -652,7 +717,7 @@ bool MongoController_v3::getNRecords(std::vector<QVariantMap>& ret_vect,
 			find_options = find_options.limit(n);
 
 			mongocxx::cursor cursor = cur_col.find(bsoncxx::from_json(query_str.toStdString()), find_options);
-			//QString tmp_query = "{\"saddr\":5}";
+			//QString tmp_query = "{\"saddr\":{\"$lte\":5}}";
 
 			//mongocxx::cursor cursor = cur_col.find(bsoncxx::from_json(tmp_query.toStdString()), find_options);
 			for (auto obj : cursor)
@@ -730,13 +795,22 @@ bool MongoController_v3::getNLastRecords(std::vector<QVariantMap>& ret_vect, con
 		if (!last_id.empty())
 		{
 			if (query_str == "{}")
-				query_str = QString("{_id: {$gt: %1}}").arg(last_id.c_str());
+			{
+				//query_str = QString("{\"_id\": {\"$gt\": \"%1\"}}").arg(last_id.c_str());
+				bsoncxx::builder::stream::document filter;
+
+				bsoncxx::oid tmp_oid(last_id);
+
+				filter << "_id" << open_document << "$gt" << bsoncxx::types::b_oid{ tmp_oid } << close_document;
+
+				query_str = bsoncxx::to_json(filter.extract()).c_str();
+			}
 			else
 			{
 				query_str.remove(0, 1);	//т.к. query_str уже обёрнут в {}, которые конкретно тут лишние
 				//query_str.remove(query_str.size() - 1, 1);
 
-				query_str = QString("{_id: {$gt: %1}, ").arg(last_id.c_str()) + query_str;
+				query_str = QString("{\"_id\": {\"$gt\": \"%1\"}, ").arg(last_id.c_str()) + query_str;
 			}
 		}
 		qDebug() << "NLastRecords " << db_name << " " << query_str;
@@ -783,8 +857,7 @@ int MongoController_v3::getCountRecords(QString query_str)
 		if (!cur_col)
 			return 0;
 
-		//mongo::Query query = mongo::Query(query_str.toStdString());
-		//QString tmp_query = "{\"saddr\":5}";
+		//QString tmp_query = "{\"saddr\":{\"$lte\":5}}";
 		//bsoncxx::document::view_or_value bson_query = bsoncxx::from_json(tmp_query.toStdString());
 
 		bsoncxx::document::view_or_value bson_query = bsoncxx::from_json(query_str.toStdString());
