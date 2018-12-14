@@ -20,6 +20,7 @@
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
 #endif
 /// -- Макрос обработки исключений.
+#ifndef CATCH_EXCEPTION
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
 		{ \
 		SRPCSignalClass::Instance().toLog(QString("%1 %2").arg(funcname).arg(exp.what())); \
@@ -28,6 +29,7 @@
 		{\
 		SRPCSignalClass::Instance().toLog(QString("НЕИЗВЕСТНАЯ ОШИБКА! в функции %1").arg(funcname)); \
 		}
+#endif
 
 
 /**

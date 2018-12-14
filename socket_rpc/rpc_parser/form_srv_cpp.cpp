@@ -183,7 +183,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "			rpc_socket->waitForReadyRead(500);\n";
 	out << "		}\n";
 
-	out << "		SRPCSignalClass::Instance().toLog(QString(\" \%1 new data \%2 bytes\").arg(objectName()).arg(tmp_size));\n";
+	out << "		SRPCSignalClass::Instance().toLog(QString(\" %1 new data %2 bytes\").arg(objectName()).arg(tmp_size));\n";
 	out << "		QByteArray tmp_arr = rpc_socket->read(tmp_size);\n";
 	//out << QString("		SRPCSignalClass::Instance().toLog(QString(\"\%1 new data\").arg(objectName()));\n");
 	//out << "		//QueryPerformanceFrequency(&_freq);\n";
@@ -194,7 +194,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		tmp_stream >> call_n;\n";
 	out << "		QString op_name;\n";
 	out << "		tmp_stream >> op_name;\n";
-	out << QString("		SRPCSignalClass::Instance().toLog(QString(\"\%1 op_name \%2\ call_n \%3\").arg(objectName()).arg(op_name).arg(call_n));\n");
+	out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1 op_name %2 call_n %3\").arg(objectName()).arg(op_name).arg(call_n));\n");
 	out << "		OPERATORS_MAP::iterator op_itr = operators_map.find(op_name);\n";
 	out << "		QVariant res = 1;\n";
 	out << "		with_return = false;\n";
@@ -406,15 +406,18 @@ void RPC_PARSER::form_srv_cpp()
 			out << "			return res;\n";
 
 		out << "		}\n";
-		out << "		catch(std::exception &err)\n";
+		if (exception_signal.isEmpty())
+			out << "		catch(const std::exception &)\n";
+		else
+			out << "		catch(const std::exception &err)\n";
 		out << "		{\n";
-		if (exception_signal != "")
+		if (!exception_signal.isEmpty())
 			out << QString("			app->%1_send(err.what());\n").arg(exception_signal);
 		out << QString("			return %1;\n").arg(type_default_map[slot_list.at(i).slot_type]);
 		out << "		}\n";
 		out << "		catch(...)\n";
 		out << "		{\n";
-		if (exception_signal != "")
+		if (!exception_signal.isEmpty())
 			out << QString("			app->%1_send(\"Неизвестное исключение\");\n").arg(exception_signal);
 		out << QString("			return %1;\n").arg(type_default_map[slot_list.at(i).slot_type]);
 		out << "		}\n";

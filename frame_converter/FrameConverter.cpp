@@ -47,7 +47,7 @@ bool FrameConverter::CadrAnalysisR1(const QString& fileName, QString& res_str,
 	}
 	if (!file.open(QIODevice::ReadOnly))
 	{
-		res_str = QString("Ошибка при открытие файла %1").arg(fname);
+		res_str = QString("Ошибка при открытии файла %1").arg(fname);
 		return false;
 	}
 	QByteArray ba = file.readAll();
@@ -82,7 +82,7 @@ bool FrameConverter::CadrAnalysis(const QString& fileName, QString& res_str,
 	}
 	if(!file.open(QIODevice::ReadOnly))
 	{
-		res_str = QString("Ошибка при открытие файла %1").arg(fname);
+		res_str = QString("Ошибка при открытии файла %1").arg(fname);
 		return false;
 	}
 	QByteArray ba = file.readAll();
