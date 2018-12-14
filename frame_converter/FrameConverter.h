@@ -44,22 +44,33 @@ public:
 	* \param path - путь
 	*/
 	static bool checkDirPath(QString& path);
-	/**
-	*	\brief получение длины строки
-	* \param type - длина
-	*/
-	int getStrLength(const QString& type)
+
+	const PictStruct* const getPictParams(const QString& type) const
 	{
-		return kadr_struct.getStrLength(type);
+		return kadr_struct.getPictParams(type);
 	}
-	/**
-	*	\brief получение числа строк
-	* \param type - количество
-	*/
-	int getStrCount(const QString& type)
+
+	const PictStruct* const getPictParams(const PictureType type) const
 	{
-		return kadr_struct.getStrCount(type);
+		return kadr_struct.getPictParams(type);
 	}
+
+	///**
+	//*	\brief получение длины строки
+	//* \param type - длина
+	//*/
+	//int getStrLength(const QString& type)
+	//{
+	//	return kadr_struct.getStrLength(type);
+	//}
+	///**
+	//*	\brief получение числа строк
+	//* \param type - количество
+	//*/
+	//int getStrCount(const QString& type)
+	//{
+	//	return kadr_struct.getStrCount(type);
+	//}
 private:
 	QString mode;
 	//Флажок снятия ПСП
