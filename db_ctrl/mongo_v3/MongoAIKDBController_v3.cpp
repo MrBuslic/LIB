@@ -209,7 +209,7 @@ bool MongoAIKDBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 QVariant MongoAIKDBInterface_v3::getTMData(int tm_code)
 {
 	QVariantMap tmp_data;
-	get1Record(tmp_data, 0, QString("{{\"tm_code\":{\"$eq\":%1}}}").arg(tm_code), -1);
+	get1Record(tmp_data, 0, QString("{{\"tm_code\":{\"$eq\":%1}}}").arg(tm_code), -1, "dt");
 	return tmp_data["value"];
 }
 

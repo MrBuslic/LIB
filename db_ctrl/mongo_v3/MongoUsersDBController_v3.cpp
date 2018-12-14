@@ -77,7 +77,7 @@ bool MongoUsersDBInterface_v3::insertUsersData(QString firstName, QString middle
 	}
 	else{
 		QVariantMap ret_id;
-		get1Record(ret_id, 0, "{}", -1);
+		get1Record(ret_id, 0, "{}", -1, "userId");
 		userId = ret_id["userId"].toInt() + 1;
 	}
 

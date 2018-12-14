@@ -624,7 +624,7 @@ bool MongoController_v3::getAggregateRecords(std::vector<QVariantMap>& ret_vect,
 }
 
 bool MongoController_v3::get1Record(QVariantMap &res,
-	const int start_pos, QString query_str, int sort)
+	const int start_pos, QString query_str, int sort, QString sort_field)
 {
 	QString err_msg = QString("Ошибка запроса данных из таблицы");
 	try
@@ -634,7 +634,7 @@ bool MongoController_v3::get1Record(QVariantMap &res,
 			QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col.name().to_string().c_str());
 			mongocxx::options::find find_options;
 			if (sort != 0)
-				find_options = find_options.sort(make_document(kvp("dt", sort)));
+				find_options = find_options.sort(make_document(kvp(sort_field.toStdString(), sort)));
 			if (start_pos != 0)
 				find_options = find_options.skip(start_pos);
 
@@ -700,7 +700,7 @@ using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
 
 bool MongoController_v3::getNRecords(std::vector<QVariantMap>& ret_vect,
-	const int start_pos, const int n, QString query_str, int sort)
+	const int start_pos, const int n, QString query_str, int sort, QString sort_field)
 {
 	QString err_msg = QString("Ошибка запроса данных из таблицы");
 	try
@@ -711,7 +711,7 @@ bool MongoController_v3::getNRecords(std::vector<QVariantMap>& ret_vect,
 			err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col.name().to_string().c_str());
 			mongocxx::options::find find_options;
 			if (sort != 0)
-				find_options = find_options.sort(make_document(kvp("dt", sort)));
+				find_options = find_options.sort(make_document(kvp(sort_field.toStdString(), sort)));
 			if (start_pos != 0)
 				find_options = find_options.skip(start_pos);
 			find_options = find_options.limit(n);

@@ -59,7 +59,7 @@ MsgFromBVDB MongoBVDBInterface_v3::getBVbyDT(long long dt)
 	//getNRecords(last_block, 0, 1, QString("{dt:{$lte:%1}}").arg(dt));
 	//getNRecordsSort(last_block, 0, 1, -1, QString("{dt:{$lte:%1}}").arg(dt));
 	QVariantMap obj;
-	get1Record(obj, 0, QString("{\"dt\":{\"$lte\":%1}}").arg(dt), -1);
+	get1Record(obj, 0, QString("{\"dt\":{\"$lte\":%1}}").arg(dt), -1, "dt");
 	return convertObjToMsgBV(obj);
 }
 

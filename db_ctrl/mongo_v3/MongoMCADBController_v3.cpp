@@ -209,7 +209,7 @@ bool MongoMCADBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 QVariant MongoMCADBInterface_v3::getTMData(int tm_code)
 {
 	QVariantMap obj;
-	get1Record(obj, 0, QString("{{\"tm_code\":{\"$eq\":%1}}}").arg(tm_code), -1);
+	get1Record(obj, 0, QString("{{\"tm_code\":{\"$eq\":%1}}}").arg(tm_code), -1, "dt");
 	return obj["value"];
 }
 

@@ -209,7 +209,7 @@ protected:
 	*  \return Флаг успешности получения n записей
 	*/
 	bool get1Record(QVariantMap &res,
-		const int start_pos, QString query_str = "{}", int sort = 0);
+		const int start_pos, QString query_str = "{}", int sort = 0, QString sort_field = "_id");
 	/**
 	*	\brief Получение n записей текущей коллекции(таблицы)
 	*	\param ret_vect - последние добавленные записи
@@ -219,7 +219,7 @@ protected:
 	*  \return Флаг успешности получения n записей
 	*/
 	bool getNRecords(std::vector<QVariantMap>& ret_vect,
-		const int start_pos, const int n, QString query_str = "{}", int sort = 0);
+		const int start_pos, const int n, QString query_str = "{}", int sort = 0, QString sort_field = "_id");
 	/**
 	*	\brief Получение новых записей текущей коллекции(таблицы) с последнего вызова этой функции
 	*	\param ret_vect - новые записи
