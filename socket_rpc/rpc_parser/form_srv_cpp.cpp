@@ -369,6 +369,8 @@ void RPC_PARSER::form_srv_cpp()
 		out << "		try\n";
 		out << "		{\n";
 		QStringList param_str_list;
+		if (!slot_list.at(i)._params.isEmpty())
+			out << QString("			SRPCSignalClass::Instance().toLog(QString(\"%1 _values = %2\").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));\n");
 		for (int j = 0; j < slot_list.at(i)._params.length(); ++j)
 		{
 			param_str_list << slot_list.at(i)._params.at(j).param_name;
@@ -392,6 +394,7 @@ void RPC_PARSER::form_srv_cpp()
 			if (slot_list.at(i)._params.at(j).param_type.contains("&"))
 			{
 				out << QString("			_values[%1] = %2;\n").arg(j).arg(slot_list.at(i)._params.at(j).param_name);
+				out << QString("			SRPCSignalClass::Instance().toLog(QString(\"%3 %1 = %4\").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[%2])));\n").arg(slot_list.at(i)._params.at(j).param_name).arg(j).arg("%1", "%2");
 				with_return = true;
 			}
 		}
@@ -403,7 +406,11 @@ void RPC_PARSER::form_srv_cpp()
 			out << "			return 0;\n";
 		}
 		else
+		{
+			out << QString("			SRPCSignalClass::Instance().toLog(QString(\"%1 return = %2\").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));\n");
 			out << "			return res;\n";
+
+		}
 
 		out << "		}\n";
 		if (exception_signal.isEmpty())

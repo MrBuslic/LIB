@@ -49,6 +49,31 @@ public:
 	{
 		emit rpc_toLog(_str);
 	}
+	static QString QVariantToString(const QVariant& _var)
+	{
+		if (_var.canConvert(QMetaType::QVariantList))
+		{
+			QString res = "[";
+			QVariantList& _list = _var.toList();
+			int i = 0;
+			for (QVariantList::iterator itr = _list.begin(); itr != _list.end(); itr++, i++)
+			{
+				if (i == 10)
+				{
+					res += "..., ";
+					break;
+				}
+				res += QString("%1, ").arg(QVariantToString(*itr));
+			}
+			if (i > 0)
+				res.chop(2);
+
+			res += "]";
+			return res;
+		}
+		else
+			return _var.toString();
+	}
 signals:
 	/**
 	* \brief -- Сигнал журналирования.
