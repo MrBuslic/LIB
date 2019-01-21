@@ -259,7 +259,7 @@ std::vector<QVariant> MongoCommonDBController_v3::getDataBlock()
 	{
 		msgVector[ind] = convertMapToMsg(obj);
 		ind++;
-		QCoreApplication::processEvents();
+		//QCoreApplication::processEvents();
 	}
 
 	qDebug("Time readBlockData : %d ms", testTime.elapsed());

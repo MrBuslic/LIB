@@ -714,7 +714,8 @@ bool MongoController_v3::getNRecords(std::vector<QVariantMap>& ret_vect,
 				find_options = find_options.sort(make_document(kvp(sort_field.toStdString(), sort)));
 			if (start_pos != 0)
 				find_options = find_options.skip(start_pos);
-			find_options = find_options.limit(n);
+			if (n != -1)
+				find_options = find_options.limit(n);
 
 			mongocxx::cursor cursor = cur_col.find(bsoncxx::from_json(query_str.toStdString()), find_options);
 			//QString tmp_query = "{\"saddr\":{\"$lte\":5}}";

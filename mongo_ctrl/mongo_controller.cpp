@@ -539,7 +539,7 @@ bool MongoController::getNRecords(std::vector<mongo::BSONObj>& ret_vect,
 			if (!hasCollection(cur_col) && !createCollection(cur_col))
 				return false;
 
-			db_connect->findN(ret_vect, ns, query, (n == -1) ? 2147483647 : n, _start_pos);
+			db_connect->findN(ret_vect, ns, query, (n == 0) ? 2147483647 : n, _start_pos);
 			if (!ret_vect.empty())
 			{
 				last_id = ret_vect.back().getField("_id").toString();
