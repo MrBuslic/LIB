@@ -2572,23 +2572,22 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		}
 
 		//Create mask
-		output->mask.resize(output->array_video.size());
+		output->mask.resize(output->string_number * output->count_number);
 		std::fill(output->mask.begin(), output->mask.end(), 1);
 
 		if (val_upk_fkpch && (tepm_video_params_array[i].picture_type == PictureType::UPK))
 		{
-			for (int i = 0; i < output->kadr_number; i++)
+
+			for (int j = 0; j < fkpch_groups; j++)
 			{
-				for (int j = 0; j < fkpch_groups; j++)
-				{
-					int shift = (i*output->string_number + j * 3 ) * output->count_number;
-					std::fill_n(output->mask.begin() + shift, first_string_cut, 0);
-					shift += output->count_number;
-					std::fill_n(output->mask.begin() + shift, second_string_cut, 0);
-					shift += output->count_number;
-					std::fill_n(output->mask.begin() + shift, third_string_cut, 0);
-				}
+				int shift = (i*output->string_number + j * 3 ) * output->count_number;
+				std::fill_n(output->mask.begin() + shift, first_string_cut, 0);
+				shift += output->count_number;
+				std::fill_n(output->mask.begin() + shift, second_string_cut, 0);
+				shift += output->count_number;
+				std::fill_n(output->mask.begin() + shift, third_string_cut, 0);
 			}
+
 		}
 		else
 		{
