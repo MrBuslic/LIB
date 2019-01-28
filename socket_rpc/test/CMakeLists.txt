@@ -31,13 +31,16 @@ endif()
 
 set(TEST_CLIENT_SOURCES test_rpc_client.cpp test_server_rpc.h test_server_rpc.cpp)                                            
 include_directories($ENV{VISA_HOME}include)
-
+include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
+link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS} 
+                                                            $ENV{OMNIBUS_HOME}/lib $ENV{MONGO_HOME}/lib
+                                                            $ENV{VISA_LIBS})
 add_executable(test_rpc_client WIN32 ${TEST_CLIENT_SOURCES})
 set_target_properties(test_rpc_client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 target_link_libraries(test_rpc_client ${QT_LIBRARIES}  socket_rpc)                                                        
 qt5_use_modules(test_rpc_client Core Widgets Gui Network)
 
-set(TEST_SERVER_SOURCES test_rpc_server.h test_rpc_server.cpp test_server_socket_rpc.h test_server_socket_rpc.cpp)
+set(TEST_SERVER_SOURCES test_rpc_server.h test_rpc_server.cpp test_server_socket_rpc.h test_server_socket_rpc.cpp Operatory_testirovaniya_SPO_AIK.cpp)
 add_executable(test_rpc_server WIN32 ${TEST_SERVER_SOURCES})
 set_target_properties(test_rpc_server PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 target_link_libraries(test_rpc_server ${QT_LIBRARIES} socket_rpc)
@@ -49,3 +52,13 @@ ADD_CUSTOM_COMMAND(TARGET test_rpc_server
 )
 
 add_dependencies(test_rpc_client test_rpc_server)
+
+QT5_ADD_RESOURCES(TEST_SERVER_RESOURCES test_server.qrc)
+
+set (TEST_SERVER_plugin_SOURCES test_server_plugin.h  test_server_plugin.cpp ${PROJECT_SOURCE_DIR}/test_server_rpc.h ${PROJECT_SOURCE_DIR}/test_server_rpc.cpp)
+                        
+
+
+add_library(test_server_plugin SHARED ${TEST_SERVER_plugin_SOURCES} ${TEST_SERVER_RESOURCES} )
+target_link_libraries(test_server_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller mongo_controller_v3 socket_rpc)
+qt5_use_modules(test_server_plugin Core Widgets)

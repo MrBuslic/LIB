@@ -5,6 +5,16 @@
 #endif
 #include <QObject>
 
+enum ERROR_CODES
+{
+	SUCCESS = 0,
+	OTHER_ERROR,
+	NOT_IMPLEMENTED,
+	LOGIC_ERROR,
+	ARGUMENT_ERROR,
+	DRIVER_ERROR,
+};
+
 class TestServer : public QObject
 {
 	Q_OBJECT
@@ -18,12 +28,25 @@ public slots:
 	QString string_return();
 	void int_return_reference(int& _a);
 	void string_return_refernce(QString& _str);
+
+
+	int SLOZHENIE_CELOE(int A, int B);
+	int SLOZHENIE_VESSHESTVENNOE(double A, double B, double& C);
+	int MASSIV_CELYX(QVariantList arr, double& result);
+	int OZHIDANIE(int MS);
+	QString getXML();
 private:
 	int a;
 	QString str;
 signals:
 	void string_msg(QString _msg);
 	void int_msg(int _msg);
+	/**
+	*	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
+	*	\param message - текст сообщения
+	*/
+	void toLog(QString message);
+	void toProtocol(QString message);
 };
 
 

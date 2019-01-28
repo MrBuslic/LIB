@@ -82,6 +82,11 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["string_return()"] = &Socket_RPC_SLOT_Object::string_return;
 		operators_map["int_return_reference(int&)"] = &Socket_RPC_SLOT_Object::int_return_reference;
 		operators_map["string_return_refernce(QString&)"] = &Socket_RPC_SLOT_Object::string_return_refernce;
+		operators_map["SLOZHENIE_CELOE(int, int)"] = &Socket_RPC_SLOT_Object::SLOZHENIE_CELOE;
+		operators_map["SLOZHENIE_VESSHESTVENNOE(double, double, double&)"] = &Socket_RPC_SLOT_Object::SLOZHENIE_VESSHESTVENNOE;
+		operators_map["MASSIV_CELYX(QVariantList, double&)"] = &Socket_RPC_SLOT_Object::MASSIV_CELYX;
+		operators_map["OZHIDANIE(int)"] = &Socket_RPC_SLOT_Object::OZHIDANIE;
+		operators_map["getXML()"] = &Socket_RPC_SLOT_Object::getXML;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 		rpc_socket = new QTcpSocket();
@@ -121,6 +126,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return;
 		disconnect(app, SIGNAL(string_msg(QString)), this, SLOT(string_msg(QString)));
 		disconnect(app, SIGNAL(int_msg(int)), this, SLOT(int_msg(int)));
+		disconnect(app, SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
+		disconnect(app, SIGNAL(toProtocol(QString)), this, SLOT(toProtocol(QString)));
 	}
 	void Socket_RPC_SIGNAL_Object::set_app(TestServer* _app)
 	{
@@ -129,6 +136,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("string_msg(QString)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(int_msg(int)), this, SLOT(int_msg(int)), Qt::DirectConnection);
 		data_map.insert("int_msg(int)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(toLog(QString)), this, SLOT(toLog(QString)), Qt::DirectConnection);
+		data_map.insert("toLog(QString)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(toProtocol(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
+		data_map.insert("toProtocol(QString)", std::shared_ptr<SignalData>(new SignalData()));
 
 	}
 
@@ -300,6 +311,48 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal int_msg finished").arg(objectName()));
 	}
+	void Socket_RPC_SIGNAL_Object::toLog(QString message)
+	{
+		auto& descriptor = *data_map["toLog(QString)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("toLog(QString)");
+		tmp_stream << message;
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLog").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLog sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLog finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::toProtocol(QString message)
+	{
+		auto& descriptor = *data_map["toProtocol(QString)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("toProtocol(QString)");
+		tmp_stream << message;
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toProtocol").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocol sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocol finished").arg(objectName()));
+	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	QVariant Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)
@@ -445,6 +498,109 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		catch(...)
 		{
 			return 0;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::SLOZHENIE_CELOE(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			int A = _values.at(0).value<int>();
+			int B = _values.at(1).value<int>();
+			int res = app->SLOZHENIE_CELOE(A, B);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::SLOZHENIE_VESSHESTVENNOE(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			double A = _values.at(0).value<double>();
+			double B = _values.at(1).value<double>();
+			double C = _values.at(2).value<double>();
+			int res = app->SLOZHENIE_VESSHESTVENNOE(A, B, C);
+			_values[2] = C;
+			SRPCSignalClass::Instance().toLog(QString("%1 C = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[2])));
+			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::MASSIV_CELYX(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QVariantList arr = _values.at(0).value<QVariantList>();
+			double result = _values.at(1).value<double>();
+			int res = app->MASSIV_CELYX(arr, result);
+			_values[1] = result;
+			SRPCSignalClass::Instance().toLog(QString("%1 result = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[1])));
+			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::OZHIDANIE(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			int MS = _values.at(0).value<int>();
+			int res = app->OZHIDANIE(MS);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::getXML(QVariantList& _values)
+	{
+		try
+		{
+			QString res = app->getXML();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &)
+		{
+			return QString();
+		}
+		catch(...)
+		{
+			return QString();
 		}
 	}
 		///////////////////////////////////////////////////////////////////////
