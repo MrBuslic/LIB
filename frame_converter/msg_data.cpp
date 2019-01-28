@@ -92,8 +92,8 @@ void MsgDataCompareClass::readParamsDesc(const QString& data_str)
 			}
 			else
 			{
-				QMessageBox::critical(0, "Ошибка", QString("Ошибка в файле bkoi_si_data.xml."\
-										" Отсутствует параметр %1 в функции "\
+				QMessageBox::critical(0, "РћС€РёР±РєР°", QString("РћС€РёР±РєР° РІ С„Р°Р№Р»Рµ bkoi_si_data.xml."\
+										" РћС‚СЃСѓС‚СЃС‚РІСѓРµС‚ РїР°СЂР°РјРµС‚СЂ %1 РІ С„СѓРЅРєС†РёРё "\
 										"MsgDataCompareClass::createXmlNamesMap()")
 										.arg(name).toUpper());
 			}
@@ -172,8 +172,16 @@ QString MsgDataCompareClass::compareData(const QList<int>& compare_params,
 			itr != end; ++itr)
 	{
 		int ind = *itr;
-		MsgParam par = aim_data.at(ind);
-		MsgParam et_par = et.at(ind);
+		MsgParam par, et_par;
+		try
+		{
+			par = aim_data.at(ind);
+			et_par = et.at(ind);
+		}
+		catch (std::exception&)
+		{
+			throw std::invalid_argument(QString("РћС€РёР±РєР° РїРѕР»СѓС‡РµРЅРёСЏ РїР°СЂР°РјРµС‚СЂР° С†РµР»Рё #%1! РџСЂРѕРІРµСЂСЊС‚Рµ XML-С„Р°Р№Р»С‹.").arg(ind).toStdString());
+		}
 		bool cmp_res = false;
 		if(par.type == MsgParam::MDT_INT)
 		{
@@ -204,28 +212,28 @@ QString MsgDataCompareClass::compareData(const QList<int>& compare_params,
 			{
 				case MsgParam::MDT_INT : 
 				{
-					tmp = QString("действ. зн. %1 эталон c %2 до %3").arg(par.i_val)
+					tmp = QString("РґРµР№СЃС‚РІ. Р·РЅ. %1 СЌС‚Р°Р»РѕРЅ c %2 РґРѕ %3").arg(par.i_val)
 													.arg(et_par.i_val - et_par.err)
 													.arg(et_par.i_val + et_par.err);
 					}
 				break;
 				case MsgParam::MDT_DOUBLE : 
 				{
-					tmp = QString("действ. зн. %1 эталон c %2 до %3").arg(par.d_val)
+					tmp = QString("РґРµР№СЃС‚РІ. Р·РЅ. %1 СЌС‚Р°Р»РѕРЅ c %2 РґРѕ %3").arg(par.d_val)
 													.arg(et_par.d_val - et_par.err)
 													.arg(et_par.d_val + et_par.err);
 				}
 				break;
 				case MsgParam::MDT_TIME : 
 				{
-					tmp = QString("действ. зн. %1 эталон c %2 до %3")
+					tmp = QString("РґРµР№СЃС‚РІ. Р·РЅ. %1 СЌС‚Р°Р»РѕРЅ c %2 РґРѕ %3")
 							.arg(dblTimeToStr(par.d_val))
 							.arg(dblTimeToStr(et_par.d_val - et_par.err))
 							.arg(dblTimeToStr(et_par.d_val + et_par.err));
 				}
 				break;
 			}
-			str += QString("\n%1 действ. зн. %2").arg(desc_map.value(ind)).arg(tmp);
+			str += QString("\n%1 РґРµР№СЃС‚РІ. Р·РЅ. %2").arg(desc_map.value(ind)).arg(tmp);
 		}
 	}
 

@@ -20,6 +20,7 @@
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
 #endif
 /// -- Ìàêðîñ îáðàáîòêè èñêëþ÷åíèé.
+#ifndef CATCH_EXCEPTION
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
 		{ \
 		SRPCSignalClass::Instance().toLog(QString("%1 %2").arg(funcname).arg(exp.what())); \
@@ -28,6 +29,7 @@
 		{\
 		SRPCSignalClass::Instance().toLog(QString("ÍÅÈÇÂÅÑÒÍÀß ÎØÈÁÊÀ! â ôóíêöèè %1").arg(funcname)); \
 		}
+#endif
 
 
 /**
@@ -46,6 +48,31 @@ public:
 	void toLog(QString _str) 
 	{
 		emit rpc_toLog(_str);
+	}
+	static QString QVariantToString(const QVariant& _var)
+	{
+		if (_var.canConvert(QMetaType::QVariantList))
+		{
+			QString res = "[";
+			QVariantList& _list = _var.toList();
+			int i = 0;
+			for (QVariantList::iterator itr = _list.begin(); itr != _list.end(); itr++, i++)
+			{
+				if (i == 10)
+				{
+					res += "..., ";
+					break;
+				}
+				res += QString("%1, ").arg(QVariantToString(*itr));
+			}
+			if (i > 0)
+				res.chop(2);
+
+			res += "]";
+			return res;
+		}
+		else
+			return _var.toString();
 	}
 signals:
 	/**

@@ -81,6 +81,7 @@ class BKOIInfDescriptor
 public :
 	//дескриптор
 	BKOIInfDescriptor();
+	BKOIInfDescriptor(const BKOIInfDescriptor&) = delete;
 	/**
 	*	\brief установить режим
 	*
@@ -91,6 +92,17 @@ public :
 	*
 	*/
 	void switchFrameParams(const QString& type);
+
+	const PictStruct* const getPictParams(const QString& type) const
+	{
+		return frame_converter.getPictParams(type);
+	}
+
+	const PictStruct* const getPictParams(const PictureType type) const
+	{
+		return frame_converter.getPictParams(type);
+	}
+
 	/**
 	*	\brief проверка информации
 	*

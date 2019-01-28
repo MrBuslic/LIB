@@ -33,3 +33,4 @@ target_link_libraries (socket_rpc ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5
 
 
 add_subdirectory(rpc_parser)
+add_subdirectory(test)

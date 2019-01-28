@@ -65,6 +65,7 @@ public:
 		type_default_map.insert("uint", "0");
 		type_default_map.insert("QDateTime", "QDateTime()");
 		type_default_map.insert("QString", "QString()");
+		type_default_map.insert("QStringList", "QStringList()");
 		type_default_map.insert("QVariantList", "QVariantList()");
 		type_default_map.insert("double", "0.0");
 		type_default_map.insert("QVariant", "QVariant()");
@@ -99,7 +100,9 @@ private:
 	QMap<QString, QString> type_convert_map;
 	/// -- Список соответствия имени типа его значению по-умолчанию;
 	QMap<QString, QString> type_default_map;
-	/// -- Имя сигнала для обработки исключений.
+	/// -- Имя сигнала для обработки исключений;
 	QString exception_signal;
+	/// -- Функция для вывода QVariantList-а в виде строки.
+	QString QVariantListToString(QVariantList& list);
 };
 
