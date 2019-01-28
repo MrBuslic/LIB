@@ -247,7 +247,7 @@ ServerInterface::ServerInterface(std::shared_ptr<RPC_SLOT_Thread> _slot_thr_dial
 	std::shared_ptr<RPC_SIGNAL_Thread> _signal_thr)
 	: slot_thr_dialog(_slot_thr_dialog), slot_thr_auto(_slot_thr_auto), signal_thr(_signal_thr), connected(false)
 {
-
+	doc = "";
 }
 
 bool ServerInterface::containsDirective(const QString& dir, bool is_property)
@@ -267,7 +267,6 @@ QString ServerInterface::generateDocs()
 	std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr_dialog->get_obj();
 	if ((!slot_obj) || (!slot_obj->is_connected()))
 		return "";
-
 	doc = slot_obj->get_slots();
 	return doc;
 }
@@ -277,8 +276,8 @@ QString ServerInterface::getXml()
 	std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr_dialog->get_obj();
 	if ((!slot_obj) || (!slot_obj->is_connected()))
 		return "";
-
-	doc = slot_obj->dynamic_call("getXML()", QVariantList()).toString();
+	if (doc == "")
+		doc = slot_obj->dynamic_call("getXML()", QVariantList()).toString();
 	return doc;
 }
 
