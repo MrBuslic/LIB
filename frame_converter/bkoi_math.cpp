@@ -9,6 +9,8 @@
 #include <qfile.h>
 #include <qcoreapplication.h>
 #include <qdir.h>
+#include "easy_frame_io.h"
+#include <boost/range/combine.hpp>
 
 //------------------------------------------Общие функции-------------------------------------------//
 
@@ -32,10 +34,11 @@ void BKOIMath::calcMask(const QByteArray& ba, QByteArray& Mask)
 
 bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, VideoCadrInfo& inf)
 {
+	// TODO: fill header_data!
+	int q10_header_size = getQ10HeaderSize();
+
 	inf.array_video.clear();
 	inf.sub_frames.clear();
-	inf.sub_frames.resize(8);
-	int q10_header_size = getQ10HeaderSize();
 	QString f_name = fname;
 	if(f_name.trimmed().isEmpty())
 		return false;
@@ -43,56 +46,50 @@ bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 	if(!f_name.contains(QRegExp("^\\w\\:.*")))
 		f_name = QCoreApplication::applicationDirPath() + "/" + f_name;
 
-	QFile file(f_name);
-	if(!file.open(QIODevice::ReadOnly))
-		return false;
-	
-	QByteArray ba = file.readAll();
-	file.close();
-	header_data.resize(q10_header_size);
-	std::copy_n(ba.begin(), q10_header_size, header_data.begin());
-	QDataStream header_stream(header_data);
-	header_stream.setByteOrder(QDataStream::LittleEndian);
-	header_stream.setFloatingPointPrecision(QDataStream::SinglePrecision);
-	quint8 szk_flag;
-	header_stream >> szk_flag;
-	int x;
-	int y;
-	header_stream >> x;
-	header_stream >> y;
-	if ((x == 0) || (y == 0))
+	Q10File in_file{ f_name };
+	if (!in_file.open())
 		return false;
 
-	const int sub_frame_pix = x * y;
-	const int sub_frame_bytes = sub_frame_pix * 2;
+	inf.string_number = in_file.get_string_count();
+	inf.count_number = in_file.get_string_length();
+	inf.kadr_number = in_file.get_n_subframes();
 
-
-	bool fkpch = false;
-	if ((sub_frame_bytes * 8) == (ba.size() - q10_header_size))
-	{
-		fkpch = true;
+	// TODO: определять и заполнять снаружи! из XML
+	if ((inf.string_number == 1528) && (inf.count_number == 4608) && (inf.kadr_number == 1))
+		inf.type = "UPK";
+	else if ((inf.string_number == 2038) && (inf.count_number == 4608) && (inf.kadr_number == 1))
+		inf.type = "SPK";
+	else if ((inf.string_number == 489) && (inf.count_number == 1328) && (inf.kadr_number == 8))
 		inf.type = "FKPCH";
-		inf.kadr_number = 8;
-		for (auto frame : inf.sub_frames)
-			frame.reserve(sub_frame_pix);
-	}
 	else
+		return false;
+
+	const qint64 sub_frame_pix = inf.string_number * inf.count_number;
+	const qint64 n_pixels = sub_frame_pix * inf.kadr_number;
+
+	inf.array_video.reserve(n_pixels);
+	inf.sub_frames.resize(inf.kadr_number);
+	for (auto& frame : inf.sub_frames)
+		frame.reserve(sub_frame_pix);
+
+	auto video = in_file.get();
+	std::copy(video.begin(), video.end(), std::back_inserter(inf.array_video));
+	for (int frame_idx = 0; frame_idx < in_file.get_n_subframes(); ++frame_idx)
 	{
-		if (y == 2038)
-			inf.type = "SPK";
-		else
-			inf.type = "UPK";
-		inf.kadr_number = 1;
+		auto& target_frame = inf.sub_frames[frame_idx];
+		auto& source_frame = in_file.get_subframe(frame_idx);
+		std::copy(source_frame.begin(), source_frame.end(), std::back_inserter(target_frame));
 	}
 
-	inf.array_video.reserve(ba.size() - q10_header_size);
-	for (int i = q10_header_size, file_sz = ba.size(); i < file_sz; i += 2)
-	{
-		quint16 chunk = (quint8(ba[i]) | (quint16(quint8(ba[i + 1])) << 8));
-		inf.array_video.push_back(chunk);
-		inf.sub_frames[(i - q10_header_size) / sub_frame_bytes].push_back(chunk);
-	}
-			
+
+	//Q10File::DataElement* data_ptr = in_file.get_data_ptr();
+
+	//for (int i = 0; i < n_pixels; ++i)
+	//{
+	//	inf.array_video.push_back(data_ptr[i]);
+	//	inf.sub_frames[i / sub_frame_pix].push_back(data_ptr[i]);
+	//}
+
 	return true;
 }
 
@@ -359,7 +356,10 @@ bool BKOIMath::calcGeneralMask(const QString& path, const QString& type,
 	int end = (mask_list.count() <= 10) || (max_count = -1) ? mask_list.count() : 10;
 	
 	if (mask_list.isEmpty())
+	{
+		err_list.push_back(QString("Файлы маски в папке %1 не обнаружены!").arg(path));
 		return false;
+	}
 	
 	for(int i = 0; i < end; ++i)
 	{
@@ -419,16 +419,25 @@ QByteArray BKOIMath::calcG(const QVector<quint16>& S) const
 	return G;
 }
 
-bool BKOIMath::applySDToMask(const QVector<double>& in_sd, QByteArray& mask)
+bool BKOIMath::applySDToMask(const QVector<double>& in_sd, QByteArray& mask, quint64* nDead)
 {
 	if (mask.isEmpty())
+	{
 		mask.resize(in_sd.size());
+		mask.fill(0);
+	}
 	else if (in_sd.length() != mask.length())
 		return false;
 
-	std::transform(in_sd.cbegin(), in_sd.cend(), mask.begin(), [](const double& val){
-		return (val == 0.0) ? 1 : 0;
-	});
+	for (auto tup : boost::combine(in_sd, mask))
+	{
+		if (tup.get<0>() == 0.0)
+		{
+			tup.get<1>() = 1;
+			if (nDead)
+				(*nDead)++;
+		}
+	}
 
 	return true;
 }
@@ -540,15 +549,15 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 			
 			res = false;
 		}
-		
+		*/
 		msg += QString("Сохранность по \"гасящему\" %1выполнена").arg(r_count ? "не " : "");
 		msg_list.push_back(msg);
-
+		/*
 		r_file.write(R);
 		r_file.close();*/
 		all_r_count += r_count;
 	}
-	return all_r_count > 0 ? 1 : 0;
+	return all_r_count > 0 ? false : true;
 }
 
 #endif

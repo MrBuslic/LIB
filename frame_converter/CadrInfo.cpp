@@ -108,6 +108,8 @@
 #define STRING_STRIP_NUMBER "StripStringNumber" //Количество строк в полосе
 #define KOEF_STRING_NUMBER "KoefStringNumber" //Количество строк картинки упаковываемых совместно
 #define KOEF_H_TO_V_PIXEL "KoefVtoH" //Отношение вертикали к горизонтали пикселя
+#define PICT_NAME "Name" //Транслит название режима
+#define PICT_CYR_NAME "CyrName" // Название режима
 
 #include "CadrInfo.h"
 #include "socket_rpc.h"
@@ -1597,9 +1599,10 @@ bool TextInfo::GetAnalysisResult (QVector<quint8>& text_stream,		//Тексто�
 }
 
 //Задание параметров, считанных из файла xml
-void PictStruct::Set(QXmlStreamReader& xml_reader) 
+void PictStruct::Set(const PictureType mode, QXmlStreamReader& xml_reader) 
 { //Структура xml с параметрами картинки
 	//Переменная для хранения имени корневого тега
+	e_type = mode;
 	QString root_teg = xml_reader.name().toString();
 	//Читаем в цикле содержимое
 	while( !((root_teg == xml_reader.name())  && xml_reader.isEndElement()) )
@@ -1716,21 +1719,52 @@ void PictStruct::Set(QXmlStreamReader& xml_reader)
 				if (float_var < 0)
 				{
 					koef_v_to_h_pixel = 0;
-					SRPCSignalClass::Instance().toLog("Ошибка в содержании файла xml.\n" + QString( "Тег") + 
+					SRPCSignalClass::Instance().toLog("Ошибка в содержании файла xml.\n" + QString("Тег") +
 						KOEF_H_TO_V_PIXEL + " должен содержать целое положительное число");
 					continue;
 				}
 				else
 					koef_v_to_h_pixel = float_var;
 			}
+			//Если считали тег названия режима
+			else if (xml_reader.name() == PICT_NAME)
+			{
+				QString string_val  = xml_reader.readElementText();
+				if (string_val.isEmpty())
+				{
+					name = "";
+					SRPCSignalClass::Instance().toLog("Ошибка в содержании файла xml.\n" + QString("Тег") +
+						PICT_NAME + " должен содержать строку");
+					continue;
+				}
+				else
+					name = string_val;
+			}
+			//Если считали тег с кириллическим названием режима
+			else if (xml_reader.name() == PICT_CYR_NAME)
+			{
+				QString string_val = xml_reader.readElementText();
+				if (string_val.isEmpty())
+				{
+					cyr_name = "";
+					SRPCSignalClass::Instance().toLog("Ошибка в содержании файла xml.\n" + QString("Тег") +
+						PICT_CYR_NAME + " должен содержать строку");
+					continue;
+				}
+				else
+					cyr_name = string_val;
+			}
 
 		}
 	}
+
+	n_pix = string_count * string_length;
 }
 
 
 //Конструктор класса из файла xml
-KadrStruct::KadrStruct(const QString& file_data) : flag_remove_PSP(false) //Имя файла с данными
+KadrStruct::KadrStruct(const QString& file_data) : flag_remove_PSP(false), //Имя файла с данными
+	UPK{ new PictStruct }, SPK{ new PictStruct }, FKPCH{ new PictStruct }
 {
 	//Инициализируем переменные значениями по умолчанию
 	string_length = 0;
@@ -1815,17 +1849,26 @@ KadrStruct::KadrStruct(const QString& file_data) : flag_remove_PSP(false) //Им
 			//Если считали тег с параметрами картинки ШПК
 			else if (xml_reader.name() == SPK_TEG)
 			{
-				SPK.Set(xml_reader);
+				SPK->Set(PictureType::SPK, xml_reader);
+				name2mode[SPK->name] = SPK.get();
+				cyrname2mode[SPK->cyr_name] = SPK.get();
+				enum2mode[SPK->e_type] = SPK.get();
 			}
 			//Если считали тег с параметрами картинки УПК
 			else if (xml_reader.name() == UPK_TEG)
 			{
-				UPK.Set(xml_reader);
+				UPK->Set(PictureType::UPK, xml_reader);
+				name2mode[UPK->name] = UPK.get();
+				cyrname2mode[UPK->cyr_name] = UPK.get();
+				enum2mode[UPK->e_type] = UPK.get();
 			}
 			//Если считали тег с параметрами картинки ФКПЧ
 			else if (xml_reader.name() == FKPCH_TEG)
 			{
-				FKPCH.Set(xml_reader);
+				FKPCH->Set(PictureType::FKPCH, xml_reader);
+				name2mode[FKPCH->name] = FKPCH.get();
+				cyrname2mode[FKPCH->cyr_name] = FKPCH.get();
+				enum2mode[FKPCH->e_type] = FKPCH.get();
 			}
 		}
 	}
@@ -2234,7 +2277,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 	bool CRC_general_error = false;
 
 	static const int empty_str = 31; //строк в заполнителе
-	static const int upk_string_length = UPK.string_length; //длина полной строки УПК
+	static const int upk_string_length = UPK->string_length; //длина полной строки УПК
 	static const int fkpch_groups = 163; //число групп строк фкпч, укладываемых в УПК
 	int first_string_cut;
 	int second_string_cut;
@@ -2264,20 +2307,20 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			//Выводим заголовок о начале анализа картинки
 			result += "Анализ ШПК.\r\n";
 			//Число строк в кадре
-			output->string_number = SPK.string_count;
+			output->string_number = SPK->string_count;
 			//Число отсчетов в строке кадра
-			output->count_number = SPK.string_length;
+			output->count_number = SPK->string_length;
 			//Число строк в полосе
-			output->string_strip_number = SPK.string_strip_number;
+			output->string_strip_number = SPK->string_strip_number;
 			//Число зон в полосе
-			int zone_strip_number = SPK.string_length / SPK.zone_count_number + 1;
-			if (zone_strip_number > SPK.max_zone_number)
-				zone_strip_number = SPK.max_zone_number;
+			int zone_strip_number = SPK->string_length / SPK->zone_count_number + 1;
+			if (zone_strip_number > SPK->max_zone_number)
+				zone_strip_number = SPK->max_zone_number;
 			output->zone_strip_number = zone_strip_number;
 			//Число кадров (1 для ШПК или УПК 8 для ФКПЧ)
-			output->kadr_number = SPK.kadr_count;
+			output->kadr_number = SPK->kadr_count;
 			//Число строк кадра обрабатываемых совместно
-			output->koef_string_number = SPK.koef_string_number;
+			output->koef_string_number = SPK->koef_string_number;
 			//Массив левых границ
 			output->array_left_border.resize(17);
 			std::fill(output->array_left_border.begin(), output->array_left_border.end(), 0);
@@ -2296,20 +2339,20 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 				//Выводим заголовок о начале анализа картинки
 				result += "Анализ УПК.\r\n";
 				//Число строк в кадре
-				output->string_number = UPK.string_count;
+				output->string_number = UPK->string_count;
 				//Число отсчетов в строке кадра
-				output->count_number = UPK.string_length;
+				output->count_number = UPK->string_length;
 				//Число строк в полосе
-				output->string_strip_number = UPK.string_strip_number;
+				output->string_strip_number = UPK->string_strip_number;
 				//Число зон в полосе
-				int zone_strip_number = UPK.string_length / UPK.zone_count_number + 1;
-				if (zone_strip_number > UPK.max_zone_number)
-					zone_strip_number = UPK.max_zone_number;
+				int zone_strip_number = UPK->string_length / UPK->zone_count_number + 1;
+				if (zone_strip_number > UPK->max_zone_number)
+					zone_strip_number = UPK->max_zone_number;
 				output->zone_strip_number = zone_strip_number;
 				//Число кадров (1 для ШПК или УПК 8 для ФКПЧ)
-				output->kadr_number = UPK.kadr_count;
+				output->kadr_number = UPK->kadr_count;
 				//Число строк кадра обрабатываемых совместно
-				output->koef_string_number = UPK.koef_string_number;
+				output->koef_string_number = UPK->koef_string_number;
 				//Массив левых границ
 				output->array_left_border.resize(17);
 				std::fill(output->array_left_border.begin(), output->array_left_border.end(), 0);
@@ -2323,20 +2366,20 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 				//Выводим заголовок о начале анализа картинки
 				result += "Анализ ФКПЧ.\r\n";
 				//Число строк в кадре
-				output->string_number = FKPCH.string_count;
+				output->string_number = FKPCH->string_count;
 				//Число отсчетов в строке кадра
-				output->count_number = FKPCH.string_length;
+				output->count_number = FKPCH->string_length;
 				//Число строк в полосе
-				output->string_strip_number = FKPCH.string_strip_number;
+				output->string_strip_number = FKPCH->string_strip_number;
 				//Число зон в полосе
-				int zone_strip_number = FKPCH.string_length / FKPCH.zone_count_number + 1;
-				if (zone_strip_number > FKPCH.max_zone_number)
-					zone_strip_number = FKPCH.max_zone_number;
+				int zone_strip_number = FKPCH->string_length / FKPCH->zone_count_number + 1;
+				if (zone_strip_number > FKPCH->max_zone_number)
+					zone_strip_number = FKPCH->max_zone_number;
 				output->zone_strip_number = zone_strip_number;
 				//Число кадров (1 для ШПК или УПК 8 для ФКПЧ)
-				output->kadr_number = FKPCH.kadr_count;
+				output->kadr_number = FKPCH->kadr_count;
 				//Число строк кадра обрабатываемых совместно
-				output->koef_string_number = FKPCH.koef_string_number;
+				output->koef_string_number = FKPCH->koef_string_number;
 				//Массив левых границ
 				output->array_left_border.resize(17);
 				std::fill(output->array_left_border.begin(), output->array_left_border.end(), 0);
@@ -2477,27 +2520,29 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 				if (aa_count == aa_count_et)
 					val_upk_fkpch = true;
 			}
-			if (val_upk_fkpch || val_flag_fkpch_new)
+			else
+				val_upk_fkpch = true;
+			if (val_upk_fkpch)
 			{
 				type = PICT_TYPE_FKPCH;
 
 				//Выводим заголовок о начале анализа картинки
 				result += "Анализ ФКПЧ.\r\n";
 				//Число строк в кадре
-				output->string_number = FKPCH.string_count;
+				output->string_number = FKPCH->string_count;
 				//Число отсчетов в строке кадра
-				output->count_number = FKPCH.string_length;
+				output->count_number = FKPCH->string_length;
 				//Число строк в полосе
-				output->string_strip_number = FKPCH.string_strip_number;
+				output->string_strip_number = FKPCH->string_strip_number;
 				//Число зон в полосе
-				int zone_strip_number = FKPCH.string_length / FKPCH.zone_count_number + 1;
-				if (zone_strip_number > FKPCH.max_zone_number)
-					zone_strip_number = FKPCH.max_zone_number;
+				int zone_strip_number = FKPCH->string_length / FKPCH->zone_count_number + 1;
+				if (zone_strip_number > FKPCH->max_zone_number)
+					zone_strip_number = FKPCH->max_zone_number;
 				output->zone_strip_number = zone_strip_number;
 				//Число кадров (1 для ШПК или УПК 8 для ФКПЧ)
-				output->kadr_number = FKPCH.kadr_count;
+				output->kadr_number = FKPCH->kadr_count;
 				//Число строк кадра обрабатываемых совместно
-				output->koef_string_number = FKPCH.koef_string_number;
+				output->koef_string_number = FKPCH->koef_string_number;
 
 				QVector<unsigned short> tmp_frame;
 				tmp_frame.resize(output->count_number * output->string_number*8);
@@ -2527,20 +2572,22 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		}
 
 		//Create mask
-		output->mask.resize(output->sub_frames[0].size());
+		output->mask.resize(output->string_number * output->count_number);
 		std::fill(output->mask.begin(), output->mask.end(), 1);
 
 		if (val_upk_fkpch && (tepm_video_params_array[i].picture_type == PictureType::UPK))
 		{
-			for (int i = 0; i < fkpch_groups; i++)
+
+			for (int j = 0; j < fkpch_groups; j++)
 			{
-				int shift = i * 3 * output->count_number;
+				int shift = (i*output->string_number + j * 3 ) * output->count_number;
 				std::fill_n(output->mask.begin() + shift, first_string_cut, 0);
 				shift += output->count_number;
 				std::fill_n(output->mask.begin() + shift, second_string_cut, 0);
 				shift += output->count_number;
 				std::fill_n(output->mask.begin() + shift, third_string_cut, 0);
 			}
+
 		}
 		else
 		{
@@ -2716,10 +2763,10 @@ QDataStream &operator >>(QDataStream &st, ZagR1sStruct &a)
 QVector<BitStruct> KadrStruct::AnalizBytesR1(QVector<quint8> KCR1s, quint16 Notm,
 	QVector<QPair<quint16, quint16>>& XYPairVector)
 {
-	QBitArray R1Bits(KCR1s.count() * 8);	// вектор R1 в види битов
+	QBitArray R1Bits(KCR1s.count() * 8);	// вектор R1 в виде битов
 	for (int i = 0; i < KCR1s.count(); ++i)
-	for (int b = 0; b < 8; b++)
-		R1Bits.setBit(i * 8 + b, KCR1s.at(i) & (1 << (7 - b)));
+		for (int b = 0; b < 8; b++)
+			R1Bits.setBit(i * 8 + b, KCR1s.at(i) & (1 << (7 - b)));
 
 	QVector<BitStruct> R1PointVector;
 	//QVector<QPair<int, int>> XYPairVector;
@@ -2865,7 +2912,7 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 						KCR1s.pop_front();
 				}
 
-				if (REZHIM == "SHPK" && pr_s != 1)
+				if (REZHIM == "SPK" && pr_s != 1)
 				{
 					result = QString("Признак работы не ШПК.\r\n").arg(i);
 					error_message = QString("Признак работы не ШПК.").arg(i);
@@ -2881,8 +2928,8 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 
 				if (REZHIM == "FKPCH" && pr_u != 5 && pr_f != 1)
 				{
-					result = QString("Признак работы не ФКПЧ.\r\n").arg(i);
-					error_message = QString("Признак работы не ФКПЧ.").arg(i);
+					result = QString("Признак работы не ФКПЧ.\r\n");
+					error_message = QString("Признак работы не ФКПЧ.");
 					return false;
 				}
 
@@ -2891,17 +2938,51 @@ bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя ка�
 				
 				if (REZHIM == "FKPCH")
 				{
+					int countBytesFKPCH = 12192; // Количество байт в каждой пачке ФКПЧ. 2268 точек(по 43 бита) + 12 лишних бит
 					R1PointVector = AnalizBytesR1(KCR1s, Notm, XYPairVector);
-					for (int j = 0; j < Notm; ++j)	//выкинул 1-ую пачку ФКПЧ из вектора
+					for (int j = 0; j < countBytesFKPCH /*Notm*/; ++j)	//выкинул 1-ую пачку ФКПЧ из вектора
+					{
+						if (KCR1s.size() == 0)
+						{
+							result = QString("Кадр неожиданно закончился в 1-ой части.\r\n");
+							error_message = QString("Кадр неожиданно закончился в 1-ой части.");
+							return false;
+						}
 						KCR1s.pop_front();
+					}
 					for (int k = 0; k < 7; ++k)	//Оставшиеся 7 пачек
 					{
+						auto pr_u_tmp = static_cast<unsigned char>(KCR1s[0]);
+						auto pr_f_tmp = static_cast<unsigned char>(KCR1s[1]);
+						if (REZHIM == "FKPCH" && pr_u_tmp != 5 && pr_f_tmp != 1)
+						{
+							result = QString("В %1-ой части кадра признак работы не ФКПЧ.\r\n").arg(k + 2);
+							error_message = QString("В %1-ой части кадра признак работы не ФКПЧ.").arg(k + 2);
+							return false;
+						}
 						Notm = static_cast<unsigned char>(KCR1s[10]) << 8 | static_cast<unsigned char>(KCR1s[11]);
 						for (int j = 0; j < 12; ++j)	//выкинул шапку ZagR1s из пачки
+						{
+							if (KCR1s.size() == 0)
+							{
+								result = QString("Кадр неожиданно закончился в %1-ой части.\r\n").arg(k + 2);
+								error_message = QString("Кадр неожиданно закончился в %1-ой части.").arg(k + 2);
+								return false;
+							}
 							KCR1s.pop_front();
+						}
 						R1PointVector += AnalizBytesR1(KCR1s, Notm, XYPairVector);
-						for (int j = 0; j < Notm; ++j)	//выкинул n-ую пачку ФКПЧ из вектора
+						
+						for (int j = 0; j < countBytesFKPCH /*Notm*/; ++j)	//выкинул n-ую пачку ФКПЧ из вектора
+						{
+							if (KCR1s.size() == 0)
+							{
+								result = QString("Кадр неожиданно закончился в %1-ой части.\r\n").arg(k + 2);
+								error_message = QString("Кадр неожиданно закончился в %1-ой части.").arg(k + 2);
+								return false;
+							}
 							KCR1s.pop_front();
+						}
 					}		
 				}
 			}
@@ -2972,4 +3053,23 @@ void KadrStruct::clear()
 		delete val;
 	
 	vci_vect.clear();
+}
+
+const PictStruct* const KadrStruct::getPictParams(const QString& type) const
+{
+	if (name2mode.constFind(type) != name2mode.cend())
+		return name2mode[type];
+
+	if (cyrname2mode.constFind(type) != cyrname2mode.cend())
+		return cyrname2mode[type];
+
+	return nullptr;
+}
+
+const PictStruct* const KadrStruct::getPictParams(PictureType type) const
+{
+	if (enum2mode.constFind(type) != enum2mode.cend())
+		return enum2mode[type];
+
+	return nullptr;
 }

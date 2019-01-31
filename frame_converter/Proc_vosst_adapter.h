@@ -10,10 +10,14 @@ struct Border {
 	unsigned int right_border;
 };
 
+
+class PictStruct;
+
 //Класс с параметрами видоинформации кадра
 class VideoCadrInfo {
 public:
 	QString type;
+	//PictStruct* type;
 	//Число строк в кадре
 	unsigned int string_number;
 	//Число отсчетов в строке кадра
