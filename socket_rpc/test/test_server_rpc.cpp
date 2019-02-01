@@ -73,6 +73,16 @@ void RPC_test_server_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 		SRPCSignalClass::Instance().toLog("int_msg connected");
 		emit connect_signal("int_msg(int)", true);
 	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toLog)) {
+		SRPCSignalClass::Instance().toLog("toLog connected");
+		emit connect_signal("toLog(QString)", true);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toProtocol)) {
+		SRPCSignalClass::Instance().toLog("toProtocol connected");
+		emit connect_signal("toProtocol(QString)", true);
+	}
 }
 
 void RPC_test_server_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
@@ -85,6 +95,16 @@ void RPC_test_server_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::int_msg)) {
 		SRPCSignalClass::Instance().toLog("int_msg disconnected");
 		//emit connect_signal("int_msg(int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toLog)) {
+		SRPCSignalClass::Instance().toLog("toLog disconnected");
+		//emit connect_signal("toLog(QString)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toProtocol)) {
+		SRPCSignalClass::Instance().toLog("toProtocol disconnected");
+		//emit connect_signal("toProtocol(QString)", false);
 	}
 }
 
@@ -141,6 +161,38 @@ void RPC_test_server_SIGNAL_Object::read_data()
 				tmp_stream >> _msg;
 				SRPCSignalClass::Instance().toLog("test_server " + op_name +" _msg = "+RPCSignalClass::QVariantToString(_msg));
 				emit int_msg(_msg);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name);
+			}
+			if (op_name == "toLog(QString)")
+			{
+				QString message;
+				tmp_stream >> message;
+				SRPCSignalClass::Instance().toLog("test_server " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				emit toLog(message);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name);
+			}
+			if (op_name == "toProtocol(QString)")
+			{
+				QString message;
+				tmp_stream >> message;
+				SRPCSignalClass::Instance().toLog("test_server " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				emit toProtocol(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 				tmp_stream2 << op_name;
@@ -230,6 +282,72 @@ void RPC_test_server_SLOT_Object::string_return_refernce(QString& _str)
 	_str = tmp_list.at(0).toString();
 	tmp_ret_params += " _str="+RPCSignalClass::QVariantToString(tmp_list.at(0));
 	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished string_return_refernce %1").arg(tmp_ret_params));
+}
+int RPC_test_server_SLOT_Object::SLOZHENIE_CELOE(int A, int B)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(A);
+	tmp_list << QVariant(B);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call SLOZHENIE_CELOE %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("SLOZHENIE_CELOE(int, int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished SLOZHENIE_CELOE %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_test_server_SLOT_Object::SLOZHENIE_VESSHESTVENNOE(double A, double B, double& C)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(A);
+	tmp_list << QVariant(B);
+	tmp_list << QVariant(C);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call SLOZHENIE_VESSHESTVENNOE %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("SLOZHENIE_VESSHESTVENNOE(double, double, double&)", tmp_list);
+	C = tmp_list.at(2).toDouble();
+	tmp_ret_params += " C="+RPCSignalClass::QVariantToString(tmp_list.at(2));
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished SLOZHENIE_VESSHESTVENNOE %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_test_server_SLOT_Object::MASSIV_CELYX(QVariantList arr, double& result)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(arr);
+	tmp_list << QVariant(result);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call MASSIV_CELYX %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("MASSIV_CELYX(QVariantList, double&)", tmp_list);
+	result = tmp_list.at(1).toDouble();
+	tmp_ret_params += " result="+RPCSignalClass::QVariantToString(tmp_list.at(1));
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished MASSIV_CELYX %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_test_server_SLOT_Object::OZHIDANIE(int MS)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(MS);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call OZHIDANIE %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("OZHIDANIE(int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished OZHIDANIE %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+QString RPC_test_server_SLOT_Object::getXML()
+{
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call getXML %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("getXML()", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished getXML %1").arg(tmp_ret_params));
+	return res.toString();
 }
 
 /////////////////////////////////////////////////////////////////////////////////////

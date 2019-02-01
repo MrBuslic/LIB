@@ -37,6 +37,8 @@ signals:
 public slots:
 	void string_msg(QString _msg);
 	void int_msg(int _msg);
+	void toLog(QString message);
+	void toProtocol(QString message);
 
 	void send_signal_slot(QByteArray* _arr);
 	void read_data();
@@ -109,6 +111,11 @@ public:
 	QVariant string_return(QVariantList& _values);
 	QVariant int_return_reference(QVariantList& _values);
 	QVariant string_return_refernce(QVariantList& _values);
+	QVariant SLOZHENIE_CELOE(QVariantList& _values);
+	QVariant SLOZHENIE_VESSHESTVENNOE(QVariantList& _values);
+	QVariant MASSIV_CELYX(QVariantList& _values);
+	QVariant OZHIDANIE(QVariantList& _values);
+	QVariant getXML(QVariantList& _values);
 public slots:
 	void read_data();
 	void sock_error(QAbstractSocket::SocketError _err);
