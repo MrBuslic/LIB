@@ -419,6 +419,7 @@ QByteArray BKOIMath::calcG(const QVector<quint16>& S) const
 	return G;
 }
 
+
 bool BKOIMath::applySDToMask(const QVector<double>& in_sd, QByteArray& mask, quint64* nDead)
 {
 	if (mask.isEmpty())
@@ -441,6 +442,29 @@ bool BKOIMath::applySDToMask(const QVector<double>& in_sd, QByteArray& mask, qui
 
 	return true;
 }
+
+
+bool BKOIMath::mergeMaskFromQ10Frame(QByteArray& mask, Q10File& added_file)
+{
+	if (!added_file.is_open())
+		return false;
+
+	if (mask.isEmpty())
+	{
+		mask.resize(added_file.get_mode()->n_pix);
+		mask.fill(0);
+	}
+	else if (mask.length() != added_file.get_mode()->n_pix)
+		return false;
+
+	for (auto tup : boost::combine(mask, added_file.get_subframe(0)))
+	{
+		if (tup.get<1>() != 0)
+			tup.get<0>() = 1;
+	}
+	return true;
+}
+
 
 //расчет "по гасящему"
 bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path, 

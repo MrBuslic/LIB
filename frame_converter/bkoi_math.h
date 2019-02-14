@@ -8,6 +8,7 @@
 #include <math.h>
 #include <qstringlist.h>
 #include "Proc_vosst_adapter.h"
+#include "easy_frame_io.h"
 
 struct BKOI_D_val
 {
@@ -94,6 +95,9 @@ public:
 	*/
 	bool extinguishCalcNew(const QString& path, const QString& out_path, 
 							const QStringList& еt_files, QStringList& msg_list) const;
+
+	static bool mergeMaskFromQ10Frame(QByteArray& mask, Q10File& added_file);
+
 private:
 	QByteArray calcG(const QVector<quint16>& S) const;
 	/**
