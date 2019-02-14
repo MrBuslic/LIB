@@ -37,6 +37,7 @@ quint32 SCHBKData::convertSCHBKArrToDWORD(const QByteArray& ba, QString& ret_str
 bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str)
 {
 	int cur_CHBN = 0;
+	int cur_PSP_CHBN = 0;
 	try
 	{
 		for(int j = par_rez[14] - 1, end = par_rez[14] + par_rez[15] - 1; j < end; ++j)
@@ -47,8 +48,16 @@ bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez
 			cur_CHBN += 8 - std::bitset<8>(val2).count();
 			kfk.push_back(val);
 			kfk.push_back(val2);
+
+			for (int k = par_rez[14] + par_rez[15]; k < par_rez[1]; k++)
+			{
+				BYTE psp_val = receive_inf[j * par_rez[1] + k];
+				cur_PSP_CHBN += std::bitset<8>(psp_val).count();
+			}
 		}
 		ret_str = QString("\nКонтроль КФК: число бит несравнения %1").arg(cur_CHBN);
+		if (cur_PSP_CHBN != 0)
+			ret_str += QString("\nКонтроль ПСП: число бит несравнения %1").arg(cur_PSP_CHBN);
 		CHBN = cur_CHBN;
 	}
 	catch(const std::exception& e)
