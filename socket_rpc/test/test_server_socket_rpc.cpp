@@ -2,6 +2,7 @@
 
 int Socket_RPC_SLOT_Object::obj_num = 0;
 int Socket_RPC_SIGNAL_Object::obj_num = 0;
+int Socket_RPC_SIGNAL_Object::call_number = 0;
 
 	Socket_RPC_SIGNAL_Thread::Socket_RPC_SIGNAL_Thread() : QThread()
 	{
@@ -82,6 +83,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["string_return()"] = &Socket_RPC_SLOT_Object::string_return;
 		operators_map["int_return_reference(int&)"] = &Socket_RPC_SLOT_Object::int_return_reference;
 		operators_map["string_return_refernce(QString&)"] = &Socket_RPC_SLOT_Object::string_return_refernce;
+		operators_map["int_sum(int, int)"] = &Socket_RPC_SLOT_Object::int_sum;
 		operators_map["SLOZHENIE_CELOE(int, int)"] = &Socket_RPC_SLOT_Object::SLOZHENIE_CELOE;
 		operators_map["SLOZHENIE_VESSHESTVENNOE(double, double, double&)"] = &Socket_RPC_SLOT_Object::SLOZHENIE_VESSHESTVENNOE;
 		operators_map["MASSIV_CELYX(QVariantList, double&)"] = &Socket_RPC_SLOT_Object::MASSIV_CELYX;
@@ -126,6 +128,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			return;
 		disconnect(app, SIGNAL(string_msg(QString)), this, SLOT(string_msg(QString)));
 		disconnect(app, SIGNAL(int_msg(int)), this, SLOT(int_msg(int)));
+		disconnect(app, SIGNAL(int_return_signal(int&)), this, SLOT(int_return_signal(int&)));
 		disconnect(app, SIGNAL(toLog(QString)), this, SLOT(toLog(QString)));
 		disconnect(app, SIGNAL(toProtocol(QString)), this, SLOT(toProtocol(QString)));
 	}
@@ -136,6 +139,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("string_msg(QString)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(int_msg(int)), this, SLOT(int_msg(int)), Qt::DirectConnection);
 		data_map.insert("int_msg(int)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(int_return_signal(int&)), this, SLOT(int_return_signal(int&)), Qt::DirectConnection);
+		data_map.insert("int_return_signal(int&)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(toLog(QString)), this, SLOT(toLog(QString)), Qt::DirectConnection);
 		data_map.insert("toLog(QString)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(toProtocol(QString)), this, SLOT(toProtocol(QString)), Qt::DirectConnection);
@@ -277,8 +282,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("string_msg(QString)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal string_msg  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << _msg;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal string_msg").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("string_msg  call_number %2 _msg =  %1").arg(RPCSignalClass::QVariantToString(_msg)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -298,8 +305,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("int_msg(int)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal int_msg  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << _msg;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal int_msg").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("int_msg  call_number %2 _msg =  %1").arg(RPCSignalClass::QVariantToString(_msg)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -311,6 +320,30 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal int_msg finished").arg(objectName()));
 	}
+	void Socket_RPC_SIGNAL_Object::int_return_signal(int& ret_int)
+	{
+		auto& descriptor = *data_map["int_return_signal(int&)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("int_return_signal(int&)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal int_return_signal  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
+		tmp_stream << ret_int;
+		SRPCSignalClass::Instance().toLog(QString("int_return_signal  call_number %2 ret_int =  %1").arg(RPCSignalClass::QVariantToString(ret_int)).arg(call_number));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal int_return_signal sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		ret_int = data_map["int_return_signal(int&)"]->signal_data.at(0).toInt();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal int_return_signal finished").arg(objectName()));
+	}
 	void Socket_RPC_SIGNAL_Object::toLog(QString message)
 	{
 		auto& descriptor = *data_map["toLog(QString)"].get();
@@ -319,8 +352,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("toLog(QString)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLog  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << message;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLog").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("toLog  call_number %2 message =  %1").arg(RPCSignalClass::QVariantToString(message)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -340,8 +375,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("toProtocol(QString)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toProtocol  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << message;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toProtocol").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("toProtocol  call_number %2 message =  %1").arg(RPCSignalClass::QVariantToString(message)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -489,6 +526,25 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			_values[0] = _str;
 			SRPCSignalClass::Instance().toLog(QString("%1 _str = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			with_return = true;
+			return 0;
+		}
+		catch(const std::exception &)
+		{
+			return 0;
+		}
+		catch(...)
+		{
+			return 0;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::int_sum(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			int _a = _values.at(0).value<int>();
+			int _b = _values.at(1).value<int>();
+			app->int_sum(_a, _b);
 			return 0;
 		}
 		catch(const std::exception &)

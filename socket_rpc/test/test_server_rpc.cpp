@@ -74,6 +74,11 @@ void RPC_test_server_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 		emit connect_signal("int_msg(int)", true);
 	}
 	else
+	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::int_return_signal)) {
+		SRPCSignalClass::Instance().toLog("int_return_signal connected");
+		emit connect_signal("int_return_signal(int&)", true);
+	}
+	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toLog)) {
 		SRPCSignalClass::Instance().toLog("toLog connected");
 		emit connect_signal("toLog(QString)", true);
@@ -95,6 +100,11 @@ void RPC_test_server_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::int_msg)) {
 		SRPCSignalClass::Instance().toLog("int_msg disconnected");
 		//emit connect_signal("int_msg(int)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::int_return_signal)) {
+		SRPCSignalClass::Instance().toLog("int_return_signal disconnected");
+		//emit connect_signal("int_return_signal(int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toLog)) {
@@ -136,6 +146,8 @@ void RPC_test_server_SIGNAL_Object::read_data()
 		{
 			QString op_name;
 			tmp_stream >> op_name;
+			int call_number;
+			tmp_stream >> call_number;
 
 			SRPCSignalClass::Instance().toLog("test_server new signal " + op_name);
 
@@ -143,7 +155,7 @@ void RPC_test_server_SIGNAL_Object::read_data()
 			{
 				QString _msg;
 				tmp_stream >> _msg;
-				SRPCSignalClass::Instance().toLog("test_server " + op_name +" _msg = "+RPCSignalClass::QVariantToString(_msg));
+				SRPCSignalClass::Instance().toLog("test_server " + op_name +" call_number "+ QString::number(call_number) + " _msg = "+RPCSignalClass::QVariantToString(_msg));
 				emit string_msg(_msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -153,13 +165,13 @@ void RPC_test_server_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "int_msg(int)")
 			{
 				int _msg;
 				tmp_stream >> _msg;
-				SRPCSignalClass::Instance().toLog("test_server " + op_name +" _msg = "+RPCSignalClass::QVariantToString(_msg));
+				SRPCSignalClass::Instance().toLog("test_server " + op_name +" call_number "+ QString::number(call_number) + " _msg = "+RPCSignalClass::QVariantToString(_msg));
 				emit int_msg(_msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -169,13 +181,32 @@ void RPC_test_server_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name +" call_number "+ QString::number(call_number));
+			}
+			if (op_name == "int_return_signal(int&)")
+			{
+				int ret_int;
+				tmp_stream >> ret_int;
+				SRPCSignalClass::Instance().toLog("test_server " + op_name +" call_number "+ QString::number(call_number) + " ret_int = "+RPCSignalClass::QVariantToString(ret_int));
+				emit int_return_signal(ret_int);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QVariantList return_list;
+				return_list << QVariant(ret_int);
+				tmp_stream2 << return_list;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toLog(QString)")
 			{
 				QString message;
 				tmp_stream >> message;
-				SRPCSignalClass::Instance().toLog("test_server " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				SRPCSignalClass::Instance().toLog("test_server " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				emit toLog(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -185,13 +216,13 @@ void RPC_test_server_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toProtocol(QString)")
 			{
 				QString message;
 				tmp_stream >> message;
-				SRPCSignalClass::Instance().toLog("test_server " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				SRPCSignalClass::Instance().toLog("test_server " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				emit toProtocol(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -201,7 +232,7 @@ void RPC_test_server_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test_server signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 		}
 	}
@@ -282,6 +313,15 @@ void RPC_test_server_SLOT_Object::string_return_refernce(QString& _str)
 	_str = tmp_list.at(0).toString();
 	tmp_ret_params += " _str="+RPCSignalClass::QVariantToString(tmp_list.at(0));
 	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished string_return_refernce %1").arg(tmp_ret_params));
+}
+void RPC_test_server_SLOT_Object::int_sum(int _a, int _b)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(_a);
+	tmp_list << QVariant(_b);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call int_sum %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("int_sum(int, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("test_server dynamic_call finished int_sum");
 }
 int RPC_test_server_SLOT_Object::SLOZHENIE_CELOE(int A, int B)
 {

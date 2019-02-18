@@ -19,7 +19,7 @@ TestServer::TestServer(int slot_port, int signal_port)
 
 void TestServer::int_no_return(int _a)
 {
-	a = _a;
+	a = _a;	
 }
 void TestServer::string_no_return(QString _str)
 {
@@ -45,6 +45,13 @@ void TestServer::string_return_refernce(QString& _str)
 void TestServer::double_sum_return(double _a, double _b, double& _c)
 {
 	_c = _a + _b;
+}
+
+
+void TestServer::int_sum(int _a, int _b)
+{
+	int _c = _a + _b;
+	emit int_msg(_c);
 }
 
 #ifdef WIN32

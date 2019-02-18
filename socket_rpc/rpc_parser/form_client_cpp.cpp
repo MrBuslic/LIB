@@ -141,6 +141,10 @@ void RPC_PARSER::form_client_cpp()
 	out << "		{\n";
 	out << "			QString op_name;\n";
 	out << "			tmp_stream >> op_name;\n";
+	out << "			int call_number;\n";
+	out << "			tmp_stream >> call_number;\n";
+
+
 	out << "\n";
 	out << QString("			SRPCSignalClass::Instance().toLog(\"%1 new signal \" + op_name);\n").arg(server_name);
 	out << "\n";
@@ -172,7 +176,7 @@ void RPC_PARSER::form_client_cpp()
 			}
 			out << QString("				%1 %2;\n").arg(tmp_type).arg(signal_list.at(i)._params.at(j).param_name);
 			out << QString("				tmp_stream >> %1;\n").arg(signal_list.at(i)._params.at(j).param_name);
-			out << QString("				SRPCSignalClass::Instance().toLog(\"%1 \" + op_name +\" %2 = \"+RPCSignalClass::QVariantToString(%2));\n").arg(server_name).arg(signal_list.at(i)._params.at(j).param_name);
+			out << QString("				SRPCSignalClass::Instance().toLog(\"%1 \" + op_name +\" call_number \"+ QString::number(call_number) + \" %2 = \"+RPCSignalClass::QVariantToString(%2));\n").arg(server_name).arg(signal_list.at(i)._params.at(j).param_name);
 
 		}
 		out << QString("				emit %1(%2);\n").arg(signal_list.at(i).slot_name).arg(param_str_list2.join(", "));
@@ -191,7 +195,7 @@ void RPC_PARSER::form_client_cpp()
 		out << "				tmp_stream3 << tmp_arr2.size();\n";
 		out << "				_sock->write(tmp_arr3 + tmp_arr2);\n";
 		out << "				_sock->waitForBytesWritten(3000);\n";
-		out << QString("				SRPCSignalClass::Instance().toLog(\"%1 signal finished \" + op_name);\n").arg(server_name);
+		out << QString("				SRPCSignalClass::Instance().toLog(\"%1 signal finished \" + op_name +\" call_number \"+ QString::number(call_number));\n").arg(server_name);
 		out << "			}\n";
 	}
 

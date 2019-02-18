@@ -28,6 +28,7 @@ public slots:
 	QString string_return();
 	void int_return_reference(int& _a);
 	void string_return_refernce(QString& _str);
+	void int_sum(int _a, int _b);
 
 
 	int SLOZHENIE_CELOE(int A, int B);
@@ -41,12 +42,14 @@ private:
 signals:
 	void string_msg(QString _msg);
 	void int_msg(int _msg);
+	void int_return_signal(int& ret_int);
 	/**
 	*	\brief Асинхронный сигнал, передающий клиенту сообщение в журнал
 	*	\param message - текст сообщения
 	*/
 	void toLog(QString message);
 	void toProtocol(QString message);
+
 };
 
 

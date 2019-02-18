@@ -34,11 +34,27 @@ int main(int argc, char **argv)
 
 	auto& srv_obj = slot_thr->get_test_server_obj();
 
-	srv_obj->int_no_return(5);
-	int u = srv_obj->int_return();
 
-	double iii;
-	srv_obj->double_sum_return(10.2, 4.3, iii);
-	int ii = 0;
+	//QObject::connect(signal_thr->get_obj().get(), SIGNAL(int_msg(int)), srv_obj.get(), SLOT(int_no_return(int)), Qt::DirectConnection);
+	//Sleep(500);
+	//srv_obj->int_sum(2, 3);
+
+
+	//int u = srv_obj->int_return();
+
+	//SRPCSignalClass::Instance().toLog(QString("u = %1").arg(u));
+	//int uu = 0;
+
+
+	for (int i = 0; i < 10000; i++)
+	{
+		srv_obj->int_no_return(i);
+		if (srv_obj->int_return() != i)
+		{
+			SRPCSignalClass::Instance().toLog("================FAIL==================");
+			break;
+		}
+	}
+	SRPCSignalClass::Instance().toLog("================SUCCESS==================");
 	return app.exec();
 }

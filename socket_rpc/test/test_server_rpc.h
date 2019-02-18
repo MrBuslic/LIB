@@ -18,6 +18,7 @@ public slots:
 	QString string_return();
 	void int_return_reference(int& _a);
 	void string_return_refernce(QString& _str);
+	void int_sum(int _a, int _b);
 	int SLOZHENIE_CELOE(int A, int B);
 	int SLOZHENIE_VESSHESTVENNOE(double A, double B, double& C);
 	int MASSIV_CELYX(QVariantList arr, double& result);
@@ -59,6 +60,7 @@ signals:
 	void connect_signal(QString signal_name, bool _connect);
 	void string_msg(QString _msg);
 	void int_msg(int _msg);
+	void int_return_signal(int& ret_int);
 	void toLog(QString message);
 	void toProtocol(QString message);
 };

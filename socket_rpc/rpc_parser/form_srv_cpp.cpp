@@ -13,6 +13,8 @@ void RPC_PARSER::form_srv_cpp()
 	out << "\n";
 	out << "int Socket_RPC_SLOT_Object::obj_num = 0;\n";
 	out << "int Socket_RPC_SIGNAL_Object::obj_num = 0;\n";
+	out << "int Socket_RPC_SIGNAL_Object::call_number = 0;\n";
+
 
 	out << "\n";
 	out << "	Socket_RPC_SIGNAL_Thread::Socket_RPC_SIGNAL_Thread() : QThread()\n";
@@ -318,9 +320,14 @@ void RPC_PARSER::form_srv_cpp()
 		out << "		QByteArray tmp_arr;\n";
 		out << "		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);\n";
 		out << QString("		tmp_stream << QString(\"%1\");\n").arg(signal_params);
+
+		out << "		tmp_stream << (++call_number);\n";
+		out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1 from thread %2") + QString(" send_signal %1 ").arg(signal_list.at(i).slot_name) + QString(" call_number %3\").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));\n");
 		for (int k = 0; k < signal_list.at(i)._params.length(); ++k)
+		{
 			out << QString("		tmp_stream << %1;\n").arg(signal_list.at(i)._params.at(k).param_name);
-		out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1 from thread %2") + QString(" send_signal %1\").arg(objectName()).arg(QThread::currentThread()->objectName()));\n").arg(signal_list.at(i).slot_name);	
+			out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1 ").arg(signal_list.at(i).slot_name) +QString(" call_number %2 ")  + QString("%1 = ").arg(signal_list.at(i)._params.at(k).param_name) +  QString(" %1") + QString("\").arg(RPCSignalClass::QVariantToString(%1)).arg(call_number));\n").arg(signal_list.at(i)._params.at(k).param_name);
+		}
 		out << "		QByteArray tmp_arr2;\n";
 		out << "		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);\n";
 		out << "		tmp_stream2 << tmp_arr.size();\n";

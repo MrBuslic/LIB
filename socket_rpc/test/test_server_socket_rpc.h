@@ -37,6 +37,7 @@ signals:
 public slots:
 	void string_msg(QString _msg);
 	void int_msg(int _msg);
+	void int_return_signal(int& ret_int);
 	void toLog(QString message);
 	void toProtocol(QString message);
 
@@ -49,6 +50,7 @@ private:
 	QMutex signal_mutex;
 	TestServer* app;
 	static int obj_num;
+	static int call_number;
 	QMap<QString, std::shared_ptr<SignalData> > data_map;
 };
 
@@ -111,6 +113,7 @@ public:
 	QVariant string_return(QVariantList& _values);
 	QVariant int_return_reference(QVariantList& _values);
 	QVariant string_return_refernce(QVariantList& _values);
+	QVariant int_sum(QVariantList& _values);
 	QVariant SLOZHENIE_CELOE(QVariantList& _values);
 	QVariant SLOZHENIE_VESSHESTVENNOE(QVariantList& _values);
 	QVariant MASSIV_CELYX(QVariantList& _values);

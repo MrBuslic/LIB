@@ -95,6 +95,8 @@ void RPC_PARSER::form_srv_h()
 	out << "	QMutex signal_mutex;\n";
 	out << QString("	%1* app;\n").arg(class_name);
 	out << "	static int obj_num;\n";
+	/// -- Номер вызова слота;
+	out << "	static int call_number;\n";
 	out << "	QMap<QString, std::shared_ptr<SignalData> > data_map;\n";
 	out << "};\n";
 	out << "\n";
