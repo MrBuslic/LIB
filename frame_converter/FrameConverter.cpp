@@ -106,16 +106,16 @@ void FrameConverter::setPSPRemoveFlag(bool flag)
 	kadr_struct.setRemovePSP(flag);
 }
 
-bool FrameConverter::checkDirPath(QString& path)
+bool FrameConverter::checkDirPath(const QString& path)
 {
-	path.trimmed();
-	if(path.isEmpty())
-		path = QCoreApplication::applicationDirPath();
+	QString tempPath = path.trimmed();
+	if (tempPath.isEmpty())
+		tempPath = QCoreApplication::applicationDirPath();
 			
-	if(!path.contains(QRegExp("^\\w\\:.*")))
-		path = QCoreApplication::applicationDirPath() + ((path.at(0) != '/') ? "/"  : "") + path;
+	if (!tempPath.contains(QRegExp("^\\w\\:.*")))
+		tempPath = QCoreApplication::applicationDirPath() + ((tempPath.at(0) != '/') ? "/" : "") + tempPath;
 			
-	return QFileInfo(path).exists();
+	return QFileInfo(tempPath).exists();
 }
 
 bool FrameConverter::setMode(QString _mode)
