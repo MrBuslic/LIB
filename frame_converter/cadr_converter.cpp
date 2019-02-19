@@ -40,6 +40,10 @@ namespace CadrUnpacker
 		if (n_tail_bytes != 0)
 			msgs += QString("В исходном файле %1 имеются лишние байты (%2)! Проверьте корректность выбора режима кадра!\r\n").arg(f_in).arg(n_tail_bytes);
 
+		QByteArray mask;
+		mask.fill(0, pMode->string_length*pMode->string_count);
+		std::fill(mask.begin(), mask.begin() + pMode->string_length, 1);
+
 		for (int i_frame = 0; i_frame < n_src_frames; )
 		{
 			const int out_idx = i_frame / pMode->kadr_count + 1;
@@ -64,6 +68,11 @@ namespace CadrUnpacker
 			}
 
 			out_file.close();
+			QString mask_name = QString("%1/frame%2_%3_mask.bin").arg(dest).arg(out_idx, 5, 10, QLatin1Char('0')).arg(pMode->name);
+			QFile M_file(mask_name);
+			M_file.open(QIODevice::WriteOnly);
+			M_file.write(mask);
+			M_file.close();
 			msgs += QString::number(i_frame) + " кадр записан." + "\r\n";
 		}
 
