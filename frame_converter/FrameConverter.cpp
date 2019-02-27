@@ -133,10 +133,10 @@ bool FrameConverter::setMode(QString _mode)
 
 	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
 	int mode_num = (mode == "ПИ15") ? 15 : 8;
-	QString path = QString("ikadr%1.xml").arg(mode_num);
+	QString path = QCoreApplication::applicationDirPath() + QString("/ikadr%1.xml").arg(mode_num);
 	QString res_data_str = "";
 	if(!checkDirPath(path))
-		path = QString("ikadr%1.xml").arg(mode_num);
+		path = QCoreApplication::applicationDirPath() + QString("/ikadr%1.xml").arg(mode_num);
 
 	QFile file(path);
 	file.open(QIODevice::ReadOnly | QIODevice::Text);

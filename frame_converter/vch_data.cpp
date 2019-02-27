@@ -522,7 +522,7 @@ UkpDataChecker::UkpDataChecker()
 	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
 	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
-	QString path = "ukp_tmci.xml";
+	QString path = QCoreApplication::applicationDirPath() + "/ukp_tmci.xml";
 	QString data_str = "";
 	if(FrameConverter::checkDirPath(path))
 	{
