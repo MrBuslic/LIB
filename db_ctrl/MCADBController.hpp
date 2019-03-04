@@ -21,7 +21,7 @@ struct MsgFromMCADB
 	*	\param _value -- значение;
 	*	\param _bv -- бортовое время.
 	*/
-	MsgFromMCADB(long long _dt = 0, int _tm_code = 0, double _value = 0.0, unsigned short _bv = 0)
+	MsgFromMCADB(long long _dt = 0, int _tm_code = 0, QVariant _value = QVariant(), unsigned short _bv = 0)
 	: dt(_dt), tm_code(_tm_code), value(_value), bv(_bv)
 	{}
 	/// -- Метка времени;
@@ -29,7 +29,7 @@ struct MsgFromMCADB
 	/// -- Код сигнала;
 	int tm_code = 0;
 	/// -- Значение;
-	double value = 0.0;
+	QVariant value = QVariant();
 	/// -- Бортовое время.
 	unsigned short bv = 0;
 };
@@ -55,6 +55,11 @@ public:
 	*	\param value -- значение.
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value) = 0;
+	/**
+	*	\brief -- Запись значения ТМ в базу;
+	*	\param msg_list -- вектор сообшений.
+	*/
+	virtual bool insertTMData(const std::vector<MsgFromMCADB>& msg_list) = 0;
 	/**
 	*	\brief -- Чтение ТМ сигнала из БД АИК.
 	*	\param tm_code -- код сигнала;

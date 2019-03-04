@@ -44,6 +44,12 @@ public:
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value);
 	/**
+	*	\brief -- Запись значения ТМ в базу;
+	*	\param msgs -- вектор сообщений;
+	*	\return -- признак успешности добавления данных.
+	*/
+	virtual bool insertTMData(const std::vector<MsgFromMCADB>& msg_list);
+	/**
 	*	\brief -- Чтение ТМ сигнала из БД АИК;
 	*	\param tm_code -- код сигнала;
 	*	\return -- значение ТМ.
@@ -55,6 +61,15 @@ public:
 	*	\return -- запрос в виде строки.
 	*/
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
+private:
+	/// -- Максимальный размер посылки в БД(кол-во сообщений).
+	const int max_gr_insert;
+	/**
+	*	\brief -- Конвертация сообщения в объект BSON;
+	*	\param msg -- сообщение для конвертации;
+	*	\return -- объект BSON, полученный после конвертации.
+	*/
+	bsoncxx::document::view_or_value convertToObj(const MsgFromMCADB& msg) const;
 };
 
 /**
@@ -84,6 +99,12 @@ public:
 	*	\return -- признак успешности добавления данных.
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value);
+	/**
+	*	\brief -- Запись значения ТМ в базу;
+	*	\param msgs -- вектор сообщений;
+	*	\return -- признак успешности добавления данных.
+	*/
+	virtual bool insertTMData(const std::vector<MsgFromMCADB>& msg_list);
 	/**
 	*	\brief -- Чтение ТМ сигнала из БД АИК.
 	*	\param tm_code -- код сигнала;

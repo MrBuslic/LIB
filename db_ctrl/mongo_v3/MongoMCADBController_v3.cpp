@@ -12,7 +12,7 @@ using bsoncxx::builder::basic::make_document;
 const QString MongoMCADBController_v3::mon_db_name = "tm_mca_db";
 
 MongoMCADBInterface_v3::MongoMCADBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
-: MongoViewerDBController_v3(_settings_path, _db_name, _db_rusname, parent)
+: MongoViewerDBController_v3(_settings_path, _db_name, _db_rusname, parent), max_gr_insert(100)
 {
 
 }
@@ -206,6 +206,68 @@ bool MongoMCADBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 	return insertData(doc.extract());
 }
 
+bool MongoMCADBInterface_v3::insertTMData(const std::vector<MsgFromMCADB>& msg_list)
+{
+	bool res = false;
+
+	try
+	{
+		if (!isConnected())
+			return res;
+
+		const int n = msg_list.size();
+		auto start_itr = msg_list.begin(), end_itr = msg_list.begin();
+		std::vector<bsoncxx::document::view_or_value> vect;
+		int size = 0, cur_ind = 0;
+		while (end_itr != msg_list.end())
+		{
+			size = ((cur_ind += max_gr_insert)  < n) ? max_gr_insert
+				: (n - cur_ind + max_gr_insert);
+			end_itr = std::next(start_itr, size);
+			if (vect.size() != size)
+				vect.resize(size);
+
+			std::transform(start_itr, end_itr, vect.begin(),
+				std::bind(&MongoMCADBInterface_v3::convertToObj, this, std::placeholders::_1));
+
+			if (!vect.empty())
+				res = insertData(vect);
+
+			start_itr = end_itr;
+		}
+		return res;
+	}
+	catch (std::exception& exp)
+	{
+		emit error(QString("Ошибка добавления данных сообщений MSGLIST") + exp.what());
+	}
+	return false;
+}
+
+bsoncxx::document::view_or_value MongoMCADBInterface_v3::convertToObj(const MsgFromMCADB& msg) const
+{
+
+	bsoncxx::builder::basic::document doc{};
+	doc.append(kvp("dt", (long long)msg.dt));
+
+	doc.append(kvp("tm_code", msg.tm_code));
+	switch (msg.value.type())
+	{
+	case QVariant::Double: doc.append(kvp("value", msg.value.toDouble())); break;
+	case QVariant::Int: doc.append(kvp("value", msg.value.toInt())); break;
+	case QVariant::UInt: doc.append(kvp("value", (int)(msg.value.toUInt()))); break;
+	case QVariant::ULongLong:
+	case QVariant::LongLong: doc.append(kvp("value", msg.value.toLongLong())); break;
+	case QVariant::String: doc.append(kvp("value", msg.value.toString().toStdString())); break;
+	case QVariant::Bool: doc.append(kvp("value", msg.value.toBool())); break;
+	default:
+	{
+	}
+	}
+
+	return doc.extract();
+}
+
 QVariant MongoMCADBInterface_v3::getTMData(int tm_code)
 {
 	QVariantMap obj;
@@ -216,6 +278,11 @@ QVariant MongoMCADBInterface_v3::getTMData(int tm_code)
 bool MongoMCADBController_v3::insertTMData(int tm_code, const QVariant& value)
 {
 	return MCABDInterface->insertTMData(tm_code, value);
+}
+
+bool MongoMCADBController_v3::insertTMData(const std::vector<MsgFromMCADB>& msg_list)
+{
+	return MCABDInterface->insertTMData(msg_list);
 }
 
 
