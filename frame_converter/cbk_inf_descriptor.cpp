@@ -771,9 +771,14 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
 		{
 			typedef MessagesData MD;
+			typedef MessagesData_2 MD_2;
 			const QList<int> show_si_par_list = QList<int>() << MD::N_CEL << MD::SHST 
 															 << MD::DLST << MD::T_OBN 
 															 << MD::AZST << MD::DAZST;
+			const QList<int> show_si_par_list_2 = QList<int>() << MD_2::N_CEL << MD_2::SHST
+															<< MD_2::DLST << MD_2::T_OBN_S;
+												
+			
 			QString bkoi_str = "";
 			fi.bkoi_res = getBKOIDesc().checkTextInf(receive_inf, bkoi_str);
 
@@ -783,14 +788,25 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 			{
 				
 				MessagesData msg_data;
-				catchMessagesFromOneFrame(fname_with_psp.toStdString(), &msg_data);
+				MessagesData_2 msg_data_2;
+				catchMessagesFromOneFrame(fname_with_psp.toStdString(), &msg_data, &msg_data_2);
 				if(!msg_data.data.empty())
 				{
-					inf_str += "\n-------------Обнаруженные цели-------------";
+					inf_str += "\n-------------Обнаруженные цели 1-го типа-------------";
 					for(auto itr(msg_data.data.begin()), end(msg_data.data.end()); itr != end; ++itr)
 					{
 						inf_str += "\n-----------------------------------------------------------\n";
 						inf_str += mdcc.msgToString(*itr, show_si_par_list);
+						inf_str += "\n-----------------------------------------------------------\n";
+					}
+				}
+				if (!msg_data_2.data.empty())
+				{
+					inf_str += "\n-------------Обнаруженные цели 2-го типа-------------";
+					for (auto itr(msg_data_2.data.begin()), end(msg_data_2.data.end()); itr != end; ++itr)
+					{
+						inf_str += "\n-----------------------------------------------------------\n";
+						inf_str += mdcc.msgToString(*itr, show_si_par_list_2, true);
 						inf_str += "\n-----------------------------------------------------------\n";
 					}
 				}
