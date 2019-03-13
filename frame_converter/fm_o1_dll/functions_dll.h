@@ -29,7 +29,7 @@ typedef struct
 class MsgParam
 {
 public:
-	enum TYPES {MDT_INT = 0, MDT_DOUBLE, MDT_TIME};
+	enum TYPES {MDT_INT = 0, MDT_FLOAT, MDT_DOUBLE, MDT_TIME};
 	MsgParam(){}
 	explicit MsgParam(int int_val, int _err = 0)
 		: i_val(int_val), d_val(int_val), err(_err), type(MDT_INT)
@@ -37,11 +37,29 @@ public:
 	explicit MsgParam(double dbl_val, TYPES _type = MDT_DOUBLE, double _err = 0.0001)
 		: i_val(dbl_val), d_val(dbl_val), err(_err), type(_type)
 	{}
+	explicit MsgParam(float dbl_val, TYPES _type = MDT_FLOAT, double _err = 0.0001)
+		: i_val(dbl_val), d_val(dbl_val), err(_err), type(_type)
+	{}
 	TYPES type;
 	int i_val;
 	double d_val;
 	double err;
 };
+
+
+struct MessagesData_2
+{
+	enum MSG_DATA_2 {
+		N_CEL = 0, NOM_JV, P_SOOB, NN_JV, PR_K,
+		SHST, DLST, EE, AE, BE, T_OBN_S, T_OBN_DS, TNAB,
+		P_DS, P_BAO, NOM_TR, Q_MIN, Q_MAX, H_MIN, H_MAX,
+		ALFA, BETA, P_CAM, P_VOSST, P_SB, P_BLAG, PID, PARAMS_COUNT
+	};
+
+	MSG_service service;
+	std::vector<std::vector<MsgParam> > data;
+};
+
 
 struct MessagesData
 {
@@ -115,6 +133,6 @@ struct MessagesData
 extern "C" __declspec(dllexport) void setMinDecimalsInFname(int min_dec);
 __declspec(dllexport) int catchMessages(char* dir, int start_num, int end_num, 
 											MessagesData* msgs_data, int need_xls = 0);
-__declspec(dllexport) int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data, int need_xls = 0);
+__declspec(dllexport) int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data, MessagesData_2* msgs_data_2, int need_xls = 0);
 
 #endif

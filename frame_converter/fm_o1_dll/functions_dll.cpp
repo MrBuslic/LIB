@@ -44,6 +44,52 @@
 
 int min_decimals = 4;
 
+void M33DataToMsg(M_33_t* m33_buf, MessagesData_2* msgs_data)
+{
+	if (m33_buf == NULL)
+		return;
+
+	int tmp_cel_count = m33_buf->attr.Ncel;
+	msgs_data->service.count_cel = tmp_cel_count;
+	msgs_data->data.resize(tmp_cel_count);
+
+	typedef MessagesData_2 MD;
+	for (int i = 0; i < tmp_cel_count; i++)
+	{
+		m33_t& tmp_buf = m33_buf->par_33[i];
+		msgs_data->data[i].resize(MD::PARAMS_COUNT);
+		msgs_data->data[i][MD::N_CEL] = MsgParam(i + 1);
+		msgs_data->data[i][MD::SHST] = MsgParam(tmp_buf.shst * obr_GRADr);
+		msgs_data->data[i][MD::DLST] = MsgParam(tmp_buf.dlst * obr_GRADr);
+		msgs_data->data[i][MD::T_OBN_S] = MsgParam(tmp_buf.t_obn_s, MsgParam::MDT_TIME);
+
+		msgs_data->data[i][MD::NOM_JV] = MsgParam(tmp_buf.nom_jv);
+		msgs_data->data[i][MD::P_SOOB] = MsgParam(tmp_buf.p_soob);
+		msgs_data->data[i][MD::NN_JV] = MsgParam(tmp_buf.nn_jv);
+		msgs_data->data[i][MD::PR_K] = MsgParam(tmp_buf.pr_k);
+		msgs_data->data[i][MD::EE] = MsgParam(tmp_buf.ee);
+		msgs_data->data[i][MD::AE] = MsgParam(tmp_buf.ae);
+		msgs_data->data[i][MD::BE] = MsgParam(tmp_buf.be);
+		msgs_data->data[i][MD::T_OBN_DS] = MsgParam(tmp_buf.t_obn_ds, MsgParam::MDT_TIME);
+		msgs_data->data[i][MD::TNAB] = MsgParam(tmp_buf.tnab, MsgParam::MDT_TIME);
+
+		msgs_data->data[i][MD::P_DS] = MsgParam(tmp_buf.p_ds);
+		msgs_data->data[i][MD::P_BAO] = MsgParam(tmp_buf.p_bao);
+		msgs_data->data[i][MD::NOM_TR] = MsgParam(tmp_buf.nom_tr);
+		msgs_data->data[i][MD::Q_MIN] = MsgParam(tmp_buf.q_min);
+		msgs_data->data[i][MD::Q_MAX] = MsgParam(tmp_buf.q_max);
+		msgs_data->data[i][MD::H_MIN] = MsgParam(tmp_buf.h_min);
+		msgs_data->data[i][MD::H_MAX] = MsgParam(tmp_buf.h_max);
+		msgs_data->data[i][MD::ALFA] = MsgParam(tmp_buf.alfa);
+		msgs_data->data[i][MD::BETA] = MsgParam(tmp_buf.beta);
+		msgs_data->data[i][MD::P_CAM] = MsgParam(tmp_buf.p_cam);
+		msgs_data->data[i][MD::P_VOSST] = MsgParam(tmp_buf.p_vosst);
+		msgs_data->data[i][MD::P_SB] = MsgParam(tmp_buf.p_sb);
+		msgs_data->data[i][MD::P_BLAG] = MsgParam(tmp_buf.p_blag);
+		msgs_data->data[i][MD::PID] = MsgParam(tmp_buf.Pid);
+	}
+}
+
 void M32DataToMsg(const BUF_TR_vars_t& vars, int n_k, 
 				m32_t* par_32, MessagesData* msgs_data)
 {
@@ -219,7 +265,9 @@ int initAll(UVP_CTRL_t& uvp_ctrl_loc, int nk1, char* Film_dir, int need_xls = 0)
 	if (UVP_o1_ctrl_init(uvp_ctrl, ip, broadcast_kadr))
         return -1;
 	else
+	{
 		return 0;
+	}
 }
 
 void UVP_o1_ctrl_kadr_One(UVP_O1_CTRL_t *uvp_o1_ctrl, int n, char* format)
@@ -363,7 +411,7 @@ int catchMessages(char* dir, int start_num, int end_num, MessagesData* msgs_data
 }
 
 
-int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data, int need_xls)
+int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data, MessagesData_2* msgs_data_2, int need_xls)
 {
 	int num = getNumByName(fname.c_str());
 
@@ -378,6 +426,11 @@ int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data,
 
 	int res = processFrame(uvp_ctrl_loc.uvp_o1_ctrl, fname.c_str());
 
+	uvp_glob_t          *globals = uvp_ctrl_loc.uvp_o1_ctrl->globals;
+	piel_t              *ukils = globals->ukils;
+	get_eils(buf_o1_obz_t, buf_o1_obz, ukils);
+
+
 	buf_m32_t *buf_m32 = uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32;
 	for (int i = 0; i < buf_m32->vars.buf_nk_cel; ++i) 
 	{
@@ -385,6 +438,9 @@ int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data,
 
 		M32DataToMsg(buf_m32->vars, n_k, &buf_m32->par_32[0], msgs_data);
 	}
+
+	M_33_t *buf_m33 = &buf_o1_obz->M33;
+	M33DataToMsg(buf_m33, msgs_data_2);
 
 	UVP_o1_ctrl_fini(&uvp_ctrl_loc.uvp_o1_ctrl);
 
