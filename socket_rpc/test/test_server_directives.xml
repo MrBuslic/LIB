@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <document>
-      <module name="Операторы тестирования СПО АИК">
+      <module name="Тестовые операторы">
         <command name="СЛОЖЕНИЕ_ЦЕЛОЕ" short_description="Тестовый оператор сложение_целое" description="Тестовый оператор, позволяющий определиь сумму двух целых чисел" header="SLOZHENIE_CELOE(int, int)">
             <param name="А" description="Первое слагаемое" type="целое">
                 <default/>
@@ -32,32 +32,6 @@
                 <default/>
             </param>
         </command>
-        <command name="ЧТЕНИЕ_ФАЙЛОВ_КАДРА" short_description="Тестовый оператор чтения кадров" description="Имитирует прием кадров" header="CHTENIE_FAJLOV_KADRA(QString, QString, QString, int)">
-            <param name="РЕЖИМ" description="Режим кадров" type="строка">
-                <value description="">ПИ8</value>
-                <value description="">ПИ15</value>
-                <value description="">ВТФ</value>
-                <default/>
-            </param>
-            <param name="ПУТЬ" description="Путь к кадрам" type="строка">
-                <default/>
-            </param>
-            <param name="ПАПКА" description="Папка с кадрами" type="строка">
-                <default/>
-            </param>
-            <param name="ИМИТ_ПРИЕМА" description="Имитация задержки" type="целое">
-                <default/>
-            </param>
-        </command>
-      <command name="ИМИТ_ТМ_АИК" short_description="Тестовый оператор записи ТМ АИК" description="Делает запись в БД ТМ АИК с соответсвующий кодом ТМ и значением" header="IMIT_TM_AIK(int, double)">
-        <param name="КОД_ТМ" description="Код ТМ сингнала" type="целое">
-          <default/>
-        </param>
-        <param name="ЗНАЧ" description="Значение ТМ сигнала" type="вещественное">
-          <limit step="0.5" right="-100.0" left="100.0"/>
-          <default>0.0</default>
-        </param>
-      </command>
       <command name="ОЖИДАНИЕ" short_description="Пауза для тестов" description="Ожидает указанное число миллисекунд" header="OZHIDANIE(int)">
         <param name="МС" description="Число миллисекунд" type="целое">
           <default/>
