@@ -109,7 +109,7 @@ QString MongoFrameDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *qu
 		case 1:
 			if (last_id.isEmpty())
 				last_id = "ObjectId(\"000000000000000000000000\")";
-			stackQuery += QString("{\"_id\":{\"$gt\":%1}}").arg(last_id);
+			stackQuery += QString("{\"_id\":{\"$gt\": {\"$oid\" : \"%1\"}}}").arg(last_id);
 			stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
 			andQuery += stackQuery;
 			break;
