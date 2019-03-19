@@ -5,6 +5,7 @@
 #include <QVariant>
 #include <qstringlist.h>
 #include <QMap>
+#include <QtMath>
 #include <qregexp.h>
 #pragma warning (pop)
 #include <Windows.h>
@@ -613,7 +614,9 @@ public:
 						return QString("Слово №%1 %2; Ошибка преобразования в вещественное: "\
 										"неверный формат входных данных").arg(key + 1).arg(desc);
 
-					compare_res = (et_val == real_val);
+					// нельзя сравнивать на равенство числа с плавающей запятой
+					T epsilon = et_val * 1E-3; // TODO: использовать фиксированное значение?
+					compare_res = (qFabs(et_val - real_val) < epsilon);
 
 					et_str_for_msg = QString("%1").arg(et_val);
 				}
