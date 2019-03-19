@@ -48,7 +48,8 @@ private:
 class VchEventData
 {
 public:
-	typedef QMap<int, QMap<int, QVariant> > M_CI_ET;
+	typedef QMap<int /*номер массива*/, QMap<int /*номер значения*/, QVariant /*значение*/> /*эталоны*/> M_CI_ET;
+	typedef QMap<int /*номер массива*/, int /*макс. номер слова*/> M_NWORD_MAX_VALIDATE;
 	VchEventData(const M_CI_ET& vch_data,  int start_bv = -1, int stop_bv = 0, 
 					int ev_num = 0, QString desc = "") 
 	{
@@ -60,10 +61,19 @@ public:
 		this->vch_data = vch_data;
 		this->desc = desc;
 		this->ev_num = ev_num;
+
+		foreach(int n_array, vch_data.keys())
+		{
+			vch_max_words[n_array] = vch_data[n_array].lastKey();
+		}
 	}
 	const M_CI_ET& getVCHData() const
 	{
 		return vch_data;
+	}
+	const M_NWORD_MAX_VALIDATE& getValidationMinimumWords() const
+	{
+		return vch_max_words;
 	}
 	int getStopBV() const
 	{
@@ -87,6 +97,7 @@ private:
 	int stop_bv;
 	int ev_num;
 	M_CI_ET vch_data;
+	M_NWORD_MAX_VALIDATE vch_max_words;
 };
 
 

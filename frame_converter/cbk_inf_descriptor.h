@@ -417,7 +417,11 @@ public:
 	*/
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 			FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
-	bool getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num, 
+
+	bool getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, int> arrays,
+		FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
+
+	bool getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num,
 							QList<QMap<WORD, WORD> >& full_arr_list);
 	/**
 	*	\brief получить дескриптор БКОИ
