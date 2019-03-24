@@ -92,7 +92,7 @@ class LogWidget : public QWidget
 	Q_OBJECT
 public:
 	/// -- Конструктор.
-	LogWidget();
+	LogWidget(QWidget *parent = 0);
 public slots:
 	/**
 	* \brief -- Добавление сообщения в очередь вывода;

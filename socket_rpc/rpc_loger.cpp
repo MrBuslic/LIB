@@ -5,7 +5,7 @@
 #include <QDateTime>
 #include <QDir>
 
-LogWidget::LogWidget() : QWidget(), auto_scroll(true)
+LogWidget::LogWidget(QWidget *parent) : QWidget(parent), auto_scroll(true)
 {
 	QVBoxLayout* v_lay = new QVBoxLayout(this);
 	edit = new QTextEdit(this);
