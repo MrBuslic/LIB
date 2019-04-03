@@ -107,7 +107,7 @@ void M32DataToMsg(const BUF_TR_vars_t& vars, int n_k,
 	msgs_data->service.last_ind = vars.last_ind;
 
 	//msgs_data->data.resize(msgs_data->service.count_nk_cel);
-	
+	std::vector<int> indexes_to_remove;
 	msgs_data->data.resize(msgs_data->service.count_cel);
 	typedef MessagesData MD;
 	for(int i = 0; i < msgs_data->service.count_cel; ++i)
@@ -141,6 +141,8 @@ void M32DataToMsg(const BUF_TR_vars_t& vars, int n_k,
 		msgs_data->data[i][MD::P_IDENT0] = MsgParam(par_32[i].p_ident0);
 		msgs_data->data[i][MD::P_BLAG] = MsgParam(par_32[i].p_blag);
 		msgs_data->data[i][MD::N_N] = MsgParam(par_32[i].n_n);
+		if ((par_32[i].n_n > 1) || (par_32[i].n_v > 1))
+			indexes_to_remove.push_back(i);
 		msgs_data->data[i][MD::N_V] = MsgParam(par_32[i].n_v);
 		msgs_data->data[i][MD::PD] = MsgParam(par_32[i].Pd);
 		msgs_data->data[i][MD::N_ST] = MsgParam(par_32[i].n_st);
@@ -187,6 +189,12 @@ void M32DataToMsg(const BUF_TR_vars_t& vars, int n_k,
 		#endif
 
 		
+	}
+
+	for (size_t i = indexes_to_remove.size()-1; i >= 0; i--)
+	{
+		msgs_data->data.erase(msgs_data->data.begin() + i);
+		msgs_data->service.count_nk_cel--;
 	}
 }
 
