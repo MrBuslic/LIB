@@ -113,7 +113,14 @@ bool MongoController_v3::connectToDB(const QString& database_name, const QString
 
 bool MongoController_v3::copyDB(const QString& db_name, const QString& from_host, const QString& new_db_name)
 {
-	return false;
+	QString err_msg = "Ошибка копирования коллекции: ";
+	try
+	{
+
+		bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json(QString("{\"copydb\": 1, \"fromhost\": \"%1\", \"fromdb\": \"%2\", \"todb\": \"%3\"}").arg(from_host).arg(db_name).arg(new_db_name).toStdString()));
+
+		return true;
+	}
 	///TODO FIX!!!
 	//mongo::BSONObj info;
 	//bool res = db_connect->copyDatabase(db_name.toStdString(), new_db_name.toStdString(),
@@ -122,45 +129,62 @@ bool MongoController_v3::copyDB(const QString& db_name, const QString& from_host
 	//	emit error(QString("Не удалось скопировать БД %1( с адресом %2) в %3:\n%4")
 	//			.arg(db_name).arg(from_host).arg(new_db_name).arg(info.toString().c_str()));
 	//return res;
+	
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + QString(exp.what()));
+	}
 }
 
 void MongoController_v3::shutdownServer()
 {
-	///TODO FIX!!!
-	//try
-	//{
-	//	mongo::BSONObj info;
-	//	db_connect->runCommand("admin", BSON("shutdown" << 1), info);
-	//}
-	//catch (const std::exception& e)
-	//{
-	//	disconnectFromDB();
-	//}
+	try
+	{
+		//mongo::BSONObj info;
+		db_connect.run_command(bsoncxx::from_json("{\"shutdown\":1}"));
+	}
+	catch (const std::exception& e)
+	{
+		disconnectFromDB();
+	}
 }
 
 bool MongoController_v3::copyCollection(const QString& col_name, const QString& db_name, const QString& from_host)
 {
-	return false;
-	///TODO FIX!!!
-	//if (hasCollection(col_name))
-	//{
-	//	emit error(QString("Ошибка копирования. Коллекция %1 уже существует.").arg(col_name));
-	//	return false;
-	//}
-	//
-	//mongo::BSONObj info;
-	//bool res = db_connect->runCommand("admin", BSON("cloneCollection"
-	//				<< QString("%1.%2").arg(db_name).arg(col_name).toStdString() 
-	//				<< "from" << from_host.toStdString()), info);
-	//if (!res)
-	//{
-	//	emit error(QString("Не удалось скопировать Коллекцию %1 из БД %2( с адресом %3):\n %4")
-	//		.arg(col_name).arg(db_name).arg(from_host).arg(info.toString().c_str()));
-	//	
-	//	return false;
-	//}
-	//	
-	//return res;
+	QString err_msg = "Ошибка копирования коллекции: ";
+	try
+	{
+		if (hasCollection(col_name))
+		{
+			emit error(QString("Ошибка копирования. Коллекция %1 уже существует.").arg(col_name));
+			return false;
+		}
+	
+		bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json(QString("{\"cloneCollection\":\"%1.%2\", \"from\": \"%3\"}").arg(db_name).arg(col_name).arg(from_host).toStdString()));
+
+		return true;
+		//if (!res)
+		//{
+		//	emit error(QString("Не удалось скопировать Коллекцию %1 из БД %2( с адресом %3): %4")
+		//		.arg(col_name).arg(db_name).arg(from_host).arg(res.view()));
+		//	
+		//	return false;
+		//}
+		//	
+		//return res;
+	}
+	catch (boost::exception& exp)
+	{
+		emit error(err_msg + QString(boost::diagnostic_information(exp).c_str()));
+	}
+	catch (std::exception& exp)
+	{
+		emit error(err_msg + QString(exp.what()));
+	}
 }
 
 bool MongoController_v3::hasCollection(const QString& col_name)
