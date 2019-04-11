@@ -338,7 +338,7 @@ class ServerInterface : public QObject
 	Q_OBJECT
 public:
 	/// -- Конструктор по умолчанию;
-	ServerInterface(){}
+	ServerInterface(): connected(false), doc(""), slot_doc(""){}
 	/**
 	* \brief -- Конструктор с передачей объектов потоков;
 	* \param _slot_thr_dialog -- указатеь на поток слотов для диалога;
@@ -402,8 +402,10 @@ private:
 	bool found;
 	/// -- Состояние подключения;
 	bool connected;
-	/// -- Список операторов.
+	/// -- Список операторов;
 	QString doc;
+	/// -- Список слотов.
+	QString slot_doc;
 };
 
 
