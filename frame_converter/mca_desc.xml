@@ -2378,17 +2378,12 @@
         <WORD num="9" desc="Температурные датчики ДТ7 (осн. контр. СГО)" last_bits_build="1" />
         <WORD num="10" desc="Температурные датчики ДТ8 (осн. контр. СГО)" last_bits_build="1" />
         <WORD num="11" desc="Температурные датчики ДТ9 (осн. контр. СГО)" last_bits_build="1" />
-        <WORD num="12" desc="Температурные датчики ДТ11 (осн. контр. СГО)" last_bits_build="1" />
-        <WORD num="13" desc="Температурные датчики ДТ12 (осн. контр. СГО)" last_bits_build="1" />
-        <WORD num="14" desc="Температурные датчики ДТ-БУ (осн. контр. СГО)" last_bits_build="1" />
-        <WORD num="15" desc="Температурные датчики RT1 (осн. контр. СГО)" last_bits_build="1" />
-        <WORD num="16" desc="Температурные датчики RT2 (осн. контр. СГО)" last_bits_build="1" />
-        <WORD num="17" desc="Температурные датчики RT3 (осн. контр. СГО)" last_bits_build="1"/>
-        <WORD num="18" desc="Температурные датчики ДД1 (осн. контр. СГО)" last_bits_build="1"/>
-        <WORD num="19" desc="Температурные датчики RT4 (осн. контр. СГО)" last_bits_build="1" />
-        <WORD num="20" desc="Температурные датчики ДД2 (осн. контр. СГО)" last_bits_build="1" />
-        <WORD num="21" end_num="25" desc="см. МОК" />
-        <WORD num="26" end_num="29" desc="резерв" />
+        <WORD num="12" desc="Температурные датчики ДТ12 (осн. контр. СГО)" last_bits_build="1" />
+        <WORD num="13" desc="Температурные датчики ДД (осн. контр. СГО)" last_bits_build="1" />
+        <WORD num="14" desc="Температурные датчики ДТР (осн. контр. СГО)" last_bits_build="1" />
+        <WORD num="15" end_num="21" desc="резерв" />
+        <WORD num="22" end_num="26" desc="см. МОК" />
+        <WORD num="27" end_num="29" desc="резерв" />
         <WORD num="30" end_num="30" desc="Температурный датчик аналоговый 32 (ОС УПК)" />
         <WORD num="31" end_num="31" desc="Температурный датчик аналоговый 31 (ОС УПК)" />
         <WORD num="32" desc="резерв" />
@@ -2399,7 +2394,74 @@
           <BIT lsb="0" msb="8" desc="номер сообщения" />
           <BIT lsb="9" msb="15" desc="адрес абонента" />
         </WORD>
-        <WORD num="2" desc="Температурные датчики ДТ1 (рез. СГО)">
+        <WORD num="2" end_num="32" desc="резерв" />
+      </MSG>
+      <MSG type="ID" ind="13.3" num="3" maxWord="31">
+        <!--maxWord="16"-->
+        <WORD num="1" desc="Идентификатор">
+          <BIT lsb="0" msb="8" desc="номер сообщения" />
+          <BIT lsb="9" msb="15" desc="адрес абонента" />
+        </WORD>
+        <WORD num="2" desc="Темп. датчик 1ДТ6">
+          <BIT lsb="0" msb="1" dim="0.25" abbr="ºК" desc="целая часть" />
+          <BIT lsb="2" msb="10" dim="1" abbr="ºК" desc="дробная часть" />
+        </WORD>          
+        <WORD num="3" desc="Темп. датчик 1ДТ11" last_bits_build="1" />
+        <WORD num="4" desc="Темп. датчик 1ДТК" last_bits_build="1" />
+        <WORD num="5" desc="Темп. датчик 1СН" last_bits_build="1" />
+        <WORD num="6" desc="Темп. датчик 1ВДТ1" last_bits_build="1" />
+        <WORD num="7" desc="Темп. датчик 1ВДТ2" last_bits_build="1" />
+        <WORD num="8" desc="Темп. датчик 1ВДТ3" last_bits_build="1" />
+        <WORD num="9" desc="Темп. датчик 1ВДТ4" last_bits_build="1" />
+        <WORD num="10" desc="Темп. датчик 1ВДТ5" last_bits_build="1" />
+        <WORD num="11" desc="Темп. датчик 1ВДТ6" last_bits_build="1" />
+        <WORD num="12" desc="Темп. датчик 1АСТ1" last_bits_build="1" />
+        <WORD num="13" desc="Темп. датчик 1АСТ2" last_bits_build="1" />
+        <WORD num="14" desc="Темп. датчик 1АСТ3" last_bits_build="1" />
+        <WORD num="15" desc="Темп. датчик 1АСТ4" last_bits_build="1" />
+        <WORD num="16" desc="Темп. датчик 1АСТ5" last_bits_build="1" />
+        <WORD num="17" desc="Темп. датчик 1ССКО1" last_bits_build="1" />
+        <WORD num="18" desc="Темп. датчик 1ССКО2" last_bits_build="1" />
+        <WORD num="19" desc="Темп. датчик 1СТАТ1" last_bits_build="1" />
+        <WORD num="20" desc="Темп. датчик 1СТАТ2" last_bits_build="1" />
+        <WORD num="21" end_num="32" desc="Резерв"/>
+      </MSG>
+      <MSG type="ID" ind="13.4" num="4" maxWord="31">
+        <!--maxWord="14"-->
+        <WORD num="1" desc="Идентификатор">
+          <BIT lsb="0" msb="8" desc="номер сообщения" />
+          <BIT lsb="9" msb="15" desc="адрес абонента" />
+        </WORD>
+        <WORD num="2" desc="Темп. датчик 2ДТ6" last_bits_build="1" >
+          <BIT lsb="0" msb="1" dim="0.25" abbr="ºК" desc="целая часть" />
+          <BIT lsb="2" msb="10" dim="1" abbr="ºК" desc="дробная часть" />
+        </WORD>
+        <WORD num="3" desc="Темп. датчик 2ДТ11" last_bits_build="1" />
+        <WORD num="4" desc="Темп. датчик 2ДТК" last_bits_build="1" />
+        <WORD num="5" desc="Темп. датчик 2СН" last_bits_build="1" />
+        <WORD num="6" desc="Темп. датчик 2ВДТ1" last_bits_build="1" />
+        <WORD num="7" desc="Темп. датчик 2ВДТ2" last_bits_build="1" />
+        <WORD num="8" desc="Темп. датчик 2ВДТ3" last_bits_build="1" />
+        <WORD num="9" desc="Темп. датчик 2ВДТ4" last_bits_build="1" />
+        <WORD num="10" desc="Темп. датчик 2ВДТ5" last_bits_build="1" />
+        <WORD num="11" desc="Темп. датчик 2ВДТ6" last_bits_build="1" />
+        <WORD num="12" desc="Темп. датчик 2АСТ1" last_bits_build="1" />
+        <WORD num="13" desc="Темп. датчик 2АСТ2" last_bits_build="1" />
+        <WORD num="14" desc="Темп. датчик 2АСТ3" last_bits_build="1" />
+        <WORD num="15" desc="Темп. датчик 2АСТ4" last_bits_build="1" />
+        <WORD num="16" desc="Темп. датчик 2АСТ5" last_bits_build="1" />
+        <WORD num="17" desc="Темп. датчик 2ССКО1" last_bits_build="1" />
+        <WORD num="18" desc="Темп. датчик 2ССКО2" last_bits_build="1" />
+        <WORD num="19" desc="Темп. датчик 2СТАТ1" last_bits_build="1" />
+        <WORD num="20" desc="Темп. датчик 2СТАТ2" last_bits_build="1" />
+        <WORD num="21" end_num="32" desc="Резерв"/>
+      </MSG>
+      <MSG type="ID" ind="13.5" num="5" maxWord="31">      
+        <WORD num="1" desc="Идентификатор">
+          <BIT lsb="0" msb="8" desc="номер сообщения" />
+          <BIT lsb="9" msb="15" desc="адрес абонента" />
+        </WORD>
+        <WORD num="2" desc="Температурные датчики ДТ1 (рез. контр. СГО)">
           <BIT lsb="0" msb="1" dim="0.25" abbr="ºК" desc="целая часть" />
           <BIT lsb="2" msb="10" dim="1" abbr="ºК" desc="дробная часть" />
         </WORD>
@@ -2411,103 +2473,121 @@
         <WORD num="8" desc="Температурные датчики ДТ7 (рез. контр. СГО)" last_bits_build="1" />
         <WORD num="9" desc="Температурные датчики ДТ8 (рез. контр. СГО)" last_bits_build="1" />
         <WORD num="10" desc="Температурные датчики ДТ9 (рез. контр. СГО)" last_bits_build="1" />
-        <WORD num="11" desc="Температурные датчики ДТ11 (рез. контр. СГО)" last_bits_build="1" />
-        <WORD num="12" desc="Температурные датчики ДТ12 (рез. контр. СГО)" last_bits_build="1" />
-        <WORD num="13" desc="Температурные датчики ДТ-БУ (рез. контр. СГО)" last_bits_build="1" />
-        <WORD num="14" desc="Температурные датчики RT1 (рез. контр. СГО)" last_bits_build="1" />
-        <WORD num="15" desc="Температурные датчики RT2 (рез. контр. СГО)" last_bits_build="1" />
-        <WORD num="16" desc="Температурные датчики RT3 (рез. контр. СГО)" last_bits_build="1"/>
-        <WORD num="17" desc="Температурные датчики ДД1 (рез. контр. СГО)" last_bits_build="1"/>
-        <WORD num="18" desc="Температурные датчики RT4 (рез. контр. СГО)" last_bits_build="1" />
-        <WORD num="19" desc="Температурные датчики ДД2 (рез. контр. СГО)" last_bits_build="1" />
-        <WORD num="20" end_num="32" desc="резерв" />
+        <WORD num="11" desc="Температурные датчики ДТ12 (рез. контр. СГО)" last_bits_build="1" />
+        <WORD num="12" desc="Температурные датчики ДД (рез. контр. СГО)" last_bits_build="1" />
+        <WORD num="13" desc="Температурные датчики ДТР (рез. контр. СГО)" last_bits_build="1" />
+        <WORD num="14" end_num="32" desc="резерв" />
+
       </MSG>
-      <MSG type="ID" ind="13.3" num="3" maxWord="31">
-        <!--maxWord="16"-->
-        <WORD num="1" desc="Идентификатор">
+      <MSG type="ID" ind="13.6" num="6" maxWord="31">      
+          <WORD num="1" desc="Идентификатор">
           <BIT lsb="0" msb="8" desc="номер сообщения" />
           <BIT lsb="9" msb="15" desc="адрес абонента" />
         </WORD>
-        <WORD num="2" desc="Темп. датчик аналоговый 1(теплопроводы ГКМ)">
-          <BIT lsb="0" msb="11" dim="0.1" abbr="ºC" desc="Темп." />
+        <WORD num="2" desc="Темп. датчик 1RT-БУ">
+          <BIT lsb="0" msb="1" dim="0.25" abbr="ºК" desc="целая часть" />
+          <BIT lsb="2" msb="10" dim="1" abbr="ºК" desc="дробная часть" />
         </WORD>
-        <WORD num="3" desc="Темп. датчик аналоговый 2(теплопроводы ГКМ)" last_bits_build="1" />
-        <WORD num="4" desc="Темп. датчик аналоговый 3(теплопроводы ГКМ)" last_bits_build="1" />
-        <WORD num="5" desc="Темп. датчик аналоговый 4(теплопроводы ГКМ)" last_bits_build="1" />
-        <WORD num="6" desc="Темп. датчик аналоговый 5(теплопроводы ГКМ)" last_bits_build="1" />
-        <WORD num="7" desc="Темп. датчик аналоговый 39 (ПП А IV)" last_bits_build="1" />
-        <WORD num="8" desc="Температурный датчик аналоговый 7 (БАОВ)" last_bits_build="1" />
-        <WORD num="9" desc="Температурный датчик аналоговый 8 (БТ УПК)" last_bits_build="1" />
-        <WORD num="10" desc="Темп. датчик аналоговый 40 (ПП А IV)" last_bits_build="1" />
-        <WORD num="11" desc="Темп. датчик аналоговый 10 (радиатор ГТА)" last_bits_build="1" />
-        <WORD num="12" desc="Темп. датчик аналоговый 12 (радиатор ГТА)" last_bits_build="1" />
-        <WORD num="13" desc="Температурный датчик аналоговый 43 (ФОП)" last_bits_build="1" />
-        <WORD num="14" desc="Резерв"/>
-        <WORD num="15" desc="Темп. датчик аналоговый 45 (радиатор ОС)">
-          <BIT lsb="0" msb="11" dim="0.1" abbr="ºC" desc="Темп." />
-        </WORD>
-        <WORD num="16" desc="Температурный датчик аналоговый 15 (экран)" last_bits_build="1" />
-        <WORD num="17" desc="Темп. датчик аналоговый 48 (бленда внутр.)" last_bits_build="1" />
-        <WORD num="18" desc="Темп. датчик аналоговый 21 (бленда наружная)" last_bits_build="1" />
-        <WORD num="19" desc="Темп. датчик аналоговый 50 (бленда внутр.)" last_bits_build="1" />
-        <WORD num="20" desc="Темп. датчик аналоговый 53 (бленда внутр.)" last_bits_build="1" />
-        <WORD num="21" desc="Темп. датчик аналоговый 52 (бленда внутр.)" last_bits_build="1" />
-        <WORD num="22" desc="Темп. датчик аналоговый 51 (бленда внутр.)" last_bits_build="1" />
-        <WORD num="23" desc="Темп. датчик аналоговый 22 (БТ ШПК)" last_bits_build="1" />
-        <WORD num="24" desc="Темп. датчик аналоговый 25 (ОС ШПК)" last_bits_build="1" />
-        <WORD num="25" desc="Темп. датчик аналоговый 26 (ОС ШПК)" last_bits_build="1" />
-        <WORD num="26" desc="Темп. датчик аналоговый 24 (ОС ШПК)" last_bits_build="1" />
-        <WORD num="27" desc="Темп. датчик аналоговый 57 (ПП А II)" last_bits_build="1" />
-        <WORD num="28" desc="Темп. датчик аналоговый 27 (ОСвкп УПК)" last_bits_build="1" />
-        <WORD num="29" desc="Темп. датчик аналоговый 61 (ОСнкп УПК)" last_bits_build="1" />
-        <WORD num="30" desc="Темп. датчик аналоговый 64 (ОСнкп УПК)" last_bits_build="1" />
-        <WORD num="31" desc="Темп. датчик аналоговый 28 (ОСвкп УПК)" last_bits_build="1" />
-        <WORD num="31" desc="Темп. датчик аналоговый 63 (ОСнкп УПК)" last_bits_build="1" />
+        <WORD num="3" desc="Темп. датчик 1RT1" last_bits_build="1" />
+        <WORD num="4" desc="Темп. датчик 1RT2" last_bits_build="1" />
+        <WORD num="5" desc="Темп. датчик 1RT3" last_bits_build="1" />
+        <WORD num="6" desc="Темп. датчик 1RT4" last_bits_build="1" />
+        <WORD num="7" desc="Темп. датчик 1МКП1" last_bits_build="1" />
+        <WORD num="8" desc="Темп. датчик 1МКП2" last_bits_build="1" />
+        <WORD num="9" desc="Темп. датчик 1МКСН" last_bits_build="1" />
+        <WORD num="2" desc="Темп. датчик 2RT-БУ" last_bits_build="1" />
+        <WORD num="3" desc="Темп. датчик 2RT1" last_bits_build="1" />
+        <WORD num="4" desc="Темп. датчик 2RT2" last_bits_build="1" />
+        <WORD num="5" desc="Темп. датчик 2RT3" last_bits_build="1" />
+        <WORD num="6" desc="Темп. датчик 2RT4" last_bits_build="1" />
+        <WORD num="7" desc="Темп. датчик 2МКП1" last_bits_build="1" />
+        <WORD num="8" desc="Темп. датчик 2МКП2" last_bits_build="1" />
+        <WORD num="9" desc="Темп. датчик 2МКСН" last_bits_build="1" />
+        <WORD num="10" end_num="32" desc="резерв" />
       </MSG>
-      <MSG type="ID" ind="13.4" num="4" maxWord="31">
-        <!--maxWord="14"-->
-        <WORD num="1" desc="Идентификатор">
+      <MSG type="ID" ind="13.7" num="7" maxWord="31">      
+          <WORD num="1" desc="Идентификатор">
           <BIT lsb="0" msb="8" desc="номер сообщения" />
           <BIT lsb="9" msb="15" desc="адрес абонента" />
         </WORD>
-        <WORD num="2" desc="Темп. датчик аналоговый 33 (теплопроводы ГКМ)">
+       <WORD num="2" desc="Аналоговый темп. датчик 1">
           <BIT lsb="0" msb="11" dim="0.1" abbr="ºC" desc="Темп." />
-        </WORD>
-        <WORD num="3" desc="Темп. датчик аналоговый 34 (теплопроводы ГКМ)" last_bits_build="1" />
-        <WORD num="4" desc="Темп. датчик аналоговый 35 (теплопроводы ГКМ)" last_bits_build="1" />
-        <WORD num="5" desc="Резерв"/>
-        <WORD num="6" desc="Темп. датчик аналоговый 37 (ПП А IV)" last_bits_build="1">
+      </WORD>
+       <WORD num="3" desc="Аналоговый темп. датчик 2" last_bits_build="1" />
+       <WORD num="4" desc="Аналоговый темп. датчик 3" last_bits_build="1" />
+       <WORD num="5" desc="Аналоговый темп. датчик 4" last_bits_build="1" />
+       <WORD num="6" desc="Аналоговый темп. датчик 5" last_bits_build="1" />
+       <WORD num="7" desc="Аналоговый темп. датчик 39" last_bits_build="1" />
+       <WORD num="8" desc="Аналоговый темп. датчик 7" last_bits_build="1" />
+       <WORD num="9" desc="Аналоговый темп. датчик 8" last_bits_build="1" />
+       <WORD num="10" desc="Аналоговый темп. датчик 40" last_bits_build="1" />
+       <WORD num="11" desc="Аналоговый темп. датчик 10" last_bits_build="1" />
+       <WORD num="12" desc="Аналоговый темп. датчик 12" last_bits_build="1" />
+       <WORD num="13" desc="Аналоговый темп. датчик 43" last_bits_build="1" />
+       <WORD num="14" end_num="14" desc="резерв" />
+       <WORD num="15" desc="Аналоговый темп. датчик 45">
           <BIT lsb="0" msb="11" dim="0.1" abbr="ºC" desc="Темп." />
-        </WORD>
-        <WORD num="7" desc="Температурный датчик аналоговый 6 (БАОВ)" last_bits_build="1" />
-        <WORD num="8" desc="Темп. датчик аналоговый 38 (ПП А IV)" last_bits_build="1" />
-        <WORD num="9" desc="Темп. датчик аналоговый 41 (ПП А IV)" last_bits_build="1" />
-        <WORD num="10" desc="Температурный датчик аналоговый 9 (БТ УПК)" last_bits_build="1" />
-        <WORD num="11" desc="Температурный датчик аналоговый 42 (ФОП)" last_bits_build="1" />
-        <WORD num="12" desc="Температурный датчик аналоговый 13 (экран)" last_bits_build="1" />
-        <WORD num="13" desc="Температурный датчик аналоговый 14 (экран)" last_bits_build="1" />
-        <WORD num="14" desc="Температурный датчик аналоговый 44 (ФОП)" last_bits_build="1" />
-        <WORD num="15" desc="Темп. датчик аналоговый 11 (радиатор ГТА)" last_bits_build="1" />
-        <WORD num="16" desc="Резерв"/>
-        <WORD num="17" desc="Темп. датчик аналоговый 20 (бленда наружная)">
-	        <BIT lsb="0" msb="11" dim="0.1" abbr="ºC" desc="Темп." />
-        </WORD>
-        <WORD num="18" desc="Темп. датчик аналоговый 17 (бленда наружная)" last_bits_build="1" />
-        <WORD num="19" desc="Температурный датчик аналоговый 16 (НПШ)" last_bits_build="1" />
-        <WORD num="20" desc="Темп. датчик аналоговый 19 (бленда наружная)" last_bits_build="1" />
-        <WORD num="21" desc="Темп. датчик аналоговый 18 (бленда наружная)" last_bits_build="1" />
-        <WORD num="22" desc="Темп. датчик аналоговый 49 (бленда внутренняя)" last_bits_build="1" />
-        <WORD num="23" desc="Температурный датчик аналоговый 54 (ОС ШПК)" last_bits_build="1" />
-        <WORD num="24" desc="Темп. датчик аналоговый 55 (ПП А II)" last_bits_build="1" />
-        <WORD num="25" desc="Темп. датчик аналоговый 56 (ПП А II)" last_bits_build="1" />
-        <WORD num="26" desc="Темп. датчик аналоговый 23 (БТ ШПК)" last_bits_build="1" />
-        <WORD num="27" desc="Темп. датчик аналоговый 58 (ПП А II)" last_bits_build="1" />
-        <WORD num="28" desc="ТТемп. датчик аналоговый 59 (ПП А II)" last_bits_build="1" />
-        <WORD num="29" desc="Темп. датчик аналоговый 60 ОСвкп УПК)" last_bits_build="1" />
-        <WORD num="30" desc="Темп. датчик аналоговый 62 (ОСвкп УПК)" last_bits_build="1" />
-        <WORD num="31" desc="Темп. датчик аналоговый 30 (ОСвкп УПК)" last_bits_build="1" />
-        <WORD num="32" desc="Темп. датчик аналоговый 29 (ОСнкп УПК)" last_bits_build="1" />
+      </WORD>
+       <WORD num="16" desc="Аналоговый темп. датчик 15" last_bits_build="1" />
+       <WORD num="17" desc="Аналоговый темп. датчик 48" last_bits_build="1" />
+       <WORD num="18" desc="Аналоговый темп. датчик 21" last_bits_build="1" />
+       <WORD num="19" desc="Аналоговый темп. датчик 50" last_bits_build="1" />
+       <WORD num="20" desc="Аналоговый темп. датчик 53" last_bits_build="1" />
+       <WORD num="21" desc="Аналоговый темп. датчик 52" last_bits_build="1" />
+       <WORD num="22" desc="Аналоговый темп. датчик 51" last_bits_build="1" />
+       <WORD num="23" desc="Аналоговый темп. датчик 22" last_bits_build="1" />
+       <WORD num="24" desc="Аналоговый темп. датчик 25" last_bits_build="1" />
+       <WORD num="25" desc="Аналоговый темп. датчик 26" last_bits_build="1" />
+       <WORD num="26" desc="Аналоговый темп. датчик 24" last_bits_build="1" />
+       <WORD num="27" desc="Аналоговый темп. датчик 57" last_bits_build="1" />
+       <WORD num="28" desc="Аналоговый темп. датчик 27" last_bits_build="1" />
+       <WORD num="29" desc="Аналоговый темп. датчик 61" last_bits_build="1" />
+       <WORD num="30" desc="Аналоговый темп. датчик 64" last_bits_build="1" />
+       <WORD num="31" desc="Аналоговый темп. датчик 28" last_bits_build="1" />
+       <WORD num="32" desc="Аналоговый темп. датчик 63" last_bits_build="1" />
       </MSG>
+      <MSG type="ID" ind="13.8" num="8" maxWord="31">      
+          <WORD num="1" desc="Идентификатор">
+          <BIT lsb="0" msb="8" desc="номер сообщения" />
+          <BIT lsb="9" msb="15" desc="адрес абонента" />
+        </WORD>
+       <WORD num="2" desc="Аналоговый темп. датчик 33">
+          <BIT lsb="0" msb="11" dim="0.1" abbr="ºC" desc="Темп." />
+        </WORD>
+       <WORD num="3" desc="Аналоговый темп. датчик 34" last_bits_build="1" />
+       <WORD num="4" desc="Аналоговый темп. датчик 35" last_bits_build="1" />
+       <WORD num="5" desc="Аналоговый темп. датчик 46" last_bits_build="1" />
+       <WORD num="6" desc="Аналоговый темп. датчик 37" last_bits_build="1" />
+       <WORD num="7" desc="Аналоговый темп. датчик 6" last_bits_build="1" />
+       <WORD num="8" desc="Аналоговый темп. датчик 38" last_bits_build="1" />
+       <WORD num="9" desc="Аналоговый темп. датчик 41" last_bits_build="1" />
+       <WORD num="10" desc="Аналоговый темп. датчик 9" last_bits_build="1" />
+       <WORD num="11" desc="Аналоговый темп. датчик 42" last_bits_build="1" />
+       <WORD num="12" desc="Аналоговый темп. датчик 13" last_bits_build="1" />
+       <WORD num="13" desc="Аналоговый темп. датчик 14" last_bits_build="1" />
+       <WORD num="14" desc="Аналоговый темп. датчик 44" last_bits_build="1" />
+       <WORD num="15" desc="Аналоговый темп. датчик 11" last_bits_build="1" />
+       <WORD num="16" desc="Аналоговый темп. датчик 47" last_bits_build="1" />
+       <WORD num="17" desc="Аналоговый темп. датчик 20" last_bits_build="1" />
+       <WORD num="18" desc="Аналоговый темп. датчик 17" last_bits_build="1" />
+       <WORD num="19" desc="Аналоговый темп. датчик 16" last_bits_build="1" />
+       <WORD num="20" desc="Аналоговый темп. датчик 19" last_bits_build="1" />
+       <WORD num="21" desc="Аналоговый темп. датчик 18" last_bits_build="1" />
+       <WORD num="22" desc="Аналоговый темп. датчик 49" last_bits_build="1" />
+       <WORD num="23" desc="Аналоговый темп. датчик 54" last_bits_build="1" />
+       <WORD num="24" desc="Аналоговый темп. датчик 55" last_bits_build="1" />
+       <WORD num="25" desc="Аналоговый темп. датчик 56" last_bits_build="1" />
+       <WORD num="26" desc="Аналоговый темп. датчик 23" last_bits_build="1" />
+       <WORD num="27" desc="Аналоговый темп. датчик 58" last_bits_build="1" />
+       <WORD num="28" desc="Аналоговый темп. датчик 59" last_bits_build="1" />
+       <WORD num="29" desc="Аналоговый темп. датчик 60" last_bits_build="1" />
+       <WORD num="30" desc="Аналоговый темп. датчик 62" last_bits_build="1" />
+       <WORD num="31" desc="Аналоговый темп. датчик 30" last_bits_build="1" />
+       <WORD num="32" desc="Аналоговый темп. датчик 29" last_bits_build="1" />
+
+      </MSG>
+
+
     </M>
     <M num="14">
       <MSG type="ID" ind="14.1" num="1" end_num="2" maxWord="28">
@@ -8232,7 +8312,7 @@
   </MODE>
   <MODE type="ПИ8">
     <M num="1" desc="МД ЦБК">
-      <MSG type="ID" ind="62.1" num="1" maxWord="32">
+      <MSG type="ID" ind="62.0" num="1" maxWord="32">
         <WORD num="1" desc="Идентификатор" />
         <WORD num="2" type="bv" desc="ТБВ"/>
         <WORD num="3" desc="Слово состояния СМ БКУ УКП (б.р.)">
@@ -8268,75 +8348,45 @@
           <BIT lsb="14" msb="14" desc="Отказ БАО" />
           <BIT lsb="15" msb="15" desc="Не в допуске ЧКО (ЧКД)" />
         </WORD>
-        <WORD num="6" type="float" desc="Элемент g(1,1) матрицы G направляющих косинусов" />
-        <WORD num="7" desc="2 слово Элемент g(1,1) матрицы G направляющих косинусов" />
-        <WORD num="8" type="float" desc="Элемент g(1,2) матрицы G направляющих косинусов" />
-        <WORD num="9" desc="2 слово Элемент g(1,2) матрицы G направляющих косинусов" />
-        <WORD num="10" type="float" desc="Элемент g(1,3) матрицы G направляющих косинусов" />
-        <WORD num="11" desc="2 слово Элемент g(1,3) матрицы G направляющих косинусов" />
-        <WORD num="12" type="float" desc="Элемент g(2,1) матрицы G направляющих косинусов" />
-        <WORD num="13" desc="2 слово Элемент g(2,1) матрицы G направляющих косинусов" />
-        <WORD num="14" type="float" desc="Элемент g(2,2) матрицы G направляющих косинусов" />
-        <WORD num="15" desc="2 слово Элемент g(2,2) матрицы G направляющих косинусов" />
-        <WORD num="16" type="float" desc="Элемент g(2,3) матрицы G направляющих косинусов" />
-        <WORD num="17" desc="2 слово Элемент g(2,3) матрицы G направляющих косинусов" />
-        <WORD num="18" type="float" desc="Элемент g(3,1) матрицы G направляющих косинусов" />
-        <WORD num="19" desc="2 слово Элемент g(3,1) матрицы G направляющих косинусов" />
-        <WORD num="20" type="float" desc="Элемент g(3,2) матрицы G направляющих косинусов" />
-        <WORD num="21" desc="2 слово Элемент g(3,2) матрицы G направляющих косинусов" />
-        <WORD num="22" type="float" desc="Элемент g(3,3) матрицы G направляющих косинусов" />
-        <WORD num="23" desc="2 слово Элемент g(3,3) матрицы G направляющих косинусов" />
-        <WORD num="24" end_num="25" desc="Величина требуемой программной угловой скорости по оси X в ССК" dim="1" abbr="рад/с" />
-        <WORD num="26" end_num="27" desc="Величина требуемой программной угловой скорости по оси У в ССК" dim="1" abbr="рад/с" />
-        <WORD num="28" end_num="29" desc="Величина требуемой программной угловой скорости по оси Z в ССК" dim="1" abbr="рад/с" />
-        <WORD num="30" desc="Время привязки ПДЦМ"  type="utc" />
-        <WORD num="32" desc="Признак использования АСН" />
-      </MSG>
-      <MSG type="ID" ind="62.2" num="2" maxWord="32">
-        <WORD num="1" desc="Идентификатор" />
-        <WORD num="2"  type="utc" desc="Время UTC + 3h (младшее слово)" />
-        <WORD num="3"  desc="Время UTC + 3h (старшее слово)" />
-        <WORD num="4"  desc="Время UTC + 3h (ЦМР 1 мсек)" />
-        <WORD num="5" type="float" desc="Элемент g(1,1) матрицы G направляющих косинусов" />
-        <WORD num="6" desc="2 слово Элемент g(1,1) матрицы G направляющих косинусов" />
-        <WORD num="7" type="float" desc="Элемент g(1,2) матрицы G направляющих косинусов" />
-        <WORD num="8" desc="2 слово Элемент g(1,2) матрицы G направляющих косинусов" />
-        <WORD num="9" type="float" desc="Элемент g(1,3) матрицы G направляющих косинусов" />
-        <WORD num="10" desc="2 слово Элемент g(1,3) матрицы G направляющих косинусов" />
-        <WORD num="11" type="float" desc="Элемент g(2,1) матрицы G направляющих косинусов" />
-        <WORD num="12" desc="2 слово Элемент g(2,1) матрицы G направляющих косинусов" />
-        <WORD num="13" type="float" desc="Элемент g(2,2) матрицы G направляющих косинусов" />
-        <WORD num="14" desc="2 слово Элемент g(2,2) матрицы G направляющих косинусов" />
-        <WORD num="15" type="float" desc="Элемент g(2,3) матрицы G направляющих косинусов" />
-        <WORD num="16" desc="2 слово Элемент g(2,3) матрицы G направляющих косинусов" />
-        <WORD num="17" type="float" desc="Элемент g(3,1) матрицы G направляющих косинусов" />
-        <WORD num="18" desc="2 слово Элемент g(3,1) матрицы G направляющих косинусов" />
-        <WORD num="19" type="float" desc="Элемент g(3,2) матрицы G направляющих косинусов" />
-        <WORD num="20" desc="2 слово Элемент g(3,2) матрицы G направляющих косинусов" />
-        <WORD num="21" type="float" desc="Элемент g(3,3) матрицы G направляющих косинусов" />
-        <WORD num="22" desc="2 слово Элемент g(3,3) матрицы G направляющих косинусов" />
-        <WORD num="23" end_num="24" desc="Угловая скорость 14Ф142 по каналу X по измерениям ГИВУС в ССК" dim="1" abbr="рад/с" />
-        <WORD num="25" end_num="26" desc="Угловая скорость 14Ф142 по каналу Y по измерениям ГИВУС в ССК" dim="1" abbr="рад/с" />
-        <WORD num="27" end_num="28" desc="Угловая скорость 14Ф142 по каналу Z по измерениям ГИВУС в ССК" dim="1" abbr="рад/с" />
-        <WORD num="29" desc="Слово признаков достоверностей">
-          <BIT lsb="0" msb="0" desc="Кинетический момент маховика 1" />
-          <BIT lsb="1" msb="1" desc="Кинетический момент маховика 2" />
-          <BIT lsb="2" msb="2" desc="Кинетический момент маховика 3" />
-          <BIT lsb="3" msb="3" desc="Кинетический момент маховика 4" />
-          <BIT lsb="4" msb="4" desc="БОКЗ-1" />
-          <BIT lsb="5" msb="5" desc="БОКЗ-2" />
-          <BIT lsb="6" msb="6" desc="БОКЗ-3" />
-          <BIT lsb="7" msb="7" desc="Разгрузка с использованием ТМ" />
-          <BIT lsb="8" msb="8" desc="Разгрузка с использованием ДДУ" />
-          <BIT lsb="9" msb="9" desc="Гравитационная разгрузка" />
-          <BIT lsb="10" msb="10" desc="Разгрузка с использованием ГД" />
-          <BIT lsb="11" msb="11" desc="Точностная готовность ГИВУС" />
-          <BIT lsb="12" msb="12" desc="Наличие разворота" />
-          <BIT lsb="13" msb="13" desc="Выполнение точности ориентации" />
-          <BIT lsb="14" msb="14" desc="Выполнение точности стабилизации" />
-          <BIT lsb="15" msb="15" desc="Совокупный признак точностных характеристик" />
+        <WORD num="6" desc="Слово признаков достоверностей ИМ БКУ" />
+        <WORD num="7" desc="СС ТМ МЦА" />
+        <WORD num="8" type="utc" desc="Время UTC + 3h">
+          <BIT lsb="0" msb="5" desc="секунды" />
+          <BIT lsb="6" msb="11" desc="минуты" />
+          <BIT lsb="12" msb="16" desc="час" />
+          <BIT lsb="17" msb="21" desc="день" />
+          <BIT lsb="22" msb="25" desc="месяц" />
+          <BIT lsb="26" msb="31" desc="год" />
         </WORD>
-        <WORD num="30" end_num="32" desc="Навигационная информация" />
+        <WORD num="9"  desc="Время UTC + 3h">
+          <BIT lsb="0" msb="0" desc="старший бит часа" />
+          <BIT lsb="1" msb="5" desc="день" />
+          <BIT lsb="6" msb="9" desc="месяц" />
+          <BIT lsb="10" msb="15" desc="год" />
+        </WORD>
+        <WORD num="10"  desc="Время UTC + 3h">
+          <BIT lsb="0" msb="9" desc="миллисекунды" />
+          <BIT lsb="10" msb="15" desc="Резерв" />
+        </WORD>
+        <WORD num="11" end_num="12" type="float" desc="Угловая скорость 14Ф142 по каналу X по измерениям ГИВУС в СКК" abbr="рад/с" /> 
+        <WORD num="13" end_num="14" type="float" desc="Угловая скорость 14Ф142 по каналу Y по измерениям ГИВУС в СКК" abbr="рад/с" />
+        <WORD num="15" end_num="16" type="float" desc="Угловая скорость 14Ф142 по каналу Z по измерениям ГИВУС в СКК" abbr="рад/с" />
+        <WORD num="17" desc="Признаки ОС" />
+        <WORD num="18" desc="Признаки ОС" />
+        <WORD num="19" desc="Признаки ОС" />
+        <WORD num="20" desc="Признаки ОС" />
+        <WORD num="21" desc="Признаки состояния АСН" />
+        <WORD num="22" desc="СД1 признаки МЧИ" />
+        <WORD num="23" desc="Значение тока нагрузки и суммарного тока СБ" />
+        <WORD num="24" desc="Уровень заряженности МНВАБ1" />
+        <WORD num="25" desc="Уровень заряженности МНВАБ2" />
+        <WORD num="26" desc="1 слово состояния СУДН" />
+        <WORD num="27" desc="2 слово состояния СУДН" />
+        <WORD num="28" desc="1 слово состояния СОТР" />
+        <WORD num="29" desc="2 слово состояния СОТР" />
+        <WORD num="30" desc="Слово состояния БВС" />
+        <WORD num="31" desc="Резерв" />
+        <WORD num="32" desc="Резерв" />
       </MSG>
 	</M>
 	<M num="2">
@@ -8370,6 +8420,45 @@
         <WORD num="23" end_num="24" desc="Значение реализованного приращения скорости в ССК проекция на ось Y" dim="1" abbr="км/с" />
         <WORD num="25" end_num="26" desc="Значение реализованного приращения скорости в ССК проекция на ось Z" dim="1" abbr="км/с" />
         <WORD num="27" desc="Контрольная сумма" />
+      </MSG>
+    </M>
+    <M num="10">
+      <MSG type="ID" ind="10.1" num="1" maxWord="31">
+        <WORD num="1" desc="Идентификатор">
+          <BIT lsb="0" msb="8" desc="номер сообщения" />
+          <BIT lsb="9" msb="15" desc="адрес абонента" />
+        </WORD>
+        <WORD num="2" desc="ЧКУ-0" />
+        <WORD num="3" desc="ЧКУ-1" />
+        <WORD num="4" desc="ЧКУ-2" />
+        <WORD num="5" desc="ЧКУ-3" />
+        <WORD num="6" desc="ЧКУ-4" />
+        <WORD num="7" desc="ЧКУ-5" />
+        <WORD num="8" desc="ЧКУ-6" />
+        <WORD num="9" desc="ЧКУ-7" />
+        <WORD num="10" desc="ЧКУ-8" />
+        <WORD num="11" desc="ЧКУ-9" />
+        <WORD num="12" desc="ЧКУ-10" />
+        <WORD num="13" desc="ЧКУ-11" />
+        <WORD num="14" desc="ЧКУ-12" />
+        <WORD num="15" desc="ЧКУ-13" />
+        <WORD num="16" desc="ЧКУ-14" />
+        <WORD num="17" desc="ЧКУ-15" />
+        <WORD num="18" desc="ЧКУ-16" />
+        <WORD num="19" desc="ЧКУ-17" />
+        <WORD num="20" desc="ЧКУ-18" />
+        <WORD num="21" desc="ЧКУ-19" />
+        <WORD num="22" desc="ЧКУ-20" />
+        <WORD num="23" desc="ЧКУ-21" />
+        <WORD num="24" desc="ЧКУ-22" />
+        <WORD num="25" desc="ЧКУ-23" />
+        <WORD num="26" desc="ЧКУ-24" />
+        <WORD num="27" desc="ЧКУ-25" />
+        <WORD num="28" desc="ЧКУ-26" />
+        <WORD num="29" desc="ЧКУ-27" />
+        <WORD num="30" desc="ЧКУ-28" />
+        <WORD num="31" desc="ЧКУ-29" />
+        <WORD num="32" desc="ЧКУ-30" />
       </MSG>
     </M>
   </MODE>

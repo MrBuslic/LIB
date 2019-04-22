@@ -360,7 +360,7 @@ bool BKOIMath::calcGeneralMask(const QString& path, const QString& type,
 	if (mask_list.isEmpty())
 	{
 		err_list.push_back(QString("Файлы маски в папке %1 не обнаружены!").arg(path));
-		return false;
+		return true;
 	}
 	
 	for(int i = 0; i < end; ++i)
