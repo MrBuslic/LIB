@@ -61,7 +61,7 @@ void RPC_PARSER::parse()
 
 		if (signals_started)
 		{
-			if ( (tmp_line.startsWith("public:")) || (tmp_line.startsWith("private:")) || (tmp_line.startsWith("protected:")) || (tmp_line.startsWith("public slots:")) || (tmp_line.startsWith("};")) )
+			if ( (tmp_line.startsWith("public:")) || (tmp_line.startsWith("private")) || (tmp_line.startsWith("protected:")) || (tmp_line.startsWith("public slots:")) || (tmp_line.startsWith("};")) )
 			{
 				signals_started = false;
 				if (tmp_line.startsWith("};"))
@@ -127,7 +127,7 @@ void RPC_PARSER::parse()
 
 		if (slots_started)
 		{
-			if ( (tmp_line.startsWith("public:")) || (tmp_line.startsWith("private:")) || (tmp_line.startsWith("protected:")) || (tmp_line.startsWith("signals:")) || (tmp_line.startsWith("};")) )
+			if ( (tmp_line.startsWith("public:")) || (tmp_line.startsWith("private")) || (tmp_line.startsWith("protected:")) || (tmp_line.startsWith("signals:")) || (tmp_line.startsWith("};")) )
 			{
 				slots_started = false;
 				if (tmp_line.startsWith("};"))
