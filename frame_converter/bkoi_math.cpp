@@ -186,8 +186,10 @@ bool BKOIMath::expectedValueSKONew(const QStringList& S_list,
 	if(!tmp_str.isEmpty())
 		msg += tmp_str;
 
-	res &= ((M2_d - delta_M2) <= M1_d) && (M1_d <= (M2_d + delta_M2));
-	res &= ((sigma2_d - delta_sigma2) <= sigma1_d) && (sigma1_d <= (sigma2_d + delta_sigma2));
+	//res &= ((M2_d - delta_M2) <= M1_d) && (M1_d <= (M2_d + delta_M2));
+	//res &= ((sigma2_d - delta_sigma2) <= sigma1_d) && (sigma1_d <= (sigma2_d + delta_sigma2));
+	res &= (std::abs(M1_d - M2_d) <= delta_M2);
+	res &= (std::abs(sigma1_d - sigma2_d) <= delta_sigma2);
 
 	msg += "\nОбщие данные";
 	msg +=  QString("\nКол-во рабочих отсчетов(РО): %1").arg(count_work);
@@ -358,7 +360,7 @@ bool BKOIMath::calcGeneralMask(const QString& path, const QString& type,
 	if (mask_list.isEmpty())
 	{
 		err_list.push_back(QString("Файлы маски в папке %1 не обнаружены!").arg(path));
-		return false;
+		return true;
 	}
 	
 	for(int i = 0; i < end; ++i)

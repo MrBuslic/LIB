@@ -108,94 +108,94 @@ void M32DataToMsg(const BUF_TR_vars_t& vars, int n_k,
 
 	//msgs_data->data.resize(msgs_data->service.count_nk_cel);
 	std::vector<int> indexes_to_remove;
-	msgs_data->data.resize(msgs_data->service.count_cel);
+	msgs_data->data.clear();
+
+	
 	typedef MessagesData MD;
 	for(int i = 0; i < msgs_data->service.count_cel; ++i)
 	{
-		msgs_data->data[i].resize(MD::PARAMS_COUNT);
-		msgs_data->data[i][MD::N_CEL] = MsgParam(i + 1);
-		msgs_data->data[i][MD::N_K] = MsgParam(n_k);
-		
-		msgs_data->data[i][MD::NOM_B] = MsgParam(par_32[i].nom_b);
-		msgs_data->data[i][MD::NOM_M] = MsgParam(par_32[i].nom_M);
-		msgs_data->data[i][MD::P_SOOB] = MsgParam(par_32[i].p_soob);
-		msgs_data->data[i][MD::P_TR] = MsgParam(par_32[i].p_tr);
-
-		msgs_data->data[i][MD::SHST] = MsgParam(par_32[i].shst * obr_GRADr);
-		msgs_data->data[i][MD::DLST] = MsgParam(par_32[i].dlst * obr_GRADr);
-		msgs_data->data[i][MD::EE] = MsgParam(par_32[i].ee);
-		msgs_data->data[i][MD::AE] = MsgParam(par_32[i].ae);
-		msgs_data->data[i][MD::BE] = MsgParam(par_32[i].be);
-
-		msgs_data->data[i][MD::T_OBN] = MsgParam(par_32[i].t_obn, MsgParam::MDT_TIME);
-		msgs_data->data[i][MD::T_SOPR] = MsgParam(par_32[i].t_sopr, MsgParam::MDT_TIME);
-		msgs_data->data[i][MD::T1] = MsgParam(par_32[i].t[0], MsgParam::MDT_TIME);
-		msgs_data->data[i][MD::T2] = MsgParam(par_32[i].t[1], MsgParam::MDT_TIME);
-		msgs_data->data[i][MD::T3] = MsgParam(par_32[i].t[2], MsgParam::MDT_TIME);
-		msgs_data->data[i][MD::T4] = MsgParam(par_32[i].t[3], MsgParam::MDT_TIME);
-		msgs_data->data[i][MD::AZST] = MsgParam(par_32[i].azst * obr_GRADr);
-		msgs_data->data[i][MD::DAZST] = MsgParam(par_32[i].dazst);
-
-		msgs_data->data[i][MD::P_CAM] = MsgParam(par_32[i].p_cam);
-		msgs_data->data[i][MD::P_CAM1] = MsgParam(par_32[i].p_cam1);
-		msgs_data->data[i][MD::P_IDENT0] = MsgParam(par_32[i].p_ident0);
-		msgs_data->data[i][MD::P_BLAG] = MsgParam(par_32[i].p_blag);
-		msgs_data->data[i][MD::N_N] = MsgParam(par_32[i].n_n);
 		if ((par_32[i].n_n > 1) || (par_32[i].n_v > 1))
-			indexes_to_remove.push_back(i);
-		msgs_data->data[i][MD::N_V] = MsgParam(par_32[i].n_v);
-		msgs_data->data[i][MD::PD] = MsgParam(par_32[i].Pd);
-		msgs_data->data[i][MD::N_ST] = MsgParam(par_32[i].n_st);
+			continue;
 
-		msgs_data->data[i][MD::X0] = MsgParam(par_32[i].x0);
-		msgs_data->data[i][MD::Y0] = MsgParam(par_32[i].y0);
+		std::vector<MsgParam> tmp_target;
 
-		msgs_data->data[i][MD::T_MIN] = MsgParam(par_32[i].tmin, MsgParam::MDT_TIME);
-		msgs_data->data[i][MD::T_MAX] = MsgParam(par_32[i].tmax, MsgParam::MDT_TIME);
+		tmp_target.resize(MD::PARAMS_COUNT);
+		tmp_target[MD::N_CEL] = MsgParam(i + 1);
+		tmp_target[MD::N_K] = MsgParam(n_k);
+		
+		tmp_target[MD::NOM_B] = MsgParam(par_32[i].nom_b);
+		tmp_target[MD::NOM_M] = MsgParam(par_32[i].nom_M);
+		tmp_target[MD::P_SOOB] = MsgParam(par_32[i].p_soob);
+		tmp_target[MD::P_TR] = MsgParam(par_32[i].p_tr);
 
-		msgs_data->data[i][MD::A01] = MsgParam(par_32[i].a01);
-		msgs_data->data[i][MD::A11] = MsgParam(par_32[i].a11);
-		msgs_data->data[i][MD::A21] = MsgParam(par_32[i].a21);
-		msgs_data->data[i][MD::B01] = MsgParam(par_32[i].b01);
-		msgs_data->data[i][MD::B11] = MsgParam(par_32[i].b11);
-		msgs_data->data[i][MD::B21] = MsgParam(par_32[i].b21);
+		tmp_target[MD::SHST] = MsgParam(par_32[i].shst * obr_GRADr);
+		tmp_target[MD::DLST] = MsgParam(par_32[i].dlst * obr_GRADr);
+		tmp_target[MD::EE] = MsgParam(par_32[i].ee);
+		tmp_target[MD::AE] = MsgParam(par_32[i].ae);
+		tmp_target[MD::BE] = MsgParam(par_32[i].be);
 
-		msgs_data->data[i][MD::A02] = MsgParam(par_32[i].a02);
-		msgs_data->data[i][MD::A12] = MsgParam(par_32[i].a12);
-		msgs_data->data[i][MD::A22] = MsgParam(par_32[i].a22);
-		msgs_data->data[i][MD::B02] = MsgParam(par_32[i].b02);
-		msgs_data->data[i][MD::B12] = MsgParam(par_32[i].b12);
-		msgs_data->data[i][MD::B22] = MsgParam(par_32[i].b22);
+		tmp_target[MD::T_OBN] = MsgParam(par_32[i].t_obn, MsgParam::MDT_TIME);
+		tmp_target[MD::T_SOPR] = MsgParam(par_32[i].t_sopr, MsgParam::MDT_TIME);
+		tmp_target[MD::T1] = MsgParam(par_32[i].t[0], MsgParam::MDT_TIME);
+		tmp_target[MD::T2] = MsgParam(par_32[i].t[1], MsgParam::MDT_TIME);
+		tmp_target[MD::T3] = MsgParam(par_32[i].t[2], MsgParam::MDT_TIME);
+		tmp_target[MD::T4] = MsgParam(par_32[i].t[3], MsgParam::MDT_TIME);
+		tmp_target[MD::AZST] = MsgParam(par_32[i].azst * obr_GRADr);
+		tmp_target[MD::DAZST] = MsgParam(par_32[i].dazst);
 
-		msgs_data->data[i][MD::TIP] = MsgParam(par_32[i].tip);
-		msgs_data->data[i][MD::KL] = MsgParam(par_32[i].kl);
-		msgs_data->data[i][MD::GOS] = MsgParam(par_32[i].gos);
+		tmp_target[MD::P_CAM] = MsgParam(par_32[i].p_cam);
+		tmp_target[MD::P_CAM1] = MsgParam(par_32[i].p_cam1);
+		tmp_target[MD::P_IDENT0] = MsgParam(par_32[i].p_ident0);
+		tmp_target[MD::P_BLAG] = MsgParam(par_32[i].p_blag);
+		tmp_target[MD::N_N] = MsgParam(par_32[i].n_n);
+		tmp_target[MD::N_V] = MsgParam(par_32[i].n_v);
+		tmp_target[MD::PD] = MsgParam(par_32[i].Pd);
+		tmp_target[MD::N_ST] = MsgParam(par_32[i].n_st);
 
-		msgs_data->data[i][MD::P_VOSST] = MsgParam(par_32[i].p_vosst);
-		msgs_data->data[i][MD::P_SB] = MsgParam(par_32[i].p_sb);
-		msgs_data->data[i][MD::NSBKDR] = MsgParam(par_32[i].Nsbkdr);
-		msgs_data->data[i][MD::NSBFR] = MsgParam(par_32[i].Nsbfr);
-		msgs_data->data[i][MD::NSBPO] = MsgParam(par_32[i].NsbPO);
-		msgs_data->data[i][MD::NB_SLI] = MsgParam(par_32[i].NB_SLI);
+		tmp_target[MD::X0] = MsgParam(par_32[i].x0);
+		tmp_target[MD::Y0] = MsgParam(par_32[i].y0);
 
-		msgs_data->data[i][MD::N_AM32] = MsgParam(par_32[i].n_aM32);
+		tmp_target[MD::T_MIN] = MsgParam(par_32[i].tmin, MsgParam::MDT_TIME);
+		tmp_target[MD::T_MAX] = MsgParam(par_32[i].tmax, MsgParam::MDT_TIME);
+
+		tmp_target[MD::A01] = MsgParam(par_32[i].a01);
+		tmp_target[MD::A11] = MsgParam(par_32[i].a11);
+		tmp_target[MD::A21] = MsgParam(par_32[i].a21);
+		tmp_target[MD::B01] = MsgParam(par_32[i].b01);
+		tmp_target[MD::B11] = MsgParam(par_32[i].b11);
+		tmp_target[MD::B21] = MsgParam(par_32[i].b21);
+
+		tmp_target[MD::A02] = MsgParam(par_32[i].a02);
+		tmp_target[MD::A12] = MsgParam(par_32[i].a12);
+		tmp_target[MD::A22] = MsgParam(par_32[i].a22);
+		tmp_target[MD::B02] = MsgParam(par_32[i].b02);
+		tmp_target[MD::B12] = MsgParam(par_32[i].b12);
+		tmp_target[MD::B22] = MsgParam(par_32[i].b22);
+
+		tmp_target[MD::TIP] = MsgParam(par_32[i].tip);
+		tmp_target[MD::KL] = MsgParam(par_32[i].kl);
+		tmp_target[MD::GOS] = MsgParam(par_32[i].gos);
+
+		tmp_target[MD::P_VOSST] = MsgParam(par_32[i].p_vosst);
+		tmp_target[MD::P_SB] = MsgParam(par_32[i].p_sb);
+		tmp_target[MD::NSBKDR] = MsgParam(par_32[i].Nsbkdr);
+		tmp_target[MD::NSBFR] = MsgParam(par_32[i].Nsbfr);
+		tmp_target[MD::NSBPO] = MsgParam(par_32[i].NsbPO);
+		tmp_target[MD::NB_SLI] = MsgParam(par_32[i].NB_SLI);
+
+		tmp_target[MD::N_AM32] = MsgParam(par_32[i].n_aM32);
 
 
 		#if defined _PKOOI_O1 || defined _PKOOI_O2 || defined _PKOOI_O3
-			msgs_data->data[i][MD::P_AZIM] = MsgParam(par_32[i].p_azim);
-			msgs_data->data[i][MD::PR] = MsgParam(par_32[i].Pr);
-			msgs_data->data[i][MD::R] = MsgParam(par_32[i].R);
-			msgs_data->data[i][MD::ROR] = MsgParam(par_32[i].ROR);
+			tmp_target[MD::P_AZIM] = MsgParam(par_32[i].p_azim);
+			tmp_target[MD::PR] = MsgParam(par_32[i].Pr);
+			tmp_target[MD::R] = MsgParam(par_32[i].R);
+			tmp_target[MD::ROR] = MsgParam(par_32[i].ROR);
 		#endif
 
-		
+		msgs_data->data.push_back(tmp_target);
 	}
 
-	for (size_t i = indexes_to_remove.size()-1; i >= 0; i--)
-	{
-		msgs_data->data.erase(msgs_data->data.begin() + i);
-		msgs_data->service.count_nk_cel--;
-	}
 }
 
 

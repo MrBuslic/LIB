@@ -616,15 +616,16 @@ public:
 
 					// нельзя сравнивать на равенство числа с плавающей запятой
 					T epsilon = et_val * 1E-3; // TODO: использовать фиксированное значение?
-					compare_res = (qFabs(et_val - real_val) < epsilon);
-
+					compare_res = (qFabs(et_val - real_val) <= qFabs(epsilon));
+					//QString tmp_eps = QString("%1 %2").arg(epsilon).arg(qFabs(et_val - real_val));
 					et_str_for_msg = QString("%1").arg(et_val);
 				}
 			}
 			else
 			{
 				T et_val = et.value<T>();
-				compare_res = (et_val == real_val);
+				T epsilon = et_val * 1E-3; // TODO: использовать фиксированное значение?
+				compare_res = (qFabs(et_val - real_val) <= qFabs(epsilon));
 
 				et_str_for_msg = QString("%1").arg(et_val);
 			}
