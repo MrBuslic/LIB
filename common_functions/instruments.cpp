@@ -58,7 +58,7 @@ QString instr::displayString(const QString& str, bool hexformat)
 		{
 			unsigned short len = (int_val > 0xFFFF) ? 8 : ((int_val > 0xFF) ? 4 : 0);
 			if (hexformat && (int_val > 0))
-				return QString("0x%1").arg(int_val, len, 16, QChar('0')).toUpper();
+				return QString("0x")+QString("%1").arg(int_val, len, 16, QChar('0')).toUpper();
 			else
 				return str;
 		}
