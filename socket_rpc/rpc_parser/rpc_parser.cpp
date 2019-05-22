@@ -22,6 +22,7 @@ int main(int argc, char** argv)
 	QByteArray in_arr = in_file.readAll();
 	in_file.close();
 	QByteArray hash_arr = QCryptographicHash::hash(in_arr, QCryptographicHash::Sha256);
+	hash_arr += "2";
 	QFile hash_file(target_path + "/" + server_name + ".hash");
 	if (hash_file.exists() && hash_file.open(QIODevice::ReadOnly))
 	{

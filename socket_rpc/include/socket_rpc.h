@@ -11,6 +11,17 @@
 #include <QWaitCondition>
 #include "rpc_loger.h"
 
+
+struct SignalData
+{
+	SignalData() : signal_needed(false) {}
+	SignalData(const SignalData&) {}
+	QWaitCondition cond;
+	QMutex mutex;
+	QVariantList signal_data;
+	bool signal_needed;
+};
+
 /**
 * \class -- Основной класс для представления слотов.
 */
