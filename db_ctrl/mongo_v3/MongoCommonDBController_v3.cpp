@@ -83,6 +83,7 @@ bool MongoViewerDBController_v3::tryConnect(QString col_name, QString bd_ip, boo
 	QMutexLocker lock(&conn_mtx);
 	bool res = false;
 	emit changeProgressMsg(10, "Подключаюсь к БД " + db_rus_name);
+	qDebug() << db_name << " "<< bd_ip;
 	if (connectToDB(db_name, bd_ip))
 	{
 		int pos_col_list = 0;

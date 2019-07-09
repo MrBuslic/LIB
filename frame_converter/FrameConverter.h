@@ -43,7 +43,7 @@ public:
 	*	\brief проверка пути
 	* \param path - путь
 	*/
-	static bool checkDirPath(const QString& path);
+	static bool checkDirPath(QString& path);
 
 	const PictStruct* const getPictParams(const QString& type) const
 	{

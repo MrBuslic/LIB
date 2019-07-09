@@ -11,26 +11,26 @@ void RPC_PARSER::form_srv_cpp()
 	
 	out << QString("	#include \"%1_socket_rpc.h\"\n").arg(server_name);
 	out << "\n";
-	out << "int Socket_RPC_SLOT_Object::obj_num = 0;\n";
-	out << "int Socket_RPC_SIGNAL_Object::obj_num = 0;\n";
-	out << "int Socket_RPC_SIGNAL_Object::call_number = 0;\n";
+	out << QString("int %1_Socket_RPC_SLOT_Object::obj_num = 0;\n").arg(server_name);
+	out << QString("int %1_Socket_RPC_SIGNAL_Object::obj_num = 0;\n").arg(server_name);
+	out << QString("int %1_Socket_RPC_SIGNAL_Object::call_number = 0;\n").arg(server_name);
 
 
 	out << "\n";
-	out << "	Socket_RPC_SIGNAL_Thread::Socket_RPC_SIGNAL_Thread() : QThread()\n";
+	out << QString("	%1_Socket_RPC_SIGNAL_Thread::%1_Socket_RPC_SIGNAL_Thread() : QThread()\n").arg(server_name);
 	out << "	{\n";
-	out << "		setObjectName(\"Socket_RPC_SIGNAL_Thread\");\n";
+	out << QString("		setObjectName(\"%1_Socket_RPC_SIGNAL_Thread\");\n").arg(server_name);
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SIGNAL_Thread::run()\n";
+	out << QString("	void %1_Socket_RPC_SIGNAL_Thread::run()\n").arg(server_name);
 	out << "	{\n";
-	out << "		rpc_srv = new Socket_RPC_SIGNAL_Server(conn_ip, conn_port);\n";
+	out << QString("		rpc_srv = new %1_Socket_RPC_SIGNAL_Server(conn_ip, conn_port);\n").arg(server_name);
 	out << "		rpc_srv->set_app(app);\n";
 	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 signal thread started\");\n").arg(server_name);
 	out << "		exec();\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	Socket_RPC_SIGNAL_Server::Socket_RPC_SIGNAL_Server(QString _conn_ip, int _conn_port)\n";
+	out << QString("	%1_Socket_RPC_SIGNAL_Server::%1_Socket_RPC_SIGNAL_Server(QString _conn_ip, int _conn_port)\n").arg(server_name);
 	out << "	{\n";
 	out << "		rpc_server = new QTcpServer;\n";
 	out << "		connect(rpc_server, SIGNAL(newConnection()), this, SLOT(tcp_slot()));\n";
@@ -39,68 +39,68 @@ void RPC_PARSER::form_srv_cpp()
 	out << "\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SIGNAL_Server::tcp_slot()\n";
+	out << QString("	void %1_Socket_RPC_SIGNAL_Server::tcp_slot()\n").arg(server_name);
 	out << "	{\n";
 	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 signal client connected\");\n").arg(server_name);
-	out << "		std::shared_ptr<Socket_RPC_SIGNAL_Object> tmp_obj(new Socket_RPC_SIGNAL_Object);\n";
+	out << QString("		std::shared_ptr<%1_Socket_RPC_SIGNAL_Object> tmp_obj(new %1_Socket_RPC_SIGNAL_Object);\n").arg(server_name);
 	out << "		tmp_obj->set_app(app);\n";
 	out << "		tmp_obj->set_socket(rpc_server->nextPendingConnection());\n";
 	out << "		rpc_objects << tmp_obj;\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	Socket_RPC_SLOT_Server_Thread::Socket_RPC_SLOT_Server_Thread() : QThread()\n";
+	out << QString("	%1_Socket_RPC_SLOT_Server_Thread::%1_Socket_RPC_SLOT_Server_Thread() : QThread()\n").arg(server_name);
 	out << "	{\n";
 	out << "		setObjectName(\"Socket_RPC_SLOT_Server_Thread\");\n";
 	out << "	}\n";
 	out << "\n";
-	out << QString("	Socket_RPC_SLOT_Server::Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port, %1* _app) : QTcpServer(), app(_app)\n").arg(class_name);
+	out << QString("	%1_Socket_RPC_SLOT_Server::%1_Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port, %2* _app) : QTcpServer(), app(_app)\n").arg(server_name).arg(class_name);
 	out << "	{\n";
 	out << "		listen(((_conn_ip == \"\") ? QHostAddress::Any : QHostAddress(_conn_ip)), _conn_port);\n";
 	out << "		SRPCSignalClass::Instance().toLog(QString(\"slot server started listen ip %1 port %2\").arg(_conn_ip).arg(_conn_port));\n";
 	out << "	}\n";
 	out << "\n";
 	out << "\n";
-	out << "	void Socket_RPC_SLOT_Server_Thread::run()\n";
+	out << QString("	void %1_Socket_RPC_SLOT_Server_Thread::run()\n").arg(server_name);
 	out << "	{\n";
-	out << "		rpc_srv = new Socket_RPC_SLOT_Server(conn_ip, conn_port, app);\n";
+	out << QString("		rpc_srv = new %1_Socket_RPC_SLOT_Server(conn_ip, conn_port, app);\n").arg(server_name);
 	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 slot thread started\");\n").arg(server_name);
 	out << "		exec();\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SLOT_Thread::run()\n";
+	out << QString("	void %1_Socket_RPC_SLOT_Thread::run()\n").arg(server_name);
 	out << "	{\n";
-	out << "		rpc_obj = std::shared_ptr<Socket_RPC_SLOT_Object>(new Socket_RPC_SLOT_Object(app, socketDescriptor));\n";
+	out << QString("		rpc_obj = std::shared_ptr<%1_Socket_RPC_SLOT_Object>(new %1_Socket_RPC_SLOT_Object(app, socketDescriptor));\n").arg(server_name);
 	out << "		exec();\n";
 	out << "	}\n";
 	out << "\n";
-	out << QString("	Socket_RPC_SLOT_Thread::Socket_RPC_SLOT_Thread(%1* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)\n").arg(class_name);
+	out << QString("	%1_Socket_RPC_SLOT_Thread::%1_Socket_RPC_SLOT_Thread(%2* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)\n").arg(server_name).arg(class_name);
 	out << "	{}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)\n";
+	out << QString("	void %1_Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)\n").arg(server_name);
 	out << "	{\n";
 	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 slot client connected\");\n").arg(server_name);
-	out << "		std::shared_ptr<Socket_RPC_SLOT_Thread> tmp_obj(new Socket_RPC_SLOT_Thread(app, socketDescriptor));\n";
+	out << QString("		std::shared_ptr<%1_Socket_RPC_SLOT_Thread> tmp_obj(new %1_Socket_RPC_SLOT_Thread(app, socketDescriptor));\n").arg(server_name);
 	out << "		tmp_obj->start();\n";
 	out << "		rpc_objects << tmp_obj;\n";
 	out << "	}\n";
 	out << "\n";
-	out << QString("	Socket_RPC_SLOT_Object::Socket_RPC_SLOT_Object(%1* _app, int socketDescriptor) : QObject(), with_return(false), app(_app)\n").arg(class_name);
+	out << QString("	%1_Socket_RPC_SLOT_Object::%1_Socket_RPC_SLOT_Object(%2* _app, int socketDescriptor) : QObject(), with_return(false), app(_app)\n").arg(server_name).arg(class_name);
 	out << "	{\n";
 	out << QString("	setObjectName(QString(\"%1_SLOT_Object_%2\").arg(obj_num++));\n").arg(server_name).arg("%1");
-	out << "		operators_map[\"QuerySlots()\"] = &Socket_RPC_SLOT_Object::QuerySlots;\n";
+	out << QString("		operators_map[\"QuerySlots()\"] = &%1_Socket_RPC_SLOT_Object::QuerySlots;\n").arg(server_name);
 	out << "		///////////////////////////////////////////////////////////////////////\n";
 	for (int i = 0; i < slot_list.length(); ++i)
 	{
 		QStringList param_list;
 		for (int j=0; j < slot_list.at(i)._params.length(); ++j)
 			param_list << slot_list.at(i)._params.at(j).param_type;
-		out << QString("		operators_map[\"%1(%2)\"] = &Socket_RPC_SLOT_Object::%1;\n").arg(slot_list.at(i).slot_name).arg(param_list.join(", "));
+		out << QString("		operators_map[\"%1(%2)\"] = &%3_Socket_RPC_SLOT_Object::%1;\n").arg(slot_list.at(i).slot_name).arg(param_list.join(", ")).arg(server_name);
 	}
 	out << "		///////////////////////////////////////////////////////////////////////\n";
 	out << "		///////////////////////////////////////////////////////////////////////\n";
 	for (int i = 0; i < prop_list.length(); ++i)
 	{
-		out << QString("		operators_map[\"%1()\"] = &Socket_RPC_SLOT_Object::%2;\n").arg(prop_list.at(i).prop_name).arg(prop_list.at(i).prop_name);
+		out << QString("		operators_map[\"%1()\"] = &%2_Socket_RPC_SLOT_Object::%3;\n").arg(prop_list.at(i).prop_name).arg(server_name).arg(prop_list.at(i).prop_name);
 	}
 
 	out << "		rpc_socket = new QTcpSocket();\n";
@@ -110,25 +110,25 @@ void RPC_PARSER::form_srv_cpp()
 
 	out << "	}\n";
 	out << "\n";
-	out << "	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()\n";
+	out << QString("	%1_Socket_RPC_SIGNAL_Object::%1_Socket_RPC_SIGNAL_Object() : QObject()\n").arg(server_name);
 	out << "	{\n";
 	out << QString("		setObjectName(QString(\"%1_SIGNAL_Object_%2\").arg(obj_num++));\n").arg(server_name).arg("%1");
 	out << "		connect(this, SIGNAL(send_signal(QByteArray*)), this, SLOT(send_signal_slot(QByteArray*)), Qt::BlockingQueuedConnection);\n";
 
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SIGNAL_Object::send_signal_func(QByteArray* _arr)\n";
+	out << QString("	void %1_Socket_RPC_SIGNAL_Object::send_signal_func(QByteArray* _arr)\n").arg(server_name);
 	out << "	{\n";
 	out << "		QMutexLocker locker(&signal_mutex);\n";
 	out << "		emit send_signal(_arr);\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)\n";
+	out << QString("	void %1_Socket_RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)\n").arg(server_name);
 	out << "	{\n";
 	out << "		SRPCSignalClass::Instance().toLog(QString(\"%1 SLOT SOCK ERROR!!! %2\").arg(this->objectName()).arg(_err));\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)\n";
+	out << QString("	void %1_Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)\n").arg(server_name);
 	out << "	{\n";
 	out << "		rpc_socket = _rpc_socket;\n";
 	out << "		connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));\n";
@@ -136,7 +136,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "	}\n";
 	out << "\n";
 
-	out << "	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)\n";
+	out << QString("	void %1_Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)\n").arg(server_name);
 	out << "	{\n";
 	out << "		SRPCSignalClass::Instance().toLog(QString(\"%1 SIGNAL SOCK ERROR!!! %2\").arg(this->objectName()).arg(_err));\n";
 	out << "		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)\n";
@@ -150,7 +150,7 @@ void RPC_PARSER::form_srv_cpp()
 	}
 	out << "	}\n";
 
-	out << QString("	void Socket_RPC_SIGNAL_Object::set_app(%1* _app)\n").arg(class_name);
+	out << QString("	void %1_Socket_RPC_SIGNAL_Object::set_app(%2* _app)\n").arg(server_name).arg(class_name);
 	out << "	{\n";
 	out << "		app = _app;\n";
 	for (int i = 0; i < signal_list.length(); ++i)
@@ -164,7 +164,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SLOT_Object::read_data()\n";
+	out << QString("	void %1_Socket_RPC_SLOT_Object::read_data()\n").arg(server_name);
 	out << "	{\n";
 	out << "		//LARGE_INTEGER _freq;\n";
 	out << "		//LARGE_INTEGER tmp1;\n";
@@ -234,13 +234,13 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		SRPCSignalClass::Instance().toLog(QString(\" %1 %2 call_n %3 response sent %4 %5 %6\").arg(objectName()).arg(op_name).arg(call_n).arg(tmp_arr2.size()).arg(tmp_arr3.size()).arg(tmp_arr3.data())); \n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SIGNAL_Object::send_signal_slot(QByteArray* _arr)\n";
+	out << QString("	void %1_Socket_RPC_SIGNAL_Object::send_signal_slot(QByteArray* _arr)\n").arg(server_name);
 	out << "	{\n";
 	out << "		rpc_socket->write(*_arr);\n";
 	out << "		rpc_socket->waitForBytesWritten(3000);\n";
 	out << "	}\n";
 	out << "\n";
-	out << "	void Socket_RPC_SIGNAL_Object::read_data()\n";
+	out << QString("	void %1_Socket_RPC_SIGNAL_Object::read_data()\n").arg(server_name);
 	out << "	{\n";
 	out << "		int tmp_size;\n";
 	out << "		while (rpc_socket->bytesAvailable())\n";
@@ -312,7 +312,7 @@ void RPC_PARSER::form_srv_cpp()
 		}
 		QString signal_params = QString("%1(%2)").arg(signal_list.at(i).slot_name).arg(param_list_type_only.join(", "));
 		QString signal_params_name = QString("%1(%2)").arg(signal_list.at(i).slot_name).arg(param_list.join(", "));
-		out << QString("	void Socket_RPC_SIGNAL_Object::%1\n").arg(signal_params_name);
+		out << QString("	void %1_Socket_RPC_SIGNAL_Object::%2\n").arg(server_name).arg(signal_params_name);
 		out << "	{\n";
 		out << QString("		auto& descriptor = *data_map[\"%1\"].get();\n").arg(signal_params);
 		out << "		if (!descriptor.signal_needed)\n";
@@ -357,7 +357,7 @@ void RPC_PARSER::form_srv_cpp()
 
 	out << "	/////////////////////////////////////////////////////////////////////////////////////////////////////////\n";
 	out << "	/////////////////////////////////////////////////////////////////////////////////////////////////////////\n";
-	out << "	QVariant Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)\n";
+	out << QString("	QVariant %1_Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)\n").arg(server_name);
 	out << "	{\n";
 	out << "		QString tmp_string;\n";
 	out << "		int _count = operators_map.keys().count();\n";
@@ -371,7 +371,7 @@ void RPC_PARSER::form_srv_cpp()
 
 	for (int i = 0; i < slot_list.length(); ++i)
 	{
-		out << QString("	QVariant Socket_RPC_SLOT_Object::%1(QVariantList& _values)\n").arg(slot_list.at(i).slot_name);
+		out << QString("	QVariant %1_Socket_RPC_SLOT_Object::%2(QVariantList& _values)\n").arg(server_name).arg(slot_list.at(i).slot_name);
 		out << "	{\n";
 		out << "		try\n";
 		out << "		{\n";
@@ -445,7 +445,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << "		///////////////////////////////////////////////////////////////////////\n";
 	for (int i = 0; i < prop_list.length(); ++i)
 	{
-		out << QString("	QVariant Socket_RPC_SLOT_Object::%1(QVariantList& _values)\n").arg(prop_list.at(i).prop_name);
+		out << QString("	QVariant %1_Socket_RPC_SLOT_Object::%2(QVariantList& _values)\n").arg(server_name).arg(prop_list.at(i).prop_name);
 		out << "	{\n";
 		out << QString("		return app->%1();\n").arg(prop_list.at(i).slot_name);
 		out << "	}\n";

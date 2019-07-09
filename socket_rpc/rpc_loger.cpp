@@ -35,10 +35,8 @@ LogWidget::LogWidget(QWidget *parent) : QWidget(parent), auto_scroll(true)
 void LogWidget::log_append(QString _msg)
 {
 	_msg = QTime::currentTime().toString("hh:mm:ss.zzz ") + _msg;
-	{
-		QMutexLocker lock(&log_mutex);
-		log_buffer << _msg;
-	}
+	QMutexLocker lock(&log_mutex);
+	log_buffer << _msg;
 
 	QFile log_file(log_filename);
 	QTextStream log_stream(&log_file);

@@ -2580,7 +2580,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 
 			for (int j = 0; j < fkpch_groups; j++)
 			{
-				int shift = (i*output->string_number + j * 3 ) * output->count_number;
+				int shift = (j * 3 ) * output->count_number;
 				std::fill_n(output->mask.begin() + shift, first_string_cut, 0);
 				shift += output->count_number;
 				std::fill_n(output->mask.begin() + shift, second_string_cut, 0);
