@@ -193,3 +193,27 @@ void OMNI_Abonent::reset_list(int sub_addr)
 	if (itr != addrCacheList.end())
 		addrCacheList.erase(sub_addr);
 }
+
+
+void OMNI_Abonent::set_rwd(unsigned short OS)
+{
+	if (OS == 0)
+		OS = get_default_rwd();
+	BTI1553_RTSWDWr(OS, address, cur_channel, cur_core);
+}
+
+int OMNI_Abonent::get_default_rwd()
+{
+	return address << 11;
+}
+
+void OMNI_Abonent::set_state(bool on)
+{
+	BTI1553_RTSetMode(on ? RTCFG1553_SIMULATE : RTCFG1553_DISABLE, address, cur_channel, cur_core);
+	state = on;
+}
+
+bool OMNI_Abonent::get_state()
+{
+	return state;
+}
