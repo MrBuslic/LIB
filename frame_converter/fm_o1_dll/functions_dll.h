@@ -4,6 +4,15 @@
 #include <vector>
 #include <map>
 
+#if defined(_MSC_VER)
+    //  Microsoft 
+    #define FM_EXPORT __declspec(dllexport)
+    #define FM_IMPORT __declspec(dllimport)
+#elif defined(__GNUC__)
+    //  GCC
+    #define FM_EXPORT __attribute__((visibility("default")))
+    #define FM_IMPORT
+#endif
 /*
  * Параметры накопления данных в технологических циклических
  * буферах покадрово формируемых однотипных выходных структур
@@ -130,9 +139,9 @@ struct MessagesData
 	std::vector<std::vector<MsgParam> > data;
 };
 
-extern "C" __declspec(dllexport) void setMinDecimalsInFname(int min_dec);
-__declspec(dllexport) int catchMessages(char* dir, int start_num, int end_num, 
+extern "C" FM_EXPORT void setMinDecimalsInFname(int min_dec);
+FM_EXPORT int catchMessages(char* dir, int start_num, int end_num, 
 											MessagesData* msgs_data, int need_xls = 0);
-__declspec(dllexport) int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data, MessagesData_2* msgs_data_2, int need_xls = 0);
+FM_EXPORT int catchMessagesFromOneFrame(const std::string& fname, MessagesData* msgs_data, MessagesData_2* msgs_data_2, int need_xls = 0);
 
 #endif

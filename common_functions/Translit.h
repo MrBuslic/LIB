@@ -1,5 +1,5 @@
 #pragma once
-#include <qstring>
+#include <QString>
 
 class Translit
 {

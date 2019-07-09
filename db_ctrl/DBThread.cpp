@@ -89,7 +89,7 @@ void DBReaderThread::waitForConnection()
 		QMutexLocker lock(&conn_mutex);
 		if (connected)
 			return;
-		Sleep(50);
+		QThread::msleep(50);
 	}
 }
 

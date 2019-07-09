@@ -73,7 +73,7 @@ public:
 	virtual QStringList getDTbyBV(int BV1, int BV2) = 0;
 };
 
-#include "mongo/MongoBVDBController.h"
+
 #include "mongo_v3/MongoBVDBController_v3.h"
 
 #endif // MAINSERVERDBCONTROLLER_H

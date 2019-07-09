@@ -9,6 +9,7 @@
 #include <QApplication>
 #include <QTcpSocket>
 #include <QWaitCondition>
+#include <QVariantList>
 #include "rpc_loger.h"
 
 /**

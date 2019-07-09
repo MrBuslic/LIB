@@ -35,7 +35,6 @@ public:
 	void beginGroup(const QString& gr);
 	void endGroup();
 	QStringList getChildGroups();
-	static QString default_pal_name;
 protected:
 	///Настройки
 	QSettings settings;
