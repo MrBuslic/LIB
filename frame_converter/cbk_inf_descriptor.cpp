@@ -1004,10 +1004,10 @@ class ArrayParamsExtractor;
 
 
 template<>
-class ArrayParamsExtractor<QMap<int, int> >
+class ArrayParamsExtractor<QMap<int, QList<int> > >
 {
 public:
-	ArrayParamsExtractor(ProcessFrameInf* parent, QMap<int, int>& array_params) : p_array_params(&array_params)
+	ArrayParamsExtractor(ProcessFrameInf* parent, QMap<int, QList<int> >& array_params) : p_array_params(&array_params)
 	{ };
 
 	QList<int> get_arrays()
@@ -1015,13 +1015,29 @@ public:
 		return p_array_params->keys();
 	}
 
-	int get_required_words_for(const int array_id)
+	QList<int> get_required_words_for(const int array_id)
 	{
 		return (*p_array_params)[array_id];
 	}
 
+	int get_required_size(const int array_id)
+	{
+		return (*p_array_params)[array_id].count();
+	}
+
+	bool check_keys(const int array_id, QList<WORD>& _keys)
+	{
+		bool all_checked = true;
+		const QList<int> & arr_keys = (*p_array_params)[array_id];
+		for (int i = 0; i < arr_keys.count(); i++)
+		{
+			if (!_keys.contains(arr_keys[i]))
+				all_checked = false;
+		}
+		return all_checked;
+	}
 protected:
-	QMap<int, int>* p_array_params;
+	QMap<int, QList<int> >* p_array_params;
 };
 
 
@@ -1037,11 +1053,18 @@ public:
 		return *p_array_params;
 	}
 
-	int get_required_words_for(const int array_id)
+	QList<int> get_required_words_for(const int array_id)
+	{
+		return QList<int>();
+	}
+	int get_required_size(const int array_id)
 	{
 		return p_parent->getArrayNeedMsgs(array_id);
 	}
-
+	bool check_keys(const int array_id, QList<WORD>& _keys)
+	{
+		return _keys.count() >= p_parent->getArrayNeedMsgs(array_id);
+	}
 protected:
 	ProcessFrameInf* p_parent;
 	QList<int>* p_array_params;
@@ -1054,7 +1077,7 @@ bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_l
 	return getMArrayBeforeBV(tbv1, tbv2, num_list, ret_map, tbv, ret_str_list);
 }
 
-bool ProcessFrameInf::getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, int> arrays,
+bool ProcessFrameInf::getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, QList<int> > arrays,
 	FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
 {
 	return getMArrayBeforeBV(tbv1, tbv2, arrays, ret_map, tbv, ret_str_list);

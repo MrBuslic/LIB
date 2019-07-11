@@ -127,6 +127,7 @@ struct _finddata_t {
     struct dirent **namelist;
     char        dir_name[260];
     char        name[260];
+    int		size;
 };
 #else
 #ifndef _BOS

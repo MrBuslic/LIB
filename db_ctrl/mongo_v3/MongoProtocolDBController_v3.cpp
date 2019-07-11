@@ -122,7 +122,7 @@ QString MongoProtocolDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > 
 bool MongoProtocolDBInterface_v3::insertProtocolData(QString _msg, qint64 dt)
 {
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", ((dt == 0) ? ((long long)(QDateTime::currentMSecsSinceEpoch())) : dt)),
+		kvp("dt", ((dt == 0) ? ((int64_t)(QDateTime::currentMSecsSinceEpoch())) : (int64_t)dt)),
 		kvp("msg", _msg.toStdString())
 	);
 
@@ -173,7 +173,7 @@ bool MongoProtocolDBInterface_v3::insertProtocolDataArr(const std::vector<MsgFro
 bsoncxx::document::view_or_value MongoProtocolDBInterface_v3::convertToObj(const MsgFromProtocolDB& msg) const
 {
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", (long long)msg.dt),
+		kvp("dt", (int64_t)msg.dt),
 		kvp("msg", msg.msg.toStdString())
 	);
 

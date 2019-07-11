@@ -153,7 +153,7 @@ bool MongoFrameDBInterface_v3::insertFrameData(MsgFromFrameDB _msg, qint64 dt)
 		frame_flags += KS_FLAG;
 
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", ((dt == 0) ? ((long long)(QDateTime::currentMSecsSinceEpoch())) : dt)),
+		kvp("dt", ((dt == 0) ? ((int64_t)(QDateTime::currentMSecsSinceEpoch())) : (int64_t)dt)),
 		kvp("folder", _msg.folder.toStdString()),
 		kvp("frame_num", _msg.frame_num),
 		kvp("mode", _msg.mode.toStdString()),

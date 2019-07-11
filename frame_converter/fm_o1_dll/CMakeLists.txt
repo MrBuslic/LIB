@@ -5,10 +5,10 @@ file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMM
 file(TO_NATIVE_PATH "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
-add_definitions(-DUNICODE -DWIN32 -D_SCL_SECURE_NO_WARNINGS -D_CONSOLE -DPAR_FPO_INTERNAL -DRAB_ZONE_FCO
+add_definitions(-DUNICODE -D_SCL_SECURE_NO_WARNINGS -D_CONSOLE -DPAR_FPO_INTERNAL -DRAB_ZONE_FCO
  			-D_RASTR -D_PKOOI_O1 -D_IMIT_SBOI_F_IK15 -D_ZLIB_ -D_COMP4_ -D_LOC_joinFon -D_FM_PKOOI_ 
  			-D_PKOOI_CIK -DRAND_MOD_FON -D_FM_O1)
- 			
+add_definitions(-fpermissive)			
 cmake_minimum_required(VERSION 2.8)
 
 SET(HEADERS fpo/SD.h 
@@ -43,7 +43,15 @@ SET(SOURCES ifunc/comp4/comp4.c
 			uvp/uvp.c
 			functions_dll.cpp
 			main.cpp)
+if(WIN32)
+	add_definitions(-DWIN32)
+else()
+	add_definitions(-DLINUX)
+endif()
 			
 add_library(fm_o1_dll SHARED ${HEADERS} ${SOURCES} functions_dll.rc)
+if(WIN32)
+
 SET_TARGET_PROPERTIES(fm_o1_dll PROPERTIES LINK_FLAGS  "/NODEFAULTLIB:\"LIBC\" /SAFESEH:\"NO\"")
+endif()
 

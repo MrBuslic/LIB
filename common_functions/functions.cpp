@@ -9,7 +9,7 @@
 #include <qfileinfo.h>
 
 QStringList Functions::checkFile(const QString& fileName, int flags, 
-										QList<const Operator*>& op_list)
+										const QList<const Operator*>& op_list)
 {
 	try
 	{
@@ -79,7 +79,7 @@ QStringList Functions::checkFile(const QString& fileName, int flags,
 }
 
 QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng, 
-							QList<const Operator*>& op_list, QStringList& errorList)
+							const QList<const Operator*>& op_list, QStringList& errorList)
 {
 	try
 	{
@@ -566,7 +566,7 @@ QString Functions::fullPath(const QString& path)
 
 bool Functions::fullFileCheck(const QString& fname, const QString& cur_dir, 
 					QStringList& files, QMap<QString, QStringList>& errors_map, 
-					QList<const Operator*>& op_list,  QScriptEngine* eng, int flags)
+					const QList<const Operator*>& op_list,  QScriptEngine* eng, int flags)
 {
 	QString fistFile = fname;
 	bool ret_val = true, is_main_file = files.isEmpty();
