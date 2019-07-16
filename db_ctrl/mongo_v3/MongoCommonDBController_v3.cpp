@@ -266,12 +266,27 @@ std::vector<QVariant> MongoCommonDBController_v3::getDataBlock()
 	return msgVector;
 }
 
+std::vector<QVariant> MongoViewerDBController_v3::getDataBlock()
+{
+	QMutexLocker lock(&mtx);
+	std::vector<QVariant> msgVector;
+	long long dt1 = last_block[0]["dt"].toLongLong();
+	long long dt2 = last_block.back()["dt"].toLongLong();
+	bv_vector = BVController->getBVbyDT_12(dt1, dt2);
+	foreach(auto& obj, last_block)
+	{
+		msgVector.push_back(convertMapToMsg(obj));
+	}
+	qDebug("Time readBlockData : %d ms", testTime.elapsed());
+	return msgVector;
+}
+
 void MongoCommonDBController_v3::readDataFromDB()
 {
 	try
 	{
 		std::vector<QVariantMap> ret_vect;
-		getNewRecords(ret_vect);
+		getNewRecords(ret_vect, "{}", 2000);/////////////FIX!!!
 		if (ret_vect.empty())
 			return;
 		std::vector<QVariant> msg_vect;

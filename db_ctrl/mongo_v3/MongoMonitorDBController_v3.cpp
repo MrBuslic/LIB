@@ -146,12 +146,19 @@ QVariant MongoMonitorDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	if (useBV)
 	{
 
-		QTime testTime3;
-		testTime3.start();
-		msg_BV = BVController->getBVbyDT(msg.dt/1000);
-		//qDebug("Time to bv_query: %d ms", testTime3.elapsed());
-		msg.bv = msg_BV.bv;
-		msg.utc = msg_BV.utc;
+		std::vector<MsgFromBVDB>::iterator bv_itr = std::find_if(bv_vector.begin(), bv_vector.end(), [msg](MsgFromBVDB bv_msg)
+		{return bv_msg.time_stamp <= msg.dt; });
+
+		if (bv_itr == bv_vector.end())
+		{
+			msg.bv = 0;
+			msg.utc = 0;
+		}
+		else
+		{
+			msg.bv = bv_itr->bv;
+			msg.utc = bv_itr->utc;
+		}
 	}
 	return QVariant::fromValue(msg);
 }

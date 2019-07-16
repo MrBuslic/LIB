@@ -65,6 +65,7 @@ public:
 	*/
 	virtual QStringList getDTbyBV(int BV1, int BV2);
 
+	virtual std::vector<MsgFromBVDB> getBVbyDT_12(long long dt1, long long dt2);
 };
 
 /**
@@ -110,6 +111,8 @@ public:
 	*	\return -- список МСК времен.
 	*/
 	virtual QStringList getDTbyBV(int BV1, int BV2);
+
+	virtual std::vector<MsgFromBVDB> getBVbyDT_12(long long dt1, long long dt2);
 private:
 	std::shared_ptr<MongoBVDBInterface_v3> BVBDInterface;
 };

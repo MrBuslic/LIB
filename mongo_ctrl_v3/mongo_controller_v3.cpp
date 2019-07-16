@@ -11,6 +11,7 @@
 #include <qdatetime.h>
 #include <exception>
 #include <QDebug>
+#include <QTimer>
 
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::sub_array;
@@ -811,35 +812,55 @@ bool MongoController_v3::getNRecords(std::vector<QVariantMap>& ret_vect,
 	return false;*/
 }
 
-bool MongoController_v3::getNLastRecords(std::vector<QVariantMap>& ret_vect, const int n, QString query_str)
+bool MongoController_v3::getNewRecords(std::vector<QVariantMap>& ret_vect, QString query_str, int chop)
 {
-
+	bool res = false;
 	QString err_msg = QString("Ошибка запроса данных из таблицы");
 	try
 	{
+		QMutexLocker lock(&mtx);
+		if (!cur_col)
+			return false;
+
 		if (!last_id.empty())
 		{
+			QString id_query;
+			bsoncxx::builder::stream::document filter;
+
+			bsoncxx::oid tmp_oid(last_id);
+
+			filter << "_id" << open_document << "$gt" << bsoncxx::types::b_oid{ tmp_oid } << close_document;
+
+			id_query = bsoncxx::to_json(filter.extract()).c_str();
 			if (query_str == "{}")
 			{
 				//query_str = QString("{\"_id\": {\"$gt\": \"%1\"}}").arg(last_id.c_str());
-				bsoncxx::builder::stream::document filter;
-
-				bsoncxx::oid tmp_oid(last_id);
-
-				filter << "_id" << open_document << "$gt" << bsoncxx::types::b_oid{ tmp_oid } << close_document;
-
-				query_str = bsoncxx::to_json(filter.extract()).c_str();
+				query_str = id_query;
 			}
 			else
 			{
-				query_str.remove(0, 1);	//т.к. query_str уже обёрнут в {}, которые конкретно тут лишние
-				//query_str.remove(query_str.size() - 1, 1);
-
-				query_str = QString("{\"_id\": {\"$gt\": \"%1\"}, ").arg(last_id.c_str()) + query_str;
+				QString tmp_str = query_str;
+				query_str = QString("{\"$and\":[%1, %2]}").arg(id_query).arg(tmp_str);
 			}
 		}
+
+		QTime count_timer;
+		count_timer.start();
+		new_records_count = cur_col.count_documents(bsoncxx::from_json(query_str.toStdString()));
+		qDebug() << "count_documents " << count_timer.elapsed() << " " << new_records_count;
+		if (!new_records_count)
+			return true;
+		int tmp_records_count = new_records_count;
+		if ((chop) && (tmp_records_count > chop))
+			tmp_records_count = chop;
+
+
 		qDebug() << "NLastRecords " << db_name << " " << query_str;
-		return getNRecords(ret_vect, 0, n, query_str);
+
+		res = getNRecords(ret_vect, new_records_count-tmp_records_count, tmp_records_count, query_str);
+
+		if (res)
+			cur_rec_readed += new_records_count;
 	}
 	catch (boost::exception& exp)
 	{
@@ -849,27 +870,8 @@ bool MongoController_v3::getNLastRecords(std::vector<QVariantMap>& ret_vect, con
 	{
 		emit error(err_msg + exp.what());
 	}
-	ret_vect.clear();
-	return false;
-}
-
-bool MongoController_v3::getNewRecords(std::vector<QVariantMap>& ret_vect, QString query_str, int chop)
-{
-	QMutexLocker lock(&mtx);
-	if (!cur_col)
-		return false;
-
-	new_records_count = cur_col.count_documents(bsoncxx::from_json("{}")) - cur_rec_readed;
-	if (!new_records_count)
-		return true;
-	int tmp_records_count = new_records_count;
-	if ((chop) && (tmp_records_count > chop))
-		tmp_records_count = chop;
-
-	bool res = getNLastRecords(ret_vect, tmp_records_count, query_str);
-	if (res)
-		cur_rec_readed += new_records_count;
-
+	if (!res)
+		ret_vect.clear();
 	return res;
 }
 

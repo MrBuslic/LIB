@@ -50,7 +50,7 @@ public:
 	*	\brief -- Получение блока данных;
 	*	\return -- последний блок данных.
 	*/
-	std::vector<QVariant> getDataBlock();
+	virtual std::vector<QVariant> getDataBlock();
 	/// -- Вектор данных;
 	std::vector<QVariant> msgVector;
 	/**
@@ -153,10 +153,17 @@ public:
 	*	\param create -- создавать коллекцию с именем #col_name при ее отсутствии.
 	*/
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
+
+	/**
+	*	\brief -- Получение блока данных;
+	*	\return -- последний блок данных.
+	*/
+	virtual std::vector<QVariant> getDataBlock();
 protected:
 	/// -- Указатель на контроллер доступа к базе БВ.
 	std::shared_ptr<BVDBController> BVController;
 
+	std::vector<MsgFromBVDB> bv_vector;
 
 };
 #endif // MONGOCOMMONDBCONTROLLER_H
