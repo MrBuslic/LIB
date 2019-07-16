@@ -1,7 +1,7 @@
 #include "DBThread.h"
 #include "instruments.h"
 
-DBReaderThread::DBReaderThread(QString _BD, QObject* parent) : QThread(parent), currentBD(_BD), connected(false)
+DBReaderThread::DBReaderThread(QString _BD, QString _ip, QObject* parent) : QThread(parent), currentBD(_BD), connected(false), ip(_ip)
 {
 
 }
@@ -21,7 +21,7 @@ void DBReaderThread::run()
 	if (currentBD == "Frame")
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoFrameDBController_v3>(new MongoFrameDBController_v3));
 
-
+	connected = false;
 	connect(DB_controller.get(),
 		&CommonDBController::error, this, &DBReaderThread::error);
 
@@ -51,7 +51,9 @@ void DBReaderThread::run()
 	connect(this, &DBReaderThread::needCollectionNames,
 		DB_controller.get(), &CommonDBController::getCollectionNames, Qt::DirectConnection);
 
-	if (!DB_controller->tryConnect("", instr::GetIpFromSettings(currentBD + "_bd")))
+	if (ip == "")
+		ip = instr::GetIpFromSettings(currentBD + "_bd");
+	if (!DB_controller->tryConnect("", ip))
 		/*return*/ emit error("Ошибка подключения к БД "+currentBD);
 	timer = new QTimer(); // this);
 	connect(timer, &QTimer::timeout, this, &DBReaderThread::interval, Qt::DirectConnection);
@@ -91,6 +93,11 @@ void DBReaderThread::waitForConnection()
 			return;
 		QThread::msleep(50);
 	}
+}
+
+void DBReaderThread::setIp(QString _ip)
+{
+	ip = _ip;
 }
 
 void DBReaderThread::addCallBackFunction(DBCallback& func)

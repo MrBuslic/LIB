@@ -120,7 +120,10 @@ bool MongoController_v3::copyDB(const QString& db_name, const QString& from_host
 	try
 	{
 
-		bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json(QString("{\"copydb\": 1, \"fromhost\": \"%1\", \"fromdb\": \"%2\", \"todb\": \"%3\"}").arg(from_host).arg(db_name).arg(new_db_name).toStdString()));
+	//bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json(QString("{\"copydb\": 1, \"fromhost\": \"%1\", \"fromdb\": \"%2\", \"todb\": \"%3\"}").arg(from_host).arg(db_name).arg(new_db_name).toStdString()));
+		//std::string command = QString("{\"copydb\": 1, \"fromhost\": \"%1\", \"fromdb\": \"%2\", \"todb\": \"%3\"}").arg(from_host).arg(db_name).arg(new_db_name).toStdString();
+		std::string command = QString("{\"clone\": \"%1\"}").arg(from_host).toStdString();
+		bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json(command));
 
 		return true;
 	}
@@ -141,6 +144,7 @@ bool MongoController_v3::copyDB(const QString& db_name, const QString& from_host
 	{
 		emit error(err_msg + QString(exp.what()));
 	}
+	return false;
 }
 
 void MongoController_v3::shutdownServer()
@@ -188,6 +192,7 @@ bool MongoController_v3::copyCollection(const QString& col_name, const QString& 
 	{
 		emit error(err_msg + QString(exp.what()));
 	}
+	return false;
 }
 
 bool MongoController_v3::hasCollection(const QString& col_name)
