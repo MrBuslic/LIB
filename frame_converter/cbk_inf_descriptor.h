@@ -419,7 +419,7 @@ public:
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 			FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
 
-	bool getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, int> arrays,
+	bool getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, QList<int> > arrays,
 		FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
 
 
@@ -553,7 +553,7 @@ private:
 								if (tmp_arr.contains(itr.key()))
 								{
 									//проверка что массив полностью собран
-									if (tmp_arr.count() >= param_extractor.get_required_words_for(m_num))
+									if (param_extractor.check_keys(m_num, tmp_arr.keys()))
 									{
 										if (m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
 										{
@@ -572,8 +572,9 @@ private:
 							}
 						}
 					}
-					if (tmp_arr.count() >= param_extractor.get_required_words_for(m_num))
+					if (param_extractor.check_keys(m_num, tmp_arr.keys()))
 					{
+
 						if (m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
 						{
 							for (auto itr(tmp_arr.begin()), end(tmp_arr.end()); itr != end; ++itr)

@@ -6195,12 +6195,12 @@ Err_exit:
 void
 UVP_o1_proc_kadr(UVP_O1_CTRL_t *uvp_o1_ctrl)
 {
-    BeforeKadrActionsO1(uvp_o1_ctrl, 1);
+    BeforeKadrActionsO1(uvp_o1_ctrl);
 
-    KadrDataProcessing(uvp_o1_ctrl->globals, 1);
+    KadrDataProcessing(uvp_o1_ctrl->globals);
 
     /* Подготовка выдачи результатов */
-    AfterKadrActionsO1(uvp_o1_ctrl, 1);
+    AfterKadrActionsO1(uvp_o1_ctrl);
 
     return;
 }

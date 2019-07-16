@@ -3,6 +3,8 @@
 #include <boost/exception/diagnostic_information.hpp>
 #include <boost/exception/exception.hpp>
 
+#include <boost/optional.hpp>
+
 #include <bsoncxx/builder/stream/array.hpp>
 #include <bsoncxx/builder/stream/document.hpp>
 #include <bsoncxx/builder/stream/helpers.hpp>
@@ -93,7 +95,7 @@ bool MongoController_v3::connectToDB(const QString& database_name, const QString
 		mongocxx::uri uri(cur_server);
 		client_connect = new mongocxx::client(uri);
 
-		auto& db_cursor = client_connect->list_databases();
+		auto db_cursor = client_connect->list_databases();
 		for (auto& db : db_cursor)
 			qDebug() << db["name"].get_utf8().value.to_string().c_str();
 
@@ -471,7 +473,7 @@ QVariantMap MongoController_v3::convertObjToMap(const bsoncxx::document::view& o
 			tmp_map.insert(tmp_key, el.get_int32().value);
 			break;
 		case bsoncxx::type::k_int64:
-			tmp_map.insert(tmp_key, el.get_int64().value);
+			tmp_map.insert(tmp_key, qint64(el.get_int64().value));
 			break;
 		case bsoncxx::type::k_bool:
 			tmp_map.insert(tmp_key, el.get_bool().value);
@@ -494,7 +496,7 @@ QVariantMap MongoController_v3::convertObjToMap(const bsoncxx::document::view& o
 					tmp_arr << arr_el.get_int32().value;
 					break;
 				case bsoncxx::type::k_int64:
-					tmp_arr << arr_el.get_int64().value;
+					tmp_arr << qint64(arr_el.get_int64().value);
 					break;
 				case bsoncxx::type::k_bool:
 					tmp_arr << arr_el.get_bool().value;
@@ -663,7 +665,7 @@ bool MongoController_v3::get1Record(QVariantMap &res,
 			if (start_pos != 0)
 				find_options = find_options.skip(start_pos);
 
-			boost::optional<bsoncxx::document::value> opt_ret = cur_col.find_one(bsoncxx::from_json(query_str.toStdString()), find_options);
+			auto opt_ret = cur_col.find_one(bsoncxx::from_json(query_str.toStdString()), find_options);
 			if (opt_ret)
 				res = convertObjToMap(*opt_ret);
 

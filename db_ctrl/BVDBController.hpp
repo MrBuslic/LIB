@@ -75,7 +75,7 @@ public:
 	virtual std::vector<MsgFromBVDB> getBVbyDT_12(long long dt1, long long dt2) = 0;
 };
 
-#include "mongo/MongoBVDBController.h"
+
 #include "mongo_v3/MongoBVDBController_v3.h"
 
 #endif // MAINSERVERDBCONTROLLER_H

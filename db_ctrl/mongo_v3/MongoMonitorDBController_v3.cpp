@@ -76,7 +76,7 @@ bsoncxx::document::view_or_value MongoMonitorDBInterface_v3::convertToObj(const 
 {
 
 	bsoncxx::builder::basic::document doc{};
-	doc.append(kvp("dt", (long long)msg.dt));
+	doc.append(kvp("dt", (int64_t)msg.dt));
 	doc.append(kvp("addr", msg.addr));
 	doc.append(kvp("saddr", msg.saddr));
 	doc.append(kvp("chan", msg.chan));
@@ -120,7 +120,7 @@ QVariant MongoMonitorDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	msg.receive = obj["receive"].toBool();
 	msg.swd = obj["swd"].toInt();
 	msg.reserveBus = obj["reserveBus"].toBool();
-	QVariantList& _words = obj["words"].toList();
+	const QVariantList& _words = obj["words"].toList();
 
 	int i = 0;
 	msg.data.clear();
@@ -188,17 +188,17 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 				QStringList dtList = BVController->getDTbyBV(BVDiscret1, BVDiscret2);
 				QString tmp_string = "";
 				QString and_string = "";
-				bool and = false;	// Если в листе нечётное количество, последний dt останется без {$and}
+				bool and_flag = false;	// Если в листе нечётное количество, последний dt останется без {$and}
 				if (!dtList.isEmpty())
 				{
 					for (int i = 0; i <= dtList.size() - 1; i++)
 					{
-						and = false;
+						and_flag = false;
 						if (i % 2 == 0)
 							tmp_string += QString("{\"dt\":{\"$gte\":%1}},").arg(dtList.at(i));
 						else
 						{
-							and = true;
+							and_flag = true;
 							tmp_string += QString("{\"dt\":{\"$lte\":%1}},").arg(dtList.at(i));
 							tmp_string.remove(tmp_string.size() - 1, 1);
 							and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
@@ -206,7 +206,7 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 						}
 						
 					}
-					if (!and)
+					if (!and_flag)
 					{
 						tmp_string.remove(tmp_string.size() - 1, 1);
 						and_string += QString("{\"$and\":[%1]},").arg(tmp_string);

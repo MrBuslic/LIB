@@ -187,6 +187,8 @@ uncompress_kadr(
 
 #endif
 
+#ifndef LINUX
+
 #include <windows.h>
 EXTERN_C IMAGE_DOS_HEADER __ImageBase;
 
@@ -199,6 +201,8 @@ void* GetResourcePtr( LPCTSTR Resource, LPCTSTR section )
 
 	return LockResource(LoadResource(m_hModule, res));
 }
+
+#endif
 
 int unsigned CRC32(int unsigned magic, unsigned char *STR, int L);
 
@@ -619,7 +623,7 @@ SET_PATH(char *path, char *path_arg)
 #endif
 
 #include <fnmatch.h>
-
+#include <sys/stat.h>
 typedef struct extDIR extDIR;
 
 struct extDIR
@@ -695,6 +699,9 @@ long _findfirst( char *filespec, struct _finddata_t *fileinfo )
        element = ff_readdir(dir);
        if (element) {
            strcpy(fileinfo->name, element->d_name);
+	   struct stat st;
+	   stat(fileinfo->name, &st);
+           fileinfo->size = st.st_size;
            return 0;
       }
    }
@@ -3428,6 +3435,12 @@ read_IK(int Nk, char *s1, char *s2, unsigned char *kadr_IK, int k_size, int *sto
 int
 IO_mrz(char *film_dir, MRZ_t *MRZ, int param)
 {
+
+#ifdef LINUX
+return 0;
+
+#else
+
     char name[256];
     FILE *f;
     size_t io_ret = 0;
@@ -3445,6 +3458,7 @@ IO_mrz(char *film_dir, MRZ_t *MRZ, int param)
 		memcpy(MRZ, tmp, sizeof (MRZ_t));
 	
     return ret;
+#endif
 }
 
 extern par_IK15_t Par_IK15_obj;

@@ -18,7 +18,7 @@ MongoBVDBInterface_v3::MongoBVDBInterface_v3(QString _settings_path, QString _db
 }
 
 MongoBVDBController_v3::MongoBVDBController_v3(QObject* parent)
-: BVDBController(MongoController::read_delay)
+: BVDBController(MongoController_v3::read_delay)
 {
 	BVBDInterface = std::shared_ptr<MongoBVDBInterface_v3>(new MongoBVDBInterface_v3(QCoreApplication::applicationDirPath() + "/bvdb_set.conf", MongoBVDBController_v3::mon_db_name, "БВ", parent));
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(BVBDInterface);
@@ -202,9 +202,9 @@ QStringList MongoBVDBInterface_v3::getDTbyBV(int BV1, int BV2)
 bool MongoBVDBInterface_v3::insertBVData(long long time_stamp, unsigned short bv, long long utc)
 {
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", time_stamp),
+		kvp("dt", (int64_t)time_stamp),
 		kvp("bv", bv),
-		kvp("utc", utc)
+		kvp("utc", (int64_t)utc)
 	);
 	return insertData(obj.view());
 }

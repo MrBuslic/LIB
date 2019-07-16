@@ -182,7 +182,7 @@ QString instr::CalcHash(const QString& path)
 
 	QString crc;
 	for (int i = 0; i < ret.count(); ++i)
-		crc += QString("%1").arg(unsigned char(ret.at(i)), 2, 16, QChar('0'));
+		crc += QString("%1").arg((unsigned char)(ret.at(i)), 2, 16, QChar('0'));
 
 	return crc;
 }

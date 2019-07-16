@@ -103,6 +103,6 @@ private:
 	/// -- Имя сигнала для обработки исключений;
 	QString exception_signal;
 	/// -- Функция для вывода QVariantList-а в виде строки.
-	QString QVariantListToString(QVariantList& list);
+	QString QVariantListToString(const QVariantList& list);
 };
 

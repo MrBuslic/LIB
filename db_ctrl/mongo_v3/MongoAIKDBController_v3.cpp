@@ -18,7 +18,7 @@ MongoAIKDBInterface_v3::MongoAIKDBInterface_v3(QString _settings_path, QString _
 }
 
 MongoAIKDBController_v3::MongoAIKDBController_v3(QObject* parent)
-: AIKDBController(MongoController::read_delay)
+: AIKDBController(MongoController_v3::read_delay)
 {
 	AIKBDInterface = std::shared_ptr<MongoAIKDBInterface_v3>(new MongoAIKDBInterface_v3(QCoreApplication::applicationDirPath() + "/aikdb_set.conf", MongoAIKDBController_v3::mon_db_name, "ТМ АИК", parent));
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(AIKBDInterface);
@@ -85,17 +85,17 @@ QString MongoAIKDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 
 			QString tmp_string = "";
 			QString and_string = "";
-			bool and = false;	// Если в листе нечётное количество, последний dt останется без {$and}
+			bool and_flag = false;	// Если в листе нечётное количество, последний dt останется без {$and}
 			if (!dtList.isEmpty())
 			{
 				for (int i = 0; i <= dtList.size() - 1; i++)
 				{
-					and = false;
+					and_flag = false;
 					if (i % 2 == 0)
 						tmp_string += QString("{\"dt\":{\"$gte\":%1}},").arg(dtList.at(i));
 					else
 					{
-						and = true;
+						and_flag = true;
 						tmp_string += QString("{\"dt\":{\"$lte\":%1}},").arg(dtList.at(i));
 						tmp_string.remove(tmp_string.size() - 1, 1);
 						and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
@@ -103,7 +103,7 @@ QString MongoAIKDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 					}
 						
 				}
-				if (!and)
+				if (!and_flag)
 				{
 					tmp_string.remove(tmp_string.size() - 1, 1);
 					and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
@@ -189,7 +189,7 @@ QString MongoAIKDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 bool MongoAIKDBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 {
 	bsoncxx::builder::basic::document doc{};
-	doc.append(kvp("dt", (long long)(QDateTime::currentMSecsSinceEpoch())));
+	doc.append(kvp("dt", (int64_t)(QDateTime::currentMSecsSinceEpoch())));
 	doc.append(kvp("tm_code", tm_code));
 
 
@@ -199,7 +199,7 @@ bool MongoAIKDBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 	case QVariant::Int: doc.append(kvp("value", value.toInt())); break;
 	case QVariant::UInt: doc.append(kvp("value", (int)(value.toUInt()))); break;
 	case QVariant::ULongLong:
-	case QVariant::LongLong: doc.append(kvp("value", value.toLongLong())); break;
+	case QVariant::LongLong: doc.append(kvp("value", (int64_t)(value.toLongLong()))); break;
 	case QVariant::String: doc.append(kvp("value", value.toString().toStdString())); break;
 	case QVariant::Bool: doc.append(kvp("value", value.toBool())); break;
 	default:
