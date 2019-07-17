@@ -401,7 +401,6 @@ int catchSP(char* Film_dir, int st_nk, int end_nk, BUF_TR_vars_t* vars,
 
 
 
-
 ///EXPORT FUNCTIONS
 void setMinDecimalsInFname(int min_dec)
 {
