@@ -296,7 +296,8 @@ QString MDataChecker::checkUTC(const QMap<WORD, WORD>& m_map, const QVariant& et
 			tmp_et_val = QString("%1(0x%2)").arg(tmp_str).arg(et_val_int, 8, 16, QChar('0'));
 			desc_str = QString("UTC(%1)").arg(word_inf.getDesc());
 			addSepTableStr(ret_str , '_');			
-			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), tmp_real_val, 
+			QString wordid = QString("Слово №%1").arg(key + 1);
+			addTableStrData(ret_str, wordid, tmp_real_val, 
 															tmp_et_val, desc_str);
 			return ret_str;
 		}
@@ -335,7 +336,8 @@ QString MDataChecker::checkBV(const QMap<WORD, WORD>& m_map, const QVariant& et,
 			QString et_val = QString("%1(0x%2)").arg(QTime(0,0,0,0).addSecs(bv * 4).toString("hh:mm:ss"))
 																			.arg(bv, 4, 16, QChar('0'));
 			addSepTableStr(ret_str , '_');
-			addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), real_val, et_val, word_inf.getDesc());
+			QString wordid = QString("Слово №%1").arg(key + 1);
+			addTableStrData(ret_str, wordid, real_val, et_val, word_inf.getDesc());
 			return ret_str;
 		}
 		else
@@ -383,7 +385,7 @@ QMap<WORD, WORD> UkpFrameParamData::getWordMap(const UkpFrameParamStruct& data,
 		}
 
 		if(words.count() <= data.st_word + n)
-			throw std::exception("");
+			throw std::logic_error("");
 
 		for(int i = 0; i < n; ++i)
 				ret_map.insert(start_key + i, words[data.st_word + i]);
@@ -416,7 +418,7 @@ QVariant UkpFrameParamData::getVal(const UkpFrameParamStruct& data,
 			case UPS::FLOAT_TYPE :
 			{
 				if(words.count() <= data.st_word + 1)
-					throw std::exception("");
+					throw std::logic_error("");
 
 				floatUn tmp_f;
 				std::copy_n(words.begin() + data.st_word, sizeof(float) / 2, &tmp_f.vals[0]);
@@ -426,7 +428,7 @@ QVariant UkpFrameParamData::getVal(const UkpFrameParamStruct& data,
 			{
 				doubleUn tmp_d;
 				if(words.count() <= data.st_word + 3)
-					throw std::exception("");
+					throw std::logic_error("");
 				std::copy_n(words.begin() + data.st_word, sizeof(double) / 2, &tmp_d.vals[0]);
 				return 	tmp_d.d_val;
 			}
@@ -434,7 +436,7 @@ QVariant UkpFrameParamData::getVal(const UkpFrameParamStruct& data,
 			case UPS::DWORD_TYPE :
 			{
 				if(words.count() <= data.st_word + 1)
-					throw std::exception("");
+					throw std::logic_error("");
 
 					return quint32(quint32(words[data.st_word]) << 16) | words[data.st_word + 1];
 			}
@@ -442,7 +444,7 @@ QVariant UkpFrameParamData::getVal(const UkpFrameParamStruct& data,
 			{
 				int n = (data.bit_len / sizeof(uint16_t));
 				if(words.count() <= data.st_word + n)
-					throw std::exception("");
+					throw std::logic_error("");
 
 				quint32 val = 0;
 				for(int i = 0; i < n; ++i)
@@ -576,7 +578,8 @@ QString getParDescStr(QString& tmp_str, const int& frame_num, const int& par_num
 	{
 		QString ret_str = "";
 		MDataChecker::addSepTableStr(ret_str);
-		MDataChecker::addTableStrData(ret_str, str, QString(" - "), QString(" - "), tmp_str);
+		QString header = QString(" - ");
+		MDataChecker::addTableStrData(ret_str, str, header, header, tmp_str);
 		return ret_str;
 	}
 	return tmp_str;
@@ -599,7 +602,8 @@ QString UkpDataChecker::compareData(const QList<EtalonData>& et_list)
 			QString err_str = "";
 			if(!ukp_frames_num.contains(frame_num))
 			{
-				ret_str += getParDescStr(QString("Нет описания кадра"), frame_num, -1);
+				QString desc_str = QString("Нет описания кадра");
+				ret_str += getParDescStr(desc_str, frame_num, -1);
 				continue;
 			}
 
@@ -609,7 +613,8 @@ QString UkpDataChecker::compareData(const QList<EtalonData>& et_list)
 
 			if(param_list_desc.count() <= par_num)
 			{
-				ret_str += getParDescStr(QString("Нет описания параметра"), frame_num, par_num);
+				QString desc_str = QString("Нет описания параметра");
+				ret_str += getParDescStr(desc_str, frame_num, par_num);
 				continue;
 			}
 
@@ -617,7 +622,8 @@ QString UkpDataChecker::compareData(const QList<EtalonData>& et_list)
 			
 			if(!f_map.contains(frame_num))
 			{
-				ret_str += getParDescStr(QString("Кадр отсутствует."), frame_num, par_num);
+				QString desc_str = QString("Кадр отсутствует.");
+				ret_str += getParDescStr(desc_str, frame_num, par_num);
 				continue;
 			}
 

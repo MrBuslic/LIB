@@ -12,6 +12,7 @@ QString inSettingsFile, ipSettingsFile;
 MsgFromUsersDB currentUser;
 bool users_connected = false;
 std::shared_ptr<UsersDBController> users_db_ctrl;
+
 void instr::connectUsersDB()
 {
 	if (!users_connected)
@@ -391,4 +392,110 @@ QString instr::GetIpFromSettings(QString srver)
 	return tmp_srvr_ip;
 
 
+}
+
+
+QString instr::get_aik_colour(int _ind)
+{
+	QString _colour;
+	switch (_ind)
+	{
+	case 0:
+		_colour = "DarkBlue";
+		break;
+	case 1:
+		_colour = "LimeGreen";
+		break;
+	case 2:
+		_colour = "Orange";
+		break;
+	case 3:
+		_colour = "DarkGoldenRod";
+		break;
+	case 4:
+		_colour = "OliveDrab";
+		break;
+	case 5:
+		_colour = "DarkSlateGray";
+		break;
+	case 6:
+		_colour = "LightSeaGreen";
+		break;
+	case 7:
+		_colour = "Indigo";
+		break;
+	case 8:
+		_colour = "Purple";
+		break;
+	case 9:
+		_colour = "SlateGray";
+		break;
+	case 10:
+		_colour = "Gold";
+		break;
+	case 11:
+		_colour = "Sienna";
+		break;
+	case 12:
+		_colour = "SeaGreen";
+		break;
+	case 13:
+		_colour = "RosyBrown";
+		break;
+	case 14:
+		_colour = "Tomato";
+		break;
+	case 15:
+		_colour = "Gray";
+		break;
+	case 16:
+		_colour = "Goldenrod";
+		break;
+	case 17:
+		_colour = "DarkKhaki";
+		break;
+	case 18:
+		_colour = "DarkCyan";
+		break;
+	case 19:
+		_colour = "MediumOrchid";
+		break;
+	case 20:
+		_colour = "DarkSlateBlue";
+		break;
+	case 21:
+		_colour = "Salmon";
+		break;
+	case 22:
+		_colour = "MediumVioletRed";
+		break;
+	case 23:
+		_colour = "SlateGray";
+		break;
+	case 24:
+		_colour = "PaleVioletRed";
+		break;
+	case 25:
+		_colour = "MediumSeaGreen";
+		break;
+	case 26:
+		_colour = "Maroon";
+		break;
+	case 27:
+		_colour = "Chocolate";
+		break;
+	case 28:
+		_colour = "MediumPurple";
+		break;
+	case 29:
+		_colour = "IndianRed";
+		break;
+	case 30:
+		_colour = "DarkGreen";
+		break;
+
+	default: 
+		_colour = "black";
+	};
+	return _colour;
 }

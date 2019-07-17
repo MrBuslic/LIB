@@ -1,7 +1,9 @@
 #ifndef FRAME_INF_PARSER_HPP
 #define FRAME_INF_PARSER_HPP
 
+#ifdef _WIN32
 #include <atlbase.h> // Includes CComVariant and CComBSTR.
+#endif
 #include <bitset>
 #include <tuple>
 
@@ -127,12 +129,13 @@ private:
 			
 			err_str="";
 			if(!xmlValidate(xml_str, msg, err_str))
-				throw std::exception(err_str.toStdString().c_str());
+				throw std::runtime_error(err_str.toStdString().c_str());
+
 			///TODO FIX!!! VALIDATE!!		
 			//::CoUninitialize();
 
 			if (!read(xml_str))
-				 throw std::exception(QString("Ошибка обработки строки XML %1:\n\n%2")
+				 throw std::runtime_error(QString("Ошибка обработки строки XML %1:\n\n%2")
 										.arg(msg).arg(errorString()).toStdString().c_str()
 									 );
 			return true;
@@ -348,8 +351,8 @@ private:
 		QStringList tmp_list = id.split(".");
 		//if(idp && (tmp_list.count() > 1))
 		//{
-			unsigned short i = unsigned short(tmp_list[0].toInt());
-			unsigned short sd = unsigned short(tmp_list[1].toInt());
+			unsigned short i = (unsigned short)(tmp_list[0].toInt());
+			unsigned short sd = (unsigned short)(tmp_list[1].toInt());
 		
 			if(msg_num)
 				*msg_num = sd;

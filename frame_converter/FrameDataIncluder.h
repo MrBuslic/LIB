@@ -1,13 +1,17 @@
 #pragma once
 
+#ifdef _WIN32
 #include <winsock2.h>
+#else
+typedef unsigned char BYTE;
+#endif
 #include <qbytearray.h>
 #include <QThread>
 #include <QMutex>
 
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
-#include <boost\shared_array.hpp>
+#include <boost/shared_array.hpp>
 typedef QList<int> CHAN_LIST;
 
 class FRAME_Err : public std::exception
@@ -18,7 +22,8 @@ public:
 	*  \param msg - сообщение о ошибке
 	*  \param err_code
 	*/
-	FRAME_Err(const char* msg, int err_code) : std::exception(msg), code(err_code) {}
+	// ASTRAPORT: FIXME
+	FRAME_Err(const char* msg, int err_code) : std::exception(/*msg*/), code(err_code) {}
 	int code;
 };
 

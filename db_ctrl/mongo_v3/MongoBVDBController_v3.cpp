@@ -71,7 +71,7 @@ std::vector<MsgFromBVDB> MongoBVDBInterface_v3::getBVbyDT_12(long long dt1, long
 	std::vector<MsgFromBVDB> tmp_vector;
 
 
-	QString query_str = QString("{$and{{dt:{$gte:%1}},{dt:{$lte:%2}}}}").arg(dt1).arg(dt2);
+	QString query_str = QString("{\"$and\":[{\"dt\":{\"$gte\":%1}},{\"dt\":{\"$lte\":%2}}]}").arg(dt1).arg(dt2);
 
 	count = getCountRecords(query_str);
 

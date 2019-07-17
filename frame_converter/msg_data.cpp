@@ -9,7 +9,7 @@
 #include <qtextcodec.h>
 #include <qmessagebox.h>
 #include <qcoreapplication.h>
-#include <Qfile>
+#include <QFile>
 
 MsgDataCompareClass::MsgDataCompareClass()
 {

@@ -47,7 +47,7 @@ public:
 	static void calcMask(const QByteArray& ba, QByteArray& Mask);
 
 	//Для новой методики
-	bool BKOIMath::expectedValueSKONew(const QStringList& S_list, 
+	bool expectedValueSKONew(const QStringList& S_list, 
 								const QStringList& S2_list, 
 								const double& delta_M2, const double& delta_sigma2,
 								const QByteArray& def_mask, QString& msg) const;
@@ -94,7 +94,7 @@ public:
 	*
 	*/
 	bool extinguishCalcNew(const QString& path, const QString& out_path, 
-							const QStringList& еt_files, QStringList& msg_list) const;
+							const QStringList& et_files, QStringList& msg_list) const;
 
 	static bool mergeMaskFromQ10Frame(QByteArray& mask, Q10File& added_file);
 

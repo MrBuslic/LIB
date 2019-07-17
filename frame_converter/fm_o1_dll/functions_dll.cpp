@@ -1,4 +1,4 @@
-#define _GLOB_DEF
+//#define _GLOB_DEF
 
 #define FPO_OUT_TSTAMP_UVP
 

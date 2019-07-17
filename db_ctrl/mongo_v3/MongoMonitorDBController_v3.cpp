@@ -147,7 +147,7 @@ QVariant MongoMonitorDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	{
 
 		std::vector<MsgFromBVDB>::iterator bv_itr = std::find_if(bv_vector.begin(), bv_vector.end(), [msg](MsgFromBVDB bv_msg)
-		{return bv_msg.time_stamp <= msg.dt; });
+		{return bv_msg.time_stamp <= (msg.dt/1000); });
 
 		if (bv_itr == bv_vector.end())
 		{

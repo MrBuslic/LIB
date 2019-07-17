@@ -3,9 +3,7 @@
  *
  */
 
-
-#ifndef structsH
-#define structsH
+#pragma once
 
 #define SPO_BO_RELEASE 0x20150203
 
@@ -6735,6 +6733,5 @@ extern int m_del[MAX_DELIT];
 
 #endif
 
-#endif /* structsH */
 
 

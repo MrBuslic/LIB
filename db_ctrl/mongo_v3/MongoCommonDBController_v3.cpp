@@ -273,6 +273,11 @@ std::vector<QVariant> MongoViewerDBController_v3::getDataBlock()
 	std::vector<QVariant> msgVector;
 	long long dt1 = last_block[0]["dt"].toLongLong();
 	long long dt2 = last_block.back()["dt"].toLongLong();
+	if (db_name == "mon_db")
+	{
+		dt1 /= 1000;
+		dt2 /= 1000;
+	}
 	bv_vector = BVController->getBVbyDT_12(dt1, dt2);
 	foreach(auto& obj, last_block)
 	{

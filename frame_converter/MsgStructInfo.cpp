@@ -337,7 +337,7 @@ bool ElementPositionSet::SetElement(QXmlStreamReader& xml_reader)
 					else
 					{
 						bit_position_count++;
-						bit_position.push_back(unsigned char(integer));
+						bit_position.push_back((unsigned char)(integer));
 					}
 				}
 			}
