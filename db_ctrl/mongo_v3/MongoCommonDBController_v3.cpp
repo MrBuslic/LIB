@@ -271,6 +271,8 @@ std::vector<QVariant> MongoViewerDBController_v3::getDataBlock()
 {
 	QMutexLocker lock(&mtx);
 	std::vector<QVariant> msgVector;
+	if (last_block.empty())
+		return msgVector;
 	long long dt1 = last_block[0]["dt"].toLongLong();
 	long long dt2 = last_block.back()["dt"].toLongLong();
 	if (db_name == "mon_db")

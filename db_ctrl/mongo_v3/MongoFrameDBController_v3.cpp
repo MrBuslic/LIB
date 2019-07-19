@@ -107,6 +107,29 @@ QString MongoFrameDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *qu
 			stackQuery += QString("{\"frame_num\":{\"$lte\": %1}},").arg(queryList->at(i)["endFrame"].toInt());
 		}
 
+		bool need_pi15 = (queryList->at(i).contains("pi15") && (queryList->at(i)["pi15"].toBool()));
+		bool need_pi8 = (queryList->at(i).contains("pi8") && (queryList->at(i)["pi8"].toBool()));
+		bool need_vtf = (queryList->at(i).contains("vtf") && (queryList->at(i)["vtf"].toBool()));
+
+
+		if (need_pi15 || need_pi8 || need_vtf)
+		{
+			stackQuery += QString("{\"$or\":[");
+
+			if (need_pi15)
+				stackQuery += QString("{\"mode\":{\"$eq\": \"ПИ15\"}},");
+
+			if (need_pi8)
+				stackQuery += QString("{\"mode\":{\"$eq\": \"ПИ8\"}},");
+
+			if (need_vtf)
+				stackQuery += QString("{\"mode\":{\"$eq\": \"ВТФ\"}},");
+
+
+			stackQuery.chop(1);
+
+			stackQuery += QString("]},");
+		}
 
 		QString last_id = getLastId();
 

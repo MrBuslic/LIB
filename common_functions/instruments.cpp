@@ -228,7 +228,7 @@ QFont instr::mainFont()
 	QFont font;
 	//font.setPointSize(val.isNull() ? 11 : val.toInt());
 	font.setPointSize(11);
-	font.setBold(false);
+	font.setBold(true);
 	font.setFamily(QString::fromUtf8("Calibri"));
 	return font;
 }

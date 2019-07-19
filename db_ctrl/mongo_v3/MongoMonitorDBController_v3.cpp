@@ -133,10 +133,14 @@ QVariant MongoMonitorDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 			/*if (!(i % 2))
 			msg.words += " ";*/
 
-			if (!(i % 12))
+			if (!(i % 8))
 				msg.words += "\n";
 			else
+			{
+				if (!(i % 4))
+					msg.words += " ";
 				msg.words += " ";
+			}
 		}
 		unsigned short tmp_word = _word.toInt();
 		msg.data.push_back(tmp_word);
