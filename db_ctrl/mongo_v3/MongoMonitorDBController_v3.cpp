@@ -277,7 +277,11 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 		}
 		if (queryList->at(i).contains("addr"))
 		{
-			stackQuery += QString("{\"addr\":{\"$eq\":%1}},").arg(queryList->at(i)["addr"].toInt());
+			int tmp_addr = queryList->at(i)["addr"].toInt();
+			if (tmp_addr < 0)
+				stackQuery += QString("{\"addr\":{\"$ne\":%1}},").arg(-tmp_addr);
+			else
+				stackQuery += QString("{\"addr\":{\"$eq\":%1}},").arg(tmp_addr);
 		}
 		if (queryList->at(i).contains("paddr"))
 		{
@@ -357,6 +361,9 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 			stackQuery += QString("{\"reserveBus\":{\"$ne\": false}},");
 		if (queryList->at(i).contains("LMKO2") && !queryList->at(i)["LMKO2"].toBool())
 			stackQuery += QString("{\"reserveBus\":{\"$ne\": true}},");
+
+		if (queryList->at(i).contains("fullquery"))
+			stackQuery += queryList->at(i)["fullquery"].toString()+",";
 
 		bool tmp_format1 = true;
 		bool tmp_format2 = true;

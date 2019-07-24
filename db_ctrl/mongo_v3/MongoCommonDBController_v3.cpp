@@ -141,13 +141,8 @@ void MongoCommonDBController_v3::readDataFromDBQuery(QList<QMap<QString, QVarian
 		getNewRecords(last_block, query_str, INTERVAL_DATA_SIZE);
 		if (last_block.empty())
 			return;
-
-		std::vector<QVariant> msg_list;
-
-		foreach(const QVariantMap& obj, last_block)
-			msg_list.push_back(convertMapToMsg(obj));
-
-		addIntervalDataBlock(msg_list);
+		
+		addIntervalDataBlock(convertDataBlock());
 		saveLastData();
 
 		 emit finishedReadDataBlock(); 
@@ -253,6 +248,11 @@ bool MongoCommonDBController_v3::setIpMon(QString ip_str)
 std::vector<QVariant> MongoCommonDBController_v3::getDataBlock()
 {
 	QMutexLocker lock(&mtx);
+	return convertDataBlock();
+}
+
+std::vector<QVariant> MongoCommonDBController_v3::convertDataBlock()
+{
 	msgVector.clear();
 	msgVector.resize(last_block.size());
 	int ind = 0;
@@ -267,9 +267,8 @@ std::vector<QVariant> MongoCommonDBController_v3::getDataBlock()
 	return msgVector;
 }
 
-std::vector<QVariant> MongoViewerDBController_v3::getDataBlock()
+std::vector<QVariant> MongoViewerDBController_v3::convertDataBlock()
 {
-	QMutexLocker lock(&mtx);
 	std::vector<QVariant> msgVector;
 	if (last_block.empty())
 		return msgVector;

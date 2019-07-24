@@ -131,6 +131,12 @@ QString MongoFrameDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *qu
 			stackQuery += QString("]},");
 		}
 
+
+		if (queryList->at(i).contains("mdcbk"))
+		{
+			stackQuery += QString("{\"arrays\": {\"$regex\": \"%1\", \"$options\": \"i\"}},").arg(queryList->at(i)["mdcbk"].toString());
+		}
+
 		QString last_id = getLastId();
 
 		switch (rezhim)

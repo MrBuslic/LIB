@@ -89,6 +89,10 @@ public:
 	*/
 	void waitForConnection();
 	void setIp(QString _ip);
+	std::shared_ptr<CommonDBController> get_DB_controller()
+	{
+		return DB_controller;
+	}
 protected:
 	/// -- Основная функция потока;
 	void run();

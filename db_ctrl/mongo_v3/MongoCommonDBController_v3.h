@@ -50,7 +50,8 @@ public:
 	*	\brief -- Получение блока данных;
 	*	\return -- последний блок данных.
 	*/
-	virtual std::vector<QVariant> getDataBlock();
+	std::vector<QVariant> getDataBlock();
+	virtual std::vector<QVariant> convertDataBlock();
 	/// -- Вектор данных;
 	std::vector<QVariant> msgVector;
 	/**
@@ -158,7 +159,7 @@ public:
 	*	\brief -- Получение блока данных;
 	*	\return -- последний блок данных.
 	*/
-	virtual std::vector<QVariant> getDataBlock();
+	virtual std::vector<QVariant> convertDataBlock();
 protected:
 	/// -- Указатель на контроллер доступа к базе БВ.
 	std::shared_ptr<BVDBController> BVController;

@@ -233,6 +233,10 @@ QFont instr::mainFont()
 	return font;
 }
 
+QString instr::get_table_style()
+{
+	return QString("alternate-background-color: rgb(206, 227, 255);background-color: rgb(239, 239, 239);");
+}
 
 QScriptValue instr::QVariantToScriptValue(QVariant val, QScriptEngine* eng)
 {
