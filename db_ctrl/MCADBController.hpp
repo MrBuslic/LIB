@@ -66,6 +66,26 @@ public:
 	*	\return -- значение.
 	*/
 	virtual QVariant getTMData(int tm_code) = 0;
+
+	/**
+	*	\brief -- Чтение поля из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значение поля.
+	*/
+	virtual QVariant selectFieldOrderBy(QString query, QString field, QString orderBy, int sort) = 0;
+
+	/**
+	*	\brief -- Чтение строки из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значения полей.
+	*/
+	virtual QVariantMap selectMapOrderBy(QString query, QString field, QString orderBy, int sort) = 0;
 };
 
 

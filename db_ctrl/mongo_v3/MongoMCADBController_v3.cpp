@@ -281,6 +281,20 @@ QVariant MongoMCADBInterface_v3::getTMData(int tm_code)
 	return obj["value"];
 }
 
+QVariant MongoMCADBInterface_v3::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	QVariantMap obj;
+	get1Record(obj, 0, query, sort, orderBy);
+	return obj[field];
+}
+
+QVariantMap MongoMCADBInterface_v3::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	QVariantMap obj;
+	get1Record(obj, 0, query, sort, orderBy);
+	return obj;
+}
+
 bool MongoMCADBController_v3::insertTMData(int tm_code, const QVariant& value)
 {
 	return MCABDInterface->insertTMData(tm_code, value);
@@ -295,4 +309,14 @@ bool MongoMCADBController_v3::insertTMData(const std::vector<MsgFromMCADB>& msg_
 QVariant MongoMCADBController_v3::getTMData(int tm_code)
 {
 	return MCABDInterface->getTMData(tm_code);
+}
+
+QVariant MongoMCADBController_v3::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	return MCABDInterface->selectFieldOrderBy(query, field, orderBy, sort);
+}
+
+QVariantMap MongoMCADBController_v3::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	return MCABDInterface->selectMapOrderBy(query, field, orderBy, sort);
 }

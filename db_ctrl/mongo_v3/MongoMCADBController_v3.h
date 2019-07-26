@@ -55,6 +55,27 @@ public:
 	*	\return -- значение ТМ.
 	*/
 	virtual QVariant getTMData(int tm_code);
+
+	/**
+	*	\brief -- Чтение поля из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значение поля.
+	*/
+	virtual QVariant selectFieldOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
+
+	/**
+	*	\brief -- Чтение строки из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значения полей.
+	*/
+	virtual QVariantMap selectMapOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
+
 	/**
 	*	\brief -- Преобразование запроса из структуры в строку.
 	*	\param queryList -- запрос в виде структуры;
@@ -111,6 +132,27 @@ public:
 	*	\return -- значение ТМ.
 	*/
 	virtual QVariant getTMData(int tm_code);
+
+	/**
+	*	\brief -- Чтение поля из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значение поля.
+	*/
+	virtual QVariant selectFieldOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
+
+	/**
+	*	\brief -- Чтение строки из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значения полей.
+	*/
+	virtual QVariantMap selectMapOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
+
 private:
 	/// -- Интерфейс связи с СУБД.
 	std::shared_ptr<MongoMCADBInterface_v3> MCABDInterface;
