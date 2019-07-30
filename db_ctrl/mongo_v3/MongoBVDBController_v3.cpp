@@ -18,7 +18,7 @@ MongoBVDBInterface_v3::MongoBVDBInterface_v3(QString _settings_path, QString _db
 }
 
 MongoBVDBController_v3::MongoBVDBController_v3(QObject* parent)
-: BVDBController(MongoController::read_delay)
+: BVDBController(MongoController_v3::read_delay)
 {
 	BVBDInterface = std::shared_ptr<MongoBVDBInterface_v3>(new MongoBVDBInterface_v3(QCoreApplication::applicationDirPath() + "/bvdb_set.conf", MongoBVDBController_v3::mon_db_name, "БВ", parent));
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(BVBDInterface);
@@ -61,6 +61,40 @@ MsgFromBVDB MongoBVDBInterface_v3::getBVbyDT(long long dt)
 	QVariantMap obj;
 	get1Record(obj, 0, QString("{\"dt\":{\"$lte\":%1}}").arg(dt), -1, "dt");
 	return convertObjToMsgBV(obj);
+}
+
+
+std::vector<MsgFromBVDB> MongoBVDBInterface_v3::getBVbyDT_12(long long dt1, long long dt2)
+{
+	QMutexLocker lock(&mtx);
+
+	std::vector<MsgFromBVDB> tmp_vector;
+
+
+	QString query_str = QString("{\"$and\":[{\"dt\":{\"$gte\":%1}},{\"dt\":{\"$lte\":%2}}]}").arg(dt1).arg(dt2);
+
+	count = getCountRecords(query_str);
+
+	last_block.clear();
+	//getNRecords(last_block, 0, -1, query_str, 0);
+
+	QMap<int, QString> aggregate_query;
+
+	aggregate_query.insert(AggregateCodes::AGG_MATCH, query_str);
+	aggregate_query.insert(AggregateCodes::AGG_SORT, "{\"dt\":-1}");
+
+	getAggregateRecords(last_block, aggregate_query);
+
+	///TODO: простой запрос
+
+	lock.unlock();
+
+	foreach(const auto& obj, last_block)
+	{
+		tmp_vector.push_back(convertObjToMsgBV(obj));
+	}
+	tmp_vector.push_back(getBVbyDT(dt1));
+	return tmp_vector;
 }
 
 QStringList MongoBVDBInterface_v3::getDTbyBV(QString query)
@@ -168,9 +202,9 @@ QStringList MongoBVDBInterface_v3::getDTbyBV(int BV1, int BV2)
 bool MongoBVDBInterface_v3::insertBVData(long long time_stamp, unsigned short bv, long long utc)
 {
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", time_stamp),
+		kvp("dt", (int64_t)time_stamp),
 		kvp("bv", bv),
-		kvp("utc", utc)
+		kvp("utc", (int64_t)utc)
 	);
 	return insertData(obj.view());
 }
@@ -191,4 +225,9 @@ QStringList MongoBVDBController_v3::getDTbyBV(QString query)
 QStringList MongoBVDBController_v3::getDTbyBV(int BV1, int BV2)
 {
 	return BVBDInterface->getDTbyBV(BV1, BV2);
+}
+
+std::vector<MsgFromBVDB> MongoBVDBController_v3::getBVbyDT_12(long long dt1, long long dt2)
+{
+	return BVBDInterface->getBVbyDT_12(dt1, dt2);
 }

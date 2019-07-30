@@ -83,6 +83,7 @@ bool MongoViewerDBController_v3::tryConnect(QString col_name, QString bd_ip, boo
 	QMutexLocker lock(&conn_mtx);
 	bool res = false;
 	emit changeProgressMsg(10, "Подключаюсь к БД " + db_rus_name);
+	qDebug() << db_name << " "<< bd_ip;
 	if (connectToDB(db_name, bd_ip))
 	{
 		int pos_col_list = 0;
@@ -140,13 +141,8 @@ void MongoCommonDBController_v3::readDataFromDBQuery(QList<QMap<QString, QVarian
 		getNewRecords(last_block, query_str, INTERVAL_DATA_SIZE);
 		if (last_block.empty())
 			return;
-
-		std::vector<QVariant> msg_list;
-
-		foreach(const QVariantMap& obj, last_block)
-			msg_list.push_back(convertMapToMsg(obj));
-
-		addIntervalDataBlock(msg_list);
+		
+		addIntervalDataBlock(convertDataBlock());
 		saveLastData();
 
 		 emit finishedReadDataBlock(); 
@@ -252,6 +248,11 @@ bool MongoCommonDBController_v3::setIpMon(QString ip_str)
 std::vector<QVariant> MongoCommonDBController_v3::getDataBlock()
 {
 	QMutexLocker lock(&mtx);
+	return convertDataBlock();
+}
+
+std::vector<QVariant> MongoCommonDBController_v3::convertDataBlock()
+{
 	msgVector.clear();
 	msgVector.resize(last_block.size());
 	int ind = 0;
@@ -266,12 +267,33 @@ std::vector<QVariant> MongoCommonDBController_v3::getDataBlock()
 	return msgVector;
 }
 
+std::vector<QVariant> MongoViewerDBController_v3::convertDataBlock()
+{
+	std::vector<QVariant> msgVector;
+	if (last_block.empty())
+		return msgVector;
+	long long dt1 = last_block[0]["dt"].toLongLong();
+	long long dt2 = last_block.back()["dt"].toLongLong();
+	if (db_name == "mon_db")
+	{
+		dt1 /= 1000;
+		dt2 /= 1000;
+	}
+	bv_vector = BVController->getBVbyDT_12(dt1, dt2);
+	foreach(auto& obj, last_block)
+	{
+		msgVector.push_back(convertMapToMsg(obj));
+	}
+	qDebug("Time readBlockData : %d ms", testTime.elapsed());
+	return msgVector;
+}
+
 void MongoCommonDBController_v3::readDataFromDB()
 {
 	try
 	{
 		std::vector<QVariantMap> ret_vect;
-		getNewRecords(ret_vect);
+		getNewRecords(ret_vect, "{}", 2000);/////////////FIX!!!
 		if (ret_vect.empty())
 			return;
 		std::vector<QVariant> msg_vect;

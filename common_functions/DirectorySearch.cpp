@@ -6,7 +6,7 @@ DirectorySearch::DirectorySearch(const QString& _title, bool _multiple_selection
 	user = instr::getCurrentUser();
 	setWindowTitle(_title);
 	QSettings settings("Cometa", "file_manager");
-	repos_path = settings.value("settings/repository_path", NULL).toString();
+	repos_path = settings.value("settings/repository_path", "").toString();
 	action_repo = repos_path + "/Исполняемые файлы";
 	cbk_repo = repos_path + "/ПО ЦБК";
 	mip_repo = repos_path + "/МИП";

@@ -23,7 +23,7 @@ public:
 	*	\return Результат проверки
 	*/
 	QStringList checkFile(const QString& fileName, int flags = 0, 
-							QList<const Operator*>& op_list = QList<const Operator*>());
+							const QList<const Operator*>& op_list = QList<const Operator*>());
 	/**
 	*	\brief Проверка операторов и параметров на ошибки
 	*	\param fileName - имя файла
@@ -31,7 +31,7 @@ public:
 	*	\return Результат проверки
 	*/
 	QStringList checkSemantic(const QString& fileName, QScriptEngine* eng, 
-		QList<const Operator*>& op_list, QStringList& errorList);
+		const QList<const Operator*>& op_list, QStringList& errorList);
 	/**
 	*	\brief Проверка параметров массива
 	*	\param vec - вектор с массивом
@@ -102,7 +102,7 @@ public:
 					файлы не только будут проверяться, но еще и исполняться
 	*/
 	bool fullFileCheck(const QString& fileName, const QString& cur_dir, QStringList& files, 
-						QMap<QString, QStringList>& errors_map, QList<const Operator*>& op_list,
+						QMap<QString, QStringList>& errors_map, const QList<const Operator*>& op_list,
 						QScriptEngine* eng = 0, int flags = 0);
 signals:
 	/**

@@ -76,7 +76,7 @@ bsoncxx::document::view_or_value MongoMonitorDBInterface_v3::convertToObj(const 
 {
 
 	bsoncxx::builder::basic::document doc{};
-	doc.append(kvp("dt", (long long)msg.dt));
+	doc.append(kvp("dt", (int64_t)msg.dt));
 	doc.append(kvp("addr", msg.addr));
 	doc.append(kvp("saddr", msg.saddr));
 	doc.append(kvp("chan", msg.chan));
@@ -120,7 +120,7 @@ QVariant MongoMonitorDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	msg.receive = obj["receive"].toBool();
 	msg.swd = obj["swd"].toInt();
 	msg.reserveBus = obj["reserveBus"].toBool();
-	QVariantList& _words = obj["words"].toList();
+	const QVariantList& _words = obj["words"].toList();
 
 	int i = 0;
 	msg.data.clear();
@@ -133,10 +133,14 @@ QVariant MongoMonitorDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 			/*if (!(i % 2))
 			msg.words += " ";*/
 
-			if (!(i % 12))
+			if (!(i % 8))
 				msg.words += "\n";
 			else
+			{
+				if (!(i % 4))
+					msg.words += " ";
 				msg.words += " ";
+			}
 		}
 		unsigned short tmp_word = _word.toInt();
 		msg.data.push_back(tmp_word);
@@ -146,12 +150,19 @@ QVariant MongoMonitorDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	if (useBV)
 	{
 
-		QTime testTime3;
-		testTime3.start();
-		msg_BV = BVController->getBVbyDT(msg.dt/1000);
-		//qDebug("Time to bv_query: %d ms", testTime3.elapsed());
-		msg.bv = msg_BV.bv;
-		msg.utc = msg_BV.utc;
+		std::vector<MsgFromBVDB>::iterator bv_itr = std::find_if(bv_vector.begin(), bv_vector.end(), [msg](MsgFromBVDB bv_msg)
+		{return bv_msg.time_stamp <= (msg.dt/1000); });
+
+		if (bv_itr == bv_vector.end())
+		{
+			msg.bv = 0;
+			msg.utc = 0;
+		}
+		else
+		{
+			msg.bv = bv_itr->bv;
+			msg.utc = bv_itr->utc;
+		}
 	}
 	return QVariant::fromValue(msg);
 }
@@ -181,17 +192,17 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 				QStringList dtList = BVController->getDTbyBV(BVDiscret1, BVDiscret2);
 				QString tmp_string = "";
 				QString and_string = "";
-				bool and = false;	// Если в листе нечётное количество, последний dt останется без {$and}
+				bool and_flag = false;	// Если в листе нечётное количество, последний dt останется без {$and}
 				if (!dtList.isEmpty())
 				{
 					for (int i = 0; i <= dtList.size() - 1; i++)
 					{
-						and = false;
+						and_flag = false;
 						if (i % 2 == 0)
 							tmp_string += QString("{\"dt\":{\"$gte\":%1}},").arg(dtList.at(i));
 						else
 						{
-							and = true;
+							and_flag = true;
 							tmp_string += QString("{\"dt\":{\"$lte\":%1}},").arg(dtList.at(i));
 							tmp_string.remove(tmp_string.size() - 1, 1);
 							and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
@@ -199,7 +210,7 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 						}
 						
 					}
-					if (!and)
+					if (!and_flag)
 					{
 						tmp_string.remove(tmp_string.size() - 1, 1);
 						and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
@@ -266,7 +277,11 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 		}
 		if (queryList->at(i).contains("addr"))
 		{
-			stackQuery += QString("{\"addr\":{\"$eq\":%1}},").arg(queryList->at(i)["addr"].toInt());
+			int tmp_addr = queryList->at(i)["addr"].toInt();
+			if (tmp_addr < 0)
+				stackQuery += QString("{\"addr\":{\"$ne\":%1}},").arg(-tmp_addr);
+			else
+				stackQuery += QString("{\"addr\":{\"$eq\":%1}},").arg(tmp_addr);
 		}
 		if (queryList->at(i).contains("paddr"))
 		{
@@ -346,6 +361,9 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 			stackQuery += QString("{\"reserveBus\":{\"$ne\": false}},");
 		if (queryList->at(i).contains("LMKO2") && !queryList->at(i)["LMKO2"].toBool())
 			stackQuery += QString("{\"reserveBus\":{\"$ne\": true}},");
+
+		if (queryList->at(i).contains("fullquery"))
+			stackQuery += queryList->at(i)["fullquery"].toString()+",";
 
 		bool tmp_format1 = true;
 		bool tmp_format2 = true;

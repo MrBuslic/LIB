@@ -48,11 +48,17 @@ QVariant MongoProtocolDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	if (useBV)
 	{
 
-		QTime testTime3;
-		testTime3.start();
-		msg_BV = BVController->getBVbyDT(msg.dt);
-		//qDebug("Time to bv_query: %d ms", testTime3.elapsed());
-		msg.bv = msg_BV.bv;
+		std::vector<MsgFromBVDB>::iterator bv_itr = std::find_if(bv_vector.begin(), bv_vector.end(), [msg](MsgFromBVDB bv_msg)
+		{return bv_msg.time_stamp <= msg.dt; });
+
+		if (bv_itr == bv_vector.end())
+		{
+			msg.bv = 0;
+		}
+		else
+		{
+			msg.bv = bv_itr->bv;
+		}
 	}
 
 	return QVariant::fromValue(msg);
@@ -122,7 +128,7 @@ QString MongoProtocolDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > 
 bool MongoProtocolDBInterface_v3::insertProtocolData(QString _msg, qint64 dt)
 {
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", ((dt == 0) ? ((long long)(QDateTime::currentMSecsSinceEpoch())) : dt)),
+		kvp("dt", ((dt == 0) ? ((int64_t)(QDateTime::currentMSecsSinceEpoch())) : (int64_t)dt)),
 		kvp("msg", _msg.toStdString())
 	);
 
@@ -173,7 +179,7 @@ bool MongoProtocolDBInterface_v3::insertProtocolDataArr(const std::vector<MsgFro
 bsoncxx::document::view_or_value MongoProtocolDBInterface_v3::convertToObj(const MsgFromProtocolDB& msg) const
 {
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", (long long)msg.dt),
+		kvp("dt", (int64_t)msg.dt),
 		kvp("msg", msg.msg.toStdString())
 	);
 

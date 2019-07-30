@@ -54,9 +54,9 @@ public:
 		if (_var.canConvert(QMetaType::QVariantList))
 		{
 			QString res = "[";
-			QVariantList& _list = _var.toList();
+			const QVariantList& _list = _var.toList();
 			int i = 0;
-			for (QVariantList::iterator itr = _list.begin(); itr != _list.end(); itr++, i++)
+			for (QVariantList::const_iterator itr = _list.begin(); itr != _list.end(); itr++, i++)
 			{
 				if (i == 10)
 				{

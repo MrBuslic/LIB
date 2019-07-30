@@ -11,25 +11,35 @@ add_definitions(-DSTATIC_LIBMONGOCLIENT)
 add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Network_DEFINITIONS})
 add_definitions(-DNOMINMAX)
+
 include_directories(${Qt5Core_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
 
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
-include_directories($ENV{MONGO_HOME}/include ../mongo_ctrl ../mongo_ctrl_v3 ../common_functions ${PROJECT_SOURCE_DIR})
-include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
+include_directories(../mongo_ctrl ../mongo_ctrl_v3 ../common_functions ${PROJECT_SOURCE_DIR})
+#include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
 
 
-set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
-set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
-set(CMAKE_CXX_FLAGS "${Qt5Network_EXECUTABLE_COMPILE_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Network_EXECUTABLE_COMPILE_FLAGS}")
+
+###
+#if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
+#endif()
+find_package(libmongocxx-static REQUIRED)
+include_directories(${LIBMONGOCXX_STATIC_INCLUDE_DIRS})
+###
+
 
 if(WIN32)
 	set(MY_WIN_FLAG WIN32)
-	set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t")
+	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /EHa /Zc:wchar_t")
 	set(ADDITIONAL_LIBS ws2_32)
 else()
-	set(ADDITIONAL_LIBS pthread mongoclient)
+	set(ADDITIONAL_LIBS pthread)
 endif()
 
 file(GLOB DBCTRL_SOURCES *.cpp)
@@ -47,8 +57,9 @@ source_group(mongo_v3 FILES ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS
 
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
 
-add_library(db_ctrl ${DBCTRL_SOURCES} ${DBCTRL_HEADERS} ${DBCTRL_MONGO_SOURCES} ${DBCTRL_MONGO_HEADERS} ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS})
-target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mongo_controller mongo_controller_v3 bsoncxx-static mongocxx-static common_functions ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
+add_library(db_ctrl ${DBCTRL_SOURCES} ${DBCTRL_HEADERS} ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS})
+target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mongo_controller_v3 ${LIBMONGOCXX_STATIC_LIBRARIES} common_functions ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
+target_compile_definitions(db_ctrl PRIVATE ${LIBMONGOCXX_STATIC_DEFINITIONS})
 
 if(WIN32)
   qt5_use_modules(db_ctrl Core Network)

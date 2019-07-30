@@ -193,13 +193,6 @@ protected:
 	bool getAggregateRecords(std::vector<QVariantMap>& ret_vect, QMap<int, QString> querys);
 
 	/**
-	*	\brief Получение последних добавленных n записей текущей коллекции(таблицы)
-	*	\param ret_vect - последние добавленные записи
-	*	\param n - количество записей
-	*  \return Флаг успешности получения последних добавленных n записей
-	*/
-	bool getNLastRecords(std::vector<QVariantMap>& ret_vect, const int n, QString query_str = "");
-	/**
 	*	\brief Получение n записей текущей коллекции(таблицы)
 	*	\param res - результативный объект
 	*	\param start_pos - начальная позиция

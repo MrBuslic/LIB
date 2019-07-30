@@ -42,7 +42,7 @@ bool MongoUserActionsDBInterface_v3::insertActionData(ACTION_TYPE action_code, i
 {
 
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", ((dt == 0) ? ((long long)(QDateTime::currentMSecsSinceEpoch())) : dt)),
+		kvp("dt", ((dt == 0) ? ((int64_t)(QDateTime::currentMSecsSinceEpoch())) : (int64_t)dt)),
 		kvp("action_code", (int)action_code),
 		kvp("user_id", user_id),
 		kvp("data", data.toStdString())

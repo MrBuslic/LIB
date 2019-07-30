@@ -221,12 +221,12 @@ void RPC_PARSER::parse()
 	//in_file_t.close();
 }
 
-QString RPC_PARSER::QVariantListToString(QVariantList& list)
+QString RPC_PARSER::QVariantListToString(const QVariantList& list)
 {
 	QString res;
 	int i = 0;
 	res += "[";
-	for (QVariantList::iterator itr = list.begin(); itr != list.end(); itr++, i++)
+	for (QVariantList::const_iterator itr = list.begin(); itr != list.end(); itr++, i++)
 	{
 		if (i == 10)
 		{

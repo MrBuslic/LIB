@@ -1336,7 +1336,7 @@ QVariant TextInfo::GetElementVal(QVector<quint8>& text_stream,		//Текстов
 
 QVector<quint8> TextInfo::GetKSStream(const QVector<quint8>& stream, QString ks_name) const
 {
-	auto& ks = ks_list.find(ks_name);
+	auto ks = ks_list.find(ks_name);
 	if (ks == ks_list.end())
 		return QVector<quint8>();
 	//Определяем длину массива для контрольной суммы
@@ -1355,7 +1355,7 @@ QVector<quint8> TextInfo::GetKSStream(const QVector<quint8>& stream, QString ks_
 	//Применяем маску для первого байта
 	unsigned short mask = 255;
 	mask = mask >> ks->BeginBit;
-	temp_array[0] = unsigned char(temp_array[0]) & mask;
+	temp_array[0] = (unsigned char)(temp_array[0]) & mask;
 
 	//Сдвигаем элементы вправо
 	//Определяем сдвиг (в битах)
@@ -1369,7 +1369,7 @@ QVector<quint8> TextInfo::GetKSStream(const QVector<quint8>& stream, QString ks_
 		{
 			var_short = temp_array[j];
 			if (j - 1 >= 0)
-				var_short += unsigned char(temp_array[j - 1]) << 8;
+				var_short += (unsigned char)(temp_array[j - 1]) << 8;
 			var_short = var_short >> shift;
 			temp_array[j] = var_short & 255;
 		}
@@ -1533,7 +1533,7 @@ bool TextInfo::GetAnalysisResult (QVector<quint8>& text_stream,		//Тексто�
 				//Применяем маску для первого байта
 				unsigned short mask = 255;
 				mask = mask >> ks.BeginBit;
-				temp_array[0] = unsigned char(temp_array[0]) & mask;
+				temp_array[0] = (unsigned char)(temp_array[0]) & mask;
 
 				//Сдвигаем элементы вправо
 				//Определяем сдвиг (в битах)
@@ -1547,7 +1547,7 @@ bool TextInfo::GetAnalysisResult (QVector<quint8>& text_stream,		//Тексто�
 					{
 						var_short = temp_array[j];
 						if (j - 1 >= 0)
-							var_short += unsigned char(temp_array[j - 1]) << 8;
+							var_short += (unsigned char)(temp_array[j - 1]) << 8;
 						var_short = var_short >> shift;
 						temp_array[j] = var_short & 255;
 					}
@@ -2623,7 +2623,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			{
 				if (output->array_video[frame_stop_byte] != 0xffff)
 				{
-					WORD tmp = output->array_video[i];
+					quint16 tmp = output->array_video[i];
 					break;
 				}
 			}

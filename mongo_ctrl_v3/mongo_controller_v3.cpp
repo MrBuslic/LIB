@@ -3,6 +3,8 @@
 #include <boost/exception/diagnostic_information.hpp>
 #include <boost/exception/exception.hpp>
 
+#include <boost/optional.hpp>
+
 #include <bsoncxx/builder/stream/array.hpp>
 #include <bsoncxx/builder/stream/document.hpp>
 #include <bsoncxx/builder/stream/helpers.hpp>
@@ -11,6 +13,7 @@
 #include <qdatetime.h>
 #include <exception>
 #include <QDebug>
+#include <QTimer>
 
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::sub_array;
@@ -92,7 +95,7 @@ bool MongoController_v3::connectToDB(const QString& database_name, const QString
 		mongocxx::uri uri(cur_server);
 		client_connect = new mongocxx::client(uri);
 
-		auto& db_cursor = client_connect->list_databases();
+		auto db_cursor = client_connect->list_databases();
 		for (auto& db : db_cursor)
 			qDebug() << db["name"].get_utf8().value.to_string().c_str();
 
@@ -117,7 +120,10 @@ bool MongoController_v3::copyDB(const QString& db_name, const QString& from_host
 	try
 	{
 
-		bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json(QString("{\"copydb\": 1, \"fromhost\": \"%1\", \"fromdb\": \"%2\", \"todb\": \"%3\"}").arg(from_host).arg(db_name).arg(new_db_name).toStdString()));
+	//bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json(QString("{\"copydb\": 1, \"fromhost\": \"%1\", \"fromdb\": \"%2\", \"todb\": \"%3\"}").arg(from_host).arg(db_name).arg(new_db_name).toStdString()));
+		//std::string command = QString("{\"copydb\": 1, \"fromhost\": \"%1\", \"fromdb\": \"%2\", \"todb\": \"%3\"}").arg(from_host).arg(db_name).arg(new_db_name).toStdString();
+		std::string command = QString("{\"clone\": \"%1\"}").arg(from_host).toStdString();
+		bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json(command));
 
 		return true;
 	}
@@ -138,6 +144,7 @@ bool MongoController_v3::copyDB(const QString& db_name, const QString& from_host
 	{
 		emit error(err_msg + QString(exp.what()));
 	}
+	return false;
 }
 
 void MongoController_v3::shutdownServer()
@@ -185,6 +192,7 @@ bool MongoController_v3::copyCollection(const QString& col_name, const QString& 
 	{
 		emit error(err_msg + QString(exp.what()));
 	}
+	return false;
 }
 
 bool MongoController_v3::hasCollection(const QString& col_name)
@@ -470,7 +478,7 @@ QVariantMap MongoController_v3::convertObjToMap(const bsoncxx::document::view& o
 			tmp_map.insert(tmp_key, el.get_int32().value);
 			break;
 		case bsoncxx::type::k_int64:
-			tmp_map.insert(tmp_key, el.get_int64().value);
+			tmp_map.insert(tmp_key, qint64(el.get_int64().value));
 			break;
 		case bsoncxx::type::k_bool:
 			tmp_map.insert(tmp_key, el.get_bool().value);
@@ -493,7 +501,7 @@ QVariantMap MongoController_v3::convertObjToMap(const bsoncxx::document::view& o
 					tmp_arr << arr_el.get_int32().value;
 					break;
 				case bsoncxx::type::k_int64:
-					tmp_arr << arr_el.get_int64().value;
+					tmp_arr << qint64(arr_el.get_int64().value);
 					break;
 				case bsoncxx::type::k_bool:
 					tmp_arr << arr_el.get_bool().value;
@@ -662,7 +670,7 @@ bool MongoController_v3::get1Record(QVariantMap &res,
 			if (start_pos != 0)
 				find_options = find_options.skip(start_pos);
 
-			boost::optional<bsoncxx::document::value> opt_ret = cur_col.find_one(bsoncxx::from_json(query_str.toStdString()), find_options);
+			auto opt_ret = cur_col.find_one(bsoncxx::from_json(query_str.toStdString()), find_options);
 			if (opt_ret)
 				res = convertObjToMap(*opt_ret);
 
@@ -811,35 +819,55 @@ bool MongoController_v3::getNRecords(std::vector<QVariantMap>& ret_vect,
 	return false;*/
 }
 
-bool MongoController_v3::getNLastRecords(std::vector<QVariantMap>& ret_vect, const int n, QString query_str)
+bool MongoController_v3::getNewRecords(std::vector<QVariantMap>& ret_vect, QString query_str, int chop)
 {
-
+	bool res = false;
 	QString err_msg = QString("Ошибка запроса данных из таблицы");
 	try
 	{
+		QMutexLocker lock(&mtx);
+		if (!cur_col)
+			return false;
+
 		if (!last_id.empty())
 		{
+			QString id_query;
+			bsoncxx::builder::stream::document filter;
+
+			bsoncxx::oid tmp_oid(last_id);
+
+			filter << "_id" << open_document << "$gt" << bsoncxx::types::b_oid{ tmp_oid } << close_document;
+
+			id_query = bsoncxx::to_json(filter.extract()).c_str();
 			if (query_str == "{}")
 			{
 				//query_str = QString("{\"_id\": {\"$gt\": \"%1\"}}").arg(last_id.c_str());
-				bsoncxx::builder::stream::document filter;
-
-				bsoncxx::oid tmp_oid(last_id);
-
-				filter << "_id" << open_document << "$gt" << bsoncxx::types::b_oid{ tmp_oid } << close_document;
-
-				query_str = bsoncxx::to_json(filter.extract()).c_str();
+				query_str = id_query;
 			}
 			else
 			{
-				query_str.remove(0, 1);	//т.к. query_str уже обёрнут в {}, которые конкретно тут лишние
-				//query_str.remove(query_str.size() - 1, 1);
-
-				query_str = QString("{\"_id\": {\"$gt\": \"%1\"}, ").arg(last_id.c_str()) + query_str;
+				QString tmp_str = query_str;
+				query_str = QString("{\"$and\":[%1, %2]}").arg(id_query).arg(tmp_str);
 			}
 		}
+
+		QTime count_timer;
+		count_timer.start();
+		new_records_count = cur_col.count_documents(bsoncxx::from_json(query_str.toStdString()));
+		qDebug() << "count_documents " << count_timer.elapsed() << " " << new_records_count;
+		if (!new_records_count)
+			return true;
+		int tmp_records_count = new_records_count;
+		if ((chop) && (tmp_records_count > chop))
+			tmp_records_count = chop;
+
+
 		qDebug() << "NLastRecords " << db_name << " " << query_str;
-		return getNRecords(ret_vect, 0, n, query_str);
+
+		res = getNRecords(ret_vect, new_records_count-tmp_records_count, tmp_records_count, query_str);
+
+		if (res)
+			cur_rec_readed += new_records_count;
 	}
 	catch (boost::exception& exp)
 	{
@@ -849,27 +877,8 @@ bool MongoController_v3::getNLastRecords(std::vector<QVariantMap>& ret_vect, con
 	{
 		emit error(err_msg + exp.what());
 	}
-	ret_vect.clear();
-	return false;
-}
-
-bool MongoController_v3::getNewRecords(std::vector<QVariantMap>& ret_vect, QString query_str, int chop)
-{
-	QMutexLocker lock(&mtx);
-	if (!cur_col)
-		return false;
-
-	new_records_count = cur_col.count_documents(bsoncxx::from_json("{}")) - cur_rec_readed;
-	if (!new_records_count)
-		return true;
-	int tmp_records_count = new_records_count;
-	if ((chop) && (tmp_records_count > chop))
-		tmp_records_count = chop;
-
-	bool res = getNLastRecords(ret_vect, tmp_records_count, query_str);
-	if (res)
-		cur_rec_readed += new_records_count;
-
+	if (!res)
+		ret_vect.clear();
 	return res;
 }
 

@@ -1,6 +1,14 @@
 #ifndef CBKINF_DESCRIPTOR_H
 #define CBKINF_DESCRIPTOR_H
 
+#ifdef _WIN32
+#include <Windows.h>
+#else
+// FIXME: ASTRAPORT
+typedef unsigned short WORD;
+typedef unsigned char BYTE;
+typedef unsigned long DWORD;
+#endif
 #include "frame_inf_xmlparser.hpp"
 #include "bkoi_inf_descriptor.h"
 #include "msg_data.h"
@@ -10,7 +18,6 @@
 #include <qmutex.h>
 #include <qthread.h>
 #pragma warning (pop)
-#include <Windows.h>
 /**
 *	\class данные СЧБК
 *
@@ -63,6 +70,9 @@ private:
 *	\class информация кадра
 *
 */
+//FIXME: ASTRAPORT
+static QString dummy_string;
+
 class FrameInf
 {
 public:
@@ -81,7 +91,7 @@ public:
 	*
 	*/
 	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15, \
-						  bool imit_inf = false, QString& err_str = QString());
+						  bool imit_inf = false, QString& err_str = dummy_string);
 	int CHBN;
 	bool bkoi_res;
 	/**
@@ -254,6 +264,10 @@ private:
 *	\class процесс кадров
 *
 */
+
+template <typename T>
+class ArrayParamsExtractor;
+
 class ProcessFrameInf : public QObject
 {
 	Q_OBJECT
@@ -419,7 +433,7 @@ public:
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 			FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
 
-	bool getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, int> arrays,
+	bool getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, QList<int> > arrays,
 		FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
 
 
@@ -553,7 +567,7 @@ private:
 								if (tmp_arr.contains(itr.key()))
 								{
 									//проверка что массив полностью собран
-									if (tmp_arr.count() >= param_extractor.get_required_words_for(m_num))
+									if (param_extractor.check_keys(m_num, tmp_arr.keys()))
 									{
 										if (m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
 										{
@@ -572,7 +586,7 @@ private:
 							}
 						}
 					}
-					if (tmp_arr.count() >= param_extractor.get_required_words_for(m_num))
+					if (param_extractor.check_keys(m_num, tmp_arr.keys()))
 					{
 						if (m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
 						{
@@ -689,7 +703,7 @@ public:
 
 		for (int i = 0; i < count; ++i)
 		{
-			ba[start_ind + i] = unsigned char(data);
+			ba[start_ind + i] = (unsigned char)(data);
 			data = data >> 8;
 		}
 	}

@@ -278,7 +278,10 @@ QString ServerInterface::getXml()
 	if ((!slot_obj) || (!slot_obj->is_connected()))
 		return "";
 	if (doc == "")
-		doc = slot_obj->dynamic_call("getXML()", QVariantList()).toString();
+	{
+		QVariantList tmp_empty_list;
+		doc = slot_obj->dynamic_call("getXML()", tmp_empty_list).toString();
+	}
 	return doc;
 }
 

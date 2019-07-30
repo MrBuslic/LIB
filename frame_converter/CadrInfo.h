@@ -386,13 +386,13 @@ public:
 	}
 	enum INF_TYPES{TEXT_INF = 1, VIDEO_INF = 2};
 	//Процедура получения результата анализа, возвращает код ошибки
-	bool KadrStruct::GetAnalysisResult (const QByteArray& ba,								//Имя кадрового файла
+	bool GetAnalysisResult (const QByteArray& ba,								//Имя кадрового файла
 		QString &result,									//Строка с результатом анализа
 		QString &error_message, 
 		int inf_types, 
 		int ti_types);							//Строка с ошибками
 	//Процедура получения результата анализа, возвращает код ошибки
-	bool KadrStruct::GetAnalysisResultR1(const QByteArray& ba,								//Имя кадрового файла
+	bool GetAnalysisResultR1(const QByteArray& ba,								//Имя кадрового файла
 		QString &result,									//Строка с результатом анализа
 		QString &error_message,
 		int inf_types,

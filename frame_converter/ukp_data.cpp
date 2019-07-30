@@ -14,7 +14,8 @@ ukp_data::TMCI_Frame_Named::TMCI_Frame_Named(FrameHeader _header, QVariantList::
 		throw std::out_of_range("Dl field is out of range!");
 
 	int dataSize = header.Dl - FRAME_HEADER_WORDS; // минус заголовок
-	ConvertBuffer(dataItr, dataItr + dataSize, std::back_inserter(data));
+	QVariantList::const_iterator tmp_itr = dataItr + dataSize;
+	ConvertBuffer(dataItr, tmp_itr, std::back_inserter(data));
 	std::advance(dataItr, dataSize);
 }
 
@@ -25,7 +26,8 @@ ukp_data::TMCI_Frame_Addr::TMCI_Frame_Addr(FrameHeader _header, QVariantList::co
 		throw std::out_of_range("Dl field is out of range!");
 
 	Address addrBuf;
-	ConvertBuffer(dataItr, dataItr + ADDR_WORDS, &(addrBuf.raw_data[0]));
+	QVariantList::const_iterator tmp_itr = dataItr + ADDR_WORDS;
+	ConvertBuffer(dataItr, tmp_itr, &(addrBuf.raw_data[0]));
 	std::advance(dataItr, ADDR_WORDS);
 	address = addrBuf.address;
 
@@ -33,7 +35,8 @@ ukp_data::TMCI_Frame_Addr::TMCI_Frame_Addr(FrameHeader _header, QVariantList::co
 	++dataItr;
 
 	int dataSize = header.Dl - ADDR_INFO_WORDS - ADDR_WORDS - FRAME_HEADER_WORDS; // минус заголовок, адрес и флаги
-	ConvertBuffer(dataItr, dataItr + dataSize, std::back_inserter(data));
+	tmp_itr = dataItr + dataSize;
+	ConvertBuffer(dataItr, tmp_itr, std::back_inserter(data));
 	std::advance(dataItr, dataSize);
 }
 
@@ -42,7 +45,8 @@ ukp_data::TMCI_Array::ArrayHeader::ArrayHeader(QVariantList::const_iterator& it)
 	if (!Peek(it))
 		throw std::logic_error("Invalid header!");
 
-	ConvertBuffer(it, it + HEADER_SIZE, &raw_data[0]);
+	QVariantList::const_iterator tmp_itr = it + HEADER_SIZE;
+	ConvertBuffer(it, tmp_itr, &raw_data[0]);
 
 #ifdef TMCI_DEBUG
 	std::cout << "internals: " << std::hex << std::endl;

@@ -1,7 +1,7 @@
 #ifndef MYXMLREADER_H
 #define MYXMLREADER_H
 #include <qstring.h>
-#include <boost\property_tree\ptree.hpp>
+#include <boost/property_tree/ptree.hpp>
 #include <qscriptengine.h>
 #include "Operator.hpp"
 

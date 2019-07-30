@@ -18,7 +18,7 @@ MongoUsersDBInterface_v3::MongoUsersDBInterface_v3(QString _settings_path, QStri
 }
 
 MongoUsersDBController_v3::MongoUsersDBController_v3(QObject* parent)
-: UsersDBController(MongoController::read_delay)
+: UsersDBController(MongoController_v3::read_delay)
 {
 	UsersBDInterface = std::shared_ptr<MongoUsersDBInterface_v3>(new MongoUsersDBInterface_v3(QCoreApplication::applicationDirPath() + "/users_set.conf", MongoUsersDBController_v3::mon_db_name, "Пользователи", parent));
 	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(UsersBDInterface);

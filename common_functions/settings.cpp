@@ -1,5 +1,5 @@
 #include "settings.h"
-#include <QtCore\qcoreapplication.h>
+#include <QtCore/qcoreapplication.h>
 #include <qlayout.h>
 #include <qlabel.h>
 #include <qicon.h>

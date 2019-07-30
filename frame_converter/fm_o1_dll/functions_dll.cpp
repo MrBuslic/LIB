@@ -1,4 +1,4 @@
-#define _GLOB_DEF
+//#define _GLOB_DEF
 
 #define FPO_OUT_TSTAMP_UVP
 
@@ -25,6 +25,9 @@
 
 #endif
 
+#include "functions_dll.h"
+#include <algorithm>
+
 #include "fpo/structs.h"
 #include "fpo/SD.h"
 #include "fpo/par_mod.h"
@@ -33,7 +36,7 @@
 
 #include "uvp/uvp_glob.h"
 #include "uvp/uvp_ctrl.h"
-#include "functions_dll.h"
+
 
 //************************************************************************************************************
 //************************************************************************************************************
@@ -288,6 +291,7 @@ void UVP_o1_ctrl_kadr_One(UVP_O1_CTRL_t *uvp_o1_ctrl, int n, char* format)
 void UVP_o1_ctrl_kadr_BinVersion(
     UVP_O1_CTRL_t *uvp_o1_ctrl, int st_nk, int end_nk)
 {
+/*
 	char full_fname[256];
 	struct _finddata_t fileinfo;
 	int cur_num = -1, res = 0;
@@ -334,12 +338,14 @@ void UVP_o1_ctrl_kadr_BinVersion(
 		processFrame(uvp_o1_ctrl, full_fname);
 	}
 	_findclose(hFile);
+*/
 }
 
 int catchSP(char* Film_dir, int st_nk, int end_nk, BUF_TR_vars_t* vars, 
 			std::vector<BUF_TR_attr_t>& attr, std::vector<m32_t>& par_32,
 			int need_xls)
 {
+/*	
 	int i = 0;
 	int nk1 =  (st_nk == -1) ? 1 : st_nk;
 	UVP_CTRL_t uvp_ctrl_loc;
@@ -389,10 +395,9 @@ int catchSP(char* Film_dir, int st_nk, int end_nk, BUF_TR_vars_t* vars,
 	std::copy_n(uvp_ctrl_loc.uvp_o1_ctrl->globals->buf_m32->par_32, vars->count_nk_cel, par_32.begin());
 
 	UVP_o1_ctrl_fini(&uvp_ctrl_loc.uvp_o1_ctrl);
-
+*/
 	return 0;
 };
-
 
 
 

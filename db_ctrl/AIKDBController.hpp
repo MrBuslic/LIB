@@ -63,7 +63,7 @@ public:
 	virtual QVariant getTMData(int tm_code) = 0;
 };
 
-#include "mongo/MongoAIKDBController.h"
+
 #include "mongo_v3/MongoAIKDBController_v3.h"
 
 #endif // AIKDBCONTROLLER_H

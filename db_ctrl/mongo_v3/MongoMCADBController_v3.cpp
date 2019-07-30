@@ -47,11 +47,17 @@ QVariant MongoMCADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	if (useBV)
 	{
 
-		QTime testTime3;
-		testTime3.start();
-		msg_BV = BVController->getBVbyDT(msg.dt);
-		//qDebug("Time to bv_query: %d ms", testTime3.elapsed());
-		msg.bv = msg_BV.bv;
+		std::vector<MsgFromBVDB>::iterator bv_itr = std::find_if(bv_vector.begin(), bv_vector.end(), [msg](MsgFromBVDB bv_msg)
+		{return bv_msg.time_stamp <= msg.dt; });
+
+		if (bv_itr == bv_vector.end())
+		{
+			msg.bv = 0;
+		}
+		else
+		{
+			msg.bv = bv_itr->bv;
+		}
 	}
 
 	return QVariant::fromValue(msg);
@@ -79,17 +85,17 @@ QString MongoMCADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 
 			QString tmp_string = "";
 			QString and_string = "";
-			bool and = false;	// Если в листе нечётное количество, последний dt останется без {$and}
+			bool and_flag = false;	// Если в листе нечётное количество, последний dt останется без {$and}
 			if (!dtList.isEmpty())
 			{
 				for (int i = 0; i <= dtList.size() - 1; i++)
 				{
-					and = false;
+					and_flag = false;
 					if (i % 2 == 0)
 						tmp_string += QString("{\"dt\":{\"$gte\":%1}},").arg(dtList.at(i));
 					else
 					{
-						and = true;
+						and_flag = true;
 						tmp_string += QString("{\"dt\":{\"$lte\":%1}},").arg(dtList.at(i));
 						tmp_string.remove(tmp_string.size() - 1, 1);
 						and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
@@ -97,7 +103,7 @@ QString MongoMCADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 					}
 
 				}
-				if (!and)
+				if (!and_flag)
 				{
 					tmp_string.remove(tmp_string.size() - 1, 1);
 					and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
@@ -183,7 +189,7 @@ QString MongoMCADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 bool MongoMCADBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 {
 	bsoncxx::builder::basic::document doc{};
-	doc.append(kvp("dt", (long long)(QDateTime::currentMSecsSinceEpoch())));
+	doc.append(kvp("dt", (int64_t)(QDateTime::currentMSecsSinceEpoch())));
 	doc.append(kvp("tm_code", tm_code));
 
 
@@ -193,7 +199,7 @@ bool MongoMCADBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 	case QVariant::Int: doc.append(kvp("value", value.toInt())); break;
 	case QVariant::UInt: doc.append(kvp("value", (int)(value.toUInt()))); break;
 	case QVariant::ULongLong:
-	case QVariant::LongLong: doc.append(kvp("value", value.toLongLong())); break;
+	case QVariant::LongLong: doc.append(kvp("value", (int64_t)(value.toLongLong()))); break;
 	case QVariant::String: doc.append(kvp("value", value.toString().toStdString())); break;
 	case QVariant::Bool: doc.append(kvp("value", value.toBool())); break;
 	default:
@@ -248,7 +254,7 @@ bsoncxx::document::view_or_value MongoMCADBInterface_v3::convertToObj(const MsgF
 {
 
 	bsoncxx::builder::basic::document doc{};
-	doc.append(kvp("dt", (long long)msg.dt));
+	doc.append(kvp("dt", (int64_t)msg.dt));
 
 	doc.append(kvp("tm_code", msg.tm_code));
 	switch (msg.value.type())
@@ -257,7 +263,7 @@ bsoncxx::document::view_or_value MongoMCADBInterface_v3::convertToObj(const MsgF
 	case QVariant::Int: doc.append(kvp("value", msg.value.toInt())); break;
 	case QVariant::UInt: doc.append(kvp("value", (int)(msg.value.toUInt()))); break;
 	case QVariant::ULongLong:
-	case QVariant::LongLong: doc.append(kvp("value", msg.value.toLongLong())); break;
+	case QVariant::LongLong: doc.append(kvp("value", (int64_t)(msg.value.toLongLong()))); break;
 	case QVariant::String: doc.append(kvp("value", msg.value.toString().toStdString())); break;
 	case QVariant::Bool: doc.append(kvp("value", msg.value.toBool())); break;
 	default:
@@ -275,6 +281,20 @@ QVariant MongoMCADBInterface_v3::getTMData(int tm_code)
 	return obj["value"];
 }
 
+QVariant MongoMCADBInterface_v3::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	QVariantMap obj;
+	get1Record(obj, 0, query, sort, orderBy);
+	return obj[field];
+}
+
+QVariantMap MongoMCADBInterface_v3::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	QVariantMap obj;
+	get1Record(obj, 0, query, sort, orderBy);
+	return obj;
+}
+
 bool MongoMCADBController_v3::insertTMData(int tm_code, const QVariant& value)
 {
 	return MCABDInterface->insertTMData(tm_code, value);
@@ -289,4 +309,14 @@ bool MongoMCADBController_v3::insertTMData(const std::vector<MsgFromMCADB>& msg_
 QVariant MongoMCADBController_v3::getTMData(int tm_code)
 {
 	return MCABDInterface->getTMData(tm_code);
+}
+
+QVariant MongoMCADBController_v3::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	return MCABDInterface->selectFieldOrderBy(query, field, orderBy, sort);
+}
+
+QVariantMap MongoMCADBController_v3::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	return MCABDInterface->selectMapOrderBy(query, field, orderBy, sort);
 }

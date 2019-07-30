@@ -23,7 +23,7 @@ public:
 	*	\param _BD -- название БД;
 	*	\param parent -- родительский объект.
 	*/
-	DBReaderThread(QString _BD, QObject* parent = 0);
+	DBReaderThread(QString _BD, QString _ip = "", QObject* parent = 0);
 	/**
 	*	\brief -- Получение последнего блока данных;
 	*	\return -- последний блок данных.
@@ -88,6 +88,11 @@ public:
 	*	\brief -- Ожидание соединения.
 	*/
 	void waitForConnection();
+	void setIp(QString _ip);
+	std::shared_ptr<CommonDBController> get_DB_controller()
+	{
+		return DB_controller;
+	}
 protected:
 	/// -- Основная функция потока;
 	void run();
@@ -101,6 +106,7 @@ protected:
 	QList<QMap<QString, QVariant> > queryList;
 	/// -- Имя БД;
 	QString currentBD;
+	QString ip;
 	/// -- Список обработчиков;
 	QList<DBCallback> cb_list;
 	/// -- Признак успешности соединения с СУБД;

@@ -60,11 +60,17 @@ QVariant MongoFrameDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	if (useBV)
 	{
 
-		QTime testTime3;
-		testTime3.start();
-		msg_BV = BVController->getBVbyDT(msg.dt);
-		//qDebug("Time to bv_query: %d ms", testTime3.elapsed());
-		msg.bv = msg_BV.bv;
+		std::vector<MsgFromBVDB>::iterator bv_itr = std::find_if(bv_vector.begin(), bv_vector.end(), [msg](MsgFromBVDB bv_msg)
+		{return bv_msg.time_stamp <= msg.dt; });
+
+		if (bv_itr == bv_vector.end())
+		{
+			msg.bv = 0;
+		}
+		else
+		{
+			msg.bv = bv_itr->bv;
+		}
 	}
 
 	return QVariant::fromValue(msg);
@@ -101,6 +107,35 @@ QString MongoFrameDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *qu
 			stackQuery += QString("{\"frame_num\":{\"$lte\": %1}},").arg(queryList->at(i)["endFrame"].toInt());
 		}
 
+		bool need_pi15 = (queryList->at(i).contains("pi15") && (queryList->at(i)["pi15"].toBool()));
+		bool need_pi8 = (queryList->at(i).contains("pi8") && (queryList->at(i)["pi8"].toBool()));
+		bool need_vtf = (queryList->at(i).contains("vtf") && (queryList->at(i)["vtf"].toBool()));
+
+
+		if (need_pi15 || need_pi8 || need_vtf)
+		{
+			stackQuery += QString("{\"$or\":[");
+
+			if (need_pi15)
+				stackQuery += QString("{\"mode\":{\"$eq\": \"ПИ15\"}},");
+
+			if (need_pi8)
+				stackQuery += QString("{\"mode\":{\"$eq\": \"ПИ8\"}},");
+
+			if (need_vtf)
+				stackQuery += QString("{\"mode\":{\"$eq\": \"ВТФ\"}},");
+
+
+			stackQuery.chop(1);
+
+			stackQuery += QString("]},");
+		}
+
+
+		if (queryList->at(i).contains("mdcbk"))
+		{
+			stackQuery += QString("{\"arrays\": {\"$regex\": \"%1\", \"$options\": \"i\"}},").arg(queryList->at(i)["mdcbk"].toString());
+		}
 
 		QString last_id = getLastId();
 
@@ -153,7 +188,7 @@ bool MongoFrameDBInterface_v3::insertFrameData(MsgFromFrameDB _msg, qint64 dt)
 		frame_flags += KS_FLAG;
 
 	bsoncxx::document::value obj = make_document(
-		kvp("dt", ((dt == 0) ? ((long long)(QDateTime::currentMSecsSinceEpoch())) : dt)),
+		kvp("dt", ((dt == 0) ? ((int64_t)(QDateTime::currentMSecsSinceEpoch())) : (int64_t)dt)),
 		kvp("folder", _msg.folder.toStdString()),
 		kvp("frame_num", _msg.frame_num),
 		kvp("mode", _msg.mode.toStdString()),
