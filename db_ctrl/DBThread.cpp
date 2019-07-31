@@ -1,5 +1,6 @@
 #include "DBThread.h"
 #include "instruments.h"
+#include <qcoreapplication.h>
 
 DBReaderThread::DBReaderThread(QString _BD, QString _ip, QObject* parent) : QThread(parent), currentBD(_BD), connected(false), ip(_ip)
 {
@@ -8,6 +9,7 @@ DBReaderThread::DBReaderThread(QString _BD, QString _ip, QObject* parent) : QThr
 
 void DBReaderThread::run()
 {
+	this->setObjectName(currentBD + "_thr");
 	if (currentBD == "MKO")
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMonitorDBController_v3>(new MongoMonitorDBController_v3)); 
 	if (currentBD == "MCA")
@@ -53,8 +55,10 @@ void DBReaderThread::run()
 
 	if (ip == "")
 		ip = instr::GetIpFromSettings(currentBD + "_bd");
+
 	if (!DB_controller->tryConnect("", ip))
 		/*return*/ emit error("Ошибка подключения к БД "+currentBD);
+
 	timer = new QTimer(); // this);
 	connect(timer, &QTimer::timeout, this, &DBReaderThread::interval, Qt::DirectConnection);
 	connect(this, SIGNAL(startIntervalSignal(int)), timer, SLOT(start(int)), Qt::QueuedConnection);
@@ -65,9 +69,12 @@ void DBReaderThread::run()
 	foreach(DBCallback cb, cb_list)
 		DB_controller->addCallBack(cb);
 
+
 	conn_mutex.lock();
 	connected = true;
+
 	conn_mutex.unlock();
+
 	exec();
 
 	disconnect(DB_controller.get(),
@@ -86,12 +93,17 @@ void DBReaderThread::run()
 
 void DBReaderThread::waitForConnection()
 {
+
 	while (true)
 	{
+
+		QCoreApplication::processEvents();
 		QMutexLocker lock(&conn_mutex);
 		if (connected)
 			return;
-		QThread::msleep(50);
+		QThread::currentThread()->msleep(50);
+
+
 	}
 }
 
