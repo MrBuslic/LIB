@@ -2,6 +2,7 @@
 #define CBKINF_DESCRIPTOR_H
 
 #ifdef _WIN32
+#include <WinSock2.h>
 #include <Windows.h>
 #else
 // FIXME: ASTRAPORT

@@ -8,6 +8,11 @@
 #include <QMutexLocker>
 #pragma warning (pop)
 
+#ifdef _WIN32
+#include <WinSock2.h>
+#include <Windows.h>
+#endif
+
 #include "vch_data.h"
 #include "cbk_inf_descriptor.h"
 #include <boost/property_tree/ptree.hpp>
