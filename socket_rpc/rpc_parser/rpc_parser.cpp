@@ -1,8 +1,18 @@
+#include "socket_rpc.h"
 #include "rpc_header.h"
 #include <QCryptographicHash>
 
-int main(int argc, char** argv)
+#ifdef WIN32
+
+int __stdcall WinMain(HINSTANCE, HINSTANCE, LPSTR cmdLine, int)
 {
+	int argc = __argc;
+	char** argv = __argv;
+
+#else
+int main(int argc, char **argv)
+{
+#endif
 	//QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 	//QTextCodec::setCodecForTr(QTextCodec::codecForName("UTF-8"));
 	//QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
@@ -22,7 +32,7 @@ int main(int argc, char** argv)
 	QByteArray in_arr = in_file.readAll();
 	in_file.close();
 	QByteArray hash_arr = QCryptographicHash::hash(in_arr, QCryptographicHash::Sha256);
-	hash_arr += "2";
+	hash_arr += AIK_RPC_VERSION;
 	QFile hash_file(target_path + "/" + server_name + ".hash");
 	if (hash_file.exists() && hash_file.open(QIODevice::ReadOnly))
 	{

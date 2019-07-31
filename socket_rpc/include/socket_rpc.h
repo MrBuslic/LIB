@@ -3,15 +3,17 @@
 #ifdef WIN32
 #include "winsock2.h"
 #endif
+
 #include <QtCore>
-#include <QTime>
 #include <QtGui>
+#include <QTime>
 #include <QApplication>
 #include <QTcpSocket>
 #include <QWaitCondition>
 #include <QVariantList>
 #include "rpc_loger.h"
 
+#define AIK_RPC_VERSION 3
 
 struct SignalData
 {
@@ -31,7 +33,7 @@ class RPC_SLOT_Object : public QObject
 	Q_OBJECT
 public:
 	/// -- Конструктор;
-	RPC_SLOT_Object(QString _addr, int _port) : QObject(), addr(_addr), port(_port), connected(false), thread_stopped(false) 
+	RPC_SLOT_Object(QString _addr, int _port) : QObject(), addr(_addr), port(_port), connected(false), thread_stopped(false), reconnect_count(0)
 	{
 		connect(this, SIGNAL(dynamic_call_signal(QString)), this, SLOT(dynamic_call_slot(QString)), Qt::BlockingQueuedConnection);
 		connect(&reconnect_timer, &QTimer::timeout, this, &RPC_SLOT_Object::reconnect_timer_slot);
@@ -54,7 +56,7 @@ public:
 	*/
 	virtual bool is_connected() {return connected;}
 	/// -- Подключение к серверу;
-	virtual void connect_to_server() = 0;
+	virtual void connect_to_server();
 	/// -- Передача сообщения об остановке потока.
 	void stop_thread();
 public slots:
@@ -67,17 +69,15 @@ public slots:
 	void dynamic_call_slot(QString name);
 	/// -- Обработчик таймера переподключения.
 	void reconnect_timer_slot();
+
+	void sock_error(QAbstractSocket::SocketError _err);
 signals:
 	/**
 	* \brief -- Сигнал на вызов слота;
 	* \param name - имя слота.
 	*/
 	void dynamic_call_signal(QString name);
-	/**
-	* \brief -- Сигнал об ошибках при обменах с сокетом сервера.
-	* \param _err - тип ошибки.
-	*/
-	void sock_error(QAbstractSocket::SocketError _err);
+
 protected:
 	/// -- Сокет для связи с сервером;
 	std::shared_ptr<QTcpSocket> _sock;
@@ -115,22 +115,24 @@ class RPC_SIGNAL_Object : public QObject
 	Q_OBJECT
 public:
 	/// -- Конструктор;
-	RPC_SIGNAL_Object(QString _addr, int _port) : QObject(), addr(_addr), port(_port), connected(false), thread_stopped(false) {}
+	RPC_SIGNAL_Object(QString _addr, int _port) : QObject(), addr(_addr), port(_port), connected(false), thread_stopped(false), reconnect_count(0)
+	{
+		connect(&reconnect_timer, &QTimer::timeout, this, &RPC_SIGNAL_Object::reconnect_timer_slot);
+	}
 	/**
 	* \brief -- Получение текущего состояния подключения;
 	* \return -- текущее состояние подключения.
 	*/
 	virtual bool is_connected() { return connected; }
 	/// -- Подключение к серверу;
-	virtual void connect_to_server() = 0;
+	virtual void connect_to_server();
 	/// -- Передача сообщения об остановке потока.
 	void stop_thread();
-signals:
-	/**
-	* \brief -- Сигнал об ошибках при обменах с сокетом сервера.
-	* \param _err - тип ошибки.
-	*/
+public slots:
 	void sock_error(QAbstractSocket::SocketError _err);
+	/// -- Обработчик таймера переподключения.
+	void reconnect_timer_slot();
+
 protected:
 	/// -- Сокет для связи с сервером;
 	std::shared_ptr<QTcpSocket> _sock;
@@ -142,6 +144,10 @@ protected:
 	int port;
 	/// -- Сообщение об остановке обслуживающего потока.
 	bool thread_stopped;
+	/// -- Таймер переподклчения;
+	QTimer reconnect_timer;
+	/// -- Счетчик переподключений.
+	int reconnect_count;
 };
 
 /**
@@ -178,12 +184,6 @@ signals:
 	* \param _err - тип ошибки.
 	*/
 	void thr_error(QAbstractSocket::SocketError _err);
-public slots:
-	/**
-	* \brief -- Обработчик сигнала об ошибках при обменах с сокетом сервера.
-	* \param _err - тип ошибки.
-	*/
-	void sock_error(QAbstractSocket::SocketError _err);
 protected:
 	/// -- IP адрес сервера;
 	QString addr;
@@ -226,12 +226,6 @@ signals:
 	* \param _err - тип ошибки.
 	*/
 	void thr_error(QAbstractSocket::SocketError _err);
-public slots:
-	/**
-	* \brief -- Обработчик сигнала об ошибках при обменах с сокетом сервера.
-	* \param _err - тип ошибки.
-	*/
-	void sock_error(QAbstractSocket::SocketError _err);
 protected:
 	/// -- IP адрес сервера;
 	QString addr;
