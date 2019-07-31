@@ -129,7 +129,7 @@ struct _finddata_t {
 };
 #else
 #ifndef _BOS
-#include <io.h>
+#include <sys/io.h>
 #endif
 #endif
 #include <time.h>

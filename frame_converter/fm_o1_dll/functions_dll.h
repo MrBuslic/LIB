@@ -139,7 +139,9 @@ struct MessagesData
 	std::vector<std::vector<MsgParam> > data;
 };
 
-_EXTERN_C
+#ifdef __cplusplus
+extern "C" {
+#endif
 FM_EXPORT void setMinDecimalsInFname(int min_dec);
 FM_EXPORT int catchMessages(char* dir, int start_num, int end_num, 
 											MessagesData* msgs_data, int need_xls = 0);

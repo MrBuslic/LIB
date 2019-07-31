@@ -1025,7 +1025,7 @@ public:
 		return (*p_array_params)[array_id].count();
 	}
 
-	bool check_keys(const int array_id, QList<WORD>& _keys)
+	bool check_keys(const int array_id, const QList<WORD>& _keys)
 	{
 		bool all_checked = true;
 		const QList<int> & arr_keys = (*p_array_params)[array_id];
@@ -1061,7 +1061,7 @@ public:
 	{
 		return p_parent->getArrayNeedMsgs(array_id);
 	}
-	bool check_keys(const int array_id, QList<WORD>& _keys)
+	bool check_keys(const int array_id, const QList<WORD>& _keys)
 	{
 		return _keys.count() >= p_parent->getArrayNeedMsgs(array_id);
 	}
@@ -1090,7 +1090,8 @@ bool ProcessFrameInf::getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num
 		QMutexLocker lock(&mutex);
 
 		int start_ind = -1, end_ind = -1;
-		if(!getRealBV(tbv1, tbv2, start_ind, end_ind, QStringList()))
+		QStringList tmp_str_list;
+		if(!getRealBV(tbv1, tbv2, start_ind, end_ind, tmp_str_list))
 			return false;
 
 		auto start_itr = frames_inf.begin();

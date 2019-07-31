@@ -26,7 +26,7 @@ set(CMAKE_CXX_FLAGS "${Qt5Gui_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Network_EXECUTABLE_COMPILE_FLAGS}")
 if(WIN32)
-	set(CMAKE_CXX_FLAGS "/EHa")
+	set(CMAKE_CXX_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"")
 endif()
 
 set(TEST_CLIENT_SOURCES test_rpc_client.cpp test_server_rpc.h test_server_rpc.cpp)                                            
@@ -36,13 +36,11 @@ link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS}
                                                             $ENV{OMNIBUS_HOME}/lib $ENV{MONGO_HOME}/lib
                                                             $ENV{VISA_LIBS})
 add_executable(test_rpc_client WIN32 ${TEST_CLIENT_SOURCES})
-set_target_properties(test_rpc_client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 target_link_libraries(test_rpc_client ${QT_LIBRARIES}  socket_rpc)                                                        
 qt5_use_modules(test_rpc_client Core Widgets Gui Network)
 
 set(TEST_SERVER_SOURCES test_rpc_server.h test_rpc_server.cpp test_server_socket_rpc.h test_server_socket_rpc.cpp Operatory_testirovaniya_SPO_AIK.cpp)
 add_executable(test_rpc_server WIN32 ${TEST_SERVER_SOURCES})
-set_target_properties(test_rpc_server PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 target_link_libraries(test_rpc_server ${QT_LIBRARIES} socket_rpc)
 qt5_use_modules(test_rpc_server Core Widgets Gui Network)
 

@@ -112,7 +112,11 @@ bool FrameConverter::checkDirPath(const QString& path)
 	if (tempPath.isEmpty())
 		tempPath = QCoreApplication::applicationDirPath();
 			
-	if (!tempPath.contains(QRegExp("^\\w\\:.*")))
+	#ifdef WIN32
+	if(!tempPath.contains(QRegExp("^\\w\\:.*")))
+	#else
+	if(tempPath.contains("./"))
+	#endif
 		tempPath = QCoreApplication::applicationDirPath() + ((tempPath.at(0) != '/') ? "/" : "") + tempPath;
 			
 	return QFileInfo(tempPath).exists();
