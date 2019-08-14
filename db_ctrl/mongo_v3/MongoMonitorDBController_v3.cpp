@@ -157,11 +157,19 @@ QVariant MongoMonitorDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 		{
 			msg.bv = 0;
 			msg.utc = 0;
+			msg.bv_dev = 0;
 		}
 		else
 		{
 			msg.bv = bv_itr->bv;
 			msg.utc = bv_itr->utc;
+			if (bv_itr == (bv_vector.end()-1))
+				msg.bv_dev = 0;
+			else
+			{
+				std::vector<MsgFromBVDB>::iterator prev_bv = bv_itr + 1;
+				msg.bv_dev = bv_itr->time_stamp - prev_bv->time_stamp;
+			}
 		}
 	}
 	return QVariant::fromValue(msg);
