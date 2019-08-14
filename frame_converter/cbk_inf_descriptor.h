@@ -235,7 +235,7 @@ private:
 	QByteArray secondStr;//SHI
 	QByteArray kvit;//par_rez[12], par_rez[13] каждой строки
 	QList<SCHBKData> schbk_arr_list;//массив порций СЧБК
-	QByteArray sp;//СП
+	//QByteArray sp;//СП
 	WORD dtk;//DTK
 	QByteArray kfk;//KFK
 	
@@ -311,7 +311,7 @@ public:
 	{
 		if (_mode == "ПИ15")
 		{
-			return 250;
+			return 2000;
 		}
 		else
 		if (_mode == "ВТФ")
