@@ -174,7 +174,8 @@ public:
 	*  \return последний _id
 	*/
 	QString getLastId();
-
+	QStringList getIndexesList();
+	void createIndex(const bsoncxx::document::view_or_value& keys);
 protected:
 	/**
 	*	\brief Возвращает индентификатор последней считанной записи из БД

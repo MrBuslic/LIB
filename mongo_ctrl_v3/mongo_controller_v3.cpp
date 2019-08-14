@@ -963,3 +963,20 @@ QString MongoController_v3::getLastId()
 {
 	return QString::fromStdString(last_id);
 }
+
+
+QStringList MongoController_v3::getIndexesList()
+{
+	mongocxx::cursor indexes_cursor = cur_col.indexes().list();
+	QStringList indexes_list;
+	for (auto& _ind : indexes_cursor)
+		indexes_list.push_back(_ind["name"].get_utf8().value.to_string().c_str());
+	return indexes_list;
+}
+
+void MongoController_v3::createIndex(const bsoncxx::document::view_or_value& keys)
+{
+	cur_col.create_index(keys);
+
+}
+

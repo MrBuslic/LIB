@@ -170,7 +170,7 @@ QMap<QString, int> MongoUsersDBInterface_v3::getUsersLogins()
 	std::vector<QVariantMap> ret_vect;
 	query(bsoncxx::from_json("{}"), ret_vect);
 	if (ret_vect.empty())
-		tmp_map.insert("aik", -1);
+		tmp_map.insert("admin", -1);
 	for (int i = 0; i < ret_vect.size(); i++)
 	{
 		MsgFromUsersDB tmp_info;
@@ -186,7 +186,7 @@ bool MongoUsersDBInterface_v3::authenticateUser(int userId, QString password)
 {
 	if (userId == -1)
 	{
-		if (password == "aik")
+		if (password == "admin")
 			return true;
 		else
 			return false;
