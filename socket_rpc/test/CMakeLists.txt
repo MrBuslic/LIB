@@ -16,6 +16,7 @@ include_directories(${Qt5Gui_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
 include_directories(${RPC_TEST_SOURCE_DIR}/../include)        
+include_directories(${RPC_TEST_SOURCE_DIR}/../../interfaces)        
 add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Gui_DEFINITIONS})
 add_definitions(${Qt5Widgets_DEFINITIONS})
@@ -58,5 +59,9 @@ set (TEST_SERVER_plugin_SOURCES test_server_plugin.h  test_server_plugin.cpp ${P
 
 
 add_library(test_server_plugin SHARED ${TEST_SERVER_plugin_SOURCES} ${TEST_SERVER_RESOURCES} )
-target_link_libraries(test_server_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller mongo_controller_v3 socket_rpc)
+target_link_libraries(test_server_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller_v3 socket_rpc)
 qt5_use_modules(test_server_plugin Core Widgets)
+
+add_library(test_server_visualize_plugin SHARED test_server_visualize_plugin.h test_server_visualize_plugin.cpp )
+target_link_libraries(test_server_visualize_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller_v3)
+qt5_use_modules(test_server_visualize_plugin Core Widgets)
