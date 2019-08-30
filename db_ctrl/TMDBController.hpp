@@ -1,5 +1,5 @@
-#ifndef AIKDBCONTROLLER_H
-#define AIKDBCONTROLLER_H
+#ifndef TMDBCONTROLLER_H
+#define TMDBCONTROLLER_H
 
 #include <QString>
 #include <QMutexLocker>
@@ -11,8 +11,8 @@
 #include <functional>
 #include "CommonDBController.h"
 
-/// -- Структура сообщений для БД ТМ АИК.
-struct MsgFromAIKDB
+/// -- Структура сообщений для БД ТМ МЦА.
+struct MsgFromTMDB
 {
 	/**
 	*	\brief -- Конструктор;
@@ -21,7 +21,7 @@ struct MsgFromAIKDB
 	*	\param _value -- значение;
 	*	\param _bv -- бортовое время.
 	*/
-	MsgFromAIKDB(long long _dt = 0, int _tm_code = 0, double _value = 0.0, unsigned short _bv = 0)
+	MsgFromTMDB(long long _dt = 0, int _tm_code = 0, QVariant _value = QVariant(), unsigned short _bv = 0)
 	: dt(_dt), tm_code(_tm_code), value(_value), bv(_bv)
 	{}
 	/// -- Метка времени;
@@ -29,41 +29,47 @@ struct MsgFromAIKDB
 	/// -- Код сигнала;
 	int tm_code = 0;
 	/// -- Значение;
-	double value = 0.0;
+	QVariant value = QVariant();
 	/// -- Бортовое время.
 	unsigned short bv = 0;
 };
-Q_DECLARE_METATYPE(MsgFromAIKDB);
+Q_DECLARE_METATYPE(MsgFromTMDB);
 
 /**
 *!\class MainSrvDBCtrl
-*	\brief -- Управление БД АИК.
+*	\brief -- Управление БД ТМ МЦА.
 *
 */
-class AIKDBController : public CommonDBController
+class TMDBController : public CommonDBController
 {
 public:
 	/**
-	*	\brief -- Конструктор;
-	*	\param _read_delay -- период опроса.
+	*	\brief -- Конструктор класса MCADBController;
+	*	\param _read_delay -- задержка чтения.
 	*/
-	AIKDBController(int _read_delay) : CommonDBController(_read_delay) {}
+	TMDBController(int _read_delay) : CommonDBController(_read_delay) {}
+
 	/**
 	*	\brief -- Запись значения ТМ в базу;
 	*	\param tm_code -- код сигнала;
-	*	\param value -- значение;
-	*	\return -- признак успешности добавления данных.
+	*	\param value -- значение.
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value) = 0;
 	/**
+	*	\brief -- Запись значения ТМ в базу;
+	*	\param msg_list -- вектор сообшений.
+	*/
+	virtual bool insertTMData(const std::vector<MsgFromTMDB>& msg_list) = 0;
+	/**
 	*	\brief -- Чтение ТМ сигнала из БД АИК.
 	*	\param tm_code -- код сигнала;
-	*	\return -- значение ТМ.
+	*	\return -- значение.
 	*/
 	virtual QVariant getTMData(int tm_code) = 0;
+
 };
 
 
-#include "mongo_v3/MongoAIKDBController_v3.h"
+#include "mongo_v3/MongoTMDBController_v3.h"
 
-#endif // AIKDBCONTROLLER_H
+#endif // TMDBCONTROLLER_H

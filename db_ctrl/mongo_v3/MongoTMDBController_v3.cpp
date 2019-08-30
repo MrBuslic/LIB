@@ -1,4 +1,4 @@
-#include "MongoMCADBController_v3.h"
+#include "MongoTMDBController_v3.h"
 #include <qiodevice.h>
 #include <qdatastream.h>
 #include <qcoreapplication.h>
@@ -9,36 +9,35 @@ using bsoncxx::builder::basic::sub_array;
 using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
 
-const QString MongoMCADBController_v3::mon_db_name = "tm_mca_db";
-
-MongoMCADBInterface_v3::MongoMCADBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
+MongoTMDBInterface_v3::MongoTMDBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
 : MongoViewerDBController_v3(_settings_path, _db_name, _db_rusname, parent), max_gr_insert(100)
 {
 
 }
 
-MongoMCADBController_v3::MongoMCADBController_v3(QObject* parent)
-: MCADBController(MongoController_v3::read_delay)
+MongoTMDBController_v3::MongoTMDBController_v3(const QString& _db_name, const QString& _db_rus_name, QObject* parent)
+: TMDBController(MongoController_v3::read_delay)
 {
-	MCABDInterface = std::shared_ptr<MongoMCADBInterface_v3>(new MongoMCADBInterface_v3(QCoreApplication::applicationDirPath() + "/mcadb_set.conf", MongoMCADBController_v3::mon_db_name, "ТМ МЦА", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(MCABDInterface);
+	db_name = _db_name;
+	TMBDInterface = std::shared_ptr<MongoTMDBInterface_v3>(new MongoTMDBInterface_v3(QCoreApplication::applicationDirPath() + "/"+ _db_name+"_set.conf", _db_name, _db_rus_name, parent));
+	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(TMBDInterface);
 
-	connect(MCABDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(MCABDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(MCABDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(TMBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(TMBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(TMBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
-MongoMCADBController_v3::~MongoMCADBController_v3()
+MongoTMDBController_v3::~MongoTMDBController_v3()
 {
 
 }
 
-QVariant MongoMCADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
+QVariant MongoTMDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 {
 	QTime testTime2;
 	testTime2.start();
 
-	MsgFromMCADB msg;
+	MsgFromTMDB msg;
 	MsgFromBVDB msg_BV;
 	msg.dt = obj["dt"].toLongLong();
 	msg.tm_code = obj["tm_code"].toInt();
@@ -63,7 +62,7 @@ QVariant MongoMCADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	return QVariant::fromValue(msg);
 }
 
-QString MongoMCADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
+QString MongoTMDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	QString stackQuery;
 	QString andQuery;
@@ -186,7 +185,7 @@ QString MongoMCADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *quer
 }
 
 
-bool MongoMCADBInterface_v3::insertTMData(int tm_code, const QVariant& value)
+bool MongoTMDBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 {
 	bsoncxx::builder::basic::document doc{};
 	doc.append(kvp("dt", (int64_t)(QDateTime::currentMSecsSinceEpoch())));
@@ -212,7 +211,7 @@ bool MongoMCADBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 	return insertData(doc.extract());
 }
 
-bool MongoMCADBInterface_v3::insertTMData(const std::vector<MsgFromMCADB>& msg_list)
+bool MongoTMDBInterface_v3::insertTMData(const std::vector<MsgFromTMDB>& msg_list)
 {
 	bool res = false;
 
@@ -234,7 +233,7 @@ bool MongoMCADBInterface_v3::insertTMData(const std::vector<MsgFromMCADB>& msg_l
 				vect.resize(size);
 
 			std::transform(start_itr, end_itr, vect.begin(),
-				std::bind(&MongoMCADBInterface_v3::convertToObj, this, std::placeholders::_1));
+				std::bind(&MongoTMDBInterface_v3::convertToObj, this, std::placeholders::_1));
 
 			if (!vect.empty())
 				res = insertData(vect);
@@ -250,7 +249,7 @@ bool MongoMCADBInterface_v3::insertTMData(const std::vector<MsgFromMCADB>& msg_l
 	return false;
 }
 
-bsoncxx::document::view_or_value MongoMCADBInterface_v3::convertToObj(const MsgFromMCADB& msg) const
+bsoncxx::document::view_or_value MongoTMDBInterface_v3::convertToObj(const MsgFromTMDB& msg) const
 {
 
 	bsoncxx::builder::basic::document doc{};
@@ -274,49 +273,26 @@ bsoncxx::document::view_or_value MongoMCADBInterface_v3::convertToObj(const MsgF
 	return doc.extract();
 }
 
-QVariant MongoMCADBInterface_v3::getTMData(int tm_code)
+QVariant MongoTMDBInterface_v3::getTMData(int tm_code)
 {
 	QVariantMap obj;
 	get1Record(obj, 0, QString("{{\"tm_code\":{\"$eq\":%1}}}").arg(tm_code), -1, "dt");
 	return obj["value"];
 }
 
-QVariant MongoMCADBInterface_v3::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
+bool MongoTMDBController_v3::insertTMData(int tm_code, const QVariant& value)
 {
-	QVariantMap obj;
-	get1Record(obj, 0, query, sort, orderBy);
-	return obj[field];
+	return TMBDInterface->insertTMData(tm_code, value);
 }
 
-QVariantMap MongoMCADBInterface_v3::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
+bool MongoTMDBController_v3::insertTMData(const std::vector<MsgFromTMDB>& msg_list)
 {
-	QVariantMap obj;
-	get1Record(obj, 0, query, sort, orderBy);
-	return obj;
-}
-
-bool MongoMCADBController_v3::insertTMData(int tm_code, const QVariant& value)
-{
-	return MCABDInterface->insertTMData(tm_code, value);
-}
-
-bool MongoMCADBController_v3::insertTMData(const std::vector<MsgFromMCADB>& msg_list)
-{
-	return MCABDInterface->insertTMData(msg_list);
+	return TMBDInterface->insertTMData(msg_list);
 }
 
 
-QVariant MongoMCADBController_v3::getTMData(int tm_code)
+QVariant MongoTMDBController_v3::getTMData(int tm_code)
 {
-	return MCABDInterface->getTMData(tm_code);
+	return TMBDInterface->getTMData(tm_code);
 }
 
-QVariant MongoMCADBController_v3::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
-{
-	return MCABDInterface->selectFieldOrderBy(query, field, orderBy, sort);
-}
-
-QVariantMap MongoMCADBController_v3::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
-{
-	return MCABDInterface->selectMapOrderBy(query, field, orderBy, sort);
-}

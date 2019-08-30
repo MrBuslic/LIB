@@ -10,12 +10,15 @@ DBReaderThread::DBReaderThread(QString _BD, QString _ip, QObject* parent) : QThr
 void DBReaderThread::run()
 {
 	this->setObjectName(currentBD + "_thr");
+	if (currentBD.contains("ТМ"))
+	{
+		QStringList tmp_list = currentBD.split(" ");
+		currentBD = tmp_list[2];
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoTMDBController_v3>(new MongoTMDBController_v3("tm_"+currentBD + "_db", "ТМ "+tmp_list[1])));
+	}
+
 	if (currentBD == "MKO")
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMonitorDBController_v3>(new MongoMonitorDBController_v3)); 
-	if (currentBD == "MCA")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMCADBController_v3>(new MongoMCADBController_v3));
-	if (currentBD == "AIK")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoAIKDBController_v3>(new MongoAIKDBController_v3));
 	if (currentBD == "BV")
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoBVDBController_v3>(new MongoBVDBController_v3));
 	if (currentBD == "Protocol")

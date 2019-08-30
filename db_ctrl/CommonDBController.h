@@ -85,6 +85,27 @@ public:
 	virtual QString getQueryString(QList<QMap<QString, QVariant> > *queryList) = 0;
 	///Синхронизация с запросом
 	virtual void synchronize(QList<QMap<QString, QVariant> > *queryList) = 0;
+
+
+	/**
+	*	\brief -- Чтение поля из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значение поля.
+	*/
+	virtual QVariant selectFieldOrderBy(QString query, QString field, QString orderBy, int sort) = 0;
+
+	/**
+	*	\brief -- Чтение строки из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значения полей.
+	*/
+	virtual QVariantMap selectMapOrderBy(QString query, QString field, QString orderBy, int sort) = 0;
 private:
 	/// -- Список функций обратного вызова;
 	QList<DBCallback> callback_list;
@@ -149,6 +170,28 @@ public:
 	*	\return -- строка запроса.
 	*/
 	virtual QString getQueryString(QList<QMap<QString, QVariant> > *list);
+
+
+	/**
+	*	\brief -- Чтение поля из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значение поля.
+	*/
+	virtual QVariant selectFieldOrderBy(QString query, QString field, QString orderBy, int sort);
+
+	/**
+	*	\brief -- Чтение строки из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значения полей.
+	*/
+	virtual QVariantMap selectMapOrderBy(QString query, QString field, QString orderBy, int sort);
+
 public:
 	/// -- Указатель на интерфейс доступа к БД.
 	std::shared_ptr<CommonDBInterface> BDInterface;

@@ -1,10 +1,10 @@
-#ifndef MONGOMCADBCONTROLLERV3_H
-#define MONGOMCADBCONTROLLERV3_H
+#ifndef MONGOTMDBCONTROLLERV3_H
+#define MONGOTMDBCONTROLLERV3_H
 
 
 #include "mongo_controller_v3.h"
 #include "MongoCommonDBController_v3.h"
-#include "../MCADBController.hpp"
+#include "../TMDBController.hpp"
 #include "../BVDBController.hpp"
 #include <qtimer.h>
 #include <qsettings.h>
@@ -17,7 +17,7 @@
 *	\brief -- Интерфейс связи с БД ТМ МЦА.
 *
 */
-class MongoMCADBInterface_v3 : public MongoViewerDBController_v3
+class MongoTMDBInterface_v3 : public MongoViewerDBController_v3
 {
 	Q_OBJECT
 public:
@@ -28,7 +28,7 @@ public:
 	*	\param _db_rusname -- русское имя БД;
 	*	\param parent -- родительский объект.
 	*/
-	MongoMCADBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
+	MongoTMDBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 	/**
 	*	\brief -- Конвертация из объекта базы в структуру;
 	*	\param obj -- объект из базы;
@@ -48,33 +48,13 @@ public:
 	*	\param msgs -- вектор сообщений;
 	*	\return -- признак успешности добавления данных.
 	*/
-	virtual bool insertTMData(const std::vector<MsgFromMCADB>& msg_list);
+	virtual bool insertTMData(const std::vector<MsgFromTMDB>& msg_list);
 	/**
 	*	\brief -- Чтение ТМ сигнала из БД АИК;
 	*	\param tm_code -- код сигнала;
 	*	\return -- значение ТМ.
 	*/
 	virtual QVariant getTMData(int tm_code);
-
-	/**
-	*	\brief -- Чтение поля из БД МЦА;
-	*	\param query -- запрос;
-	*	\param field -- Имя запрашиваемого поля;
-	*	\param orderBy -- Имя поля, по которому происходит сортировка;
-	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
-	*	\return -- значение поля.
-	*/
-	virtual QVariant selectFieldOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
-
-	/**
-	*	\brief -- Чтение строки из БД МЦА;
-	*	\param query -- запрос;
-	*	\param field -- Имя запрашиваемого поля;
-	*	\param orderBy -- Имя поля, по которому происходит сортировка;
-	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
-	*	\return -- значения полей.
-	*/
-	virtual QVariantMap selectMapOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
 
 	/**
 	*	\brief -- Преобразование запроса из структуры в строку.
@@ -90,7 +70,7 @@ private:
 	*	\param msg -- сообщение для конвертации;
 	*	\return -- объект BSON, полученный после конвертации.
 	*/
-	bsoncxx::document::view_or_value convertToObj(const MsgFromMCADB& msg) const;
+	bsoncxx::document::view_or_value convertToObj(const MsgFromTMDB& msg) const;
 };
 
 /**
@@ -98,21 +78,19 @@ private:
 *	\brief -- Контроллер БД ТМ МЦА.
 *
 */
-class MongoMCADBController_v3 : public MCADBController
+class MongoTMDBController_v3 : public TMDBController
 {
 	Q_OBJECT
 public:
-	/// -- Имя БД;
-	static const QString mon_db_name;
 	/**
 	*	\brief -- Конструктор класса MongoMCADBController;
 	*	\param parent -- родительский объект.
 	*/
-	MongoMCADBController_v3(QObject* parent = 0);
+	MongoTMDBController_v3(const QString& _db_name, const QString& _db_rus_name, QObject* parent = 0);
 	/**
 	*	\brief -- Деструктор класса MongoMCADBController;
 	*/
-	~MongoMCADBController_v3();
+	~MongoTMDBController_v3();
 	/**
 	*	\brief -- Запись значения ТМ в базу;
 	*	\param tm_code -- код сигнала;
@@ -125,7 +103,7 @@ public:
 	*	\param msgs -- вектор сообщений;
 	*	\return -- признак успешности добавления данных.
 	*/
-	virtual bool insertTMData(const std::vector<MsgFromMCADB>& msg_list);
+	virtual bool insertTMData(const std::vector<MsgFromTMDB>& msg_list);
 	/**
 	*	\brief -- Чтение ТМ сигнала из БД АИК.
 	*	\param tm_code -- код сигнала;
@@ -133,30 +111,12 @@ public:
 	*/
 	virtual QVariant getTMData(int tm_code);
 
-	/**
-	*	\brief -- Чтение поля из БД МЦА;
-	*	\param query -- запрос;
-	*	\param field -- Имя запрашиваемого поля;
-	*	\param orderBy -- Имя поля, по которому происходит сортировка;
-	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
-	*	\return -- значение поля.
-	*/
-	virtual QVariant selectFieldOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
-
-	/**
-	*	\brief -- Чтение строки из БД МЦА;
-	*	\param query -- запрос;
-	*	\param field -- Имя запрашиваемого поля;
-	*	\param orderBy -- Имя поля, по которому происходит сортировка;
-	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
-	*	\return -- значения полей.
-	*/
-	virtual QVariantMap selectMapOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
-
 private:
 	/// -- Интерфейс связи с СУБД.
-	std::shared_ptr<MongoMCADBInterface_v3> MCABDInterface;
+	std::shared_ptr<MongoTMDBInterface_v3> TMBDInterface;
 
+	QString db_name;
+	QString db_rus_name;
 };
 
-#endif // MONGOMCADBCONTROLLER_H
+#endif // MONGOTMDBCONTROLLERV3_H
