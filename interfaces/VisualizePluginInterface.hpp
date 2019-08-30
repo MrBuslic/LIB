@@ -12,8 +12,10 @@ class VisualizePluginInterface
 {
 public:
 	virtual ~VisualizePluginInterface(){}
+	virtual QStringList getPanels() = 0;
 	virtual QString getName() = 0;
-	virtual QWidget* getWidget(QWidget *parent = 0) = 0;
+	virtual QWidget* getWidget(const QString& panel_name, QWidget *parent = 0) = 0;
+	virtual void clearWidgets() = 0;
 };
 
 Q_DECLARE_INTERFACE(VisualizePluginInterface, "VisualizeInterface_iid")
