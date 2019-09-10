@@ -91,8 +91,8 @@ bool MongoController_v3::connectToDB(const QString& database_name, const QString
 		db_name = database_name;
 		disconnectFromDB();
 		cur_server = "mongodb://" + (socket.isEmpty() ? "localhost" : socket.toStdString());
-
-		mongocxx::uri uri(cur_server);
+		bsoncxx::string::view_or_value _cur_server(cur_server);
+		mongocxx::uri uri(_cur_server);
 		client_connect = new mongocxx::client(uri);
 
 		auto db_cursor = client_connect->list_databases();
