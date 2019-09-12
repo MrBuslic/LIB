@@ -68,6 +68,27 @@ public:
 	*/
 	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
 
+
+	/**
+	*	\brief -- Чтение поля из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значение поля.
+	*/
+	virtual QVariant selectFieldOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
+
+	/**
+	*	\brief -- Чтение строки из БД МЦА;
+	*	\param query -- запрос;
+	*	\param field -- Имя запрашиваемого поля;
+	*	\param orderBy -- Имя поля, по которому происходит сортировка;
+	*	\param sort -- Сортировка. 1 - ASC(по возрастанию), -1 - DESC(по убыванию), 0 - игнорировать сортировку;
+	*	\return -- значения полей.
+	*/
+	virtual QVariantMap selectMapOrderBy(QString query, QString field = "value", QString orderBy = "dt", int sort = 1);
+
 	/// -- Запрос состояния соединения с БД;
 	virtual bool isConnected();
 	/// -- Мьютекс на запросы;
@@ -160,6 +181,7 @@ public:
 	*	\return -- последний блок данных.
 	*/
 	virtual std::vector<QVariant> convertDataBlock();
+
 protected:
 	/// -- Указатель на контроллер доступа к базе БВ.
 	std::shared_ptr<BVDBController> BVController;

@@ -117,12 +117,29 @@ bool MongoViewerDBController_v3::tryConnect(QString col_name, QString bd_ip, boo
 		res = setCurrentCollection(col_name);
 
 		setStartPosition(col_name);
+		QStringList ind_list = getIndexesList();
+
+		bool contains_dt = false;
+
+		for (auto& _ind : ind_list)
+		{
+			if (_ind.contains("dt"))
+				contains_dt = true;
+			qDebug() << _ind;
+		}
+
+		if (!contains_dt)
+			createIndex(bsoncxx::from_json("{\"dt\":1}"));
+
 		emit changeProgressMsg(20, "Подключаюсь к БД БВ");
 		if (BVController->tryConnect(col_name, instr::GetIpFromSettings("BV_bd")))
 		{
 			emit changeProgressMsg(0, "Завершено");
 			return res;
 		}
+
+
+
 	}
 	if (!res)
 		emit changeProgressMsg(0, "Ошибка подключения к БД " + db_rus_name);
@@ -309,4 +326,18 @@ void MongoCommonDBController_v3::readDataFromDB()
 	{
 		emit error(e.what());
 	}
+}
+
+QVariant MongoCommonDBController_v3::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	QVariantMap obj;
+	get1Record(obj, 0, query, sort, orderBy);
+	return obj[field];
+}
+
+QVariantMap MongoCommonDBController_v3::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	QVariantMap obj;
+	get1Record(obj, 0, query, sort, orderBy);
+	return obj;
 }

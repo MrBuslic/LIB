@@ -108,6 +108,14 @@ public:
 	* \param sub_addr - подадрес, на котором нужно сбросить список
 	*/
 	void reset_list(int sub_addr);
+
+	void set_rwd(unsigned short OS);
+
+	int get_default_rwd();
+
+	void set_state(bool on);
+
+	bool get_state();
 protected:
 	/**
 	 * \brief Функция асинхронного запроса на чтение данных
@@ -152,6 +160,7 @@ private:
 	///Количество сообщений в буфере
 	//static const int LIST_SIZE = 511;
 	static const int LIST_SIZE = 100;
+	bool state;
 };
 
 #endif

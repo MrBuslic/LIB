@@ -129,7 +129,11 @@ struct _finddata_t {
 };
 #else
 #ifndef _BOS
+#ifdef WIN32
 #include <io.h>
+#else
+#include <sys/io.h>
+#endif
 #endif
 #endif
 #include <time.h>

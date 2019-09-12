@@ -16,34 +16,45 @@ include_directories(${Qt5Gui_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
 include_directories(${RPC_TEST_SOURCE_DIR}/../include)        
+include_directories(${RPC_TEST_SOURCE_DIR}/../../interfaces)        
 add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Gui_DEFINITIONS})
 add_definitions(${Qt5Widgets_DEFINITIONS})
 add_definitions(${Qt5Network_DEFINITIONS})
 
-set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
-set(CMAKE_CXX_FLAGS "${Qt5Gui_EXECUTABLE_COMPILE_FLAGS}")
-set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
-set(CMAKE_CXX_FLAGS "${Qt5Network_EXECUTABLE_COMPILE_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Gui_EXECUTABLE_COMPILE_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Network_EXECUTABLE_COMPILE_FLAGS}")
 if(WIN32)
-	set(CMAKE_CXX_FLAGS "/EHa")
+	set(CMAKE_CXX_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"")
 endif()
 
 set(TEST_CLIENT_SOURCES test_rpc_client.cpp test_server_rpc.h test_server_rpc.cpp)                                            
 include_directories($ENV{VISA_HOME}include)
-include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
+include_directories($ENV{MONGO_HOME}/include)
+#include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
+
+###
+#if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
+#endif()
+find_package(libmongocxx REQUIRED)
+include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
+###
+add_definitions(-DNOMINMAX)
+
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS} 
                                                             $ENV{OMNIBUS_HOME}/lib $ENV{MONGO_HOME}/lib
                                                             $ENV{VISA_LIBS})
 add_executable(test_rpc_client WIN32 ${TEST_CLIENT_SOURCES})
-set_target_properties(test_rpc_client PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 target_link_libraries(test_rpc_client ${QT_LIBRARIES}  socket_rpc)                                                        
 qt5_use_modules(test_rpc_client Core Widgets Gui Network)
 
 set(TEST_SERVER_SOURCES test_rpc_server.h test_rpc_server.cpp test_server_socket_rpc.h test_server_socket_rpc.cpp Operatory_testirovaniya_SPO_AIK.cpp)
 add_executable(test_rpc_server WIN32 ${TEST_SERVER_SOURCES})
-set_target_properties(test_rpc_server PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries(test_rpc_server ${QT_LIBRARIES} socket_rpc)
+target_link_libraries(test_rpc_server ${QT_LIBRARIES} socket_rpc ${LIBMONGOCXX_LIBRARIES} common_functions db_ctrl mongo_controller_v3)
+
 qt5_use_modules(test_rpc_server Core Widgets Gui Network)
 
 ADD_CUSTOM_COMMAND(TARGET test_rpc_server
@@ -60,5 +71,10 @@ set (TEST_SERVER_plugin_SOURCES test_server_plugin.h  test_server_plugin.cpp ${P
 
 
 add_library(test_server_plugin SHARED ${TEST_SERVER_plugin_SOURCES} ${TEST_SERVER_RESOURCES} )
-target_link_libraries(test_server_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller mongo_controller_v3 socket_rpc)
+target_link_libraries(test_server_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller_v3 socket_rpc)
 qt5_use_modules(test_server_plugin Core Widgets)
+
+add_library(test_server_visualize_plugin SHARED test_server_visualize_plugin.h test_server_visualize_plugin.cpp )
+target_link_libraries(test_server_visualize_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller_v3 ${LIBMONGOCXX_LIBRARIES})
+
+qt5_use_modules(test_server_visualize_plugin Core Widgets)

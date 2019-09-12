@@ -127,7 +127,6 @@ public:
 	bool isConnected() const;
 	/// Запрос состояния соединения с БД
 	bool isStillConnected() const;
-
 	/**
 	*	\brief Генератор имени коллекции(таблицы)
 	*  \return Сгенерированное имя коллекции(таблицы)
@@ -174,7 +173,10 @@ public:
 	*  \return последний _id
 	*/
 	QString getLastId();
-
+	/// -- Получение списка индексов;
+	QStringList getIndexesList();
+	/// -- Создание индекса.
+	void createIndex(const bsoncxx::document::view_or_value& keys);
 protected:
 	/**
 	*	\brief Возвращает индентификатор последней считанной записи из БД

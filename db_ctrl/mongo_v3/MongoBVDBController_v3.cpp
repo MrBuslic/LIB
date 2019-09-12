@@ -47,7 +47,11 @@ MsgFromBVDB MongoBVDBInterface_v3::convertObjToMsgBV(const QVariantMap& obj)
 
 QString MongoBVDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
-	return "FIXFIX";
+	QString tmp_query = "{}";
+
+	if (queryList->at(0).contains("fullquery"))
+		tmp_query = queryList->at(0)["fullquery"].toString();
+	return tmp_query;
 }
 
 MsgFromBVDB MongoBVDBInterface_v3::getBVbyDT(long long dt)

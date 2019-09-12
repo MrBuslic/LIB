@@ -1,6 +1,7 @@
 #include "test_rpc_server.h"
 #include <QVariantList>
 #include <QFile>
+#include <QThread>
 #include <qcoreapplication.h>
 
 int TestServer::SLOZHENIE_CELOE(int A, int B)
@@ -28,7 +29,7 @@ int TestServer::OZHIDANIE(int MS)
 {
 	int packs = MS / 100;
 	for (int i = 0; i < packs; i++)
-		Sleep(100);
+		QThread::msleep(100);
 	return SUCCESS;
 }
 

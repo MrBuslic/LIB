@@ -279,7 +279,11 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 	
 	//ResourceLoader res_loader;
 	QString path = fname;
+	#ifdef WIN32
 	if(!fname.contains(QRegExp("^\\w\\:.*")))
+	#else
+	if(fname.contains("./"))
+	#endif
 			path = QCoreApplication::applicationDirPath() + "/" + fname;
 
 	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));

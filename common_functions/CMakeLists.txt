@@ -32,8 +32,8 @@ add_definitions(-DNOMINMAX)
 #if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 #    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
 #endif()
-find_package(libmongocxx-static REQUIRED)
-include_directories(${LIBMONGOCXX_STATIC_INCLUDE_DIRS})
+find_package(libmongocxx REQUIRED)
+include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
 ###
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
@@ -50,7 +50,6 @@ file(GLOB COMMON_HEADERS *.h *.hpp)
 QT5_ADD_RESOURCES(RESOURCES common_functions.qrc)
 
 add_library(common_functions ${COMMON_SOURCES} ${COMMON_HEADERS} ${RESOURCES})
-target_link_libraries (common_functions ${Boost_LIBRARIES} ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5Widgets_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES} qscintilla db_ctrl ${LIBMONGOCXX_STATIC_LIBRARIES})
-target_compile_definitions(common_functions PRIVATE ${LIBMONGOCXX_STATIC_DEFINITIONS})
+target_link_libraries (common_functions ${Boost_LIBRARIES} ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5Widgets_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES} qscintilla db_ctrl ${LIBMONGOCXX_LIBRARIES})
 
 

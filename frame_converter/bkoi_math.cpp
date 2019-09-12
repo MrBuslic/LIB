@@ -42,9 +42,13 @@ bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 	QString f_name = fname;
 	if(f_name.trimmed().isEmpty())
 		return false;
-
+	#ifdef WIN32
 	if(!f_name.contains(QRegExp("^\\w\\:.*")))
+	#else
+	if(f_name.contains("./"))
+	#endif
 		f_name = QCoreApplication::applicationDirPath() + "/" + f_name;
+
 
 	Q10File in_file{ f_name };
 	if (!in_file.open())
@@ -332,7 +336,11 @@ QByteArray readFile(const QString& dir_path, const QString& fname,
 	if(full_name.trimmed().isEmpty()) 
 		return QByteArray();
 
+	#ifdef WIN32
 	if(!full_name.contains(QRegExp("^\\w\\:.*")))
+	#else
+	if(full_name.contains("./"))
+	#endif
 		full_name = QCoreApplication::applicationDirPath() + "/" + full_name;
 
 	QFile file(full_name);

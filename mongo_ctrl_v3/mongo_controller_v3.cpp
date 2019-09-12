@@ -91,8 +91,8 @@ bool MongoController_v3::connectToDB(const QString& database_name, const QString
 		db_name = database_name;
 		disconnectFromDB();
 		cur_server = "mongodb://" + (socket.isEmpty() ? "localhost" : socket.toStdString());
-
-		mongocxx::uri uri(cur_server);
+		bsoncxx::string::view_or_value _cur_server(cur_server);
+		mongocxx::uri uri(_cur_server);
 		client_connect = new mongocxx::client(uri);
 
 		auto db_cursor = client_connect->list_databases();
@@ -963,3 +963,20 @@ QString MongoController_v3::getLastId()
 {
 	return QString::fromStdString(last_id);
 }
+
+
+QStringList MongoController_v3::getIndexesList()
+{
+	mongocxx::cursor indexes_cursor = cur_col.indexes().list();
+	QStringList indexes_list;
+	for (auto& _ind : indexes_cursor)
+		indexes_list.push_back(_ind["name"].get_utf8().value.to_string().c_str());
+	return indexes_list;
+}
+
+void MongoController_v3::createIndex(const bsoncxx::document::view_or_value& keys)
+{
+	cur_col.create_index(keys);
+
+}
+
