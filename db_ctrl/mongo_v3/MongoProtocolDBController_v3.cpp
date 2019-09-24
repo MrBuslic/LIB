@@ -85,6 +85,10 @@ QString MongoProtocolDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > 
 			//tmp_time *= 1000;
 			stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(QString::number(tmp_time));
 		}
+
+		if (queryList->at(i).contains("fullquery"))
+			stackQuery += queryList->at(i)["fullquery"].toString() + ",";
+
 		QString last_id = getLastId();
 
 		switch (rezhim)
