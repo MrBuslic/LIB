@@ -4,8 +4,9 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
+#include <QSettings>
 
-LogWidget::LogWidget(QWidget *parent) : QWidget(parent), auto_scroll(true)
+LogWidget::LogWidget(QWidget *parent, QString _name) : QWidget(parent), auto_scroll(true)
 {
 	QVBoxLayout* v_lay = new QVBoxLayout(this);
 	edit = new QTextEdit(this);
@@ -15,8 +16,8 @@ LogWidget::LogWidget(QWidget *parent) : QWidget(parent), auto_scroll(true)
 	edit->setDocument(_doc);
 	edit->setReadOnly(true);
 	_doc->setMaximumBlockCount(1000);
-	connect(&SRPCSignalClass::Instance(), &RPCSignalClass::rpc_toLog, this, &LogWidget::log_append, Qt::DirectConnection);
-	setMinimumSize(490, 300);
+	
+	setMinimumSize(300, 300);
 	auto_scroll_box = new QCheckBox(this);
 	auto_scroll_box->setText("Автопрокрутка");
 	auto_scroll_box->setChecked(true);
@@ -24,10 +25,22 @@ LogWidget::LogWidget(QWidget *parent) : QWidget(parent), auto_scroll(true)
 	v_lay->addWidget(edit);
 	v_lay->addWidget(auto_scroll_box);
 
-	log_filename = QString("d:/logs/%1_%2.log").arg(QCoreApplication::applicationName()).arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss"));
-	QDir dir("d:/logs");
+	QSettings sett("Cometa", "СПО АИК");
+	QString log_path = sett.value("log_path", "d:/logs").toString();
+
+	if (_name == "")
+	{
+		log_filename = QString("%1/rpc_%2_%3.log").arg(log_path).arg(QCoreApplication::applicationName()).arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss"));
+		connect(&SRPCSignalClass::Instance(), &RPCSignalClass::rpc_toLog, this, &LogWidget::log_append, Qt::DirectConnection);
+	}
+	else
+	{
+		log_filename = QString("%1/%2_%3.log").arg(log_path).arg(_name).arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss"));
+	}
+
+	QDir dir(log_path);
 	if (!dir.exists())
-		QDir().mkdir("d:/logs");
+		QDir().mkdir(log_path);
 	connect(&log_timer, &QTimer::timeout, this, &LogWidget::log_timer_ontimer);
 	log_timer.start(200);
 }
