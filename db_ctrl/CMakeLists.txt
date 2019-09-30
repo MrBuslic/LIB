@@ -63,3 +63,6 @@ if(WIN32)
   qt5_use_modules(db_ctrl Core Network)
 endif()
 
+add_subdirectory(MonitorPlugin)
+add_subdirectory(ProtocolPlugin)
+add_subdirectory(FramePlugin)
