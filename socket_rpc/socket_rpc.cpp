@@ -23,7 +23,7 @@ void RPC_SLOT_Object::connect_to_server()
 
 void RPC_SIGNAL_Object::connect_to_server()
 {
-	SRPCSignalClass::Instance().toLog(QString("%1 signal connecting %1 %2").arg(objectName()).arg(addr).arg(port));
+	SRPCSignalClass::Instance().toLog(QString("%1 signal connecting %2 %3").arg(objectName()).arg(addr).arg(port));
 	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
 	_sock->connectToHost(addr, port);
 	if (_sock->waitForConnected(3000))
