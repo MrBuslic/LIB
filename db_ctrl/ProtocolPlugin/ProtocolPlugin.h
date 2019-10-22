@@ -22,6 +22,46 @@ public:
 };
 
 
+class ProtocolFilter : public MyFilterWidget
+{
+	Q_OBJECT
+public:
+	ProtocolFilter(QWidget* parent = 0);
+	
+
+public:
+	virtual QList<QMap<QString, QVariant> > getQueryStruct();
+	virtual QString textFromList();
+	QList<QMap<QString, QVariant> > list;
+	/// -- Поле МСК;
+	QLineEdit *MSK1Edit;
+	/// -- Поле МСК;
+	QLineEdit *MSK2Edit;
+	/// -- Поле БВ;
+	QLineEdit *BT1Edit;
+	/// -- Поле БВ;
+	QLineEdit *BT2Edit;
+	/// -- Метка МСК;
+	QLabel *MSKLabel;
+	/// -- Метка БВ;
+	QLabel *BTLabel;
+	/// -- Компановка;
+	QGridLayout *BD_ProtocolGridLayout;
+	QGridLayout *text_gridLayout;
+	QGridLayout * All_GridLayout;
+	QGroupBox *filterProtocolGroupBox;
+	QGroupBox *filter_textProtocolGroupBox;
+	QHBoxLayout *h_filterProtocolLayout;
+	QHBoxLayout *h2_filterProtocolLayout;
+	QLabel *MSGLabel;
+	QTextEdit *MSGEdit;
+public slots:
+	void MSKTextCheck(QString str);
+	void setDefaultFilters();
+	void setAllFilters();
+};
+
+
 class ProtocolPlugin : public QObject, public DBPluginInterface
 {
 	Q_OBJECT
@@ -31,13 +71,12 @@ class ProtocolPlugin : public QObject, public DBPluginInterface
 public:
 	virtual ~ProtocolPlugin() { clearFilterWidget(); clearDockWidget(); }
 	virtual QString getName() { return "Протокол"; };
-	virtual QWidget* getFilterWidget(QWidget *parent = 0);
+	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
 	virtual void clearDockWidget();
-	virtual QList<QMap<QString, QVariant> > getQuery();
 private:
 	ProtocolWidget* dock_widg;
-	QWidget* filter_widg;
+	MyFilterWidget* filter_widg;
 };
 #endif // PROTOCOLPLUGIN_H

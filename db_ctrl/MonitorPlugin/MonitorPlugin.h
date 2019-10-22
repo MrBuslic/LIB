@@ -22,6 +22,178 @@ public slots:
 
 };
 
+class MonitorFilter : public MyFilterWidget
+{
+	Q_OBJECT
+public:
+	MonitorFilter(QWidget *parent = 0);
+	
+public:
+	virtual QList<QMap<QString, QVariant> > getQueryStruct();
+	/// -- Поле МСК;
+	QLineEdit *MSK1Edit;
+	/// -- Поле МСК;
+	QLineEdit *MSK2Edit;
+	/// -- Поле Адрес;
+	QLineEdit *ADREdit;
+	/// -- Поле подадрес;
+	QLineEdit *PADREdit;
+	/// -- Поле Количесвто СД;
+	QLineEdit *CountSDEdit;
+	/// -- Поле СД;
+	QTextEdit *SDEdit;
+	/// -- Поле БВ;
+	QLineEdit *BT1Edit;
+	/// -- Поле БВ;
+	QLineEdit *BT2Edit;
+	/// -- Поле ОК;
+	QLineEdit *OKEdit;
+	/// -- Поле КВ;
+	QLineEdit *CWEdit;
+	/// -- Поле ОС;
+	QLineEdit *AWEdit;
+	/// -- Поле КУ СПОБУ;
+	QLineEdit *KU_SPOBUEdit;
+	/// -- Поле КПИ2;
+	QLineEdit *KS_KPI2Edit;
+	/// -- Поле ЮТС;
+	QLineEdit *UTCEdit;
+	/// -- Поле ЮТС;
+	QLineEdit *UTCEdit2;
+	/// -- Поле расхождение БВ;
+	QLineEdit *diffBTEdit;
+	/// -- Поле  расхождение БВ;
+	QLineEdit *diffBTEdit2;
+	/// -- Поле МД ЦБК;
+	QLineEdit *MD_CBKEdit;
+	/// -- Поле метка;
+	QLineEdit *metkaEdit;
+
+	/// -- Метка МСК;
+	QLabel *MSKLabel;
+	/// -- Метка адрес;
+	QLabel *ADRLabel;
+	/// -- Метка подадрес;
+	QLabel *PADRLabel;
+	/// -- Метка количесвто СД;
+	QLabel *CountSDLabel;
+	/// -- Метка СД;
+	QLabel *SDLabel;
+	/// -- Метка БВ;
+	QLabel *BTLabel;
+	/// -- Метка ОК;
+	QLabel *OKLabel;
+	/// -- Метка КВ;
+	QLabel *CWLabel;
+	/// -- Метка ОС;
+	QLabel *AWLabel;
+	/// -- Метка КУ СПО БУ;
+	QLabel *KU_SPOBULabel;
+	/// -- Метка КПИ2;
+	QLabel *KS_KPI2Label;
+	/// -- Метка ЮТС;
+	QLabel *UTCLabel;
+	/// -- Метка расхождение БВ;
+	QLabel *diffBTLabel;
+	/// -- Метка МЮ ЦБК;
+	QLabel *MD_CBKLabel;
+	/// -- Метка метка;
+	QLabel *metkaLabel;
+	//difference
+
+	/// -- Групбок МКО;
+	QGroupBox *MMKOGroupBox;
+	/// -- Групбок МКО;
+	QGroupBox *LMKOGroupBox;
+	/// -- Групбок формат;
+	QGroupBox *FormatGroupBox;
+
+	/// -- Чекбокс ;
+	QCheckBox *MMKOCheckBox1;
+	/// -- Чекбокс ;
+	QCheckBox *MMKOCheckBox2;
+	/// -- Чекбокс ;
+	QCheckBox *LMKOCheckBox1;
+	/// -- Чекбокс ;
+	QCheckBox *LMKOCheckBox2;
+	/// -- Чекбокс ;
+	QCheckBox *FormatCheckBox1;
+	/// -- Чекбокс ;
+	QCheckBox *FormatCheckBox2;
+	/// -- Чекбокс ;
+	QCheckBox *FormatCheckBox3;
+
+	/// -- Кнопка ОК;
+	QPushButton *okButton;
+	/// -- Кнопка отмена;
+	QPushButton *cancelButton;
+
+	/// -- Групбок ;
+	QGroupBox *filter1MKOGroupBox;
+	/// -- Групбок ;
+	QGroupBox *filter2MKOGroupBox;
+	/// -- Групбок ;
+	QGroupBox *filter3MKOGroupBox;
+	/// -- Групбок ;
+	QGroupBox *filter4MKOGroupBox;
+	/// -- Групбок ;
+	QGroupBox *filter5MKOGroupBox;
+	/// -- Групбок; 
+	QGroupBox *filter6MKOGroupBox;
+	/// -- Групбок ;
+	QGroupBox *filter7MKOGroupBox;
+
+	/// -- Компановка;
+	QGridLayout *BD_MKOmini1GridLayout;
+	/// -- Компановка;
+	QGridLayout *BD_MKOmini2GridLayout;
+	/// -- Компановка;
+	QGridLayout *BD_MKOmini3GridLayout;
+	/// -- Компановка;
+	QGridLayout *BD_MKOmini4GridLayout;
+	/// -- Компановка; 
+	QGridLayout *BD_MKOmini5GridLayout;
+	/// -- Компановка; 
+	QGridLayout *BD_MKOmini6GridLayout;
+	/// -- Компановка; 
+	QGridLayout *BD_MKOmini7GridLayout;
+
+	/// -- Компановка; 
+	QHBoxLayout *h_filterMKOLayout;
+	/// -- Флаг отображения ВСЕХ фильтров(когда false - фильтры из раздела "все" игнорируются при запросе);
+	bool allFilters;
+	QPushButton * allFilters_btn;
+	QPushButton * defaultFilter_btn;
+	bool filter_bool;
+	/**
+	*	\brief -- Перенос текста из листа значений формочек на ТекстЭдит формочек;
+	*/
+	virtual QString textFromList();
+	/// -- Контейнер значений;
+	QList<QMap<QString, QVariant> > formValueList;
+	/// -- Контейнер указателей на мультиформ;
+	QList<MyDockWidget*> *FilterFormList;
+	int indexForm;
+
+	QList<QMap<QString, QVariant> > list;
+
+public slots:
+	//void pushOkButton();
+	//void del();
+	/**
+	*	\brief -- Проверка СД;
+	*/
+	void SDTextChange();
+
+	/**
+	*	\brief -- Проверка МСК
+	*/
+	void MSKTextCheck(QString str);
+	void setDefaultFilters();
+	void setAllFilters();
+
+};
+
 
 class MonitorPlugin : public QObject, public DBPluginInterface
 {
@@ -32,13 +204,12 @@ class MonitorPlugin : public QObject, public DBPluginInterface
 public:
 	virtual ~MonitorPlugin() { clearFilterWidget(); clearDockWidget(); }
 	virtual QString getName() { return "MKO"; };
-	virtual QWidget* getFilterWidget(QWidget *parent = 0);
+	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
 	virtual void clearDockWidget();
-	virtual QList<QMap<QString, QVariant> > getQuery();
 private:
 	MonitorWidget* dock_widg;
-	QWidget* filter_widg;
+	MyFilterWidget* filter_widg;
 };
 #endif // MONITORPLUGIN_H

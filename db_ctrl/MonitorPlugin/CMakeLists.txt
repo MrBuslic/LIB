@@ -9,6 +9,7 @@ find_package(Qt5Widgets)
 find_package(Qt5Network)
 
 add_definitions(-DNOMINMAX)
+add_definitions(-DDB_PLUGIN)
 add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Widgets_DEFINITIONS})
 add_definitions(${Qt5Network_DEFINITIONS})
