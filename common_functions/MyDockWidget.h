@@ -45,7 +45,21 @@
 #include "WordItemDelegate.h"
 #include <QDesktopServices>
 
+#include "MyFilterWidget.h"
 
+class FilterDialog : public QDialog
+{
+	Q_OBJECT
+public:
+	FilterDialog(MyFilterWidget* _filter_widget);
+	QList<QMap<QString, QVariant> > getQueryStruct() { return filter_widget->getQueryStruct(); }
+	QString textFromList() { return filter_widget->textFromList(); }
+private:
+	MyFilterWidget* filter_widget;
+	QPushButton* okButton;
+	QPushButton* cancelButton;
+	
+};
 
 class MyDockWidget : public QDockWidget
 {
@@ -64,6 +78,8 @@ public:
 	QStringList qlistColls;
 	/// -- Флаг автопрокрутки;
 	bool autofl;
+	void set_filter_widget(MyFilterWidget* _filter_widget);
+	
 protected:
 	bool flag = false;
 	/// -- Таймер;
@@ -83,6 +99,7 @@ protected:
 	QStandardItemModel *new_model;
 	QWidget* custom_widget;
 	QPushButton* clear_btn;
+	QPushButton* filter_btn;
 	/// -- Поток;
 	DBReaderThread* cur_thr;
 	/// -- Большая полоса прокрутки;
@@ -153,6 +170,11 @@ protected:
 
 	long long prev_dt;
 	int new_slider_value;
+
+
+	FilterDialog* filter_dialog;
+	/// -- Поле поиска;
+	QLabel *filter_lbl;
 signals:
 	void toLog(QString msg);
 	/**
@@ -168,6 +190,8 @@ signals:
 	void need_ip(QString db_name, QString& ip);
 
 public slots:
+	void filter_btn_clicked();
+
 
 	void clear_btn_clicked();
 	//void ipForMon();

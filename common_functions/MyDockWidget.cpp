@@ -8,7 +8,7 @@
 //#include "rpc_loger.h"
 
 MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, const QStringList& _headers_list, QWidget *parent)
-	: QDockWidget(title, parent), table_model(0), db_name(_db_name), headers_list(_headers_list), new_model(0), DB_ip(ip), prev_dt(0), new_slider_value(0)
+	: QDockWidget(title, parent), table_model(0), db_name(_db_name), headers_list(_headers_list), new_model(0), DB_ip(ip), prev_dt(0), new_slider_value(0), filter_dialog(NULL)
 {
 	widg = new QWidget(this);
 	//connect(this, &MyDockWidget::toLog, &SRPCSignalClass::Instance(), &RPCSignalClass::rpc_toLog, Qt::DirectConnection);
@@ -33,12 +33,32 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	QHBoxLayout* tool_bar_lay = new QHBoxLayout(this);
 	custom_widget = new QWidget();
 	tool_bar_lay->addWidget(custom_widget);
+	
+
+
 	clear_btn = new QPushButton("Очистка");
 	clear_btn->setFixedWidth(70);
 	tool_bar_lay->addWidget(clear_btn);
-
 	connect(clear_btn, &QPushButton::clicked, this, &MyDockWidget::clear_btn_clicked);
+	
+	filter_btn = new QPushButton("Показать фильтры");
+	filter_btn->setFixedWidth(130);
+	tool_bar_lay->addWidget(filter_btn);
+
+	connect(filter_btn, &QPushButton::clicked, this, &MyDockWidget::filter_btn_clicked);
+
 	v_layout->addLayout(tool_bar_lay);
+
+	filter_lbl = new QLabel(widg);
+	filter_lbl->setMaximumHeight(25);
+	//filter_lbl->setMaximumWidth(250);
+	filter_lbl->setStyleSheet("QLabel {"
+                             "border-style: solid;"
+                             "border-width: 1px;"
+		"border-color: #ccc; " 
+							 "}");
+	filter_lbl->hide();
+	v_layout->addWidget(filter_lbl);
 
 	QHBoxLayout *h_layout2 = new QHBoxLayout(this);
 	h_layout2->addWidget(mainTable);
@@ -671,3 +691,63 @@ void MyDockWidget::print_doc()
 	QUrl Url("file:///" + file_f, QUrl::TolerantMode);
 	QDesktopServices::openUrl(Url);
 }
+
+void MyDockWidget::set_filter_widget(MyFilterWidget* _filter_widget)
+{
+	if (filter_dialog != NULL)
+		delete filter_dialog;
+
+	filter_dialog = new FilterDialog(_filter_widget);
+}
+
+void MyDockWidget::filter_btn_clicked()
+{
+	if (filter_dialog == NULL)
+	{
+		return;
+	}
+
+	if (filter_dialog->exec() == QDialog::Accepted)
+	{
+		standartFindList = filter_dialog->getQueryStruct();
+		filter_lbl->show();
+		filter_lbl->setText(filter_dialog->textFromList());
+		if (autofl == true)
+			startIntervalSearch();
+		else
+			startSearch();
+	}
+}
+
+FilterDialog::FilterDialog(MyFilterWidget* _filter_widget) : QDialog(), filter_widget(_filter_widget)
+{
+	QVBoxLayout* main_lay = new QVBoxLayout(this);
+
+	main_lay->addWidget(filter_widget);
+
+	QHBoxLayout* btn_lay = new QHBoxLayout(this);
+
+	okButton = new QPushButton(this);
+	okButton->setFlat(true);
+	QPixmap pix(":img/ok.png");
+	okButton->setIcon(pix);
+	okButton->setIconSize(QSize(30, 29));
+
+	cancelButton = new QPushButton(this);
+	cancelButton->setFlat(true);
+	QPixmap pix2(":img/cancel.png");
+	cancelButton->setIcon(pix2);
+	cancelButton->setIconSize(QSize(30, 29));
+
+	btn_lay->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+	btn_lay->addWidget(okButton);
+	btn_lay->addWidget(cancelButton);
+
+	main_lay->addLayout(btn_lay);
+	connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
+
+	connect(okButton, &QPushButton::clicked, this, &QDialog::accept);
+	
+
+}
+
