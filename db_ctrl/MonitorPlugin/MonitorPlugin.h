@@ -5,6 +5,24 @@
 
 #include "MyDockWidget.h"
 #include "DBPluginInterface.hpp"
+#include "XMLReader.h"
+
+enum COLS
+{
+	NUMBER = 0,
+	MSK = 1,
+	BV = 2,
+	UTC = 3,
+	FORMAT = 4,
+	LINE_MKO = 5,
+	ADR = 6,
+	PADR = 7,
+	COUNT_CD = 8,
+	CD = 9,
+	KS = 10,
+	OS = 11
+};
+
 
 class MonitorWidget : public MyDockWidget
 {
@@ -15,11 +33,19 @@ private:
 	/// -- Фильтр;
 	QGroupBox *filter_gb;
 	QList<QCheckBox*> filter_cb;
+	QAction * synch_mon;
+	QAction * open_ok_mon;
+	QMenu * menu;
+	QDialog *info_dlg_ok;
+	QString checkOkState(OK ok, QString SD, QList<OK> okList, int &color, bool MDCBK, bool ifState = false);
+	//void OK_dlg_mon(QString adr, QString padr, QString SD, QString countSD, QString whoIs = "");
 public:
 	virtual void updateData();
 public slots:
 	void cb_changed(int state);
-
+	void slot_menu_mon(QPoint pos);
+	void info_dlg();
+	void OK_dlg_mon(QString adr, QString padr, QString SD, QString countSD, QString whoIs = "");
 };
 
 class MonitorFilter : public MyFilterWidget
@@ -169,6 +195,7 @@ public:
 	*	\brief -- Перенос текста из листа значений формочек на ТекстЭдит формочек;
 	*/
 	virtual QString textFromList();
+	virtual QStringList menuFromList();
 	/// -- Контейнер значений;
 	QList<QMap<QString, QVariant> > formValueList;
 	/// -- Контейнер указателей на мультиформ;

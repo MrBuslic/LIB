@@ -25,7 +25,7 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	mainTable->setFont(instr::mainFont());
 	mainTable->setEditTriggers(QAbstractItemView::NoEditTriggers); //не кликабельно
 	mainTable->setAutoScroll(false);
-	mainTable->setContextMenuPolicy(Qt::CustomContextMenu);
+	//mainTable->setContextMenuPolicy(Qt::CustomContextMenu);
 	
 	createTableHeaders();
 	mainTable->setSelectionBehavior(QAbstractItemView::SelectRows); // line
@@ -101,8 +101,7 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	connect(vbar, &QScrollBar::sliderReleased, this, &MyDockWidget::slideVBarReleased);
 
 	connect(mainTable->verticalScrollBar(), &QScrollBar::valueChanged, this, &MyDockWidget::slideBarIsMoved);
-	connect(mainTable, SIGNAL(doubleClicked(const QModelIndex)), this, SLOT(synchronization(const QModelIndex &)));
-	connect(mainTable, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(slot_menu(QPoint)));
+	//connect(mainTable, SIGNAL(doubleClicked(const QModelIndex)), this, SLOT(synchronization(const QModelIndex &)));
 
 	blockUp = 200;
 	numRecordsUp = 200;
@@ -119,17 +118,155 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 
 }
 
-void MyDockWidget::slot_menu(QPoint pos)
-{
+//void MyDockWidget::OK_dlg(QString adr, QString padr, QString SD, QString countSD, QString whoIs)
+//{
+//	info_dlg = new QDialog(this, Qt::WindowSystemMenuHint);
+//
+//	//dlg->setWindowTitle(QString("Результаты вычисления ОК по %1/%2/%3").arg(adr, padr, countSD));
+//
+//	QPushButton *okBut = new QPushButton(info_dlg);
+//	okBut->setFlat(true);
+//	QPixmap pix(":img/ok.png");
+//	okBut->setIcon(pix);
+//	okBut->setIconSize(QSize(30, 29));
+//
+//	QTableView *OkTable = new QTableView(info_dlg);
+//	QStandardItemModel *ok_table_model = new QStandardItemModel(info_dlg);
+//	OkTable->setModel(ok_table_model);
+//	QStringList tmp;
+//	if (whoIs == "MDCBK")
+//	{
+//		ok_table_model->setHorizontalHeaderLabels(QStringList() << "№ сообщ/СД в МД ЦБК" << "СД(HEX)" << "Информация в слове данных" << "Информация в разряде"
+//			<< "Номер разряда" << "Состояние");
+//	}
+//	else
+//	{
+//		(whoIs == "4MDCBK") ? tmp << "№ сообщ/СД в МД ЦБК" << "СД(HEX)" : tmp << "А/ПА/№СД";
+//		ok_table_model->setHorizontalHeaderLabels(QStringList() << "№ сигнала" << tmp << "Номер разряда"
+//			<< "Функциональное назначение сигнала ОК" << "Сигнал состояния ОК");
+//	}
+//
+//	OkTable->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+//	//OkTable->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+//
+//	OkTable->setAlternatingRowColors(true); //теперь строки зеброй красит
+//	OkTable->horizontalHeader()->setStyleSheet("QHeaderView::section {background-color: rgb(204, 204, 204);};  ");
+//	//OkTable->verticalHeader()->setStyleSheet("QHeaderView::section {background-color: rgb(204, 204, 204);};  ");
+//	OkTable->verticalHeader()->hide();
+//	OkTable->setStyleSheet(instr::get_table_style());
+//
+//	QVBoxLayout *v_lay = new QVBoxLayout(info_dlg);
+//
+//	v_lay->addWidget(OkTable);
+//	v_lay->addWidget(okBut, 0, Qt::AlignRight);
+//
+//	connect(okBut, &QPushButton::clicked, info_dlg, &QDialog::deleteLater);
+//
+//	QString fileName;
+//	if (whoIs == "MDCBK")
+//		//fileName = "../../appdata/Тестовый_массив_М17.xml";
+//		fileName = QApplication::applicationDirPath() + "/Тестовый_массив_М17.xml";
+//	else
+//		//fileName = "../../appdata/ВЕИР.461971.010ТБ13.xml";
+//		fileName = QApplication::applicationDirPath() + "/ВЕИР.461971.010ТБ13.xml";
+//	QFile file(fileName);
+//	if (!file.open(QFile::ReadOnly | QFile::Text))
+//	{
+//		QMessageBox::warning(this, tr("QXmlStream Operators"),
+//			tr("Cannot read file %1:\n%2.")
+//			.arg(fileName)
+//			.arg(file.errorString()));
+//		return;
+//	}
+//
+//	XMLReader reader;
+//	auto ok_list = reader.read(&file, adr, padr, SD, countSD.toInt());
+//	QString device = "";
+//	int row_count = 0;
+//	foreach(OK ok, ok_list)
+//	{
+//		device = ok.device;
+//		QList<QStandardItem*> st_list;
+//		if (whoIs != "MDCBK")
+//			st_list.push_back(new QStandardItem(ok.ok_id));
+//
+//		(whoIs == "4MDCBK" || whoIs == "MDCBK") ? st_list.push_back(new QStandardItem(ok.ok_cbkMsg + "/" + ok.ok_cbkWordNumStart)) : st_list.push_back(new QStandardItem(ok.ok_mkoAddr + "/" + ok.ok_mkoSAddr + "/" + ok.ok_mkoWord));
+//		if (whoIs != "OK")
+//		{
+//			int pos = (ok.ok_cbkMsg.toInt() - 1) * 32 + ok.ok_cbkWordNumStart.toInt()/*ok.ok_cbkWordNum.toInt()*/; // Позиция нужного слова
+//			SD.replace("\n", " ");
+//			QStringList myStringList = SD.split(' ');		// TODO баг сплита на во время переноса строки \n
+//			if (myStringList.size() < pos - 1)
+//				break;
+//			QString  curSD = myStringList.at(pos - 1);
+//			curSD = curSD.toUpper();
+//			while (curSD.size() < 4)
+//				curSD.prepend("0");
+//			curSD.prepend("0x");
+//
+//			if (whoIs == "4MDCBK" || whoIs == "MDCBK")
+//				st_list.push_back(new QStandardItem(curSD));
+//		}
+//		if (whoIs == "MDCBK")
+//		{
+//			st_list.push_back(new QStandardItem(ok.ok_name));
+//			st_list.push_back(new QStandardItem(ok.ok_descr));
+//			st_list.push_back(ok.ok_mkoBitCount.toInt() == 1 ? new QStandardItem(ok.ok_mkoBitStart) : new QStandardItem(ok.ok_mkoBitStart + "-" + QString::number(ok.ok_mkoBitStart.toInt() + ok.ok_mkoBitCount.toInt() - 1)));
+//		}
+//		else
+//		{
+//			st_list.push_back(ok.ok_mkoBitCount.toInt() == 1 ? new QStandardItem(ok.ok_mkoBitStart) : new QStandardItem(ok.ok_mkoBitStart + "-" + QString::number(ok.ok_mkoBitStart.toInt() + ok.ok_mkoBitCount.toInt() - 1)));
+//			st_list.push_back(new QStandardItem(ok.ok_descr));
+//		}
+//
+//		int color = 0;
+//		bool MDCBK = (whoIs == "4MDCBK" || whoIs == "MDCBK") ? true : false;
+//		st_list.push_back(new QStandardItem(checkOkState(ok, SD, ok_list, color, MDCBK)));
+//		ok_table_model->appendRow(st_list);
+//
+//		if (color == 1)
+//		{
+//			QModelIndex ind;
+//			ind = ok_table_model->index(row_count, 4);
+//			((QStandardItemModel*)ind.model())->item(ind.row(), 4)->setData(QBrush(Qt::red),
+//				Qt::BackgroundRole);
+//			ok_table_model->item(ind.row(), 4)->setData(QBrush(Qt::red), Qt::BackgroundRole);
+//		}
+//		++row_count;
+//	}
+//	OkTable->resizeColumnsToContents();
+//	int iWidth = OkTable->verticalHeader()->sizeHint().width();
+//	for (int i = 0; i < ok_table_model->columnCount(); i++)
+//	{
+//		iWidth += OkTable->horizontalHeader()->sectionSize(i);
+//	}
+//
+//	int iHeight = OkTable->horizontalHeader()->sizeHint().height();;
+//	for (int i = 0; i < ok_table_model->rowCount(); i++)
+//	{
+//		iHeight += OkTable->verticalHeader()->sectionSize(i);
+//	}
+//
+//	OkTable->adjustSize();
+//	OkTable->horizontalHeader()->adjustSize();
+//
+//	if (ok_table_model->rowCount() > 25)
+//	{
+//		OkTable->setMinimumHeight(780);
+//		//iWidth += OkTable->verticalScrollBar()->sizeHint().width();
+//	}
+//	else
+//		OkTable->setMinimumHeight(iHeight + 2);	// +2 
+//
+//
+//	info_dlg->setWindowTitle(QString("Результаты вычисления ОК %1 по %2/%3/%4").arg(device, adr, padr, countSD));
+//	OkTable->setMinimumWidth(iWidth);
+//
+//	info_dlg->show();
+//
+//}
 
-	QMenu * menu = new QMenu(this);
-	QAction * editDevice = new QAction(trUtf8("Синхронизация"), this);
 
-	connect(editDevice, SIGNAL(triggered()), this, SLOT(slotEditRecord()));     
-	menu->addAction(editDevice);
-	menu->popup(mainTable->viewport()->mapToGlobal(pos));
-
-}
 
 QString MyDockWidget::get_ip()
 {
@@ -431,10 +568,11 @@ void MyDockWidget::endTable()
 	progressBar->reset();
 }
 
-void MyDockWidget::synchronization(const QModelIndex &index)
+void MyDockWidget::synchronization()
 {
 	//	if (QString(typeid(*this).name()).contains("ProtocolWidget"))
-	QModelIndex dt_table = table_model->index(index.row(), 1); //отсчет начинается с 0 /строка, столбец по таблице
+	int row = mainTable->selectionModel()->currentIndex().row();
+	QModelIndex dt_table = table_model->index(row, 1); //отсчет начинается с 0 /строка, столбец по таблице
 	QString dt_string = dt_table.data().toString();
 	if (QString(typeid(*this).name()).contains("MonitorWidget"))
 	{
@@ -502,17 +640,20 @@ void MyDockWidget::slideBarIsMoved(int n)
 	//ignor = true;
 
 	//листаем вверх
+	qDebug() << prev_dt;
+	qDebug() << mainTable->verticalScrollBar()->value();
 	if ((mainTable->verticalScrollBar()->value() < (numRecordsDown + 1)))
 	{
-
-		prev_dt = table_model->item(prv, 1)->data(44).toLongLong();
-		//mainTable->scrollToBottom();
 		ignor = true;
 		if (blockDown == 0)
 		{
 			ignor = false;
 			return;
 		}
+		if (table_model->hasIndex(prv, 1))
+			prev_dt = table_model->item(prv, 1)->data(44).toLongLong();
+	    //	qDebug() << prev_dt << prv << mainTable->verticalScrollBar()->pageStep();
+
 		table_model->clear();
 		createTableHeaders();
 		blockDown -= countStrings - delta;

@@ -60,7 +60,8 @@ public:
 	virtual void setDefaultFilters() = 0;
 	virtual void setAllFilters() = 0;
 	virtual QString textFromList() = 0;
-
+	//virtual QString menuFromList() = 0;
+	//virtual QStringList menuFromList() = 0;
 	
 
 signals:

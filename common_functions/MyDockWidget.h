@@ -54,6 +54,8 @@ public:
 	FilterDialog(MyFilterWidget* _filter_widget);
 	QList<QMap<QString, QVariant> > getQueryStruct() { return filter_widget->getQueryStruct(); }
 	QString textFromList() { return filter_widget->textFromList(); }
+	//QStringList menuFromList() { return filter_widget->menuFromList(); }
+	
 private:
 	MyFilterWidget* filter_widget;
 	QPushButton* okButton;
@@ -146,6 +148,7 @@ protected:
 	QString collName;
 	/// -- Диалоговое окно выбора коллекции;
 	QDialog *dlg;
+	QDialog *info_dlg;
 	/// -- Путь к DB_settings.ini;
 	//	QString settings_dir_path; // не надо
 	/// -- Таймер;
@@ -175,6 +178,13 @@ protected:
 	FilterDialog* filter_dialog;
 	/// -- Поле поиска;
 	QLabel *filter_lbl;
+
+
+	QList<QAction*> recent_act_list;
+	
+	
+
+	
 signals:
 	void toLog(QString msg);
 	/**
@@ -188,8 +198,10 @@ signals:
 
 	void updateTable();
 	void need_ip(QString db_name, QString& ip);
+	
 
 public slots:
+
 	void filter_btn_clicked();
 
 
@@ -230,7 +242,7 @@ public slots:
 	/**
 	*	\brief -- Синхронизация просмотра таблиц.
 	*/
-	void synchronization(const QModelIndex &index);
+	void synchronization();
 	/**
 	*	\brief -- Запуск окна выбора коллекции.
 	*/
@@ -340,7 +352,8 @@ public slots:
 	void print_doc();
 	//	void interval_dw();
 	//	void runInterval(int ms = 4000);
-	void slot_menu(QPoint pos);
+
+
 };
 
 

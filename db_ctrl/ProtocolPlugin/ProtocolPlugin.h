@@ -16,9 +16,16 @@ public:
 		WordItemDelegate* word_delegate = new WordItemDelegate;
 		mainTable->setItemDelegateForColumn(3, word_delegate);
 		connect(cur_thr, &DBReaderThread::finishedRead, this, &ProtocolWidget::updateData, Qt::DirectConnection);
+		mainTable->setContextMenuPolicy(Qt::CustomContextMenu);
+		connect(mainTable, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(slot_menu_prot(QPoint)));
 	}
 public:
 	virtual void updateData() override;
+private:
+	QAction * synch_prot;
+	QMenu * menu;
+public slots:
+	virtual void slot_menu_prot(QPoint pos);
 };
 
 

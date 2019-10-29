@@ -53,6 +53,20 @@ void ProtocolWidget::updateData()
 }
 
 
+
+void ProtocolWidget::slot_menu_prot(QPoint pos)
+{
+
+	menu = new QMenu(this);
+	synch_prot = new QAction(trUtf8("Синхронизация"), this);
+	connect(synch_prot, SIGNAL(triggered()), this, SLOT(synchronization()));
+	
+	menu->addAction(synch_prot);
+	menu->popup(mainTable->viewport()->mapToGlobal(pos));
+}
+
+
+
 ProtocolFilter::ProtocolFilter(QWidget *parent) :MyFilterWidget(parent)
 {
 	QVBoxLayout *v_layout = new QVBoxLayout(this);

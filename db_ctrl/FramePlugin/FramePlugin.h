@@ -7,6 +7,29 @@
 #include "MyDockWidget.h"
 #include "../frame_converter/frameSettings.hpp"
 #include "DBPluginInterface.hpp"
+#include "XMLReader.h"
+#include"../frame_converter/cbk_inf_descriptor.h"
+
+enum COLS
+{
+	NUMBER=0, 
+	MSK=1,
+	BV=2,
+	METKA=3,
+	PAPKA=4,
+	NUMBER_IK=5,
+	REGIM=6,
+	KFK=7,
+	MD_CBK=8, 
+	KVIT=9,
+	KKS=10,
+	DTK=11,
+	KS=12,
+	Q10=13,
+	PATH_FILE=14
+};
+
+
 
 class Image : public QWidget
 {
@@ -34,12 +57,29 @@ public:
 		connect(cur_thr, &DBReaderThread::finishedRead, this, &FrameWidget::updateData, Qt::DirectConnection);
 	}*/
 private:
-	QGroupBox * IKbutton_gb;
+	QAction * synch_frame;
+	QAction * translateToQ10Button;
+	QAction * IKViewButton;
+	QAction * analysisButton;
+	QMenu * menu;
+	QDialog *info_dlg_md;
+	QString checkOkState(OK ok, QString SD, QList<OK> okList, int &color, bool MDCBK, bool ifState = false);
+	void Any_dlg(QString SD);
+
+	///-- Обработчик кадра;
+	ProcessFrameInf pfi;
+	///-- Кадровые настройки;
+	FrameParams::frameParmsMap fpm;
+	QString remote_frame_path;
 public:
 	virtual void updateData() override;
 public slots:
 	void Q10View();
 	void IKView();
+	virtual void slot_menu_frame(QPoint pos);
+	void dlg_frame(QString adr, QString padr, QString SD, QString countSD, QString whoIs = "");
+	void info_dlg();
+	void MDCBKClicked(const QModelIndex &index);
 };
 
 

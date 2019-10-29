@@ -42,8 +42,8 @@ else()
 	set(ADDITIONAL_LIBS pthread)
 endif()
   
-SET(MONPLUGIN_HEADERS MonitorPlugin.h)
-SET(MONPLUGIN_SOURCES MonitorPlugin.cpp)
+SET(MONPLUGIN_HEADERS MonitorPlugin.h XMLReader.h)
+SET(MONPLUGIN_SOURCES MonitorPlugin.cpp XMLReader.cpp)
 
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS})
 

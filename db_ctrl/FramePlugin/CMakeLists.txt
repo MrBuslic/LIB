@@ -42,14 +42,14 @@ else()
 	set(ADDITIONAL_LIBS pthread)
 endif()
   
-SET(MONPLUGIN_HEADERS FramePlugin.h)
-SET(MONPLUGIN_SOURCES FramePlugin.cpp)
+SET(MONPLUGIN_HEADERS FramePlugin.h XMLReader.h)
+SET(MONPLUGIN_SOURCES FramePlugin.cpp XMLReader.cpp)
 
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS})
 
 add_library(frame_plugin SHARED ${MONPLUGIN_HEADERS} ${MONPLUGIN_SOURCES})
 target_link_libraries (frame_plugin ${Qt5Core_LIBRARIES} ${Qt5Widgets_LIBRARIES}  ${Qt5Network_LIBRARIES}
-                                      mongo_controller_v3 db_ctrl common_functions socket_rpc ${Boost_LIBRARIES} ${LIBMONGOCXX_LIBRARIES} ${ADDITIONAL_LIBS}) 
+                                      mongo_controller_v3 db_ctrl common_functions frame_converter socket_rpc ${Boost_LIBRARIES} ${LIBMONGOCXX_LIBRARIES} ${ADDITIONAL_LIBS}) 
 
 if(WIN32)
   qt5_use_modules(frame_plugin Core Widgets Network)
