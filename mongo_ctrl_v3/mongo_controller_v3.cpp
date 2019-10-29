@@ -29,33 +29,20 @@ const int MongoController_v3::read_delay = 500;
 const QString MongoController_v3::last_id_key = "last_read_id";
 const QString MongoController_v3::col_name_key = "last_col_name";
 
-MongoSingleton_v3* MongoSingleton_v3::_instance = 0;
-QMutex* MongoSingleton_v3::mutex = new QMutex();
-MongoSingleton_v3::MongoSingleton_v3()
-{
 
-}
 
 MongoSingleton_v3::~MongoSingleton_v3()
 {
-	delete mutex;
+
 }
 
-
-MongoSingleton_v3* MongoSingleton_v3::Instance()
-{
-	QMutexLocker lock(mutex);
-	if (_instance == 0)
-		_instance = new MongoSingleton_v3;
-	return _instance;
-}
 
 MongoController_v3::MongoController_v3(QString _settings_path, QObject* parent)
 	: client_connect(NULL), last_id(""),
 	new_records_count(0), cur_rec_readed(0),
 	cur_server(""), settings(_settings_path, QSettings::IniFormat)
 {
-	MongoSingleton_v3::Instance();
+
 }
 
 MongoController_v3::~MongoController_v3()

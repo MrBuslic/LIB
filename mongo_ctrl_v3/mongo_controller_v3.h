@@ -20,6 +20,12 @@
 #include <qmutex.h>
 #include <qsettings.h>
 
+#include <loki/Singleton.h>
+
+#ifndef SINGLETON_DEF
+#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
+#endif
+
 enum AggregateCodes
 {
 	AGG_MATCH,
@@ -30,16 +36,25 @@ enum AggregateCodes
 class MongoSingleton_v3
 {
 public:
-	static MongoSingleton_v3* Instance();
+	//static MongoSingleton_v3* Instance();
 	//QMutex mtx;
 	//static QMutex mutex;
 private:
-	static QMutex* mutex;
-	MongoSingleton_v3();
+	QMutex mutex;
+	MongoSingleton_v3()
+	{
+		QMutexLocker lock(&mutex);
+		if (glob_inst == NULL)
+			glob_inst = new mongocxx::instance();
+	}
 	~MongoSingleton_v3();
-	mongocxx::instance glob_inst;
-	static MongoSingleton_v3* _instance;
+	mongocxx::instance* glob_inst = NULL;
+
+	friend struct Loki::CreateUsingNew<MongoSingleton_v3>;
+	//static MongoSingleton_v3* _instance;
 };
+
+SINGLETON_DEF(MongoSingleton_v3);
 
 /**
 *!\class MongoController
