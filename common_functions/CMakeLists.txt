@@ -49,7 +49,6 @@ file(GLOB COMMON_HEADERS *.h *.hpp)
 
 QT5_ADD_RESOURCES(RESOURCES common_functions.qrc)
 
+
 add_library(common_functions ${COMMON_SOURCES} ${COMMON_HEADERS} ${RESOURCES})
 target_link_libraries (common_functions ${Boost_LIBRARIES} ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5Widgets_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES} qscintilla db_ctrl ${LIBMONGOCXX_LIBRARIES})
-
-
