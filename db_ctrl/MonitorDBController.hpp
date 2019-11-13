@@ -77,6 +77,7 @@ struct MsgFromMonitorDB
 	int bv_dev = 0;
 };
 
+
 Q_DECLARE_METATYPE(MsgFromMonitorDB);
 
 
