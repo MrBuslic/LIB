@@ -15,6 +15,8 @@ TestServer::TestServer(int slot_port, int signal_port)
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();
+
+	db_ctrl = std::dynamic_pointer_cast<TMDBController>(std::shared_ptr<MongoTMDBController_v3>(new MongoTMDBController_v3("tm_test_db", "“Ã “≈—“")));
 }
 
 void TestServer::int_no_return(int _a)

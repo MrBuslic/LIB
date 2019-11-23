@@ -543,7 +543,7 @@ private:
 							[tbv2](const int& val) {return tbv2 <= val; }
 						);
 
-						int ind = std::distance(cur_bv_list.begin(), tmp_itr) + 1;
+						int ind = std::distance(cur_bv_list.begin(), tmp_itr);
 						end = cbk_inf.begin() + ind;
 					}
 					for (; cbk_itr != end; ++cbk_itr)

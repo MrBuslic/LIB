@@ -32,7 +32,7 @@ int main(int argc, char **argv)
 	if(!signal_thr->wait_connected(3))
 		return 1;
 
-	auto& srv_obj = slot_thr->get_test_server_obj();
+    auto srv_obj = slot_thr->get_test_server_obj();
 
 
 	//QObject::connect(signal_thr->get_obj().get(), SIGNAL(int_msg(int)), srv_obj.get(), SLOT(int_no_return(int)), Qt::DirectConnection);
