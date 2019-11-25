@@ -33,7 +33,7 @@ struct MsgFromIKSADB
 	*	\param _bv -- бортовое время.
 	*/
 	MsgFromIKSADB(qint64 _dt = 0, int _chan = 0,  int _addr_O = 0, int _addr_P = 0, const std::vector<unsigned short>& _data = std::vector<unsigned short>(), QString _words = "" )
-		: dt(_dt), chan(_chan), addr_O(_addr_O), addr_P(_addr_P), data(_data), words(_words)
+		: dt(_dt), num_MKO(_chan), addr_O(_addr_O), addr_P(_addr_P), data(_data), words(_words)
 	{}
 	/// -- Метка времени;
 	qint64 dt = 0;
@@ -42,7 +42,7 @@ struct MsgFromIKSADB
 	/// -- Адрес получателя;
 	int addr_P = 0;
 	/// -- Номер МКО;
-	int chan = 0;
+	int num_MKO = 0;
 	/// -- Слова данных в двоичном виде;
 	std::vector<unsigned short> data;
 	/// -- Слова данных в текстовом виде;

@@ -77,9 +77,9 @@ bsoncxx::document::view_or_value MongoIKSADBInterface_v3::convertToObj(const Msg
 
 	bsoncxx::builder::basic::document doc{};
 	doc.append(kvp("dt", (int64_t)msg.dt));
-	doc.append(kvp("chan", msg.chan));
-	//doc.append(kvp("addr", msg.addr));
-	//doc.append(kvp("p_addr", msg.p_addr));
+	doc.append(kvp("chan", msg.num_MKO));
+	doc.append(kvp("addr_O", msg.addr_O));
+	doc.append(kvp("addr_P", msg.addr_P));
 	const std::vector<unsigned short>& tmp_words = msg.data;
 	doc.append(kvp("words", [&tmp_words](sub_array child) {
 			foreach(const unsigned short w, tmp_words)
@@ -107,9 +107,9 @@ QVariant MongoIKSADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	MsgFromBVDB msg_BV;
 
 	msg.dt = obj["dt"].toLongLong();
-	//msg.addr = obj["addr"].toInt();
-	//msg.p_addr = obj["p_addr"].toInt();
-	msg.chan = obj["chan"].toInt();
+	msg.num_MKO = obj["num_MKO"].toInt();
+	msg.addr_O = obj["addr_O"].toInt();
+	msg.addr_P = obj["addr_P"].toInt();
 	const QVariantList& _words = obj["words"].toList();
 
 	int i = 0;
