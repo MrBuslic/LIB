@@ -4,7 +4,7 @@
 #include "winsock2.h"
 #endif
 #include <QObject>
-
+#include "TMDBController.hpp"
 enum ERROR_CODES
 {
 	SUCCESS = 0,
@@ -39,6 +39,7 @@ public slots:
 private:
 	int a;
 	QString str;
+	std::shared_ptr<TMDBController> db_ctrl;
 signals:
 	void string_msg(QString _msg);
 	void int_msg(int _msg);

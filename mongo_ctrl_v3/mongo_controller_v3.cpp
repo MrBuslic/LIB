@@ -477,6 +477,10 @@ QVariantMap MongoController_v3::convertObjToMap(const bsoncxx::document::view& o
 			tmp_map.insert(tmp_key, el.get_double().value);
 			break;
 
+
+		case bsoncxx::type::k_document:
+			tmp_map.insert(tmp_key, convertObjToMap(el.get_document().view()));
+			break;
 		case bsoncxx::type::k_array:
 		{
 			QVariantList tmp_arr;
@@ -938,8 +942,13 @@ void MongoController_v3::setLastID(const QString& lastID)
 
 QString MongoController_v3::getDBPath()
 {
-	///TODO FIX!!
-	return "FIXME";
+	bsoncxx::document::value res = db_connect.run_command(bsoncxx::from_json("{\"getCmdLineOpts\": 1}"));
+
+	QVariantMap res_map = convertObjToMap(res.view());
+
+	QString db_path = res_map["parsed"].toMap()["storage"].toMap()["dbPath"].toString();
+	qDebug() << db_path;
+	return db_path;
 	//mongo::BSONObj info;
 	//mongo::BSONElement ret;
 	//bool res = db_connect->eval("admin", "db.serverCmdLineOpts().parsed.storage.dbPath", info, ret);

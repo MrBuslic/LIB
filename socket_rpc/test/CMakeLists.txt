@@ -32,7 +32,9 @@ endif()
 
 set(TEST_CLIENT_SOURCES test_rpc_client.cpp test_server_rpc.h test_server_rpc.cpp)                                            
 include_directories($ENV{VISA_HOME}include)
-include_directories($ENV{MONGO_HOME}/include)
+include_directories(${Boost_INCLUDE_DIRS})
+include_directories(../../db_ctrl)
+include_directories(../../mongo_ctrl_v3)
 #include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
 
 ###

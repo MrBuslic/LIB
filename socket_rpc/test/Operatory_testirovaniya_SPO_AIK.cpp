@@ -6,7 +6,9 @@
 
 int TestServer::SLOZHENIE_CELOE(int A, int B)
 {
-	toProtocol(QString("%1 + %2 = %3").arg(A).arg(B).arg(A + B));
+	int res = A + B;
+	toProtocol(QString("%1 + %2 = %3").arg(A).arg(B).arg(res));
+	db_ctrl->insertTMData(1, res);
 	return SUCCESS;
 }
 
@@ -14,6 +16,7 @@ int TestServer::SLOZHENIE_VESSHESTVENNOE(double A, double B, double& C)
 {
 	C = A + B;
 	toProtocol(QString("%1 + %2 = %3").arg(A).arg(B).arg(C));
+	db_ctrl->insertTMData(2, C);
 	return SUCCESS;
 }
 
