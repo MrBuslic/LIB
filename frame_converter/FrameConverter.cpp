@@ -47,7 +47,7 @@ bool FrameConverter::CadrAnalysisR1(const QString& fileName, QString& res_str,
 	}
 	if (!file.open(QIODevice::ReadOnly))
 	{
-		res_str = QString("Ошибка при открытие файла %1").arg(fname);
+		res_str = QString("Ошибка при открытии файла %1").arg(fname);
 		return false;
 	}
 	QByteArray ba = file.readAll();
@@ -82,7 +82,7 @@ bool FrameConverter::CadrAnalysis(const QString& fileName, QString& res_str,
 	}
 	if(!file.open(QIODevice::ReadOnly))
 	{
-		res_str = QString("Ошибка при открытие файла %1").arg(fname);
+		res_str = QString("Ошибка при открытии файла %1").arg(fname);
 		return false;
 	}
 	QByteArray ba = file.readAll();
@@ -106,16 +106,20 @@ void FrameConverter::setPSPRemoveFlag(bool flag)
 	kadr_struct.setRemovePSP(flag);
 }
 
-bool FrameConverter::checkDirPath(QString& path)
+bool FrameConverter::checkDirPath(const QString& path)
 {
-	path.trimmed();
-	if(path.isEmpty())
-		path = QCoreApplication::applicationDirPath();
+	QString tempPath = path.trimmed();
+	if (tempPath.isEmpty())
+		tempPath = QCoreApplication::applicationDirPath();
 			
-	if(!path.contains(QRegExp("^\\w\\:.*")))
-		path = QCoreApplication::applicationDirPath() + ((path.at(0) != '/') ? "/"  : "") + path;
+	#ifdef WIN32
+	if(!tempPath.contains(QRegExp("^\\w\\:.*")))
+	#else
+	if(tempPath.contains("./"))
+	#endif
+		tempPath = QCoreApplication::applicationDirPath() + ((tempPath.at(0) != '/') ? "/" : "") + tempPath;
 			
-	return QFileInfo(path).exists();
+	return QFileInfo(tempPath).exists();
 }
 
 bool FrameConverter::setMode(QString _mode)
@@ -133,10 +137,10 @@ bool FrameConverter::setMode(QString _mode)
 
 	QTextCodec* codec = QTextCodec::codecForName("UTF-8");
 	int mode_num = (mode == "ПИ15") ? 15 : 8;
-	QString path = QString("ikadr%1.xml").arg(mode_num);
+	QString path = QCoreApplication::applicationDirPath() + QString("/ikadr%1.xml").arg(mode_num);
 	QString res_data_str = "";
 	if(!checkDirPath(path))
-		path = QString("ikadr%1.xml").arg(mode_num);
+		path = QCoreApplication::applicationDirPath() + QString("/ikadr%1.xml").arg(mode_num);
 
 	QFile file(path);
 	file.open(QIODevice::ReadOnly | QIODevice::Text);

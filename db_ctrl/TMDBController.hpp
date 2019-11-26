@@ -1,5 +1,5 @@
-#ifndef MCADBCONTROLLER_H
-#define MCADBCONTROLLER_H
+#ifndef TMDBCONTROLLER_H
+#define TMDBCONTROLLER_H
 
 #include <QString>
 #include <QMutexLocker>
@@ -12,7 +12,7 @@
 #include "CommonDBController.h"
 
 /// -- Структура сообщений для БД ТМ МЦА.
-struct MsgFromMCADB
+struct MsgFromTMDB
 {
 	/**
 	*	\brief -- Конструктор;
@@ -21,7 +21,7 @@ struct MsgFromMCADB
 	*	\param _value -- значение;
 	*	\param _bv -- бортовое время.
 	*/
-	MsgFromMCADB(long long _dt = 0, int _tm_code = 0, double _value = 0.0, unsigned short _bv = 0)
+	MsgFromTMDB(long long _dt = 0, int _tm_code = 0, QVariant _value = QVariant(), unsigned short _bv = 0)
 	: dt(_dt), tm_code(_tm_code), value(_value), bv(_bv)
 	{}
 	/// -- Метка времени;
@@ -29,25 +29,25 @@ struct MsgFromMCADB
 	/// -- Код сигнала;
 	int tm_code = 0;
 	/// -- Значение;
-	double value = 0.0;
+	QVariant value = QVariant();
 	/// -- Бортовое время.
 	unsigned short bv = 0;
 };
-Q_DECLARE_METATYPE(MsgFromMCADB);
+Q_DECLARE_METATYPE(MsgFromTMDB);
 
 /**
 *!\class MainSrvDBCtrl
 *	\brief -- Управление БД ТМ МЦА.
 *
 */
-class MCADBController : public CommonDBController
+class TMDBController : public CommonDBController
 {
 public:
 	/**
 	*	\brief -- Конструктор класса MCADBController;
 	*	\param _read_delay -- задержка чтения.
 	*/
-	MCADBController(int _read_delay) : CommonDBController(_read_delay) {}
+	TMDBController(int _read_delay) : CommonDBController(_read_delay) {}
 
 	/**
 	*	\brief -- Запись значения ТМ в базу;
@@ -56,13 +56,20 @@ public:
 	*/
 	virtual bool insertTMData(int tm_code, const QVariant& value) = 0;
 	/**
+	*	\brief -- Запись значения ТМ в базу;
+	*	\param msg_list -- вектор сообшений.
+	*/
+	virtual bool insertTMData(const std::vector<MsgFromTMDB>& msg_list) = 0;
+	/**
 	*	\brief -- Чтение ТМ сигнала из БД АИК.
 	*	\param tm_code -- код сигнала;
 	*	\return -- значение.
 	*/
 	virtual QVariant getTMData(int tm_code) = 0;
+
 };
 
-#include "mongo/MongoMCADBController.h"
 
-#endif // MCADBCONTROLLER_H
+#include "mongo_v3/MongoTMDBController_v3.h"
+
+#endif // TMDBCONTROLLER_H

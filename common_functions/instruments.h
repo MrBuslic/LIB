@@ -83,6 +83,10 @@ namespace instr
 
 	QFont mainFont();
 
+	QString get_table_style();
+
+	QString get_aik_colour(int);
+
 	bool showSimpleMsg(const QString& title, const QString& text);
 	int showSimpleMsgButtons(const QString& title, const QString& text, const QStringList& btns = QStringList());
 	void setCurrentUser(MsgFromUsersDB _user);

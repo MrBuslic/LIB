@@ -41,9 +41,8 @@ bool MongoCommonDBController::tryConnect(QString col_name, QString bd_ip, bool c
 	if (connectToDB(db_name, bd_ip))
 	{
 		int pos_col_list = 0;
-		std::list<std::string> col_list;
+		std::list<std::string> col_list = getCollectionList(db_name);
 
-		getCurCollectionsNames(col_list);
 		if (col_list.empty()&&!create)
 			return false;
 
@@ -87,9 +86,8 @@ bool MongoViewerDBController::tryConnect(QString col_name, QString bd_ip, bool c
 	if (connectToDB(db_name, bd_ip))
 	{
 		int pos_col_list = 0;
-		std::list<std::string> col_list;
+		std::list<std::string> col_list = getCollectionList(db_name);
 
-		getCurCollectionsNames(col_list);
 		if (col_list.empty()&&!create)
 			return false;
 
@@ -256,9 +254,12 @@ std::vector<QVariant> MongoCommonDBController::getDataBlock()
 {
 	QMutexLocker lock(&mtx);
 	msgVector.clear();
+	msgVector.resize(last_block.size());
+	int ind = 0;
 	foreach(const mongo::BSONObj& obj, last_block)
 	{
-		msgVector.push_back(convertObjToMsg(obj));
+		msgVector[ind] = convertObjToMsg(obj);
+		ind++;
 		QCoreApplication::processEvents();
 	}
 	qDebug("Time readBlockData : %d ms", testTime.elapsed());

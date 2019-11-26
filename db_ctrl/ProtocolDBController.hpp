@@ -60,6 +60,7 @@ public:
 	virtual bool insertProtocolDataArr(const std::vector<MsgFromProtocolDB> msg_list) = 0;
 };
 
-#include "mongo/MongoProtocolDBController.h"
+
+#include "mongo_v3/MongoProtocolDBController_v3.h"
 
 #endif // PROTOCOLDBCONTROLLER_H

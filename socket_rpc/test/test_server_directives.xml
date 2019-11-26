@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document>
+      <module name="Тестовые операторы">
+        <command name="СЛОЖЕНИЕ_ЦЕЛОЕ" short_description="Тестовый оператор сложение_целое" description="Тестовый оператор, позволяющий определиь сумму двух целых чисел" header="SLOZHENIE_CELOE(int, int)">
+            <param name="А" description="Первое слагаемое" type="целое">
+                <default/>
+            </param>
+            <param name="Б" description="Второе слагаемое" type="целое">
+                <default/>
+            </param>
+        </command>
+        <command name="СЛОЖЕНИЕ_ВЕЩЕСТВЕННОЕ" short_description="Тестовый оператор сложения вещественных чисел" description="Складывает параметр А и параметр Б, помещает результат в С" header="SLOZHENIE_VESSHESTVENNOE(double, double, double&amp;)">
+            <param name="А" description="первое слагаемое" type="вещественное">
+                <limit step="0.5" right="13.5" left="2"/>
+                <default>10.5</default>
+            </param>
+            <param name="Б" description="Слагаемое Б" type="вещественное">
+                <default/>
+            </param>
+            <param name="С" description="Результат сложения" type="запись_вещественное">
+                <default/>
+            </param>
+        </command>
+        <command name="МАССИВ_ЦЕЛЫХ" short_description="Оператор для подсчета суммы элементов массива" description="Оператор должен произвести сложение элементов массива и записать результат в соответствующий параметр" header="MASSIV_CELYX(QVariantList, double&amp;)">
+            <param name="СЛАГАЕМЫЕ" description="Массив слагаемых" type="массив">
+                <matrix_param name="слагаемое" description="" type="целое">
+                    <default/>
+                </matrix_param>
+                <default/>
+            </param>
+            <param name="результат" description="" type="запись_вещественное">
+                <default/>
+            </param>
+        </command>
+      <command name="ОЖИДАНИЕ" short_description="Пауза для тестов" description="Ожидает указанное число миллисекунд" header="OZHIDANIE(int)">
+        <param name="МС" description="Число миллисекунд" type="целое">
+          <default/>
+        </param>
+      </command>
+    </module>
+</document>

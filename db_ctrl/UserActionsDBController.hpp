@@ -120,5 +120,6 @@ public:
 	virtual QList<ScriptInfo> getRecentProcesses() = 0;
 };
 
-#include "mongo/MongoUserActionsDBController.h"
+
+#include "mongo_v3/MongoUserActionsDBController_v3.h"
 #endif // USERACTIONSDBCONTROLLER_H

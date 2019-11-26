@@ -61,7 +61,7 @@ void RPC_PARSER::parse()
 
 		if (signals_started)
 		{
-			if ( (tmp_line.startsWith("public:")) || (tmp_line.startsWith("private:")) || (tmp_line.startsWith("protected:")) || (tmp_line.startsWith("public slots:")) || (tmp_line.startsWith("};")) )
+			if ( (tmp_line.startsWith("public:")) || (tmp_line.startsWith("private")) || (tmp_line.startsWith("protected:")) || (tmp_line.startsWith("public slots:")) || (tmp_line.startsWith("};")) )
 			{
 				signals_started = false;
 				if (tmp_line.startsWith("};"))
@@ -127,7 +127,7 @@ void RPC_PARSER::parse()
 
 		if (slots_started)
 		{
-			if ( (tmp_line.startsWith("public:")) || (tmp_line.startsWith("private:")) || (tmp_line.startsWith("protected:")) || (tmp_line.startsWith("signals:")) || (tmp_line.startsWith("};")) )
+			if ( (tmp_line.startsWith("public:")) || (tmp_line.startsWith("private")) || (tmp_line.startsWith("protected:")) || (tmp_line.startsWith("signals:")) || (tmp_line.startsWith("};")) )
 			{
 				slots_started = false;
 				if (tmp_line.startsWith("};"))
@@ -219,4 +219,61 @@ void RPC_PARSER::parse()
 	//}
 	//out_file_t.close();
 	//in_file_t.close();
+}
+
+QString RPC_PARSER::QVariantListToString(const QVariantList& list)
+{
+	QString res;
+	int i = 0;
+	res += "[";
+	for (QVariantList::const_iterator itr = list.begin(); itr != list.end(); itr++, i++)
+	{
+		if (i == 10)
+		{
+			res += "..., ";
+		}
+		QString tmp_str;
+		switch (itr->type())
+		{
+			case QVariant::Int:
+				res += QString("%1, ").arg(itr->toInt());
+				break;
+
+			case QVariant::UInt:
+				res += QString("%1, ").arg(itr->toUInt());
+				break;
+
+			case QVariant::LongLong:
+			case QVariant::ULongLong:
+				res += QString("%1, ").arg(itr->toLongLong());
+				break;
+
+			case QVariant::String:
+				tmp_str = itr->toString();
+				if (tmp_str.length() > 250)
+				{
+					tmp_str = tmp_str.left(250);
+					tmp_str += "...";
+				}
+				res += QString("%1, ").arg(tmp_str);
+				break;
+
+			case QVariant::Double:
+				res += QString("%1, ").arg(itr->toDouble());
+				break;
+
+			case QVariant::List:
+				res += QString("%1, ").arg(QVariantListToString(itr->toList()));
+
+			default:
+				res += QString("type=%1, ").arg(itr->typeName());
+				break;
+		}
+	}
+
+	if (i > 0)
+		res.chop(2);
+
+	res += "]";
+	return res;
 }

@@ -172,3 +172,15 @@ bool CommonDBController::isConnected()
 {
 	return BDInterface->isConnected();
 }
+
+
+
+QVariant CommonDBController::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	return BDInterface->selectFieldOrderBy(query, field, orderBy, sort);
+}
+
+QVariantMap CommonDBController::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
+{
+	return BDInterface->selectMapOrderBy(query, field, orderBy, sort);
+}

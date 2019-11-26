@@ -1,12 +1,12 @@
 #include "DirectorySearch.h"
 
-DirectorySearch::DirectorySearch(const QString& _title, bool _multiple_selection, const QString& path)
+DirectorySearch::DirectorySearch(const QString& _title, bool _multiple_selection, const QString& path, bool only_dirs)
 {
 	multiple_selection = _multiple_selection;
 	user = instr::getCurrentUser();
 	setWindowTitle(_title);
 	QSettings settings("Cometa", "file_manager");
-	repos_path = settings.value("settings/repository_path", NULL).toString();
+	repos_path = settings.value("settings/repository_path", "").toString();
 	action_repo = repos_path + "/Исполняемые файлы";
 	cbk_repo = repos_path + "/ПО ЦБК";
 	mip_repo = repos_path + "/МИП";
@@ -20,6 +20,10 @@ DirectorySearch::DirectorySearch(const QString& _title, bool _multiple_selection
 	model = new QFileSystemModel;
 	treeView = new QTreeView;
 	model->setRootPath(QDir::rootPath());
+	if (only_dirs)
+	{
+		model->setFilter(QDir::NoDotAndDotDot | QDir::Dirs);
+	}
 	treeView->setModel(model);
 	treeView->setHeaderHidden(true);
 	treeView->setColumnHidden(1, true);

@@ -142,7 +142,7 @@ QMap<QString, int> MongoUsersDBInterface::getUsersLogins()
 {
 	QMap<QString, int> tmp_map;
 	std::vector<mongo::BSONObj> ret_vect;
-	getAggregateRecords(ret_vect, QStringList());
+	query(mongo::Query(), ret_vect);
 	if (ret_vect.empty())
 		tmp_map.insert("aik", -1);
 	for (int i = 0; i < ret_vect.size(); i++)
@@ -247,6 +247,7 @@ QString MongoUsersDBInterface::getEmail(QString firstName, QString lastName, QSt
 QByteArray MongoUsersDBInterface::getHash(QString password, QString salt)
 {
 	password = password + salt + "Cometa"; //перед хэширование добавляем к паролю соль и строку 
+	QString tmp_str = password.toLocal8Bit().toHex();
 	QByteArray password_hash = QCryptographicHash::hash(password.toLocal8Bit(), QCryptographicHash::Algorithm::Sha3_256);
 	return password_hash.toHex();
 }

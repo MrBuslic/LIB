@@ -9,7 +9,7 @@
 #include <qtextcodec.h>
 #include <qmessagebox.h>
 #include <qcoreapplication.h>
-#include <Qfile>
+#include <QFile>
 
 MsgDataCompareClass::MsgDataCompareClass()
 {
@@ -62,12 +62,20 @@ void MsgDataCompareClass::readParamsDesc(const QString& data_str)
 	dataStream.write(data_str.toStdWString().c_str(), size);
 	read_xml(dataStream, pt);
 	auto doc = pt.get_child(L"document");
+
+	QMap<int, QString>* tmp_desc_map = &desc_map;
+	QMap<int, MsgParam::TYPES>* tmp_type_map = &type_map;
+	QMap<QString, int>* tmp_xml_names_map = &xml_names_map;
+
 	BOOST_FOREACH(const wptree::value_type& etalon, doc)
 	{
-		if(etalon.first.compare(L"BKOI_SI"))
-			continue;
 
-		std::map<int, MsgParam> msg_pars;
+		if (etalon.first.compare(L"BKOI_SI_2") == 0)
+		{
+			tmp_desc_map = &desc_map_2;
+			tmp_type_map = &type_map_2;
+			tmp_xml_names_map = &xml_names_map_2;
+		}
 
 		BOOST_FOREACH(const wptree::value_type& valNode, etalon.second)
 		{
@@ -76,18 +84,20 @@ void MsgDataCompareClass::readParamsDesc(const QString& data_str)
 
 			QString name = QString().fromStdWString(valNode.second.get<std::wstring>
 												(L"<xmlattr>.name", L"")).toUpper();
-			if(xml_names_map.contains(name))
+			if(tmp_xml_names_map->contains(name))
 			{
-				int ind = xml_names_map.value(name);
+				int ind = tmp_xml_names_map->value(name);
 				QString type_str = QString().fromStdWString(valNode.second.get<std::wstring>
 														(L"<xmlattr>.type", L"")).toLower();
-				type_map[ind] = MsgParam::MDT_INT;
+				(*tmp_type_map)[ind] = MsgParam::MDT_INT;
 				if(type_str == "double") 
-					type_map[ind] = MsgParam::MDT_DOUBLE;
+					(*tmp_type_map)[ind] = MsgParam::MDT_DOUBLE;
+				else if (type_str == "float")
+					(*tmp_type_map)[ind] = MsgParam::MDT_FLOAT;
 				else if(type_str == "time")
-					type_map[ind] = MsgParam::MDT_TIME;
+					(*tmp_type_map)[ind] = MsgParam::MDT_TIME;
 
-				desc_map[ind] = QString().fromStdWString(valNode.second.get<std::wstring>
+				(*tmp_desc_map)[ind] = QString().fromStdWString(valNode.second.get<std::wstring>
 																(L"<xmlattr>.desc", L""));
 			}
 			else
@@ -161,11 +171,40 @@ void MsgDataCompareClass::createXmlNamesMap()
 	xml_names_map["PR"] = MD::PR;
 	xml_names_map["R"] = MD::R;
 	xml_names_map["ROR"] = MD::ROR;
+
+	typedef MessagesData_2 MD_2;
+	xml_names_map_2["N_CEL"] = MD_2::N_CEL;
+	xml_names_map_2["NOM_JV"] = MD_2::NOM_JV;
+	xml_names_map_2["P_SOOB"] = MD_2::P_SOOB;
+	xml_names_map_2["NN_JV"] = MD_2::NN_JV;
+	xml_names_map_2["PR_K"] = MD_2::PR_K;
+	xml_names_map_2["SHST"] = MD_2::SHST;
+	xml_names_map_2["DLST"] = MD_2::DLST;
+	xml_names_map_2["EE"] = MD_2::EE;
+	xml_names_map_2["AE"] = MD_2::AE;
+	xml_names_map_2["BE"] = MD_2::BE;
+	xml_names_map_2["T_OBN_S"] = MD_2::T_OBN_S;
+	xml_names_map_2["T_OBN_DS"] = MD_2::T_OBN_DS;
+	xml_names_map_2["TNAB"] = MD_2::TNAB;
+	xml_names_map_2["P_DS"] = MD_2::P_DS;
+	xml_names_map_2["P_BAO"] = MD_2::P_BAO;
+	xml_names_map_2["NOM_TR"] = MD_2::NOM_TR;
+	xml_names_map_2["Q_MIN"] = MD_2::Q_MIN;
+	xml_names_map_2["Q_MAX"] = MD_2::Q_MAX;
+	xml_names_map_2["H_MIN"] = MD_2::H_MIN;
+	xml_names_map_2["H_MAX"] = MD_2::H_MAX;
+	xml_names_map_2["ALFA"] = MD_2::ALFA;
+	xml_names_map_2["BETA"] = MD_2::BETA;
+	xml_names_map_2["P_CAM"] = MD_2::P_CAM;
+	xml_names_map_2["P_VOSST"] = MD_2::P_VOSST;
+	xml_names_map_2["P_SB"] = MD_2::P_SB;
+	xml_names_map_2["P_BLAG"] = MD_2::P_BLAG;
+	xml_names_map_2["PID"] = MD_2::PID;
 }
 
 QString MsgDataCompareClass::compareData(const QList<int>& compare_params, 
 											const std::map<int, MsgParam>& et,
-											const std::vector<MsgParam>& aim_data)
+											const std::vector<MsgParam>& aim_data, bool second_type)
 {
 	QString str = "";
 	for(auto itr(compare_params.begin()), end(compare_params.end()); 
@@ -233,7 +272,7 @@ QString MsgDataCompareClass::compareData(const QList<int>& compare_params,
 				}
 				break;
 			}
-			str += QString("\n%1 действ. зн. %2").arg(desc_map.value(ind)).arg(tmp);
+			str += QString("\n%1 действ. зн. %2").arg((second_type ? desc_map_2 : desc_map).value(ind)).arg(tmp);
 		}
 	}
 
@@ -245,7 +284,7 @@ void MsgDataCompareClass::setEtalon(const std::vector<std::map<int, MsgParam> >&
 	et_vect = etalon;
 }
 
-void MsgDataCompareClass::etalonFromXml(const QString& data_str, std::vector<std::map<int, MsgParam> >& et_vect)
+void MsgDataCompareClass::etalonFromXml(const QString& data_str, std::vector<std::map<int, MsgParam> >& et_vect, std::vector<std::map<int, MsgParam> >& et_vect_2)
 {
 	boost::property_tree::wptree pt;
 
@@ -261,71 +300,89 @@ void MsgDataCompareClass::etalonFromXml(const QString& data_str, std::vector<std
 	dataStream.write(data_str.toStdWString().c_str(), size);
 	read_xml(dataStream, pt);
 	auto doc = pt.get_child(L"document");
-	BOOST_FOREACH(const wptree::value_type& etalon, doc)
+
+	QMap<int, QString>* tmp_desc_map = &desc_map;
+	QMap<int, MsgParam::TYPES>* tmp_type_map = &type_map;
+	QMap<QString, int>* tmp_xml_names_map = &xml_names_map;
+	std::vector<std::map<int, MsgParam> >* tmp_et_vect = &et_vect;
+
+	BOOST_FOREACH(const wptree::value_type& type, doc)
 	{
-		if(etalon.first.compare(L"etalon"))
-			continue;
-
-		std::map<int, MsgParam> msg_pars;
-
-		BOOST_FOREACH(const wptree::value_type& valNode, etalon.second)
+		if (type.first.compare(L"type2") == 0)
 		{
-			if(valNode.first.compare(L"val"))
+			tmp_desc_map = &desc_map_2;
+			tmp_type_map = &type_map_2;
+			tmp_xml_names_map = &xml_names_map_2;
+			tmp_et_vect = &et_vect_2;
+			last_aim_num = 0;
+		}
+		BOOST_FOREACH(const wptree::value_type& etalon, type.second)
+		{
+			if (etalon.first.compare(L"etalon"))
 				continue;
 
-			QString name = QString().fromStdWString(valNode.second.get<std::wstring>
-												(L"<xmlattr>.name", L"")).toUpper();
-			if(xml_names_map.contains(name))
+
+			std::map<int, MsgParam> msg_pars;
+
+			BOOST_FOREACH(const wptree::value_type& valNode, etalon.second)
 			{
-				int ind = xml_names_map.value(name);
-				switch(type_map.value(ind))
+				if (valNode.first.compare(L"val"))
+					continue;
+
+				QString name = QString().fromStdWString(valNode.second.get<std::wstring>
+					(L"<xmlattr>.name", L"")).toUpper();
+				if (tmp_xml_names_map->contains(name))
 				{
-					case MsgParam::MDT_INT : 
+					int ind = tmp_xml_names_map->value(name);
+					switch (tmp_type_map->value(ind))
+					{
+					case MsgParam::MDT_INT:
 					{
 						int val = valNode.second.get<int>(L"<xmlattr>.val", 0);
 						int err = valNode.second.get<int>(L"<xmlattr>.err", 0);
-						msg_pars[xml_names_map.value(name)] = MsgParam(val, err);
-						if(ind == MessagesData::MSG_DATA::N_CEL)
+						msg_pars[tmp_xml_names_map->value(name)] = MsgParam(val, err);
+						if (ind == MessagesData::MSG_DATA::N_CEL)
 							last_aim_num = val;
 					}
 					break;
-					case MsgParam::MDT_DOUBLE : 
+					case MsgParam::MDT_DOUBLE:
 					{
 						double val = valNode.second.get<double>(L"<xmlattr>.val", 0);
 						double err = valNode.second.get<double>(L"<xmlattr>.err", 0.00001);
-						msg_pars[xml_names_map.value(name)] = MsgParam(val, MsgParam::MDT_DOUBLE, err);
+						msg_pars[tmp_xml_names_map->value(name)] = MsgParam(val, MsgParam::MDT_DOUBLE, err);
 					}
 					break;
-					case MsgParam::MDT_TIME : 
+					case MsgParam::MDT_TIME:
 					{
 
 						QString time = QString().fromStdWString(valNode.second.get<std::wstring>
-												(L"<xmlattr>.val", L""));
-						
-						
+							(L"<xmlattr>.val", L""));
+
+
 						double val = 0;
-						if(time_re.indexIn(time) != -1)
+						if (time_re.indexIn(time) != -1)
 						{
 							val += time_re.cap(1).toUInt() * 3600.0;
 							val += time_re.cap(2).toUInt() * 60.0;
 							val += time_re.cap(3).toUInt();
 
 							double err = valNode.second.get<double>(L"<xmlattr>.err", 1);
-							msg_pars[xml_names_map.value(name)] = MsgParam(val, MsgParam::MDT_TIME, err);
+							msg_pars[tmp_xml_names_map->value(name)] = MsgParam(val, MsgParam::MDT_TIME, err);
 						}
 					}
 					break;
+					}
 				}
 			}
+			if (msg_pars.end() == std::find_if(msg_pars.begin(), msg_pars.end(),
+				[](const std::pair<const int, MsgParam>& val)
+			{return (val.first == MessagesData::MSG_DATA::N_CEL); })
+				)
+			{
+				msg_pars[MessagesData::MSG_DATA::N_CEL] = MsgParam(++last_aim_num);
+			}
+			tmp_et_vect->push_back(msg_pars);
 		}
-		if(msg_pars.end() == std::find_if(msg_pars.begin(), msg_pars.end(), 
-								[](const std::pair<const int, MsgParam>& val)
-								{return (val.first == MessagesData::MSG_DATA::N_CEL);})
-			)
-		{
-			msg_pars[MessagesData::MSG_DATA::N_CEL] = MsgParam(++last_aim_num);
-		}
-		et_vect.push_back(msg_pars);
 	}
 }
 

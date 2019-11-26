@@ -103,7 +103,7 @@
     </PAR>
     <PAR num ="88" name="Q[0].dTmax" desc="Максимальная длительность сеанса" msg_num="13" st_word="19" end_word="19" type="int"/>
     <PAR num ="89" name="Q[0].dV" desc="Требуемое приращение скорости" msg_num="13" st_word="22" end_word="25" err="2e-007"/>
-    <PAR num ="90" name="Q[0].Pkd" desc="Признак коллектора ДДУ" msg_num="13" st_word="28" end_word="29" />
+    <PAR num ="90" name="Q[0].Pkd" desc="Признак коллектора ДДУ" msg_num="13" st_word="28" end_word="29" type="int"/>
     <PAR num ="91" name="Q[0].t_ddus" desc="Бортовое время сеанса коррекции ДДУ" msg_num="13" st_word="26" end_word="27" type="utc"/>
     <PAR num ="92" name="Q[0].gam_odu" desc="Угол, определяющий направление ускорения для коррекции на ТМ ОДУ" msg_num="13" st_word="30" end_word="2" type="int">
         <VALUE val="0">0гр.</VALUE>
@@ -120,7 +120,7 @@
     </PAR>
     <PAR num ="96" name="Q[1].dTmax" desc="Максимальная длительность сеанса" msg_num="14" st_word="8" end_word="8" type="int"/>
     <PAR num ="97" name="Q[1].dV" desc="Требуемое приращение скорости" msg_num="14" st_word="11" end_word="14" err="2e-007"/>
-    <PAR num ="98" name="Q[1].Pkd" desc="Признак коллектора ДДУ" msg_num="14" st_word="17" end_word="18" />
+    <PAR num ="98" name="Q[1].Pkd" desc="Признак коллектора ДДУ" msg_num="14" st_word="17" end_word="18" type="int"/>
     <PAR num ="99" name="Q[1].t_ddus" desc="Бортовое время сеанса коррекции ДДУ" msg_num="14" st_word="15" end_word="16"  type="utc"/>
     <PAR num ="100" name="Q[1].gam_odu" desc="Угол, определяющий направление ускорения для коррекции на ТМ ОДУ" msg_num="14" st_word="19" end_word="22" type="int">
         <VALUE val="0">0гр.</VALUE>
@@ -137,7 +137,7 @@
     </PAR>
     <PAR num ="104" name="Q[2].dTmax" desc="Максимальная длительность сеанса" msg_num="14" st_word="28" end_word="28" type="int"/>
     <PAR num ="105" name="Q[2].dV" desc="Требуемое приращение скорости" msg_num="14" st_word="31" end_word="3" err="2e-007"/>
-    <PAR num ="106" name="Q[2].Pkd" desc="Признак коллектора ДДУ" msg_num="15" st_word="6" end_word="7" />
+    <PAR num ="106" name="Q[2].Pkd" desc="Признак коллектора ДДУ" msg_num="15" st_word="6" end_word="7" type="int"/>
     <PAR num ="107" name="Q[2].t_ddus" desc="Бортовое время сеанса коррекции ДДУ" msg_num="15" st_word="4" end_word="5"  type="utc"/>
     <PAR num ="108" name="Q[2].gam_odu" desc="Угол, определяющий направление ускорения для коррекции на ТМ ОДУ" msg_num="15" st_word="8" end_word="11" type="int">
         <VALUE val="0">0гр.</VALUE>
@@ -154,7 +154,7 @@
     </PAR>
     <PAR num ="112" name="Q[3].dTmax" desc="Максимальная длительность сеанса" msg_num="15" st_word="17" end_word="17" type="int"/>
     <PAR num ="113" name="Q[3].dV" desc="Требуемое приращение скорости" msg_num="15" st_word="20" end_word="23" err="2e-007"/>
-    <PAR num ="114" name="Q[3].Pkd" desc="Признак коллектора ДДУ" msg_num="15" st_word="26" end_word="27" />
+    <PAR num ="114" name="Q[3].Pkd" desc="Признак коллектора ДДУ" msg_num="15" st_word="26" end_word="27" type="int"/>
     <PAR num ="115" name="Q[3].t_ddus" desc="Бортовое время сеанса коррекции ДДУ" msg_num="15" st_word="24" end_word="25"  type="utc"/>
     <PAR num ="116" name="Q[3].gam_odu" desc="Угол, определяющий направление ускорения для коррекции на ТМ ОДУ" msg_num="15" st_word="28" end_word="31" type="int">
         <VALUE val="0">0гр.</VALUE>

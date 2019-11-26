@@ -42,10 +42,10 @@ struct MsgFromMonitorDB
 	MsgFromMonitorDB(qint64 _dt = 0, int _addr = 0, int _saddr = 0, int _chan = 0,
 	int _nWords = 0, int _cwd = 0, bool _receive = true,
 	int _swd = 0, bool _reserveBus = false,
-	const std::vector<unsigned short>& _data = std::vector<unsigned short>(), QString _words = "", unsigned short _bv = 0, qint64 _utc = 0)
+	const std::vector<unsigned short>& _data = std::vector<unsigned short>(), QString _words = "", unsigned short _bv = 0, qint64 _utc = 0, int _bv_dev = 0)
 		: dt(_dt), addr(_addr), saddr(_saddr), chan(_chan),
 		nWords(_nWords), cwd(_cwd), receive(_receive),
-		swd(_swd), reserveBus(_reserveBus), data(_data), words(_words), bv(_bv), utc(_utc)
+		swd(_swd), reserveBus(_reserveBus), data(_data), words(_words), bv(_bv), utc(_utc), bv_dev(_bv_dev)
 	{}
 	/// -- Метка времени;
 	qint64 dt = 0;
@@ -71,8 +71,10 @@ struct MsgFromMonitorDB
 	QString words = "";
 	/// -- Бортовое время;
 	unsigned short bv = 0;
-	/// -- Время UTC.
+	/// -- Время UTC;
 	qint64 utc = 0;
+	/// -- Разбежка БВ.
+	int bv_dev = 0;
 };
 
 Q_DECLARE_METATYPE(MsgFromMonitorDB);
@@ -99,5 +101,6 @@ public:
 	virtual bool insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list) = 0;
 };
 
-#include "mongo/MongoMonitorDBController.h"
+
+#include "mongo_v3/MongoMonitorDBController_v3.h"
 #endif // MONITORDBCONTROLLER_H

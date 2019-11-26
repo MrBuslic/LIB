@@ -61,5 +61,6 @@ public:
 	virtual QStringList getUserFavsScripts(int userId) = 0;
 };
 
-#include "mongo/MongoFavsDBController.h"
+
+#include "mongo_v3/MongoFavsDBController_v3.h"
 #endif // USERSDBCONTROLLER_H

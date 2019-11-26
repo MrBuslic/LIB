@@ -1,27 +1,32 @@
 #include "DBThread.h"
 #include "instruments.h"
+#include <qcoreapplication.h>
 
-DBReaderThread::DBReaderThread(QString _BD, QObject* parent) : QThread(parent), currentBD(_BD), connected(false)
+DBReaderThread::DBReaderThread(QString _BD, QString _ip, QObject* parent) : QThread(parent), currentBD(_BD), connected(false), ip(_ip)
 {
 
 }
 
 void DBReaderThread::run()
 {
+	this->setObjectName(currentBD + "_thr");
+	if (currentBD.contains("ТМ"))
+	{
+		QStringList tmp_list = currentBD.split(" ");
+		currentBD = tmp_list[2];
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoTMDBController_v3>(new MongoTMDBController_v3("tm_"+currentBD + "_db", "ТМ "+tmp_list[1])));
+	}
+
 	if (currentBD == "MKO")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMonitorDBController>(new MongoMonitorDBController)); 
-	if (currentBD == "MCA")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMCADBController>(new MongoMCADBController));
-	if (currentBD == "AIK")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoAIKDBController>(new MongoAIKDBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoMonitorDBController_v3>(new MongoMonitorDBController_v3)); 
 	if (currentBD == "BV")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoBVDBController>(new MongoBVDBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoBVDBController_v3>(new MongoBVDBController_v3));
 	if (currentBD == "Protocol")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoProtocolDBController>(new MongoProtocolDBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoProtocolDBController_v3>(new MongoProtocolDBController_v3));
 	if (currentBD == "Frame")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoFrameDBController>(new MongoFrameDBController));
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoFrameDBController_v3>(new MongoFrameDBController_v3));
 
-
+	connected = false;
 	connect(DB_controller.get(),
 		&CommonDBController::error, this, &DBReaderThread::error);
 
@@ -51,8 +56,12 @@ void DBReaderThread::run()
 	connect(this, &DBReaderThread::needCollectionNames,
 		DB_controller.get(), &CommonDBController::getCollectionNames, Qt::DirectConnection);
 
-	if (!DB_controller->tryConnect("", instr::GetIpFromSettings(currentBD + "_bd")))
+	if (ip == "")
+		ip = instr::GetIpFromSettings(currentBD + "_bd");
+
+	if (!DB_controller->tryConnect("", ip))
 		/*return*/ emit error("Ошибка подключения к БД "+currentBD);
+
 	timer = new QTimer(); // this);
 	connect(timer, &QTimer::timeout, this, &DBReaderThread::interval, Qt::DirectConnection);
 	connect(this, SIGNAL(startIntervalSignal(int)), timer, SLOT(start(int)), Qt::QueuedConnection);
@@ -63,9 +72,12 @@ void DBReaderThread::run()
 	foreach(DBCallback cb, cb_list)
 		DB_controller->addCallBack(cb);
 
+
 	conn_mutex.lock();
 	connected = true;
+
 	conn_mutex.unlock();
+
 	exec();
 
 	disconnect(DB_controller.get(),
@@ -84,13 +96,23 @@ void DBReaderThread::run()
 
 void DBReaderThread::waitForConnection()
 {
+
 	while (true)
 	{
+
+		QCoreApplication::processEvents();
 		QMutexLocker lock(&conn_mutex);
 		if (connected)
 			return;
-		Sleep(50);
+		QThread::currentThread()->msleep(50);
+
+
 	}
+}
+
+void DBReaderThread::setIp(QString _ip)
+{
+	ip = _ip;
 }
 
 void DBReaderThread::addCallBackFunction(DBCallback& func)

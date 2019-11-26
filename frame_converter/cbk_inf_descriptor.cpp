@@ -37,6 +37,7 @@ quint32 SCHBKData::convertSCHBKArrToDWORD(const QByteArray& ba, QString& ret_str
 bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez, QString& ret_str)
 {
 	int cur_CHBN = 0;
+	int cur_PSP_CHBN = 0;
 	try
 	{
 		for(int j = par_rez[14] - 1, end = par_rez[14] + par_rez[15] - 1; j < end; ++j)
@@ -47,8 +48,16 @@ bool FrameInf::checkKFK(const QByteArray& receive_inf, const QList<int>& par_rez
 			cur_CHBN += 8 - std::bitset<8>(val2).count();
 			kfk.push_back(val);
 			kfk.push_back(val2);
+
+			for (int k = par_rez[16]+1; k < par_rez[1]; k++)
+			{
+				BYTE psp_val = receive_inf[j * par_rez[1] + k];
+				cur_PSP_CHBN += std::bitset<8>(psp_val).count();
+			}
 		}
 		ret_str = QString("\nКонтроль КФК: число бит несравнения %1").arg(cur_CHBN);
+		if (cur_PSP_CHBN != 0)
+			ret_str += QString("\nКонтроль ПСП: число бит несравнения %1").arg(cur_PSP_CHBN);
 		CHBN = cur_CHBN;
 	}
 	catch(const std::exception& e)
@@ -762,9 +771,14 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 		if((cur_mode == "ПИ8") || (cur_mode == "ПИ15"))
 		{
 			typedef MessagesData MD;
+			typedef MessagesData_2 MD_2;
 			const QList<int> show_si_par_list = QList<int>() << MD::N_CEL << MD::SHST 
 															 << MD::DLST << MD::T_OBN 
 															 << MD::AZST << MD::DAZST;
+			const QList<int> show_si_par_list_2 = QList<int>() << MD_2::N_CEL << MD_2::SHST
+															<< MD_2::DLST << MD_2::T_OBN_S;
+												
+			
 			QString bkoi_str = "";
 			fi.bkoi_res = getBKOIDesc().checkTextInf(receive_inf, bkoi_str);
 
@@ -774,14 +788,25 @@ QString ProcessFrameInf::fetchInf(const QByteArray& receive_inf, bool need_sync,
 			{
 				
 				MessagesData msg_data;
-				catchMessagesFromOneFrame(fname_with_psp.toStdString(), &msg_data);
+				MessagesData_2 msg_data_2;
+				catchMessagesFromOneFrame(fname_with_psp.toStdString(), &msg_data, &msg_data_2);
 				if(!msg_data.data.empty())
 				{
-					inf_str += "\n-------------Обнаруженные цели-------------";
+					inf_str += "\n-------------Обнаруженные цели 1-го типа-------------";
 					for(auto itr(msg_data.data.begin()), end(msg_data.data.end()); itr != end; ++itr)
 					{
 						inf_str += "\n-----------------------------------------------------------\n";
 						inf_str += mdcc.msgToString(*itr, show_si_par_list);
+						inf_str += "\n-----------------------------------------------------------\n";
+					}
+				}
+				if (!msg_data_2.data.empty())
+				{
+					inf_str += "\n-------------Обнаруженные цели 2-го типа-------------";
+					for (auto itr(msg_data_2.data.begin()), end(msg_data_2.data.end()); itr != end; ++itr)
+					{
+						inf_str += "\n-----------------------------------------------------------\n";
+						inf_str += mdcc.msgToString(*itr, show_si_par_list_2, true);
 						inf_str += "\n-----------------------------------------------------------\n";
 					}
 				}
@@ -973,161 +998,89 @@ bool ProcessFrameInf::getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_i
 	return false;
 }
 
+
+template<typename T>
+class ArrayParamsExtractor;
+
+
+template<>
+class ArrayParamsExtractor<QMap<int, QList<int> > >
+{
+public:
+	ArrayParamsExtractor(ProcessFrameInf* parent, QMap<int, QList<int> >& array_params) : p_array_params(&array_params)
+	{ };
+
+	QList<int> get_arrays()
+	{
+		return p_array_params->keys();
+	}
+
+	QList<int> get_required_words_for(const int array_id)
+	{
+		return (*p_array_params)[array_id];
+	}
+
+	int get_required_size(const int array_id)
+	{
+		return (*p_array_params)[array_id].count();
+	}
+
+	bool check_keys(const int array_id, const QList<WORD>& _keys)
+	{
+		bool all_checked = true;
+		const QList<int> & arr_keys = (*p_array_params)[array_id];
+		for (int i = 0; i < arr_keys.count(); i++)
+		{
+			if (!_keys.contains(arr_keys[i]))
+				all_checked = false;
+		}
+		return all_checked;
+	}
+protected:
+	QMap<int, QList<int> >* p_array_params;
+};
+
+
+template<>
+class ArrayParamsExtractor<QList<int> >
+{
+public:
+	ArrayParamsExtractor(ProcessFrameInf* parent, QList<int>& array_params) : p_parent(parent), p_array_params(&array_params)
+	{ };
+
+	QList<int>& get_arrays()
+	{
+		return *p_array_params;
+	}
+
+	QList<int> get_required_words_for(const int array_id)
+	{
+		return QList<int>();
+	}
+	int get_required_size(const int array_id)
+	{
+		return p_parent->getArrayNeedMsgs(array_id);
+	}
+	bool check_keys(const int array_id, const QList<WORD>& _keys)
+	{
+		return _keys.count() >= p_parent->getArrayNeedMsgs(array_id);
+	}
+protected:
+	ProcessFrameInf* p_parent;
+	QList<int>* p_array_params;
+};
+
+
 bool ProcessFrameInf::getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 	FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
 {
-	try
-	{
-		QMutexLocker lock(&mutex);
+	return getMArrayBeforeBV(tbv1, tbv2, num_list, ret_map, tbv, ret_str_list);
+}
 
-		int start_ind = -1, end_ind = -1, start_bv_rec = -1, end_bv_rec = -1;
-		if(!getRealBV(tbv1, tbv2, start_ind, end_ind, ret_str_list))
-			return false;
-
-		auto start_itr = frames_inf.begin();
-		if(start_ind != -1)
-			std::advance(start_itr, start_ind);
-
-		auto end_itr = frames_inf.begin();
-
-		if((end_ind == frames_inf.size()) || (end_ind == -1))
-			end_itr = frames_inf.end();
-		else
-			std::advance(end_itr, end_ind);
-
-		ret_map.clear();
-		foreach(int m_num, num_list)
-		{
-			auto itr = start_itr;
-			QMap<WORD, WORD> tmp_arr, ret_arr;
-			bool first = true;
-		
-			while(itr != end_itr)
-			{
-				int cur_bv_ind = 0;
-				QList<int> cur_bv_list = itr->getBVList();
-				auto cbk_inf = itr->getCBKInf();
-				auto cbk_itr = 	cbk_inf.begin(), end = cbk_inf.end();
-				if(first)
-				{
-					cbk_itr = cbk_inf.find(tbv1);
-					cur_bv_ind = std::distance(cbk_inf.begin(), cbk_itr);
-					first = false;
-				}
-				if((itr + 1)== end_itr)
-				{
-					auto tmp_itr = std::find_if(cur_bv_list.begin(), cur_bv_list.end(), \
-								[tbv2](const int& val) {return tbv2 <= val;}
-							);
-
-					int ind = std::distance(cur_bv_list.begin(), tmp_itr) + 1;
-					end = cbk_inf.begin() + ind;
-				}
-				for(; cbk_itr != end; ++cbk_itr)
-				{
-					FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
-
-					if(!bv_inf.contains(m_num))
-						continue;
-
-					QMap<WORD, WORD> m_map = bv_inf.value(m_num);
-
-					if(tmp_arr.isEmpty())
-					{
-						start_bv_rec = cur_bv_list.at(cur_bv_ind);
-						tmp_arr = m_map;
-					}
-					else
-					{
-						for(auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
-						{
-							//если появились данные которые уже есть
-							if(tmp_arr.contains(itr.key()))
-							{
-								//проверка что массив полностью собран
-								if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
-								{
-									if(m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
-									{
-										for(auto itr(tmp_arr.begin()), end(tmp_arr.end()); itr != end; ++itr)
-															ret_arr[itr.key()] = tmp_arr[itr.key()];
-									}
-									else
-										ret_arr = tmp_arr;
-
-									end_bv_rec = cur_bv_list.at(cur_bv_ind);
-									tmp_arr.clear();//данные старой порции удаляем
-								}
-							}
-			
-							tmp_arr.insert(itr.key(), itr.value());
-						}
-					}
-				}
-				if(tmp_arr.count() >= (getArrayNeedMsgs(m_num) * 32))
-				{
-					if(m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
-					{
-						for(auto itr(tmp_arr.begin()), end(tmp_arr.end()); itr != end; ++itr)
-											ret_arr[itr.key()] = tmp_arr[itr.key()];
-					}
-					else
-						ret_arr = tmp_arr;
-					end_bv_rec = cur_bv_list.at(cur_bv_ind);
-					tmp_arr.clear();
-				}
-				++itr;
-				++cur_bv_ind;
-			}
-			if(!ret_arr.isEmpty())
-			{
-				QString ret_str = "";
-				ret_str += QString("Массив М%1\n").arg(m_num + 1);
-				int i = 0;
-				for(auto itr(ret_arr.begin()), end(ret_arr.end()); itr != end; ++itr)
-				{
-					if((i > 0) && (i % 4))
-						ret_str += "\t";
-
-					QString tmp_str_val = QString("%1 ").arg(itr.value(), 4, 16, QChar('0'));
-					ret_str += "0x" + tmp_str_val;
-					if(++i == 32)
-					{
-						ret_str += "\n";
-						i = 0;
-					}
-				}
-				ret_str_list.push_back(ret_str);
-				ret_map.insert(m_num, ret_arr);
-			}
-			if(end_bv_rec != -1)
-			{
-				QString tmp = "";
-				if(start_bv_rec != end_bv_rec)
-				{
-					tmp = QString("%1 - %2")
-					.arg(QTime(0,0,0,0).addSecs(start_bv_rec * 4).toString("hh:mm:ss"))
-					.arg(QTime(0,0,0,0).addSecs(end_bv_rec* 4).toString("hh:mm:ss"));
-				}
-				else
-					tmp = QTime(0,0,0,0).addSecs(start_bv_rec * 4).toString("hh:mm:ss");
-
-				tbv.push_back(tmp);
-			}
-			else
-				tbv.push_back("");
-		}
-		return true;
-	}
-	catch(const std::exception& e)
-	{
-		emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getFullMArrayBeforeBV" + QString(e.what()));
-	}
-	catch(...)
-	{
-		emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getFullMArrayBeforeBV");
-	}
-	return false;
+bool ProcessFrameInf::getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, QList<int> > arrays,
+	FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
+{
+	return getMArrayBeforeBV(tbv1, tbv2, arrays, ret_map, tbv, ret_str_list);
 }
 
 bool ProcessFrameInf::getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num, QList<QMap<WORD, WORD> >&  full_arr_list)
@@ -1137,7 +1090,8 @@ bool ProcessFrameInf::getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num
 		QMutexLocker lock(&mutex);
 
 		int start_ind = -1, end_ind = -1;
-		if(!getRealBV(tbv1, tbv2, start_ind, end_ind, QStringList()))
+		QStringList tmp_str_list;
+		if(!getRealBV(tbv1, tbv2, start_ind, end_ind, tmp_str_list))
 			return false;
 
 		auto start_itr = frames_inf.begin();

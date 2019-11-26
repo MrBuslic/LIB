@@ -20,6 +20,7 @@
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
 #endif
 /// -- Макрос обработки исключений.
+#ifndef CATCH_EXCEPTION
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
 		{ \
 		SRPCSignalClass::Instance().toLog(QString("%1 %2").arg(funcname).arg(exp.what())); \
@@ -28,6 +29,7 @@
 		{\
 		SRPCSignalClass::Instance().toLog(QString("НЕИЗВЕСТНАЯ ОШИБКА! в функции %1").arg(funcname)); \
 		}
+#endif
 
 
 /**
@@ -47,6 +49,31 @@ public:
 	{
 		emit rpc_toLog(_str);
 	}
+	static QString QVariantToString(const QVariant& _var)
+	{
+		if (_var.canConvert(QMetaType::QVariantList))
+		{
+			QString res = "[";
+			const QVariantList& _list = _var.toList();
+			int i = 0;
+			for (QVariantList::const_iterator itr = _list.begin(); itr != _list.end(); itr++, i++)
+			{
+				if (i == 10)
+				{
+					res += "..., ";
+					break;
+				}
+				res += QString("%1, ").arg(QVariantToString(*itr));
+			}
+			if (i > 0)
+				res.chop(2);
+
+			res += "]";
+			return res;
+		}
+		else
+			return _var.toString();
+	}
 signals:
 	/**
 	* \brief -- Сигнал журналирования.
@@ -65,7 +92,7 @@ class LogWidget : public QWidget
 	Q_OBJECT
 public:
 	/// -- Конструктор.
-	LogWidget();
+	LogWidget(QWidget *parent = 0, QString _name = "");
 public slots:
 	/**
 	* \brief -- Добавление сообщения в очередь вывода;

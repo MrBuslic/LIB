@@ -42,9 +42,13 @@ bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 	QString f_name = fname;
 	if(f_name.trimmed().isEmpty())
 		return false;
-
+	#ifdef WIN32
 	if(!f_name.contains(QRegExp("^\\w\\:.*")))
+	#else
+	if(f_name.contains("./"))
+	#endif
 		f_name = QCoreApplication::applicationDirPath() + "/" + f_name;
+
 
 	Q10File in_file{ f_name };
 	if (!in_file.open())
@@ -77,7 +81,7 @@ bool BKOIMath::fileQ10ToVideoInf(const QString& fname, QByteArray& header_data, 
 	for (int frame_idx = 0; frame_idx < in_file.get_n_subframes(); ++frame_idx)
 	{
 		auto& target_frame = inf.sub_frames[frame_idx];
-		auto& source_frame = in_file.get_subframe(frame_idx);
+		const auto& source_frame = in_file.get_subframe(frame_idx);
 		std::copy(source_frame.begin(), source_frame.end(), std::back_inserter(target_frame));
 	}
 
@@ -186,9 +190,10 @@ bool BKOIMath::expectedValueSKONew(const QStringList& S_list,
 	if(!tmp_str.isEmpty())
 		msg += tmp_str;
 
-	res &= ((M2_d - delta_M2) <= M1_d) && (M1_d <= (M2_d + delta_M2));
-	res &= ((sigma2_d - delta_sigma2) <= sigma1_d) && (sigma1_d <= (sigma2_d + delta_sigma2));
-
+	//res &= ((M2_d - delta_M2) <= M1_d) && (M1_d <= (M2_d + delta_M2));
+	//res &= ((sigma2_d - delta_sigma2) <= sigma1_d) && (sigma1_d <= (sigma2_d + delta_sigma2));
+	res &= (std::abs(M1_d - M2_d) <= delta_M2);
+	res &= (std::abs(sigma1_d - sigma2_d) <= delta_sigma2);
 	msg += "\nОбщие данные";
 	msg +=  QString("\nКол-во рабочих отсчетов(РО): %1").arg(count_work);
 	msg +=  QString("\nМО и СКО детерминированные для серии кадров: \nМО = %1;\tСКО = %2")
@@ -329,9 +334,13 @@ QByteArray readFile(const QString& dir_path, const QString& fname,
 	ok = true;
 	QString full_name = QString("%1/%2").arg(dir_path).arg(fname);
 	if(full_name.trimmed().isEmpty()) 
-		return false;
+		return QByteArray();
 
+	#ifdef WIN32
 	if(!full_name.contains(QRegExp("^\\w\\:.*")))
+	#else
+	if(full_name.contains("./"))
+	#endif
 		full_name = QCoreApplication::applicationDirPath() + "/" + full_name;
 
 	QFile file(full_name);
@@ -358,7 +367,7 @@ bool BKOIMath::calcGeneralMask(const QString& path, const QString& type,
 	if (mask_list.isEmpty())
 	{
 		err_list.push_back(QString("Файлы маски в папке %1 не обнаружены!").arg(path));
-		return false;
+		return true;
 	}
 	
 	for(int i = 0; i < end; ++i)
@@ -419,6 +428,7 @@ QByteArray BKOIMath::calcG(const QVector<quint16>& S) const
 	return G;
 }
 
+
 bool BKOIMath::applySDToMask(const QVector<double>& in_sd, QByteArray& mask, quint64* nDead)
 {
 	if (mask.isEmpty())
@@ -442,9 +452,32 @@ bool BKOIMath::applySDToMask(const QVector<double>& in_sd, QByteArray& mask, qui
 	return true;
 }
 
+
+bool BKOIMath::mergeMaskFromQ10Frame(QByteArray& mask, Q10File& added_file)
+{
+	if (!added_file.is_open())
+		return false;
+
+	if (mask.isEmpty())
+	{
+		mask.resize(added_file.get_mode()->n_pix);
+		mask.fill(0);
+	}
+	else if (mask.length() != added_file.get_mode()->n_pix)
+		return false;
+
+	for (auto tup : boost::combine(mask, added_file.get_subframe(0)))
+	{
+		if (tup.get<1>() != 0)
+			tup.get<0>() = 1;
+	}
+	return true;
+}
+
+
 //расчет "по гасящему"
 bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path, 
-				const QStringList& еt_files, QStringList& msg_list) const
+				const QStringList& et_files, QStringList& msg_list) const
 {
 	bool res = true;
 	QDir dir(in_path);
@@ -453,7 +486,7 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 
 	QStringList mask_list = dir.entryList(QStringList() << QString("*frame*_SPK_mask.bin"),
 														QDir::NoDotAndDotDot | QDir::Files);
-	if(еt_files.isEmpty())
+	if(et_files.isEmpty())
 	{
 		msg_list.push_back("Ошибка: отсутствуют эталонные кадры");
 		return false;
@@ -474,9 +507,10 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 	}
 
 	VideoCadrInfo et_inf;
-	if(!fileQ10ToVideoInf(еt_files[0], QByteArray(), et_inf))
+	QByteArray tmp_ba;
+	if(!fileQ10ToVideoInf(et_files[0], tmp_ba, et_inf))
 	{
-		msg_list.push_back(QString("Ошибка чтения файла %1\n").arg(еt_files[0]));
+		msg_list.push_back(QString("Ошибка чтения файла %1\n").arg(et_files[0]));
 		return false;
 	}
 
@@ -523,7 +557,8 @@ bool BKOIMath::extinguishCalcNew(const QString& in_path, const QString& out_path
 		res &= ok;
 		QString fname = in_path + "/" + frames_list[i];
 		VideoCadrInfo s_inf;
-		if (!fileQ10ToVideoInf(fname, QByteArray(), s_inf))
+		QByteArray tmp_ba;
+		if (!fileQ10ToVideoInf(fname, tmp_ba, s_inf))
 		{
 			msg_list.push_back(QString("Ошибка чтения файла %1\n").arg(fname));
 			return false;

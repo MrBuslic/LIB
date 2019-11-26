@@ -1336,7 +1336,7 @@ QVariant TextInfo::GetElementVal(QVector<quint8>& text_stream,		//Текстов
 
 QVector<quint8> TextInfo::GetKSStream(const QVector<quint8>& stream, QString ks_name) const
 {
-	auto& ks = ks_list.find(ks_name);
+	auto ks = ks_list.find(ks_name);
 	if (ks == ks_list.end())
 		return QVector<quint8>();
 	//Определяем длину массива для контрольной суммы
@@ -1355,7 +1355,7 @@ QVector<quint8> TextInfo::GetKSStream(const QVector<quint8>& stream, QString ks_
 	//Применяем маску для первого байта
 	unsigned short mask = 255;
 	mask = mask >> ks->BeginBit;
-	temp_array[0] = unsigned char(temp_array[0]) & mask;
+	temp_array[0] = (unsigned char)(temp_array[0]) & mask;
 
 	//Сдвигаем элементы вправо
 	//Определяем сдвиг (в битах)
@@ -1369,7 +1369,7 @@ QVector<quint8> TextInfo::GetKSStream(const QVector<quint8>& stream, QString ks_
 		{
 			var_short = temp_array[j];
 			if (j - 1 >= 0)
-				var_short += unsigned char(temp_array[j - 1]) << 8;
+				var_short += (unsigned char)(temp_array[j - 1]) << 8;
 			var_short = var_short >> shift;
 			temp_array[j] = var_short & 255;
 		}
@@ -1533,7 +1533,7 @@ bool TextInfo::GetAnalysisResult (QVector<quint8>& text_stream,		//Тексто�
 				//Применяем маску для первого байта
 				unsigned short mask = 255;
 				mask = mask >> ks.BeginBit;
-				temp_array[0] = unsigned char(temp_array[0]) & mask;
+				temp_array[0] = (unsigned char)(temp_array[0]) & mask;
 
 				//Сдвигаем элементы вправо
 				//Определяем сдвиг (в битах)
@@ -1547,7 +1547,7 @@ bool TextInfo::GetAnalysisResult (QVector<quint8>& text_stream,		//Тексто�
 					{
 						var_short = temp_array[j];
 						if (j - 1 >= 0)
-							var_short += unsigned char(temp_array[j - 1]) << 8;
+							var_short += (unsigned char)(temp_array[j - 1]) << 8;
 						var_short = var_short >> shift;
 						temp_array[j] = var_short & 255;
 					}
@@ -2572,20 +2572,22 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 		}
 
 		//Create mask
-		output->mask.resize(output->sub_frames[0].size());
+		output->mask.resize(output->string_number * output->count_number);
 		std::fill(output->mask.begin(), output->mask.end(), 1);
 
 		if (val_upk_fkpch && (tepm_video_params_array[i].picture_type == PictureType::UPK))
 		{
-			for (int i = 0; i < fkpch_groups; i++)
+
+			for (int j = 0; j < fkpch_groups; j++)
 			{
-				int shift = i * 3 * output->count_number;
+				int shift = (j * 3 ) * output->count_number;
 				std::fill_n(output->mask.begin() + shift, first_string_cut, 0);
 				shift += output->count_number;
 				std::fill_n(output->mask.begin() + shift, second_string_cut, 0);
 				shift += output->count_number;
 				std::fill_n(output->mask.begin() + shift, third_string_cut, 0);
 			}
+
 		}
 		else
 		{
@@ -2621,7 +2623,7 @@ bool KadrStruct::GetVideoAnalysis (const QVector<quint8>& cadr_stream,								//
 			{
 				if (output->array_video[frame_stop_byte] != 0xffff)
 				{
-					WORD tmp = output->array_video[i];
+					quint16 tmp = output->array_video[i];
 					break;
 				}
 			}

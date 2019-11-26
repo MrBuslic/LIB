@@ -59,4 +59,30 @@
 		<val name="r" type="int" desc="Нет описания"/>
 		<val name="ror" type="int" desc="Район"/>
 	</BKOI_SI>
+  <BKOI_SI_2>
+    <val name="n_cel" type="int" desc="Номер цели"/>
+    <val name="nom_jv" type="int" desc="nom_jv"/>
+    <val name="p_soob" type="int" desc="Признак типа сообщения (0 – предварительное, 1 – окончательное, 2 – ложное)"/>
+    <val name="nn_jv" type="int" desc="nn_jv"/>
+    <val name="nom_jv" type="int" desc="Признак определения координат (0 - не определены, 1 - определены)"/>
+    <val name="shst" type="double" desc="Оценка широты точки события"/>
+    <val name="dlst" type="double" desc="Оценка долготы точки события"/>
+    <val name="ee" type="double" desc="Угол наклонения большой полуоси эллипса ошибок к меридиану"/>
+    <val name="ae" type="double" desc="Большая полуось эллипса ошибок"/>
+    <val name="be" type="double" desc="Малая полуось эллипса ошибок"/>
+    <val name="t_obn_s" type="time" desc="Время обнаружения"/>
+    <val name="t_obn_ds" type="time" desc="Время обнаружения ds"/>
+    <val name="tnab" type="time" desc="Время наблюдения"/>
+    <val name="q_min" type="float" desc="Оценка минимальной мощности"/>
+    <val name="q_max" type="float" desc="Оценка максимальной мощности"/>
+    <val name="h_min" type="float" desc="Оценка минимальной высоты"/>
+    <val name="h_max" type="float" desc="Оценка максимальной высоты"/>
+    <val name="alfa" type="float" desc="Азимут отметки"/>
+    <val name="beta" type="float" desc="Угол места отметки"/>
+    <val name="p_cam" type="int" desc="Признак камеры (0 – ШПК, 1 – УПК, 2 - ФКПЧ)"/>
+    <val name="p_vosst" type="int" desc="Признак восстановленной служебной информации (0 – нет, 1 - есть)"/>
+    <val name="p_sb" type="int" desc="Признак наличия сбоев"/>
+    <val name="p_blag" type="int" desc="Признак обнаружения объекта в условиях предблика (0 - в предблике, 1 - вне предблика)"/>
+    <val name="Pid" type="int" desc="Pid"/>
+  </BKOI_SI_2>
 </document>

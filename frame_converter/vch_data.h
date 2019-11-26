@@ -5,9 +5,19 @@
 #include <QVariant>
 #include <qstringlist.h>
 #include <QMap>
+#include <QtMath>
 #include <qregexp.h>
 #pragma warning (pop)
+
+#ifdef _WIN32
 #include <Windows.h>
+#else
+// FIXME: ASTRAPORT
+typedef unsigned short WORD;
+typedef unsigned char BYTE;
+typedef unsigned long DWORD;
+#endif
+
 #include <bitset>
 #include <tuple>
 #include <map>
@@ -15,6 +25,11 @@
 #include "mchi_descriptor.hpp"
 #include "ukp_data.h"
 #include "ukp_receiver.h"
+
+
+//class WordInf;
+//enum WordInf::TYPES {DOUBLE_TYPE = 0, FLOAT_TYPE, WORD_TYPE, UTC_TYPE, BV_TYPE};
+
 
 /**
 *	\class побитовая информация
@@ -87,10 +102,7 @@ private:
 	QMap<DWORD, QString> def_vals;
 };
 
-/**
-*	\class информация данных
-*
-*/
+
 class WordInf
 {
 public:
@@ -124,79 +136,7 @@ public:
 		T f;
 	};
 	template <typename T>
-	QString compare(const T& left, const T& right) const
-	{
-		QString ret_str = "";
-		try
-		{
-			if((left == right))
-				return "";
-
-			if(bits_map.isEmpty())
-				return " ";
-
-			
-			const BYTE size = sizeof(T) * 8;
-			std::bitset<size> word_bs = std::bitset<size>(left);
-			std::bitset<size> etalon_bs = std::bitset<size>(right);
-
-			for(int i = 0; i < size; ++i)
-				if(word_bs[i] != etalon_bs[i])
-				{
-
-					auto bits_inf = std::find_if(bits_map.begin(), bits_map.end(), 
-												[i](const BitsInf& bits_inf)
-												{
-													return (i >= bits_inf.getStartBit()) && (i <= bits_inf.getEndBit());
-												});
-
-					int st = bits_inf->getStartBit(), en = bits_inf->getEndBit();
-					QString num_str = QString("Разряд %1").arg(st);
-						if(st != en)
-							num_str = QString("Разряды %1-%2").arg(st).arg(en);
-
-					MDataChecker::addSepTableStr(ret_str);
-					if(bits_inf != bits_map.end())
-					{
-						if(size == 32)
-						{
-							MDataChecker::addTableStrData(	ret_str, 
-															num_str, 
-															bits_inf->getValDesc<DWORD>(DWORD(left)), 
-															bits_inf->getValDesc<DWORD>(DWORD(right)), 
-															bits_inf->getDesc());
-						}
-						else
-						{
-							MDataChecker::addTableStrData(	ret_str, 
-															num_str, 
-															bits_inf->getValDesc(left), 
-															bits_inf->getValDesc(right), 
-															bits_inf->getDesc());
-						}
-
-						i = bits_inf->getEndBit();
-					}
-					else
-					{
-						MDataChecker::addTableStrData(	ret_str, 
-														num_str, 
-														QString("0x%1").arg(word_bs[i], 4, 16, QChar('0')), 
-														QString("0x%1").arg(etalon_bs[i], 4, 16, QChar('0')), 
-														QString("Нет описания бита"));
-					}	
-				}
-		}
-		catch(const std::exception& e)
-		{
-			ret_str = "Отладочная информация: исключение в WordInf::compare" + QString(e.what());
-		}
-		catch(...)
-		{
-			ret_str = "Отладочная информация: неизвестное исключение в WordInf::compare";
-		}
-		return ret_str;
-	}
+	QString compare(const T& left, const T& right) const;
 	void setDesc(QString _desc);
 	void setNum(BYTE _num);
 	QString getDesc() const;
@@ -210,63 +150,6 @@ private:
 	QMap<BYTE, BitsInf> bits_map;
 	TYPES type;
 };
-/**
-*	\class массив данных
-*
-*/
-class MArray
-{
-public:
-	enum ERR_TYPE {SUC = 0, ABSENT_ARRAY, ABSENT_MSG, NOT_EQUAL};
-	/**
-	*	\brief конструктор
-	*
-	*/
-	MArray(QString _name = "", QString _desc="") : name(_name), desc(_desc)
-	{
-	}
-	/**
-	*	\brief добавление данных
-	*\ param num - число данных
-	*\ param word_inf - данные
-	*/
-	void addWordInf(WORD num, WordInf word_inf);
-	/**
-	*	\brief получить имя
-	*
-	*/
-	QString getName() const;
-	/**
-	*	\brief получить дескриптор
-	*
-	*/
-	QString getDesc() const;
-	/**
-	*	\brief получить тип данных
-	*\ param num - номер
-	*/
-	WordInf::TYPES getWordType(int num) const;
-	/**
-	*	\brief получить флаги
-	*
-	*/
-	int getWordFlags(int num) const;
-	/**
-	*	\brief сравнить данные
-	*\ param m_map - данные
-	*\ param et_map - эталоны
-	*\ param err_type - код ошибки
-	*\ param only_words - флаг слов
-	*/
-	QString compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, 
-					ERR_TYPE& err_type, bool only_words = false) const;
-private:
-	QString name;
-	QString desc;
-	QMap<WORD, WordInf> words_map;
-};
-
-typedef QMap<int, MArray> MCA_DESC_MAP;
 
 class MDataChecker
 {
@@ -522,8 +405,12 @@ public:
 				if((vals.count() == 4) && !vals[0].toBool())
 				{
 					MDataChecker::addSepTableStr(ret_str , '_');	
-					MDataChecker::addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), 
-									vals[1].toString(), vals[2].toString(), vals[3].toString());
+					QString a2 = QString("Слово №%1").arg(key + 1);
+					QString a3 = vals[1].toString();
+					QString a4 = vals[2].toString();
+					QString a5 = vals[3].toString();
+					MDataChecker::addTableStrData(ret_str, a2, 
+									a3, a4, a5);
 				}
 			}
 			return ret_str;
@@ -613,7 +500,9 @@ public:
 						return QString("Слово №%1 %2; Ошибка преобразования в вещественное: "\
 										"неверный формат входных данных").arg(key + 1).arg(desc);
 
-					compare_res = (et_val == real_val);
+					// нельзя сравнивать на равенство числа с плавающей запятой
+					T epsilon = et_val * 1E-3; // TODO: использовать фиксированное значение?
+					compare_res = (qFabs(et_val - real_val) <= qFabs(epsilon));
 
 					et_str_for_msg = QString("%1").arg(et_val);
 				}
@@ -621,7 +510,9 @@ public:
 			else
 			{
 				T et_val = et.value<T>();
-				compare_res = (et_val == real_val);
+				// нельзя сравнивать на равенство числа с плавающей запятой
+				T epsilon = et_val * 1E-3; // TODO: использовать фиксированное значение?
+				compare_res = (qFabs(et_val - real_val) <= qFabs(epsilon));
 
 				et_str_for_msg = QString("%1").arg(et_val);
 			}
@@ -629,8 +520,10 @@ public:
 			{
 				QString ret_str = "";
 				addSepTableStr(ret_str , '_');
-				addTableStrData(ret_str, QString("Слово №%1").arg(key + 1), QString("%1").arg(real_val), 
-																				et_str_for_msg, desc);
+				QString a2 = QString("Слово №%1").arg(key + 1);
+				QString a3 = QString("%1").arg(real_val);
+				addTableStrData(ret_str, a2, a3, 
+						et_str_for_msg, desc);
 				return ret_str;
 			}
 			else
@@ -646,6 +539,70 @@ public:
 		}
 	};
 };
+
+
+/**
+*	\class информация данных
+*
+*/
+/**
+*	\class массив данных
+*
+*/
+class MArray
+{
+public:
+	enum ERR_TYPE {SUC = 0, ABSENT_ARRAY, ABSENT_MSG, NOT_EQUAL};
+	/**
+	*	\brief конструктор
+	*
+	*/
+	MArray(QString _name = "", QString _desc="") : name(_name), desc(_desc)
+	{
+	}
+	/**
+	*	\brief добавление данных
+	*\ param num - число данных
+	*\ param word_inf - данные
+	*/
+	void addWordInf(WORD num, WordInf word_inf);
+	/**
+	*	\brief получить имя
+	*
+	*/
+	QString getName() const;
+	/**
+	*	\brief получить дескриптор
+	*
+	*/
+	QString getDesc() const;
+	/**
+	*	\brief получить тип данных
+	*\ param num - номер
+	*/
+	WordInf::TYPES getWordType(int num) const;
+	/**
+	*	\brief получить флаги
+	*
+	*/
+	int getWordFlags(int num) const;
+	/**
+	*	\brief сравнить данные
+	*\ param m_map - данные
+	*\ param et_map - эталоны
+	*\ param err_type - код ошибки
+	*\ param only_words - флаг слов
+	*/
+	QString compare(const QMap<WORD, WORD>& m_map, const QMap<int, QVariant>& et_map, 
+					ERR_TYPE& err_type, bool only_words = false) const;
+private:
+	QString name;
+	QString desc;
+	QMap<WORD, WordInf> words_map;
+};
+
+typedef QMap<int, MArray> MCA_DESC_MAP;
+
 /**
 *	\brief структура параметров кадра
 *
@@ -895,5 +852,89 @@ signals:
 	void toProtocol(QString msg);
 };
 
+
+	template <typename T>
+	QString WordInf::compare(const T& left, const T& right) const
+	{
+		QString ret_str = "";
+		try
+		{
+			if((left == right))
+				return "";
+
+			if(bits_map.isEmpty())
+				return " ";
+
+			
+			const BYTE size = sizeof(T) * 8;
+			std::bitset<size> word_bs = std::bitset<size>(left);
+			std::bitset<size> etalon_bs = std::bitset<size>(right);
+
+			for(int i = 0; i < size; ++i)
+				if(word_bs[i] != etalon_bs[i])
+				{
+
+					auto bits_inf = std::find_if(bits_map.begin(), bits_map.end(), 
+												[i](const BitsInf& bits_inf)
+												{
+													return (i >= bits_inf.getStartBit()) && (i <= bits_inf.getEndBit());
+												});
+
+					int st = bits_inf->getStartBit(), en = bits_inf->getEndBit();
+					QString num_str = QString("Разряд %1").arg(st);
+						if(st != en)
+							num_str = QString("Разряды %1-%2").arg(st).arg(en);
+
+					MDataChecker::addSepTableStr(ret_str);
+					if(bits_inf != bits_map.end())
+					{
+						if(size == 32)
+						{
+							QString tmp_desc1 = bits_inf->getValDesc(DWORD(left));
+							QString tmp_desc2 = bits_inf->getValDesc(DWORD(right));
+							QString tmp_desc3 = bits_inf->getDesc();
+							MDataChecker::addTableStrData(	ret_str, 
+															num_str, 
+															tmp_desc1, 
+															tmp_desc2, 
+															tmp_desc3);
+						}
+						else
+						{
+							QString tmp_desc1 = bits_inf->getValDesc(DWORD(left));
+							QString tmp_desc2 = bits_inf->getValDesc(DWORD(right));
+							QString tmp_desc3 = bits_inf->getDesc();
+							MDataChecker::addTableStrData(	ret_str, 
+															num_str, 
+															tmp_desc1, 
+															tmp_desc2, 
+															tmp_desc3);
+						}
+
+						i = bits_inf->getEndBit();
+					}
+					else
+					{
+						QString tmp_desc1 = QString("0x%1").arg(word_bs[i], 4, 16, QChar('0'));
+						QString tmp_desc2 = QString("0x%1").arg(etalon_bs[i], 4, 16, QChar('0'));
+						QString tmp_desc3 = QString("Нет описания бита");
+						MDataChecker::addTableStrData(	ret_str, 
+														num_str, 
+	    													tmp_desc1, 
+														tmp_desc2, 
+														tmp_desc3);
+					}	
+				}
+		}
+		catch(const std::exception& e)
+		{
+			ret_str = "Отладочная информация: исключение в WordInf::compare" + QString(e.what());
+		}
+		catch(...)
+		{
+			ret_str = "Отладочная информация: неизвестное исключение в WordInf::compare";
+		}
+		return ret_str;
+	}
 
 #endif

@@ -2,7 +2,7 @@
 #define _FORM_IK15
 #define _PKOOI_O1
 
-#include "fm_o1_dll\fpo\SD.h"
+#include "fm_o1_dll/fpo/SD.h"
 
 	/*@
 		подсчёт контрольной суммы массива
@@ -41,7 +41,13 @@
 
 		/*Далее идут процедуры восстановления необработанной информации из исходного кадра*/
 
+
+// FIXME: ASTRAPORT
+#undef min
+#undef max
+
 #include "socket_rpc.h"
+
 
 
 #ifndef max
@@ -51,6 +57,7 @@
 #ifndef min
 #define min(a,b)    (((a) < (b))? (a): (b))
 #endif
+
 
 int Bit_to_Str(int size, unsigned char *StrBit, unsigned char *Str)
 {
@@ -116,7 +123,7 @@ int unsigned CRC32(int unsigned polynome, const QVector<quint8>& byte_array)
 	unsigned char* pt_byte_array = (unsigned char*)malloc(length);
 	//Копируем массив байт
 	for (int i = 0; i < length; ++i)
-		pt_byte_array[i] = unsigned char(byte_array[i]);
+		pt_byte_array[i] = (unsigned char)(byte_array[i]);
 	//Возвращаем контрольную сумму
 	return CRC32(polynome, pt_byte_array, length);
 };
@@ -178,8 +185,11 @@ unsigned _crc32(	unsigned crc,      /*исходное значение конт
 
 	crc = crc ^ 0xffffffff;  /*Init*/
 
+
 	while(size>0) { /*выравниваем указатель на границу слова*/
-		if( (((int)buf)&3) == 0 )
+// FIXME: ASTRABUILD
+//		if( (int)(buf)&3) == 0 )
+		if( ( reinterpret_cast<unsigned long>(buf)&3 ) == 0 )
 			break;
 		_CRC1_;
 		size -= 1;
@@ -207,7 +217,7 @@ unsigned int Proc_vosst_adapter::_CRC32(unsigned int  init, unsigned long polyno
 	unsigned char* pt_byte_array = (unsigned char*)malloc(length);
 	//Копируем массив байт
 	for (int i = 0; i < length; ++i)
-		pt_byte_array[i] = unsigned char(byte_array[i]);
+		pt_byte_array[i] = (unsigned char)(byte_array[i]);
 	//Освобождаем память и возвращаем контрольную сумму
 	unsigned int result = _crc32(init, polynome, pt_byte_array, length);
 	free(pt_byte_array);

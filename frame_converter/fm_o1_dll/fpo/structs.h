@@ -3,9 +3,7 @@
  *
  */
 
-
-#ifndef structsH
-#define structsH
+#pragma once
 
 #define SPO_BO_RELEASE 0x20150203
 
@@ -127,10 +125,15 @@ struct _finddata_t {
     struct dirent **namelist;
     char        dir_name[260];
     char        name[260];
+    int		size;
 };
 #else
 #ifndef _BOS
+#ifdef WIN32
 #include <io.h>
+#else
+#include <sys/io.h>
+#endif
 #endif
 #endif
 #include <time.h>
@@ -6734,6 +6737,5 @@ extern int m_del[MAX_DELIT];
 
 #endif
 
-#endif /* structsH */
 
 

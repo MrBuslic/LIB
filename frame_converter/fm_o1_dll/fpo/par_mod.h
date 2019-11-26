@@ -1375,8 +1375,14 @@ void ReadKadrQ10(sd_t *SD, char *s1,  char *s2, char *s2_0, short *X);
 void Print_Buf_zna4_sob(int Nk, Buf_zna4_sob_t *Buf_zna4_sob, int p);
 void Print_i18(CBK_i18_t *cbk_i18, int Nk, diagn_i18_t *diagn_i18, int p);
 void Save2file(int Nk, char *s1, char *s2_0, char *buf, size_t sz);
-_EXTERN_C void SaveKadrQ10(int Tip_inf, int Nk, pasport_k_t *Pasp_k_ext, char *s1, short *X);
-_EXTERN_C void timeRead(sysTime_t *tb);
+#ifdef __cplusplus
+extern "C" {
+#endif
+void SaveKadrQ10(int Tip_inf, int Nk, pasport_k_t *Pasp_k_ext, char *s1, short *X);
+void timeRead(sysTime_t *tb);
+#ifdef __cplusplus
+}
+#endif
 int findMyFrames(char *film_path, int find_pi8);
 int CalcFCOattr(int *both_cam, char *film_path, char *film_path_2,
             struct _finddata_t s1_fileinfo[3],

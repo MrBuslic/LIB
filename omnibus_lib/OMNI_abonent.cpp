@@ -49,6 +49,12 @@ bool OMNI_Abonent::send_data_async(int sub_addr, int word_count, unsigned short*
 	return true;
 }
 
+bool OMNI_Abonent::send_data_f5(int cmd_code, unsigned short _word)
+{
+	BTI1553_MsgDataWr(&_word, 1, get_msg_addr(cmd_code, true), cur_core);
+	return true;
+}
+
 bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned short* words)
 {
 	int tail_words = word_count % max_send_words;
@@ -130,14 +136,17 @@ void OMNI_Abonent::wait_for_sending(int sub_addr)
 	while (!(BTICard_EventLogRd(&typeval, &infoval, NULL, cur_core) && (typeval == EVENTTYPE_1553MSG) && (infoval == f2msg)));
 }
 
-MSGADDR OMNI_Abonent::get_msg_addr(int sub_addr)
+MSGADDR OMNI_Abonent::get_msg_addr(int sub_addr, bool f5)
 {
-	auto itr = addrCache.find(sub_addr);
+	int key = sub_addr;
+	if (f5)
+		key += 100;
+	auto itr = addrCache.find(key);
 	if (itr != addrCache.end())
 		return itr->second;
 
-	MSGADDR newEntry = BTI1553_RTCreateMsg(MSGCRT1553_LOG, SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
-	addrCache[sub_addr] = newEntry;
+	MSGADDR newEntry = BTI1553_RTCreateMsg(MSGCRT1553_LOG, f5 ? MODECODE : SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
+	addrCache[key] = newEntry;
 
 	return newEntry;
 }
@@ -183,4 +192,28 @@ void OMNI_Abonent::reset_list(int sub_addr)
 	auto itr = addrCacheList.find(sub_addr);
 	if (itr != addrCacheList.end())
 		addrCacheList.erase(sub_addr);
+}
+
+
+void OMNI_Abonent::set_rwd(unsigned short OS)
+{
+	if (OS == 0)
+		OS = get_default_rwd();
+	BTI1553_RTSWDWr(OS, address, cur_channel, cur_core);
+}
+
+int OMNI_Abonent::get_default_rwd()
+{
+	return address << 11;
+}
+
+void OMNI_Abonent::set_state(bool on)
+{
+	BTI1553_RTSetMode(on ? RTCFG1553_SIMULATE : RTCFG1553_DISABLE, address, cur_channel, cur_core);
+	state = on;
+}
+
+bool OMNI_Abonent::get_state()
+{
+	return state;
 }

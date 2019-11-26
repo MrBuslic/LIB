@@ -11,41 +11,6 @@ void RPC_PARSER::form_client_cpp()
 	
 	out << QString("#include \"%1_rpc.h\"\n").arg(server_name);
 	out << "\n";
-	out << QString("void RPC_%1_SLOT_Object::connect_to_server()\n").arg(server_name);
-	out << "{\n";
-	out << QString("	SRPCSignalClass::Instance().toLog(QString(\"%1 slot connecting").arg(server_name)+ " %1 %2\").arg(addr).arg(port));\n";
-	out << "	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);\n";
-	out << "	_sock->connectToHost(addr,port);\n";
-	out << "	if (_sock->waitForConnected(3000))\n";
-	out << "	{\n";
-	out << "		connected = true;\n";
-	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 slot connected\");\n").arg(server_name);
-	out << "	}\n";
-	out << "	else\n";
-	out << "	{\n";
-	out << "		connected = false;\n";
-	out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1 slot connection failed ").arg(server_name) + "%1 %2\").arg(_sock->error()).arg(_sock->errorString()));\n";
-	out << "	}\n";
-	out << "}\n";
-	out << "\n";
-	out << QString("void RPC_%1_SIGNAL_Object::connect_to_server()\n").arg(server_name);
-	out << "{\n";
-	out << QString("	SRPCSignalClass::Instance().toLog(QString(\"%1 signal connecting ").arg(server_name) + "%1 %2\").arg(addr).arg(port));\n";
-	out << "	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);\n";
-	out << "	_sock->connectToHost(addr,port);\n";
-	out << "	if (_sock->waitForConnected(3000))\n";
-	out << "	{\n";
-	out << "		connected = true;\n";
-	out << "		connect(_sock.get(), SIGNAL(readyRead()), this, SLOT(read_data()));\n";
-	out << QString("		SRPCSignalClass::Instance().toLog(\"%1 signal connected\");\n").arg(server_name);
-	out << "	}\n";
-	out << "	else\n";
-	out << "	{\n";
-	out << "		connected = false;\n";
-	out << QString("		SRPCSignalClass::Instance().toLog(QString(\"%1 signal connection failed").arg(server_name) + " %1 %2\").arg(_sock->error()).arg(_sock->errorString()));\n";
-	out << "	}\n";
-	out << "}\n";
-	out << "\n";
 	out << QString("void RPC_%1_SLOT_Thread::run()\n").arg(server_name);
 	out << "{\n";
 	out << QString("	rpc_obj = std::shared_ptr<RPC_%1_SLOT_Object>(new RPC_%1_SLOT_Object(addr, port));\n").arg(server_name);
@@ -141,6 +106,10 @@ void RPC_PARSER::form_client_cpp()
 	out << "		{\n";
 	out << "			QString op_name;\n";
 	out << "			tmp_stream >> op_name;\n";
+	out << "			int call_number;\n";
+	out << "			tmp_stream >> call_number;\n";
+
+
 	out << "\n";
 	out << QString("			SRPCSignalClass::Instance().toLog(\"%1 new signal \" + op_name);\n").arg(server_name);
 	out << "\n";
@@ -172,6 +141,7 @@ void RPC_PARSER::form_client_cpp()
 			}
 			out << QString("				%1 %2;\n").arg(tmp_type).arg(signal_list.at(i)._params.at(j).param_name);
 			out << QString("				tmp_stream >> %1;\n").arg(signal_list.at(i)._params.at(j).param_name);
+			out << QString("				SRPCSignalClass::Instance().toLog(\"%1 \" + op_name +\" call_number \"+ QString::number(call_number) + \" %2 = \"+RPCSignalClass::QVariantToString(%2));\n").arg(server_name).arg(signal_list.at(i)._params.at(j).param_name);
 
 		}
 		out << QString("				emit %1(%2);\n").arg(signal_list.at(i).slot_name).arg(param_str_list2.join(", "));
@@ -190,7 +160,7 @@ void RPC_PARSER::form_client_cpp()
 		out << "				tmp_stream3 << tmp_arr2.size();\n";
 		out << "				_sock->write(tmp_arr3 + tmp_arr2);\n";
 		out << "				_sock->waitForBytesWritten(3000);\n";
-		out << QString("				SRPCSignalClass::Instance().toLog(\"%1 signal finished \" + op_name);\n").arg(server_name);
+		out << QString("				SRPCSignalClass::Instance().toLog(\"%1 signal finished \" + op_name +\" call_number \"+ QString::number(call_number));\n").arg(server_name);
 		out << "			}\n";
 	}
 
@@ -212,29 +182,34 @@ void RPC_PARSER::form_client_cpp()
 
 	for (int i = 0; i < slot_list.length(); ++i)
 	{
-		
+		bool with_ret = false;
 		QStringList param_str_list;
 		QStringList param_str_list2;
 		for (int j = 0; j < slot_list.at(i)._params.length(); ++j)
 		{
 			QString tmp_param_str;
-			if (slot_list.at(i)._params.at(j).param_prefix != "")
-				tmp_param_str += slot_list.at(i)._params.at(j).param_prefix + " ";
-			tmp_param_str += slot_list.at(i)._params.at(j).param_type + " ";
-			tmp_param_str += slot_list.at(i)._params.at(j).param_name;
+			const param_struct& tmp_param = slot_list.at(i)._params.at(j);
+			if (tmp_param.param_prefix != "")
+				tmp_param_str += tmp_param.param_prefix + " ";
+			tmp_param_str += tmp_param.param_type + " ";
+			tmp_param_str += tmp_param.param_name;
 			param_str_list << tmp_param_str;
-			param_str_list2 << slot_list.at(i)._params.at(j).param_type;
+			param_str_list2 << tmp_param.param_type;
+			if (tmp_param.param_type.contains("&") && (tmp_param.param_prefix != "const"))
+				with_ret = true;
 		}
 		out << QString("%1 RPC_%2_SLOT_Object::%3(%4)\n").arg(slot_list.at(i).slot_type).arg(server_name).arg(slot_list.at(i).slot_name).arg(param_str_list.join(", "));
 		out << "{\n";
 		if (slot_list.at(i).slot_type == "int")
 			out << "	if(!connected) return 1;\n";
 		out << "	QVariantList tmp_list;\n";
+		if (with_ret || (slot_list.at(i).slot_type != "void"))
+			out << "	QString tmp_ret_params;\n";
 		for (int j = 0; j < slot_list.at(i)._params.length(); ++j)
 		{
 			out << QString("	tmp_list << QVariant(%1);\n").arg(slot_list.at(i)._params.at(j).param_name);
 		}
-		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
+		out << QString("	SRPCSignalClass::Instance().toLog(QString(\"%1 dynamic_call %2 %3\").arg(RPCSignalClass::QVariantToString(tmp_list)));\n").arg(server_name).arg(slot_list.at(i).slot_name).arg("%1");
 		out << QString("	dynamic_call(\"%1(%2)\", tmp_list);\n").arg(slot_list.at(i).slot_name).arg(param_str_list2.join(", "));
 		//out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call finished call %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
 		for (int j = 0; j < slot_list.at(i)._params.length(); ++j)
@@ -244,9 +219,15 @@ void RPC_PARSER::form_client_cpp()
 			{
 				tmp_type.chop(1);
 				out << QString("	%1 = tmp_list.at(%2)%3;\n").arg(slot_list.at(i)._params.at(j).param_name).arg(j).arg(type_convert_map[tmp_type]);
+				out << QString("	tmp_ret_params += \" %1=\"+RPCSignalClass::QVariantToString(tmp_list.at(%2));\n").arg(slot_list.at(i)._params.at(j).param_name).arg(j);
 			}
 		}
-		out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call finished %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
+		if (slot_list.at(i).slot_type != "void")
+			out << QString("	tmp_ret_params += \" return=\"+RPCSignalClass::QVariantToString(res);\n");
+		if (with_ret || (slot_list.at(i).slot_type != "void"))
+			out << QString("	SRPCSignalClass::Instance().toLog(QString(\"%1 dynamic_call finished %2 %3\").arg(tmp_ret_params));\n").arg(server_name).arg(slot_list.at(i).slot_name).arg("%1");
+		else
+			out << QString("	SRPCSignalClass::Instance().toLog(\"%1 dynamic_call finished %2\");\n").arg(server_name).arg(slot_list.at(i).slot_name);
 		if (slot_list.at(i).slot_type != "void")
 			out << QString("	return res%1;\n").arg(type_convert_map[slot_list.at(i).slot_type]);
 		out << "}\n";

@@ -2,6 +2,44 @@
 
 int RPC_SLOT_Object::call_number = 0;
 
+
+void RPC_SLOT_Object::connect_to_server()
+{
+	SRPCSignalClass::Instance().toLog(QString("%1 slot connecting %2 %3").arg(objectName()).arg(addr).arg(port));
+	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
+	_sock->connectToHost(addr, port);
+	if (_sock->waitForConnected(3000))
+	{
+		connected = true;
+		SRPCSignalClass::Instance().toLog(QString("%1 slot connected").arg(objectName()));
+		connect(_sock.get(), SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
+	}
+	else
+	{
+		connected = false;
+		SRPCSignalClass::Instance().toLog(QString("%1 slot connection failed %2 %3").arg(objectName()).arg(_sock->error()).arg(_sock->errorString()));
+	}
+}
+
+void RPC_SIGNAL_Object::connect_to_server()
+{
+	SRPCSignalClass::Instance().toLog(QString("%1 signal connecting %2 %3").arg(objectName()).arg(addr).arg(port));
+	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
+	_sock->connectToHost(addr, port);
+	if (_sock->waitForConnected(3000))
+	{
+		connected = true;
+		connect(_sock.get(), SIGNAL(readyRead()), this, SLOT(read_data()));
+		connect(_sock.get(), SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
+		SRPCSignalClass::Instance().toLog(QString("%1 signal connected").arg(objectName()));
+	}
+	else
+	{
+		connected = false;
+		SRPCSignalClass::Instance().toLog(QString("%1 signal connection failed %1 %2").arg(objectName()).arg(_sock->error()).arg(_sock->errorString()));
+	}
+}
+
 void RPC_SLOT_Object::read_data()
 {
 	
@@ -60,14 +98,12 @@ void RPC_SLOT_Object::read_data()
 	}
 }
 
-void RPC_SLOT_Thread::sock_error(QAbstractSocket::SocketError _err)
+void RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
 {
 	if (_err != QAbstractSocket::SocketError::SocketTimeoutError)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
-		get_obj()->stop_thread();
-		//quit();
-		//emit thr_error(_err);
+		reconnect_timer_slot();
 	}
 }
 
@@ -178,14 +214,12 @@ void RPC_SIGNAL_Object::stop_thread()
 }
 
 
-void RPC_SIGNAL_Thread::sock_error(QAbstractSocket::SocketError _err)
+void RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
 {
 	if (_err != QAbstractSocket::SocketError::SocketTimeoutError)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
-		get_obj()->stop_thread();
-		//quit();
-		//emit thr_error(_err);
+		reconnect_timer_slot();
 	}
 }
 
@@ -203,6 +237,22 @@ bool RPC_SIGNAL_Thread::wait_connected(int _timeout)
 	}
 	SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected false");
 	return false;
+}
+
+void RPC_SIGNAL_Object::reconnect_timer_slot()
+{
+	reconnect_timer.stop();
+	reconnect_count++;
+	connect_to_server();
+	if (!connected)
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 Reconnect. Attempt %2 failed").arg(this->objectName()).arg(reconnect_count));
+		reconnect_timer.start(1000);
+	}
+	else
+	{
+		SRPCSignalClass::Instance().toLog(QString("%1 Reconnect. Attempt %2 succeded").arg(this->objectName()).arg(reconnect_count));
+	}
 }
 
 bool SrvData::connect_to_srv()
@@ -247,7 +297,8 @@ ServerInterface::ServerInterface(std::shared_ptr<RPC_SLOT_Thread> _slot_thr_dial
 	std::shared_ptr<RPC_SIGNAL_Thread> _signal_thr)
 	: slot_thr_dialog(_slot_thr_dialog), slot_thr_auto(_slot_thr_auto), signal_thr(_signal_thr), connected(false)
 {
-
+	doc = "";
+	slot_doc = "";
 }
 
 bool ServerInterface::containsDirective(const QString& dir, bool is_property)
@@ -255,11 +306,11 @@ bool ServerInterface::containsDirective(const QString& dir, bool is_property)
 	std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr_dialog->get_obj();
 	if ((!slot_obj) || (!slot_obj->is_connected()))
 		return false;
-	if (doc == "")
+	if (slot_doc == "")
 		generateDocs();
 
 	//return doc.contains(is_property ? QString("object->property(\"%1\")").arg(dir) : dir);
-	return doc.contains(dir);
+	return slot_doc.contains(dir);
 }
 
 QString ServerInterface::generateDocs()
@@ -267,9 +318,8 @@ QString ServerInterface::generateDocs()
 	std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr_dialog->get_obj();
 	if ((!slot_obj) || (!slot_obj->is_connected()))
 		return "";
-
-	doc = slot_obj->get_slots();
-	return doc;
+	slot_doc = slot_obj->get_slots();
+	return slot_doc;
 }
 
 QString ServerInterface::getXml()
@@ -277,8 +327,11 @@ QString ServerInterface::getXml()
 	std::shared_ptr<RPC_SLOT_Object> slot_obj = slot_thr_dialog->get_obj();
 	if ((!slot_obj) || (!slot_obj->is_connected()))
 		return "";
-
-	doc = slot_obj->dynamic_call("getXML()", QVariantList()).toString();
+	if (doc == "")
+	{
+		QVariantList tmp_empty_list;
+		doc = slot_obj->dynamic_call("getXML()", tmp_empty_list).toString();
+	}
 	return doc;
 }
 
@@ -364,5 +417,7 @@ QVariant ServerInterface::dynamicCallDialog(QString name, QVariantList& params)
 
 QVariant ServerInterface::dynamicCallAuto(QString name, QVariantList& params)
 {
+	if (!name.contains(")"))
+		name += "()";
 	return slot_thr_auto->get_obj()->dynamic_call(name, params);
 }

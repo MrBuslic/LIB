@@ -1,6 +1,15 @@
 #ifndef CBKINF_DESCRIPTOR_H
 #define CBKINF_DESCRIPTOR_H
 
+#ifdef _WIN32
+#include <WinSock2.h>
+#include <Windows.h>
+#else
+// FIXME: ASTRAPORT
+typedef unsigned short WORD;
+typedef unsigned char BYTE;
+typedef unsigned long DWORD;
+#endif
 #include "frame_inf_xmlparser.hpp"
 #include "bkoi_inf_descriptor.h"
 #include "msg_data.h"
@@ -10,7 +19,6 @@
 #include <qmutex.h>
 #include <qthread.h>
 #pragma warning (pop)
-#include <Windows.h>
 /**
 *	\class данные СЧБК
 *
@@ -63,6 +71,9 @@ private:
 *	\class информация кадра
 *
 */
+//FIXME: ASTRAPORT
+static QString dummy_string;
+
 class FrameInf
 {
 public:
@@ -81,7 +92,7 @@ public:
 	*
 	*/
 	QString fetchAndCheck(const QByteArray& receive_inf, const QList<int>& par_rez, bool is_pi15, \
-						  bool imit_inf = false, QString& err_str = QString());
+						  bool imit_inf = false, QString& err_str = dummy_string);
 	int CHBN;
 	bool bkoi_res;
 	/**
@@ -224,7 +235,7 @@ private:
 	QByteArray secondStr;//SHI
 	QByteArray kvit;//par_rez[12], par_rez[13] каждой строки
 	QList<SCHBKData> schbk_arr_list;//массив порций СЧБК
-	QByteArray sp;//СП
+	//QByteArray sp;//СП
 	WORD dtk;//DTK
 	QByteArray kfk;//KFK
 	
@@ -254,6 +265,10 @@ private:
 *	\class процесс кадров
 *
 */
+
+template <typename T>
+class ArrayParamsExtractor;
+
 class ProcessFrameInf : public QObject
 {
 	Q_OBJECT
@@ -273,7 +288,8 @@ public:
 		clearData();
 	}
 	enum M_Arrays {	M1 = 0, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, \
-					M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, M34, M_FINISH};
+					M18, M19, M20, M21, M22, M23, M24, M25, M26, M27, M28, M29, M30, M31, M32, M33, \
+					M34, M35, M36, M37, M38, M39, M40, M_FINISH};
 	/**
 	*	\brief установить максимальное число кадров
 	*
@@ -295,7 +311,7 @@ public:
 	{
 		if (_mode == "ПИ15")
 		{
-			return 250;
+			return 2000;
 		}
 		else
 		if (_mode == "ВТФ")
@@ -417,7 +433,12 @@ public:
 	*/
 	bool getFullMArrayBeforeBV(int tbv1, int tbv2, QList<int> num_list, 
 			FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
-	bool getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num, 
+
+	bool getPartialMArrayBeforeBV(int tbv1, int tbv2, QMap<int, QList<int> > arrays,
+		FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list);
+
+
+	bool getAllFullDataFromIntervalBV(int tbv1, int tbv2, int m_num,
 							QList<QMap<WORD, WORD> >& full_arr_list);
 	/**
 	*	\brief получить дескриптор БКОИ
@@ -471,6 +492,167 @@ private:
 	*/
 	bool getRealBV(int& tbv1, int& tbv2, int& start_ind, int& end_ind, 
 										QStringList& ret_str_list);
+
+	template<class T>
+	bool getMArrayBeforeBV(int tbv1, int tbv2, T array_params,
+		FrameInf::M_ARR_DATA& ret_map, QStringList& tbv, QStringList& ret_str_list)
+	{
+		try
+		{
+			QMutexLocker lock(&mutex);
+
+			ArrayParamsExtractor<T> param_extractor(this, array_params);
+
+			int start_ind = -1, end_ind = -1, start_bv_rec = -1, end_bv_rec = -1;
+			if (!getRealBV(tbv1, tbv2, start_ind, end_ind, ret_str_list))
+				return false;
+
+			auto start_itr = frames_inf.begin();
+			if (start_ind != -1)
+				std::advance(start_itr, start_ind);
+
+			auto end_itr = frames_inf.begin();
+
+			if ((end_ind == frames_inf.size()) || (end_ind == -1))
+				end_itr = frames_inf.end();
+			else
+				std::advance(end_itr, end_ind);
+
+			ret_map.clear();
+			foreach(int m_num, param_extractor.get_arrays())
+			{
+				auto itr = start_itr;
+				QMap<WORD, WORD> tmp_arr, ret_arr;
+				bool first = true;
+
+				while (itr != end_itr)
+				{
+					int cur_bv_ind = 0;
+					QList<int> cur_bv_list = itr->getBVList();
+					auto cbk_inf = itr->getCBKInf();
+					auto cbk_itr = cbk_inf.begin(), end = cbk_inf.end();
+					if (first)
+					{
+						cbk_itr = cbk_inf.find(tbv1);
+						cur_bv_ind = std::distance(cbk_inf.begin(), cbk_itr);
+						first = false;
+					}
+					if ((itr + 1) == end_itr)
+					{
+						auto tmp_itr = std::find_if(cur_bv_list.begin(), cur_bv_list.end(), \
+							[tbv2](const int& val) {return tbv2 <= val; }
+						);
+
+						int ind = std::distance(cur_bv_list.begin(), tmp_itr);
+						end = cbk_inf.begin() + ind;
+					}
+					for (; cbk_itr != end; ++cbk_itr)
+					{
+						FrameInf::M_ARR_DATA  bv_inf = cbk_itr.value();
+
+						if (!bv_inf.contains(m_num))
+							continue;
+
+						QMap<WORD, WORD> m_map = bv_inf.value(m_num);
+
+						if (tmp_arr.isEmpty())
+						{
+							start_bv_rec = cur_bv_list.at(cur_bv_ind);
+							tmp_arr = m_map;
+						}
+						else
+						{
+							for (auto itr(m_map.begin()), end(m_map.end()); itr != end; ++itr)
+							{
+								//если появились данные которые уже есть
+								if (tmp_arr.contains(itr.key()))
+								{
+									//проверка что массив полностью собран
+									if (param_extractor.check_keys(m_num, tmp_arr.keys()))
+									{
+										if (m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
+										{
+											for (auto itr(tmp_arr.begin()), end(tmp_arr.end()); itr != end; ++itr)
+												ret_arr[itr.key()] = tmp_arr[itr.key()];
+										}
+										else
+											ret_arr = tmp_arr;
+
+										end_bv_rec = cur_bv_list.at(cur_bv_ind);
+										tmp_arr.clear();//данные старой порции удаляем
+									}
+								}
+
+								tmp_arr.insert(itr.key(), itr.value());
+							}
+						}
+					}
+					if (param_extractor.check_keys(m_num, tmp_arr.keys()))
+					{
+						if (m_num == ProcessFrameInf::M3)//Специально для Паши Филатова
+						{
+							for (auto itr(tmp_arr.begin()), end(tmp_arr.end()); itr != end; ++itr)
+								ret_arr[itr.key()] = tmp_arr[itr.key()];
+						}
+						else
+							ret_arr = tmp_arr;
+						end_bv_rec = cur_bv_list.at(cur_bv_ind);
+						tmp_arr.clear();
+					}
+					++itr;
+					++cur_bv_ind;
+				}
+				if (!ret_arr.isEmpty())
+				{
+					QString ret_str = "";
+					ret_str += QString("Массив М%1\n").arg(m_num + 1);
+					int i = 0;
+					for (auto itr(ret_arr.begin()), end(ret_arr.end()); itr != end; ++itr)
+					{
+						if ((i > 0) && (i % 4))
+							ret_str += "\t";
+
+						QString tmp_str_val = QString("%1 ").arg(itr.value(), 4, 16, QChar('0'));
+						ret_str += "0x" + tmp_str_val;
+						if (++i == 32)
+						{
+							ret_str += "\n";
+							i = 0;
+						}
+					}
+					ret_str_list.push_back(ret_str);
+					ret_map.insert(m_num, ret_arr);
+				}
+				if (end_bv_rec != -1)
+				{
+					QString tmp = "";
+					if (start_bv_rec != end_bv_rec)
+					{
+						tmp = QString("%1 - %2")
+							.arg(QTime(0, 0, 0, 0).addSecs(start_bv_rec * 4).toString("hh:mm:ss"))
+							.arg(QTime(0, 0, 0, 0).addSecs(end_bv_rec * 4).toString("hh:mm:ss"));
+					}
+					else
+						tmp = QTime(0, 0, 0, 0).addSecs(start_bv_rec * 4).toString("hh:mm:ss");
+
+					tbv.push_back(tmp);
+				}
+				else
+					tbv.push_back("");
+			}
+			return true;
+		}
+		catch (const std::exception& e)
+		{
+			emit toProtocol("Отладочная информация: исключение в ProcessFrameInf::getFullMArrayBeforeBV" + QString(e.what()));
+		}
+		catch (...)
+		{
+			emit toProtocol("Отладочная информация: неизвестное исключение в ProcessFrameInf::getFullMArrayBeforeBV");
+		}
+		return false;
+	}
+
 	UkpDataChecker ukp_checker;
 	BKOIInfDescriptor bkoi_desc;
 	quint32 frames_max;
@@ -522,7 +704,7 @@ public:
 
 		for (int i = 0; i < count; ++i)
 		{
-			ba[start_ind + i] = unsigned char(data);
+			ba[start_ind + i] = (unsigned char)(data);
 			data = data >> 8;
 		}
 	}

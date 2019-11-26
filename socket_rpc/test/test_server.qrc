@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>test_server_directives.xml</file>
+	    </qresource>
+</RCC>

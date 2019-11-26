@@ -57,6 +57,8 @@ public:
 	///Удаление абонента МКО
 	~OMNI_Abonent();
 
+	bool send_data_f5(int cmd_code, unsigned short _word);
+
 	/**
 	 * \brief Передать данные контроллеру на указанном подадресе
 	 * \param subaddr - подадрес, с которого контроллер заберет данные
@@ -106,6 +108,14 @@ public:
 	* \param sub_addr - подадрес, на котором нужно сбросить список
 	*/
 	void reset_list(int sub_addr);
+
+	void set_rwd(unsigned short OS);
+
+	int get_default_rwd();
+
+	void set_state(bool on);
+
+	bool get_state();
 protected:
 	/**
 	 * \brief Функция асинхронного запроса на чтение данных
@@ -129,7 +139,7 @@ protected:
 	 */
 	bool send_data_async(int sub_addr, int word_count, unsigned short* WORDS, MSGADDR* f2msg);
 
-	MSGADDR get_msg_addr(int sub_addr);
+	MSGADDR get_msg_addr(int sub_addr, bool f5 = false);
 	LISTADDR get_list_addr(int sub_addr, int msg_count);
 private:
 	std::map<int, MSGADDR> addrCache;	// subaddr -> MSGADDR
@@ -150,6 +160,7 @@ private:
 	///Количество сообщений в буфере
 	//static const int LIST_SIZE = 511;
 	static const int LIST_SIZE = 100;
+	bool state;
 };
 
 #endif

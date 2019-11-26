@@ -19,9 +19,10 @@ bool CtrlVchClass::checkM23Data(const VchEventData& vch_data, const QMap<int, QV
 		else
 		{
 			FrameInf::M_ARR_DATA values;
+			QStringList tmp_list1, tmp_list2;
 			//если не задано время в эталоне ищем просто последний массив в интервале
 			pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(),
-				QList<int>() << ProcessFrameInf::M23, values, QStringList(), QStringList());
+				QList<int>() << ProcessFrameInf::M23, values, tmp_list1, tmp_list2);
 			if(!values.isEmpty())
 				ret_map = values.value(ProcessFrameInf::M23);
 			/*for(int i = vch_data.getStopBV(); i > vch_data.getStartBV(); --i)
@@ -66,6 +67,7 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 		ret_str += header_str;
 
 		const VchEventData::M_CI_ET& etalon = vch_data.getVCHData();
+		VchEventData::M_NWORD_MAX_VALIDATE min_words = vch_data.getValidationMinimumWords();
 
 		if(etalon.isEmpty())
 		{
@@ -85,14 +87,17 @@ bool CtrlVchClass::checkData(const VchEventData& vch_data, ProcessFrameInf& pfi,
 		if(m_list.contains(ProcessFrameInf::M23))//МЧИ, тут все по-другому
 		{
 			QString err_str = "";
-			tmp_res &= checkM23Data(vch_data, etalon[ProcessFrameInf::M23], pfi, err_str);
-			m_list.removeAll(ProcessFrameInf::M23);
+			int M23 = ProcessFrameInf::M23;
+			tmp_res &= checkM23Data(vch_data, etalon[M23], pfi, err_str);
+			m_list.removeAll(M23);
+			min_words.remove(M23);
 			ret_str += err_str;
 		}
 	
 		if(!m_list.isEmpty())
 		{
-			bool tmp = pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list);
+			//bool tmp = pfi.getFullMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), m_list, values, tbv, res_list);
+			bool tmp = pfi.getPartialMArrayBeforeBV(vch_data.getStartBV(), vch_data.getStopBV(), min_words, values, tbv, res_list);
 			if(!tmp && !values.isEmpty())
 			{
 				//ret_str += res_list.join("\n");
@@ -274,7 +279,11 @@ bool CtrlVchClass::readData(const QString& fname, const QVariantList& steps)
 	
 	//ResourceLoader res_loader;
 	QString path = fname;
+	#ifdef WIN32
 	if(!fname.contains(QRegExp("^\\w\\:.*")))
+	#else
+	if(fname.contains("./"))
+	#endif
 			path = QCoreApplication::applicationDirPath() + "/" + fname;
 
 	///QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
