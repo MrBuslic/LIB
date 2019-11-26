@@ -33,7 +33,7 @@ public:
 	*	\param _multiple_selection - флаг возможности множественного выбора
 	*	\param path - начальна€ директори€ поиска 
 	*/
-	DirectorySearch(const QString& _title, bool _multiple_selection = false, const QString& path = "");
+	DirectorySearch(const QString& _title, bool _multiple_selection = false, const QString& path = "", bool only_dirs = false);
 	/**
 	*	\brief ƒеструктор класса DirectorySearch
 	*/

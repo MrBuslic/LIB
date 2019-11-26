@@ -51,12 +51,12 @@ void LogWidget::log_append(QString _msg)
 	QMutexLocker lock(&log_mutex);
 	log_buffer << _msg;
 
-	QFile log_file(log_filename);
-	QTextStream log_stream(&log_file);
-	log_file.open(QIODevice::Append);
-	log_stream << _msg << "\n";
+	//QFile log_file(log_filename);
+	//QTextStream log_stream(&log_file);
+	//log_file.open(QIODevice::Append);
+	//log_stream << _msg << "\n";
 
-	log_file.close();
+	//log_file.close();
 }
 
 void LogWidget::auto_scroll_clicked(int _state)
@@ -76,10 +76,17 @@ void LogWidget::log_timer_ontimer()
 	if (tmp_buffer.isEmpty())
 		return;
 
+
+	QFile log_file(log_filename);
+	QTextStream log_stream(&log_file);
+	log_file.open(QIODevice::Append);
 	for (QStringList::iterator itr = tmp_buffer.begin(); itr != tmp_buffer.end(); itr++)
 	{
 		_cursor->insertText(*itr + "\n");
+		log_stream << *itr << "\n";
 	}
+
+	log_file.close();
 
 
 	if (auto_scroll)
