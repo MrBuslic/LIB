@@ -99,7 +99,7 @@ public:
 	virtual bool insertProtocolDataArr(const std::vector<MsgFromProtocolDB> msg_list);
 private:
 	/// -- Интерфейс связи с СУБД.
-	std::shared_ptr<MongoProtocolDBInterface_v3> ProtocolBDInterface;
+	std::shared_ptr<MongoProtocolDBInterface_v3> ProtocolDBInterface;
 };
 
 #endif // MONGOPROTOCOLDBCONTROLLER_H

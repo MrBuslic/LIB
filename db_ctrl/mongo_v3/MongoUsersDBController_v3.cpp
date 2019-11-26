@@ -20,49 +20,49 @@ MongoUsersDBInterface_v3::MongoUsersDBInterface_v3(QString _settings_path, QStri
 MongoUsersDBController_v3::MongoUsersDBController_v3(QObject* parent)
 : UsersDBController(MongoController_v3::read_delay)
 {
-	UsersBDInterface = std::shared_ptr<MongoUsersDBInterface_v3>(new MongoUsersDBInterface_v3(QCoreApplication::applicationDirPath() + "/users_set.conf", MongoUsersDBController_v3::mon_db_name, "Пользователи", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(UsersBDInterface);
+	UsersDBInterface = std::shared_ptr<MongoUsersDBInterface_v3>(new MongoUsersDBInterface_v3(QCoreApplication::applicationDirPath() + "/users_set.conf", MongoUsersDBController_v3::mon_db_name, "Пользователи", parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(UsersDBInterface);
 
-	connect(UsersBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(UsersBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(UsersBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(UsersDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(UsersDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(UsersDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 bool MongoUsersDBController_v3::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization,
 	QString subdivision, QString department, int accesss_rigts)
 {
-	return UsersBDInterface->insertUsersData(firstName, middleName, lastName, tabNumber, password, organization, subdivision, department, accesss_rigts);
+	return UsersDBInterface->insertUsersData(firstName, middleName, lastName, tabNumber, password, organization, subdivision, department, accesss_rigts);
 }
 
 bool MongoUsersDBController_v3::updateUserData(int userId, QString firstName, QString middleName, QString lastName, int tabNumber, QString organization,
 	QString department, QString subdivision, int accesss_rigts)
 {
-	return UsersBDInterface->updateUserData(userId, firstName, middleName, lastName, tabNumber, organization, department, subdivision, accesss_rigts);
+	return UsersDBInterface->updateUserData(userId, firstName, middleName, lastName, tabNumber, organization, department, subdivision, accesss_rigts);
 }
 
 bool MongoUsersDBController_v3::updatePassword(int userId, QString new_password)
 {
-	return UsersBDInterface->updatePassword(userId, new_password);
+	return UsersDBInterface->updatePassword(userId, new_password);
 }
 
 QMap<QString, int> MongoUsersDBController_v3::getUsersLogins()
 {
-	return UsersBDInterface->getUsersLogins();
+	return UsersDBInterface->getUsersLogins();
 }
 
 bool MongoUsersDBController_v3::authenticateUser(int userId, QString password)
 {
-	return UsersBDInterface->authenticateUser(userId, password);
+	return UsersDBInterface->authenticateUser(userId, password);
 }
 
 MsgFromUsersDB MongoUsersDBController_v3::getUserById(int userId)
 {
-	return UsersBDInterface->getUserById(userId);
+	return UsersDBInterface->getUserById(userId);
 }
 
 QList<MsgFromUsersDB> MongoUsersDBController_v3::getAllUsers()
 {
-	return UsersBDInterface->getAllUsers();
+	return UsersDBInterface->getAllUsers();
 }
 
 bool MongoUsersDBInterface_v3::insertUsersData(QString firstName, QString middleName, QString lastName, int tabNumber, QString password, QString organization,

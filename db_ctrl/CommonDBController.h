@@ -27,7 +27,7 @@ public:
 	*	\brief -- Подключение к БД;
 	*	\return -- флаг успешности подключения
 	*/
-	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false) = 0;
+	virtual bool tryConnect(QString col_name = "", QString db_ip = "", bool create = false) = 0;
 	/// -- Запрос состояния соединения с БД;
 	virtual bool isConnected() = 0;
 	/// -- Получение блока данных;
@@ -129,7 +129,7 @@ public:
 	*	\brief -- Конструктор;
 	*	\param _read_delay -- период для таймера опроса последних данных.
 	*/
-	CommonDBController(int _read_delay) : bd_read_delay(_read_delay)
+	CommonDBController(int _read_delay) : db_read_delay(_read_delay)
 	{
 		connect(&timer, &QTimer::timeout, this, &CommonDBController::readDataFromDB);
 		connect(this, SIGNAL(startIntervalSignal(int)), &timer, SLOT(start(int)));
@@ -140,7 +140,7 @@ public:
 	*	\brief -- Подключение к БД;
 	*	\return -- флаг успешности подключения.
 	*/
-	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
+	virtual bool tryConnect(QString col_name = "", QString db_ip = "", bool create = false);
 	/// -- Запрос состояния соединения с БД;
 	virtual bool isConnected();
 	/**
@@ -194,13 +194,13 @@ public:
 
 public:
 	/// -- Указатель на интерфейс доступа к БД.
-	std::shared_ptr<CommonDBInterface> BDInterface;
+	std::shared_ptr<CommonDBInterface> DBInterface;
 private slots:
 	/// -- Слот запроса и обработки новых сообщений(вызывается по таймеру).
 	void readDataFromDB();
 private:
 	/// -- Период тайера опорса последних сообщений;
-	int bd_read_delay;
+	int db_read_delay;
 	/// -- Таймер запроса и обработки новых сообщений.
 	QTimer timer;
 

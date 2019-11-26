@@ -20,18 +20,18 @@ MongoMonitorDBInterface_v3::MongoMonitorDBInterface_v3(QString _settings_path, Q
 MongoMonitorDBController_v3::MongoMonitorDBController_v3(QObject* parent)
 : MonitorDBController(MongoController_v3::read_delay)
 {
-	MonitorBDInterface = std::shared_ptr<MongoMonitorDBInterface_v3>(new MongoMonitorDBInterface_v3(QCoreApplication::applicationDirPath() + "/mondb_set.conf", MongoMonitorDBController_v3::mon_db_name, "МКО", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(MonitorBDInterface);
+	MonitorDBInterface = std::shared_ptr<MongoMonitorDBInterface_v3>(new MongoMonitorDBInterface_v3(QCoreApplication::applicationDirPath() + "/mondb_set.conf", MongoMonitorDBController_v3::mon_db_name, "МКО", parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(MonitorDBInterface);
 
-	connect(MonitorBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(MonitorBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(MonitorBDInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
-	connect(MonitorBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(MonitorDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(MonitorDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(MonitorDBInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
+	connect(MonitorDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 bool MongoMonitorDBController_v3::insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list)
 {
-	return MonitorBDInterface->insertMKOData(msg_list);
+	return MonitorDBInterface->insertMKOData(msg_list);
 }
 
 bool MongoMonitorDBInterface_v3::insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list)

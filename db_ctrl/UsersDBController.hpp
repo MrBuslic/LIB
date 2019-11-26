@@ -43,10 +43,10 @@ struct MsgFromUsersDB
 	*	\param _public_key -- открытый ключ.
 	*/
 	MsgFromUsersDB(int _userId = 0, QString _firstName = "", QString _middle_name = "", QString _lastName = "", int _tabNumber = 0, QString _email = "",
-	 QString _orgamization = "", QString _subdivision = "", QString _department = "", int _access_rights = 0, QByteArray _private_key = "",
+	 QString _organization = "", QString _subdivision = "", QString _department = "", int _access_rights = 0, QByteArray _private_key = "",
 	QByteArray _public_key = "")
 	: userId(_userId), firstName(_firstName), middleName(_middle_name), lastName(_lastName), tabNumber(_tabNumber), email(_email),
-	organization(_orgamization), subdivision(_subdivision), department(_department), access_rights((ACCESS_RIGHTS)_access_rights), private_key(_private_key), public_key(_public_key)
+	organization(_organization), subdivision(_subdivision), department(_department), access_rights((ACCESS_RIGHTS)_access_rights), private_key(_private_key), public_key(_public_key)
 	{}
 	/// -- ID пользователя;
 	int userId = 0;

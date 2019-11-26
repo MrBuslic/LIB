@@ -112,7 +112,7 @@ public:
 	QStringList getUserFavsScripts(int userId);
 private:
 	/// -- Объект интерфейса для управления БД пользователей.
-	std::shared_ptr<MongoFavsDBInterface_v3> FavsBDInterface;
+	std::shared_ptr<MongoFavsDBInterface_v3> FavsDBInterface;
 };
 
 #endif // MONGOFAVSDBCONTROLLER_H

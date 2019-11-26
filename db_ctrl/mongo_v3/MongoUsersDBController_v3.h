@@ -212,7 +212,7 @@ public:
 	QList<MsgFromUsersDB> getAllUsers();
 private:
 	/// -- Объект интерфейса для управления БД пользователей.
-	std::shared_ptr<MongoUsersDBInterface_v3> UsersBDInterface;
+	std::shared_ptr<MongoUsersDBInterface_v3> UsersDBInterface;
 };
 
 #endif // MONGOUSERSDBCONTROLLER_H

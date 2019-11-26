@@ -20,13 +20,13 @@ MongoProtocolDBInterface_v3::MongoProtocolDBInterface_v3(QString _settings_path,
 MongoProtocolDBController_v3::MongoProtocolDBController_v3(QObject* parent)
 : ProtocolDBController(MongoController_v3::read_delay)
 {
-	ProtocolBDInterface = std::shared_ptr<MongoProtocolDBInterface_v3>(new MongoProtocolDBInterface_v3(QCoreApplication::applicationDirPath() + "/protocoldb_set.conf", MongoProtocolDBController_v3::mon_db_name, "Протокол", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(ProtocolBDInterface);
+	ProtocolDBInterface = std::shared_ptr<MongoProtocolDBInterface_v3>(new MongoProtocolDBInterface_v3(QCoreApplication::applicationDirPath() + "/protocoldb_set.conf", MongoProtocolDBController_v3::mon_db_name, "Протокол", parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(ProtocolDBInterface);
 
-	connect(ProtocolBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(ProtocolBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(ProtocolBDInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
-	connect(ProtocolBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(ProtocolDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(ProtocolDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(ProtocolDBInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
+	connect(ProtocolDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 MongoProtocolDBController_v3::~MongoProtocolDBController_v3()
@@ -193,10 +193,10 @@ bsoncxx::document::view_or_value MongoProtocolDBInterface_v3::convertToObj(const
 
 bool MongoProtocolDBController_v3::insertProtocolData(QString _msg, qint64 dt)
 {
-	return ProtocolBDInterface->insertProtocolData(_msg, dt);
+	return ProtocolDBInterface->insertProtocolData(_msg, dt);
 }
 
 bool MongoProtocolDBController_v3::insertProtocolDataArr(const std::vector<MsgFromProtocolDB> msg_list)
 {
-	return ProtocolBDInterface->insertProtocolDataArr(msg_list);
+	return ProtocolDBInterface->insertProtocolDataArr(msg_list);
 }

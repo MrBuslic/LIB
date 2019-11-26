@@ -170,19 +170,19 @@ public:
 	QGroupBox *filter7MKOGroupBox;
 
 	/// -- Компановка;
-	QGridLayout *BD_MKOmini1GridLayout;
+	QGridLayout *DB_MKOmini1GridLayout;
 	/// -- Компановка;
-	QGridLayout *BD_MKOmini2GridLayout;
+	QGridLayout *DB_MKOmini2GridLayout;
 	/// -- Компановка;
-	QGridLayout *BD_MKOmini3GridLayout;
+	QGridLayout *DB_MKOmini3GridLayout;
 	/// -- Компановка;
-	QGridLayout *BD_MKOmini4GridLayout;
+	QGridLayout *DB_MKOmini4GridLayout;
 	/// -- Компановка; 
-	QGridLayout *BD_MKOmini5GridLayout;
+	QGridLayout *DB_MKOmini5GridLayout;
 	/// -- Компановка; 
-	QGridLayout *BD_MKOmini6GridLayout;
+	QGridLayout *DB_MKOmini6GridLayout;
 	/// -- Компановка; 
-	QGridLayout *BD_MKOmini7GridLayout;
+	QGridLayout *DB_MKOmini7GridLayout;
 
 	/// -- Компановка; 
 	QHBoxLayout *h_filterMKOLayout;

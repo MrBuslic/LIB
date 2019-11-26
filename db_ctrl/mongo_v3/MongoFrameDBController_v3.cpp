@@ -20,13 +20,13 @@ MongoFrameDBInterface_v3::MongoFrameDBInterface_v3(QString _settings_path, QStri
 MongoFrameDBController_v3::MongoFrameDBController_v3(QObject* parent)
 : FrameDBController(MongoController_v3::read_delay)
 {
-	FrameBDInterface = std::shared_ptr<MongoFrameDBInterface_v3>(new MongoFrameDBInterface_v3(QCoreApplication::applicationDirPath() + "/framedb_set.conf", MongoFrameDBController_v3::mon_db_name, "Кадровая информация", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(FrameBDInterface);
+	FrameDBInterface = std::shared_ptr<MongoFrameDBInterface_v3>(new MongoFrameDBInterface_v3(QCoreApplication::applicationDirPath() + "/framedb_set.conf", MongoFrameDBController_v3::mon_db_name, "Кадровая информация", parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(FrameDBInterface);
 
-	connect(FrameBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(FrameBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(FrameBDInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
-	connect(FrameBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(FrameDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(FrameDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(FrameDBInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
+	connect(FrameDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 MongoFrameDBController_v3::~MongoFrameDBController_v3()
@@ -209,6 +209,6 @@ bool MongoFrameDBInterface_v3::insertFrameData(MsgFromFrameDB _msg, qint64 dt)
 
 bool MongoFrameDBController_v3::insertFrameData(MsgFromFrameDB _msg, qint64 dt)
 {
-	return FrameBDInterface->insertFrameData(_msg, dt);
+	return FrameDBInterface->insertFrameData(_msg, dt);
 }
 

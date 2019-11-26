@@ -32,17 +32,17 @@ void CommonDBInterface::process(const std::vector<QVariant>& msg_list)
 */
 void CommonDBController::addCallBack(DBCallback& func)
 {
-	BDInterface->addCallBack(func);
+	DBInterface->addCallBack(func);
 }
 ///Очистка списка функций обратного вызова
 void CommonDBController::clearCallBackList()
 {
-	BDInterface->clearCallBackList();
+	DBInterface->clearCallBackList();
 }
 
 void CommonDBController::startRead()
 {
-	emit startIntervalSignal(bd_read_delay);
+	emit startIntervalSignal(db_read_delay);
 }
 
 void CommonDBController::stopRead()
@@ -53,22 +53,22 @@ void CommonDBController::stopRead()
 
 void CommonDBController::readDataFromDB()
 {
-	BDInterface->readDataFromDB();
+	DBInterface->readDataFromDB();
 }
 
-bool CommonDBController::tryConnect(QString col_name, QString bd_ip, bool create)
+bool CommonDBController::tryConnect(QString col_name, QString db_ip, bool create)
 {
-	return BDInterface->tryConnect(col_name, bd_ip, create);
+	return DBInterface->tryConnect(col_name, db_ip, create);
 }
 ///Получение блока данных
 std::vector<QVariant> CommonDBController::getDataBlock()
 {
-	return BDInterface->getDataBlock();
+	return DBInterface->getDataBlock();
 }
 
 std::vector<QVariant> CommonDBController::getIntervalDataBlock()
 {
-	return BDInterface->getIntervalDataBlock();
+	return DBInterface->getIntervalDataBlock();
 }
 
 std::vector<QVariant> CommonDBInterface::getIntervalDataBlock()
@@ -110,7 +110,7 @@ void CommonDBInterface::addIntervalDataBlock(std::vector<QVariant> add_list)
 ///Слот запроса и обработки новых сообщений(вызывается по таймеру)
 void CommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> > *queryList)
 {
-	BDInterface->readDataFromDBQuery(queryList);
+	DBInterface->readDataFromDBQuery(queryList);
 }
 
 /**
@@ -124,63 +124,63 @@ void CommonDBController::readDataFromDBQuery(QList<QMap<QString, QVariant> > *qu
 */
 void CommonDBController::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
 {
-	BDInterface->readBlockData(_start_pos, _block_size, queryList, needCount, rezh);
+	DBInterface->readBlockData(_start_pos, _block_size, queryList, needCount, rezh);
 }
 
 //Слот запроса количесва записей
 //void getCountRec(QString query_str);
 void CommonDBController::getCountRec(QList<QMap<QString, QVariant> > *queryList)
 {
-	BDInterface->getCountRec(queryList);
+	DBInterface->getCountRec(queryList);
 }
 
 void CommonDBController::synchronize(QList<QMap<QString, QVariant> > *queryList)
 {
-	BDInterface->synchronize(queryList);
+	DBInterface->synchronize(queryList);
 }
 
 ///Слот запроса коллекций
 void CommonDBController::getCollectionNames()
 {
-	BDInterface->getCollectionNames();
+	DBInterface->getCollectionNames();
 }
 
 ///Сохраняет информации о последней прочитанной записи
 void CommonDBController::saveLastData()
 {
-	BDInterface->saveLastData();
+	DBInterface->saveLastData();
 }
 
 
 std::list<std::string> CommonDBController::getCollList()
 {
-	return BDInterface->getCollList();
+	return DBInterface->getCollList();
 }
 
 int CommonDBController::getCount()
 {
-	return BDInterface->getCount();
+	return DBInterface->getCount();
 }
 
 QString CommonDBController::getQueryString(QList<QMap<QString, QVariant> > *list)
 {
-	return BDInterface->getQueryString(list);
+	return DBInterface->getQueryString(list);
 }
 
 
 bool CommonDBController::isConnected()
 {
-	return BDInterface->isConnected();
+	return DBInterface->isConnected();
 }
 
 
 
 QVariant CommonDBController::selectFieldOrderBy(QString query, QString field, QString orderBy, int sort)
 {
-	return BDInterface->selectFieldOrderBy(query, field, orderBy, sort);
+	return DBInterface->selectFieldOrderBy(query, field, orderBy, sort);
 }
 
 QVariantMap CommonDBController::selectMapOrderBy(QString query, QString field, QString orderBy, int sort)
 {
-	return BDInterface->selectMapOrderBy(query, field, orderBy, sort);
+	return DBInterface->selectMapOrderBy(query, field, orderBy, sort);
 }

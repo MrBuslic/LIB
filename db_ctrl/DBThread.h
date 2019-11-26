@@ -19,10 +19,10 @@ class DBReaderThread : public QThread
 public:
 	/**
 	*	\brief -- Конструктор;
-	*	\param _BD -- название БД;
+	*	\param _DB -- название БД;
 	*	\param parent -- родительский объект.
 	*/
-	DBReaderThread(QString _BD, QString _ip = "", QObject* parent = 0);
+	DBReaderThread(QString _DB, QString _ip = "", QObject* parent = 0);
 	/**
 	*	\brief -- Получение последнего блока данных;
 	*	\return -- последний блок данных.
@@ -71,9 +71,9 @@ public:
 	QTimer* timer;
 	/**
 	*	\brief -- Установка имени БД;
-	*	\param BD -- имя БД.
+	*	\param DB -- имя БД.
 	*/
-	void setBD(QString BD);
+	void setDB(QString DB);
 	/**
 	*	\brief -- Добавление обработчика;
 	*	\param func -- обработчик новых данных.
@@ -104,7 +104,7 @@ protected:
 	/// -- Текущая структура запроса;
 	QList<QMap<QString, QVariant> > queryList;
 	/// -- Имя БД;
-	QString currentBD;
+	QString currentDB;
 	QString ip;
 	/// -- Список обработчиков;
 	QList<DBCallback> cb_list;

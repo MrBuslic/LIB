@@ -99,7 +99,7 @@ public:
 	bool insertMKOData(const std::vector<MsgFromMonitorDB>& msg_list);
 private:
 	/// -- Интерфейс связи с СУБД.
-	std::shared_ptr<MongoMonitorDBInterface_v3> MonitorBDInterface;
+	std::shared_ptr<MongoMonitorDBInterface_v3> MonitorDBInterface;
 };
 
 #endif // MONGOMONITORDBCONTROLLER_H

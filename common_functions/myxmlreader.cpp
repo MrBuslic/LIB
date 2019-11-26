@@ -8,8 +8,8 @@ void OperatorsXmlReader::parse(const QString& text, QList<const Operator*>& op_l
 {
 	try
 	{
-		op_list.clear();
-		group_list.clear();
+		//op_list.clear();
+		//group_list.clear();
 		using namespace boost::property_tree;
 		std::wstringstream data_stream;
 		data_stream.write(text.toStdWString().c_str(), text.size());

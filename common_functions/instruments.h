@@ -7,6 +7,13 @@
 #include "UsersDBController.hpp"
 #include <QDirIterator>
 
+struct TMDBs
+{
+	QString DBType;
+	QString rusName;
+	QString engName;
+};
+
 namespace instr
 {
 	/**
@@ -95,6 +102,9 @@ namespace instr
 	QString convertIntToAccessRights(int accessNumber);
 	std::shared_ptr<UsersDBController> getUsersCtrl();
 	void connectUsersDB();
+
+	QList<TMDBs> getTMDBs();
+
 }
 
 #endif

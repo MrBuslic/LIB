@@ -10,8 +10,8 @@ class TMWidget : public MyDockWidget
 {
 	Q_OBJECT
 public:
-	TMWidget(const QString& title, QString ip, QWidget* parent = 0)
-		: MyDockWidget(title, ip, "ТМ АИК aik", QStringList() << "№" << "MSK" << "Код сигнала" << "Значение", parent)
+	TMWidget(const QString& title, const QString& _db_name, QString ip, QWidget* parent = 0)
+		: MyDockWidget(title, ip, _db_name, QStringList() << "№" << "MSK" << "Код сигнала" << "Значение", parent)
 	{
 		WordItemDelegate* word_delegate = new WordItemDelegate;
 		mainTable->setItemDelegateForColumn(3, word_delegate);
@@ -77,13 +77,13 @@ class TMPlugin : public QObject, public DBPluginInterface
 
 public:
 	virtual ~TMPlugin() { clearFilterWidget(); clearDockWidget(); }
-	virtual QString getName() { return "ТМ АИК"; };
+	virtual QString getName() { return "ТМ"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
 	virtual void clearDockWidget();
 private:
-	TMWidget* dock_widg;
+	QMap<QString, TMWidget*> dock_widgets;
 	MyFilterWidget* filter_widg;
 };
 #endif // TMPLUGIN_H

@@ -18,7 +18,7 @@ void instr::connectUsersDB()
 	if (!users_connected)
 	{
 		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController_v3);
-		if (users_db_ctrl->tryConnect("users", GetIpFromSettings("users_bd"), true))
+		if (users_db_ctrl->tryConnect("users", GetIpFromSettings("users_db"), true))
 			users_connected = true;
 	}
 }
@@ -502,4 +502,25 @@ QString instr::get_aik_colour(int _ind)
 		_colour = "black";
 	};
 	return _colour;
+}
+
+
+QList<TMDBs> instr::getTMDBs()
+{
+	QList<TMDBs> db_names;
+	QString settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "db_names.ini";
+	QSettings db_names_settings(settings_dir_path, QSettings::IniFormat);
+	db_names_settings.setIniCodec("UTF-8");
+	int size = db_names_settings.beginReadArray("db_names");
+	for (int i = 0; i < size; ++i)
+	{
+		TMDBs tmdbs;
+		db_names_settings.setArrayIndex(i);
+		tmdbs.DBType = db_names_settings.value("DBType").toString();
+		tmdbs.rusName = db_names_settings.value("rusName").toString();
+		tmdbs.engName = db_names_settings.value("engName").toString();
+		db_names.push_back(tmdbs);
+	}
+	db_names_settings.endArray();
+	return db_names;
 }

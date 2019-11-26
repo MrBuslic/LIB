@@ -77,7 +77,7 @@ public:
 
 private:
 	/// -- Интерфейс связи с СУБД.
-	std::shared_ptr<MongoFrameDBInterface_v3> FrameBDInterface;
+	std::shared_ptr<MongoFrameDBInterface_v3> FrameDBInterface;
 };
 
 #endif // MONGOFRAMEDBCONTROLLER_H

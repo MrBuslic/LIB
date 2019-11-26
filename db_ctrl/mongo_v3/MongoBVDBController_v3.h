@@ -114,7 +114,7 @@ public:
 
 	virtual std::vector<MsgFromBVDB> getBVbyDT_12(long long dt1, long long dt2);
 private:
-	std::shared_ptr<MongoBVDBInterface_v3> BVBDInterface;
+	std::shared_ptr<MongoBVDBInterface_v3> BVDBInterface;
 };
 
 #endif // MONGOBVDBCONTROLLER_H

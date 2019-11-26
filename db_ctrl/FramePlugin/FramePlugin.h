@@ -133,11 +133,11 @@ public:
 	/// -- Компановка;
 	QHBoxLayout *h_filterIKLayout;
 	/// -- Компановка;
-	QGridLayout *BD_IKmini1GridLayout;
+	QGridLayout *DB_IKmini1GridLayout;
 	/// -- Компановка;
-	QGridLayout *BD_IKmini2GridLayout;
+	QGridLayout *DB_IKmini2GridLayout;
 	/// -- Компановка;
-	QGridLayout *BD_IKmini3GridLayout;
+	QGridLayout *DB_IKmini3GridLayout;
 	/// -- Групбокс фильтр ИК;
 	QGroupBox *filter1IkGroupBox;
 	/// -- Групбокс фильтр ИК;

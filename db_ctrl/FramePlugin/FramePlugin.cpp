@@ -790,8 +790,8 @@ FrameFilter::FrameFilter(QWidget *parent) :MyFilterWidget(parent)
 	//h_layout->addSpacing(550);
 	//h_layout->addWidget(findButton);
 	h_filterIKLayout = new QHBoxLayout(this);
-	BD_IKmini1GridLayout = new QGridLayout;
-	BD_IKmini2GridLayout = new QGridLayout;
+	DB_IKmini1GridLayout = new QGridLayout;
+	DB_IKmini2GridLayout = new QGridLayout;
 	filter1IkGroupBox = new QGroupBox();
 	filter2IkGroupBox = new QGroupBox();
 	//h_layout->addLayout(v2_layout);
@@ -831,24 +831,24 @@ FrameFilter::FrameFilter(QWidget *parent) :MyFilterWidget(parent)
 	if (h_filterIKLayout->count() != 0)
 		h_filterIKLayout->removeItem(h_filterIKLayout->takeAt(3));	// Удаляю SpaceItem, что бы лайаут не уезжал
 
-	BD_IKmini1GridLayout->addWidget(MSKLabel, 0, 0, 1, 2, Qt::AlignHCenter);
-	BD_IKmini1GridLayout->addWidget(MSK1Edit, 1, 0);
-	BD_IKmini1GridLayout->addWidget(MSK2Edit, 1, 1);
-	BD_IKmini1GridLayout->addWidget(BTLabel, 2, 0, 1, 2, Qt::AlignHCenter);
-	BD_IKmini1GridLayout->addWidget(BT1Edit, 3, 0);
-	BD_IKmini1GridLayout->addWidget(BT2Edit, 3, 1);
-	BD_IKmini1GridLayout->addWidget(nomerIKLabel, 4, 0, 1, 2, Qt::AlignHCenter);
-	BD_IKmini1GridLayout->addWidget(nStartFrameEdit, 5, 0);
-	BD_IKmini1GridLayout->addWidget(nEndFrameEdit, 5, 1);
+	DB_IKmini1GridLayout->addWidget(MSKLabel, 0, 0, 1, 2, Qt::AlignHCenter);
+	DB_IKmini1GridLayout->addWidget(MSK1Edit, 1, 0);
+	DB_IKmini1GridLayout->addWidget(MSK2Edit, 1, 1);
+	DB_IKmini1GridLayout->addWidget(BTLabel, 2, 0, 1, 2, Qt::AlignHCenter);
+	DB_IKmini1GridLayout->addWidget(BT1Edit, 3, 0);
+	DB_IKmini1GridLayout->addWidget(BT2Edit, 3, 1);
+	DB_IKmini1GridLayout->addWidget(nomerIKLabel, 4, 0, 1, 2, Qt::AlignHCenter);
+	DB_IKmini1GridLayout->addWidget(nStartFrameEdit, 5, 0);
+	DB_IKmini1GridLayout->addWidget(nEndFrameEdit, 5, 1);
 
-	BD_IKmini1GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 6);
+	DB_IKmini1GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 6);
 
 
 	modeLayout->addWidget(FormatIK15);
 	modeLayout->addWidget(FormatIK8);
 	modeLayout->addWidget(FormatIKWTF8);
 	modeGroupBox->setLayout(modeLayout);
-	BD_IKmini2GridLayout->addWidget(modeGroupBox, 0, 0, 1, 2, Qt::AlignCenter);
+	DB_IKmini2GridLayout->addWidget(modeGroupBox, 0, 0, 1, 2, Qt::AlignCenter);
 
 	//BD_IKmini1GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 6);
 	mdLayout->addWidget(MD_CBK_Label, 0, 0, Qt::AlignCenter);
@@ -857,16 +857,16 @@ FrameFilter::FrameFilter(QWidget *parent) :MyFilterWidget(parent)
 	mdLayout->addWidget(MD_CBK_ComboBox, 1, 0);
 	mdLayout->addWidget(DTK_ComboBox, 1, 1);
 	mdLayout->addWidget(Kvitancii_ComboBox, 1, 2);
-	BD_IKmini2GridLayout->addLayout(mdLayout, 1, 0, 1, 2, Qt::AlignCenter);
+	DB_IKmini2GridLayout->addLayout(mdLayout, 1, 0, 1, 2, Qt::AlignCenter);
 
-	BD_IKmini2GridLayout->addWidget(KFKlabel, 2, 0, 1, 2, Qt::AlignCenter);
-	BD_IKmini2GridLayout->addWidget(KFKEdit1, 3, 0);
-    BD_IKmini2GridLayout->addWidget(KFKEdit2, 3, 1);
+	DB_IKmini2GridLayout->addWidget(KFKlabel, 2, 0, 1, 2, Qt::AlignCenter);
+	DB_IKmini2GridLayout->addWidget(KFKEdit1, 3, 0);
+	DB_IKmini2GridLayout->addWidget(KFKEdit2, 3, 1);
 
 
 
-	filter1IkGroupBox->setLayout(BD_IKmini1GridLayout);
-	filter2IkGroupBox->setLayout(BD_IKmini2GridLayout);
+	filter1IkGroupBox->setLayout(DB_IKmini1GridLayout);
+	filter2IkGroupBox->setLayout(DB_IKmini2GridLayout);
 
 	h_filterIKLayout->addWidget(filter1IkGroupBox);
 	h_filterIKLayout->addWidget(filter2IkGroupBox);

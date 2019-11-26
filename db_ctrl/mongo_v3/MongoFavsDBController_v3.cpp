@@ -20,27 +20,27 @@ MongoFavsDBInterface_v3::MongoFavsDBInterface_v3(QString _settings_path, QString
 MongoFavsDBController_v3::MongoFavsDBController_v3(QObject* parent)
 : FavsDBController(MongoController_v3::read_delay)
 {
-	FavsBDInterface = std::shared_ptr<MongoFavsDBInterface_v3>(new MongoFavsDBInterface_v3(QCoreApplication::applicationDirPath() + "/favs_set.conf", MongoFavsDBController_v3::mon_db_name, "Избранное", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(FavsBDInterface);
+	FavsDBInterface = std::shared_ptr<MongoFavsDBInterface_v3>(new MongoFavsDBInterface_v3(QCoreApplication::applicationDirPath() + "/favs_set.conf", MongoFavsDBController_v3::mon_db_name, "Избранное", parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(FavsDBInterface);
 
-	connect(FavsBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(FavsBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(FavsBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(FavsDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(FavsDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(FavsDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 bool MongoFavsDBController_v3::insertFavsData(int userId, QString favScriptPath)
 {
-	return FavsBDInterface->insertFavsData(userId, favScriptPath);
+	return FavsDBInterface->insertFavsData(userId, favScriptPath);
 }
 
 bool MongoFavsDBController_v3::removeFavsData(int userId, QString favScriptPath)
 {
-	return FavsBDInterface->removeFavsData(userId, favScriptPath);
+	return FavsDBInterface->removeFavsData(userId, favScriptPath);
 }
 
 QStringList MongoFavsDBController_v3::getUserFavsScripts(int userId)
 {
-	return FavsBDInterface->getUserFavsScripts(userId);
+	return FavsDBInterface->getUserFavsScripts(userId);
 }
 
 bool MongoFavsDBInterface_v3::insertFavsData(int userId, QString favScriptPath)

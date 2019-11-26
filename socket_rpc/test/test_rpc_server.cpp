@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QTextCodec>
 #include "test_server_socket_rpc.h"
+#include "instruments.h"
 
 TestServer::TestServer(int slot_port, int signal_port)
 {
@@ -17,6 +18,7 @@ TestServer::TestServer(int slot_port, int signal_port)
 	rpc_signal_srv->start();
 
 	db_ctrl = std::dynamic_pointer_cast<TMDBController>(std::shared_ptr<MongoTMDBController_v3>(new MongoTMDBController_v3("tm_test_db", "ÒÌ ÒÅÑÒ")));
+	db_ctrl->tryConnect("", instr::GetIpFromSettings("tm_test_db"), false);
 }
 
 void TestServer::int_no_return(int _a)
@@ -70,6 +72,7 @@ int main(int argc, char **argv)
 
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QApplication app(argc, argv);
+	SMongoSingleton_v3::Instance();
 	LogWidget log_widget;
 	log_widget.show();
 	TestServer test_server(20080, 20081);

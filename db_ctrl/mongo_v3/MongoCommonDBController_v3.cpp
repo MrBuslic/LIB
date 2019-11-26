@@ -33,12 +33,12 @@ bool MongoCommonDBController_v3::isConnected()
 	return isStillConnected();
 }
 
-bool MongoCommonDBController_v3::tryConnect(QString col_name, QString bd_ip, bool create)
+bool MongoCommonDBController_v3::tryConnect(QString col_name, QString db_ip, bool create)
 {
 	QMutexLocker lock(&conn_mtx);
 	bool res = false;
 	emit changeProgressMsg(10, "Подключаюсь к БД " + db_rus_name);
-	if (connectToDB(db_name, bd_ip))
+	if (connectToDB(db_name, db_ip))
 	{
 		int pos_col_list = 0;
 		std::list<std::string> col_list = getCollectionList(db_name);
@@ -78,13 +78,13 @@ bool MongoCommonDBController_v3::tryConnect(QString col_name, QString bd_ip, boo
 	return res;
 }
 
-bool MongoViewerDBController_v3::tryConnect(QString col_name, QString bd_ip, bool create)
+bool MongoViewerDBController_v3::tryConnect(QString col_name, QString db_ip, bool create)
 {
 	QMutexLocker lock(&conn_mtx);
 	bool res = false;
 	emit changeProgressMsg(10, "Подключаюсь к БД " + db_rus_name);
-	qDebug() << db_name << " "<< bd_ip;
-	if (connectToDB(db_name, bd_ip))
+	qDebug() << db_name << " "<< db_ip;
+	if (connectToDB(db_name, db_ip))
 	{
 		int pos_col_list = 0;
 		std::list<std::string> col_list = getCollectionList(db_name);
@@ -132,7 +132,7 @@ bool MongoViewerDBController_v3::tryConnect(QString col_name, QString bd_ip, boo
 			createIndex(bsoncxx::from_json("{\"dt\":1}"));
 
 		emit changeProgressMsg(20, "Подключаюсь к БД БВ");
-		if (BVController->tryConnect(col_name, instr::GetIpFromSettings("BV_bd")))
+		if (BVController->tryConnect(col_name, instr::GetIpFromSettings("BV_db")))
 		{
 			emit changeProgressMsg(0, "Завершено");
 			return res;

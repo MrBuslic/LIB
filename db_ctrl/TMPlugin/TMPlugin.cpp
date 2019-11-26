@@ -151,7 +151,7 @@ QList<QMap<QString, QVariant> > TMFilter::getQueryStruct()
 	if (MSK2Edit->text() != ".. ::.")
 		list[0].insert("MSK2", MSK2Edit->text());
 	if (!(code_Edit->text().isEmpty()))
-		list[0].insert("Code_signal", code_Edit->text());
+		list[0].insert("signalTM1", code_Edit->text());
 	/*if (!(ADREdit->text().isEmpty()))
 		list[0].insert("addr", ADREdit->text());
 	
@@ -169,8 +169,8 @@ QString TMFilter::textFromList()
 		formStr += "MSK1:" + list.at(0)["MSK1"].toString() + "; ";
 	if (list.at(0).contains("MSK2"))
 		formStr += "MSK2:" + list.at(0)["MSK2"].toString() + "; ";
-	if (list.at(0).contains("Code_signal"))
-		formStr += "Code_signal:" + list.at(0)["Code_signal"].toString() + "; ";
+	if (list.at(0).contains("signalTM1"))
+		formStr += "signalTM1:" + list.at(0)["signalTM1"].toString() + "; ";
 	/*if (list.at(0).contains("BT1"))
 		formStr += "БВ1:" + list.at(0)["BT1"].toString() + "; ";
 	if (list.at(0).contains("BT2"))
@@ -228,8 +228,14 @@ MyFilterWidget* TMPlugin::getFilterWidget(QWidget *parent)
 
 MyDockWidget* TMPlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {
-	clearDockWidget();
-	dock_widg = new TMWidget(title, ip, parent);
+	QMap<QString, TMWidget*>::iterator itr = dock_widgets.find(title);
+	if (itr != dock_widgets.end())
+		delete *itr;
+
+	QStringList db_list = title.split(" ");
+
+	TMWidget* dock_widg = new TMWidget(db_list[1], title, ip, parent);
+	dock_widgets.insert(title, dock_widg);
 	return dock_widg;
 }
 
@@ -242,8 +248,11 @@ void TMPlugin::clearFilterWidget()
 
 void TMPlugin::clearDockWidget()
 {
-	if (dock_widg == NULL)
-		delete dock_widg;
+	for (QMap<QString, TMWidget*>::iterator itr = dock_widgets.begin(); itr!= dock_widgets.end(); itr++)
+	{
+		delete *itr;
+	}
+	dock_widgets.clear();
 }
 
 

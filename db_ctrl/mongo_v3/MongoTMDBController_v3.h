@@ -113,7 +113,7 @@ public:
 
 private:
 	/// -- Интерфейс связи с СУБД.
-	std::shared_ptr<MongoTMDBInterface_v3> TMBDInterface;
+	std::shared_ptr<MongoTMDBInterface_v3> TMDBInterface;
 
 	QString db_name;
 	QString db_rus_name;

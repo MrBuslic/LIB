@@ -637,13 +637,13 @@ MonitorFilter::MonitorFilter(QWidget *parent) :MyFilterWidget(parent)
 	defaultFilter_btn->setVisible(false);
 	h_filterMKOLayout = new QHBoxLayout();
 
-	BD_MKOmini1GridLayout = new QGridLayout;
-	BD_MKOmini2GridLayout = new QGridLayout;
-	BD_MKOmini3GridLayout = new QGridLayout;
-	BD_MKOmini4GridLayout = new QGridLayout;
-	BD_MKOmini5GridLayout = new QGridLayout;
-	BD_MKOmini6GridLayout = new QGridLayout;
-	BD_MKOmini7GridLayout = new QGridLayout;
+	DB_MKOmini1GridLayout = new QGridLayout;
+	DB_MKOmini2GridLayout = new QGridLayout;
+	DB_MKOmini3GridLayout = new QGridLayout;
+	DB_MKOmini4GridLayout = new QGridLayout;
+	DB_MKOmini5GridLayout = new QGridLayout;
+	DB_MKOmini6GridLayout = new QGridLayout;
+	DB_MKOmini7GridLayout = new QGridLayout;
 
 	filter1MKOGroupBox = new QGroupBox();
 	filter2MKOGroupBox = new QGroupBox();
@@ -653,67 +653,67 @@ MonitorFilter::MonitorFilter(QWidget *parent) :MyFilterWidget(parent)
 	filter6MKOGroupBox = new QGroupBox();
 	filter7MKOGroupBox = new QGroupBox();
 
-	BD_MKOmini1GridLayout->addWidget(MSKLabel, 0, 0, 1, 2, Qt::AlignHCenter);
-	BD_MKOmini1GridLayout->addWidget(MSK1Edit, 1, 0);
-	BD_MKOmini1GridLayout->addWidget(MSK2Edit, 1, 1);
-	BD_MKOmini1GridLayout->addWidget(BTLabel, 2, 0, 1, 2, Qt::AlignHCenter);
-	BD_MKOmini1GridLayout->addWidget(BT1Edit, 3, 0);
-	BD_MKOmini1GridLayout->addWidget(BT2Edit, 3, 1);
-	BD_MKOmini1GridLayout->addWidget(UTCLabel, 4, 0, 1, 2, Qt::AlignHCenter);
-	BD_MKOmini1GridLayout->addWidget(UTCEdit, 5, 0);
-	BD_MKOmini1GridLayout->addWidget(UTCEdit2, 5, 1);
-	BD_MKOmini1GridLayout->addWidget(diffBTLabel, 6, 0, 1, 2, Qt::AlignHCenter);
-	BD_MKOmini1GridLayout->addWidget(diffBTEdit, 7, 0);
-	BD_MKOmini1GridLayout->addWidget(diffBTEdit2, 7, 1);
-	//BD_MKOmini1GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 8, 0);
+	DB_MKOmini1GridLayout->addWidget(MSKLabel, 0, 0, 1, 2, Qt::AlignHCenter);
+	DB_MKOmini1GridLayout->addWidget(MSK1Edit, 1, 0);
+	DB_MKOmini1GridLayout->addWidget(MSK2Edit, 1, 1);
+	DB_MKOmini1GridLayout->addWidget(BTLabel, 2, 0, 1, 2, Qt::AlignHCenter);
+	DB_MKOmini1GridLayout->addWidget(BT1Edit, 3, 0);
+	DB_MKOmini1GridLayout->addWidget(BT2Edit, 3, 1);
+	DB_MKOmini1GridLayout->addWidget(UTCLabel, 4, 0, 1, 2, Qt::AlignHCenter);
+	DB_MKOmini1GridLayout->addWidget(UTCEdit, 5, 0);
+	DB_MKOmini1GridLayout->addWidget(UTCEdit2, 5, 1);
+	DB_MKOmini1GridLayout->addWidget(diffBTLabel, 6, 0, 1, 2, Qt::AlignHCenter);
+	DB_MKOmini1GridLayout->addWidget(diffBTEdit, 7, 0);
+	DB_MKOmini1GridLayout->addWidget(diffBTEdit2, 7, 1);
+	//DB_MKOmini1GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 8, 0);
 
-	BD_MKOmini2GridLayout->addWidget(MMKOGroupBox, 0, 0, 2, 1, Qt::AlignCenter);
-	BD_MKOmini2GridLayout->addWidget(LMKOGroupBox, 0, 1, 2, 1, Qt::AlignCenter);
-	BD_MKOmini2GridLayout->addWidget(FormatGroupBox, 0, 2, 4, 1, Qt::AlignLeft);
-	BD_MKOmini2GridLayout->addWidget(CWLabel, 2, 0, Qt::AlignHCenter);
-	BD_MKOmini2GridLayout->addWidget(CWEdit, 3, 0);
-	BD_MKOmini2GridLayout->addWidget(AWLabel, 2, 1, Qt::AlignHCenter);
-	BD_MKOmini2GridLayout->addWidget(AWEdit, 3, 1);
-	BD_MKOmini2GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 6);
+	DB_MKOmini2GridLayout->addWidget(MMKOGroupBox, 0, 0, 2, 1, Qt::AlignCenter);
+	DB_MKOmini2GridLayout->addWidget(LMKOGroupBox, 0, 1, 2, 1, Qt::AlignCenter);
+	DB_MKOmini2GridLayout->addWidget(FormatGroupBox, 0, 2, 4, 1, Qt::AlignLeft);
+	DB_MKOmini2GridLayout->addWidget(CWLabel, 2, 0, Qt::AlignHCenter);
+	DB_MKOmini2GridLayout->addWidget(CWEdit, 3, 0);
+	DB_MKOmini2GridLayout->addWidget(AWLabel, 2, 1, Qt::AlignHCenter);
+	DB_MKOmini2GridLayout->addWidget(AWEdit, 3, 1);
+	DB_MKOmini2GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 6);
 
-	BD_MKOmini3GridLayout->addWidget(ADRLabel, 0, 0, Qt::AlignHCenter);
-	BD_MKOmini3GridLayout->addWidget(ADREdit, 1, 0);
-	BD_MKOmini3GridLayout->addWidget(PADRLabel, 0, 1, Qt::AlignHCenter);
-	BD_MKOmini3GridLayout->addWidget(PADREdit, 1, 1);
-	BD_MKOmini3GridLayout->addWidget(CountSDLabel, 0, 2, Qt::AlignHCenter);
-	BD_MKOmini3GridLayout->addWidget(CountSDEdit, 1, 2);
-	BD_MKOmini3GridLayout->addWidget(SDLabel, 2, 0, 1, 3, Qt::AlignHCenter);
-	BD_MKOmini3GridLayout->addWidget(SDEdit, 3, 0, 3, 3);
-	BD_MKOmini3GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
+	DB_MKOmini3GridLayout->addWidget(ADRLabel, 0, 0, Qt::AlignHCenter);
+	DB_MKOmini3GridLayout->addWidget(ADREdit, 1, 0);
+	DB_MKOmini3GridLayout->addWidget(PADRLabel, 0, 1, Qt::AlignHCenter);
+	DB_MKOmini3GridLayout->addWidget(PADREdit, 1, 1);
+	DB_MKOmini3GridLayout->addWidget(CountSDLabel, 0, 2, Qt::AlignHCenter);
+	DB_MKOmini3GridLayout->addWidget(CountSDEdit, 1, 2);
+	DB_MKOmini3GridLayout->addWidget(SDLabel, 2, 0, 1, 3, Qt::AlignHCenter);
+	DB_MKOmini3GridLayout->addWidget(SDEdit, 3, 0, 3, 3);
+	DB_MKOmini3GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
 
-	BD_MKOmini4GridLayout->addWidget(OKLabel, 0, 0, Qt::AlignHCenter);
-	BD_MKOmini4GridLayout->addWidget(OKEdit, 1, 0);
-	//BD_MKOmini3GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4,4);
-	BD_MKOmini5GridLayout->addWidget(KU_SPOBULabel, 0, 0, Qt::AlignHCenter);
-	BD_MKOmini5GridLayout->addWidget(KU_SPOBUEdit, 1, 0);
-	BD_MKOmini5GridLayout->addWidget(KS_KPI2Label, 0, 1, Qt::AlignHCenter);
-	BD_MKOmini5GridLayout->addWidget(KS_KPI2Edit, 1, 1);
-	BD_MKOmini5GridLayout->addWidget(MD_CBKLabel, 0, 2, Qt::AlignHCenter);
-	BD_MKOmini5GridLayout->addWidget(MD_CBKEdit, 1, 2);
+	DB_MKOmini4GridLayout->addWidget(OKLabel, 0, 0, Qt::AlignHCenter);
+	DB_MKOmini4GridLayout->addWidget(OKEdit, 1, 0);
+	//DB_MKOmini4GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4,4);
+	DB_MKOmini5GridLayout->addWidget(KU_SPOBULabel, 0, 0, Qt::AlignHCenter);
+	DB_MKOmini5GridLayout->addWidget(KU_SPOBUEdit, 1, 0);
+	DB_MKOmini5GridLayout->addWidget(KS_KPI2Label, 0, 1, Qt::AlignHCenter);
+	DB_MKOmini5GridLayout->addWidget(KS_KPI2Edit, 1, 1);
+	DB_MKOmini5GridLayout->addWidget(MD_CBKLabel, 0, 2, Qt::AlignHCenter);
+	DB_MKOmini5GridLayout->addWidget(MD_CBKEdit, 1, 2);
 
-	BD_MKOmini6GridLayout->addWidget(metkaLabel, 0, 0, Qt::AlignHCenter);
-	BD_MKOmini6GridLayout->addWidget(metkaEdit, 1, 0);
+	DB_MKOmini6GridLayout->addWidget(metkaLabel, 0, 0, Qt::AlignHCenter);
+	DB_MKOmini6GridLayout->addWidget(metkaEdit, 1, 0);
 
 
 
-	filter1MKOGroupBox->setLayout(BD_MKOmini1GridLayout);
-	filter2MKOGroupBox->setLayout(BD_MKOmini2GridLayout);
-	filter3MKOGroupBox->setLayout(BD_MKOmini3GridLayout);
-	filter4MKOGroupBox->setLayout(BD_MKOmini4GridLayout);
-	filter5MKOGroupBox->setLayout(BD_MKOmini5GridLayout);
-	filter6MKOGroupBox->setLayout(BD_MKOmini6GridLayout);
+	filter1MKOGroupBox->setLayout(DB_MKOmini1GridLayout);
+	filter2MKOGroupBox->setLayout(DB_MKOmini2GridLayout);
+	filter3MKOGroupBox->setLayout(DB_MKOmini3GridLayout);
+	filter4MKOGroupBox->setLayout(DB_MKOmini4GridLayout);
+	filter5MKOGroupBox->setLayout(DB_MKOmini5GridLayout);
+	filter6MKOGroupBox->setLayout(DB_MKOmini6GridLayout);
 
-	BD_MKOmini7GridLayout->addWidget(filter4MKOGroupBox, 0, 0);
-	BD_MKOmini7GridLayout->addWidget(filter5MKOGroupBox, 1, 0);
-	BD_MKOmini7GridLayout->addWidget(filter6MKOGroupBox, 2, 0);
+	DB_MKOmini7GridLayout->addWidget(filter4MKOGroupBox, 0, 0);
+	DB_MKOmini7GridLayout->addWidget(filter5MKOGroupBox, 1, 0);
+	DB_MKOmini7GridLayout->addWidget(filter6MKOGroupBox, 2, 0);
 	//BD_MKOmini7GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 3, 1);
 
-	filter7MKOGroupBox->setLayout(BD_MKOmini7GridLayout);
+	filter7MKOGroupBox->setLayout(DB_MKOmini7GridLayout);
 
 	h_filterMKOLayout->addWidget(filter1MKOGroupBox);
 	h_filterMKOLayout->addWidget(filter2MKOGroupBox);

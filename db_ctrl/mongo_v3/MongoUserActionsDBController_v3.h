@@ -93,6 +93,6 @@ public:
 	QList<ScriptInfo> getRecentProcesses();
 private:
 	/// -- Интерфейс связи с СУБД.
-	std::shared_ptr<MongoUserActionsDBInterface_v3> UserActionsBDInterface;
+	std::shared_ptr<MongoUserActionsDBInterface_v3> UserActionsDBInterface;
 };
 #endif // MONGOUSERACTIONSDBCTRL_H

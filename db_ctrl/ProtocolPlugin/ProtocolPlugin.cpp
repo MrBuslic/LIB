@@ -102,19 +102,19 @@ ProtocolFilter::ProtocolFilter(QWidget *parent) :MyFilterWidget(parent)
 	text_gridLayout->addWidget(MSGLabel, 0, 0, 1, 1, Qt::AlignHCenter);
 	text_gridLayout->addWidget(MSGEdit, 1, 0, 1, 1);
 	text_gridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding),1,1);
-	BD_ProtocolGridLayout = new QGridLayout;
+	DB_ProtocolGridLayout = new QGridLayout;
 	filterProtocolGroupBox = new QGroupBox();
 	h_filterProtocolLayout = new QHBoxLayout(this);
 	h2_filterProtocolLayout = new QHBoxLayout(this);
-	BD_ProtocolGridLayout->addWidget(MSKLabel,0,0,1,2,Qt::AlignHCenter);
-	BD_ProtocolGridLayout->addWidget(MSK1Edit, 1, 0);
-	BD_ProtocolGridLayout->addWidget(MSK2Edit, 1, 1);
-	BD_ProtocolGridLayout->addWidget(BTLabel, 2, 0, 1, 2, Qt::AlignHCenter);
-	BD_ProtocolGridLayout->addWidget(BT1Edit, 3, 0);
-	BD_ProtocolGridLayout->addWidget(BT2Edit, 3, 1);
-	BD_ProtocolGridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
+	DB_ProtocolGridLayout->addWidget(MSKLabel,0,0,1,2,Qt::AlignHCenter);
+	DB_ProtocolGridLayout->addWidget(MSK1Edit, 1, 0);
+	DB_ProtocolGridLayout->addWidget(MSK2Edit, 1, 1);
+	DB_ProtocolGridLayout->addWidget(BTLabel, 2, 0, 1, 2, Qt::AlignHCenter);
+	DB_ProtocolGridLayout->addWidget(BT1Edit, 3, 0);
+	DB_ProtocolGridLayout->addWidget(BT2Edit, 3, 1);
+	DB_ProtocolGridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
 	All_GridLayout = new QGridLayout;
-	All_GridLayout->addLayout(BD_ProtocolGridLayout,0,0,1,2,Qt::AlignCenter);
+	All_GridLayout->addLayout(DB_ProtocolGridLayout,0,0,1,2,Qt::AlignCenter);
 
 
 	filterProtocolGroupBox->setLayout(All_GridLayout);

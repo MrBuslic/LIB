@@ -20,12 +20,12 @@ MongoBVDBInterface_v3::MongoBVDBInterface_v3(QString _settings_path, QString _db
 MongoBVDBController_v3::MongoBVDBController_v3(QObject* parent)
 : BVDBController(MongoController_v3::read_delay)
 {
-	BVBDInterface = std::shared_ptr<MongoBVDBInterface_v3>(new MongoBVDBInterface_v3(QCoreApplication::applicationDirPath() + "/bvdb_set.conf", MongoBVDBController_v3::mon_db_name, "БВ", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(BVBDInterface);
+	BVDBInterface = std::shared_ptr<MongoBVDBInterface_v3>(new MongoBVDBInterface_v3(QCoreApplication::applicationDirPath() + "/bvdb_set.conf", MongoBVDBController_v3::mon_db_name, "БВ", parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(BVDBInterface);
 
-	connect(BVBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(BVBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(BVBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(BVDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(BVDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(BVDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 
@@ -215,23 +215,23 @@ bool MongoBVDBInterface_v3::insertBVData(long long time_stamp, unsigned short bv
 
 bool MongoBVDBController_v3::insertBVData(long long time_stamp, unsigned short bv, long long utc)
 {
-	return BVBDInterface->insertBVData(time_stamp, bv, utc);
+	return BVDBInterface->insertBVData(time_stamp, bv, utc);
 }
 // Возвращает MSG с bv и utc по МСК.
 MsgFromBVDB MongoBVDBController_v3::getBVbyDT(long long dt)
 {
-	return BVBDInterface->getBVbyDT(dt);
+	return BVDBInterface->getBVbyDT(dt);
 }
 QStringList MongoBVDBController_v3::getDTbyBV(QString query)
 {
-	return BVBDInterface->getDTbyBV(query);
+	return BVDBInterface->getDTbyBV(query);
 }
 QStringList MongoBVDBController_v3::getDTbyBV(int BV1, int BV2)
 {
-	return BVBDInterface->getDTbyBV(BV1, BV2);
+	return BVDBInterface->getDTbyBV(BV1, BV2);
 }
 
 std::vector<MsgFromBVDB> MongoBVDBController_v3::getBVbyDT_12(long long dt1, long long dt2)
 {
-	return BVBDInterface->getBVbyDT_12(dt1, dt2);
+	return BVDBInterface->getBVbyDT_12(dt1, dt2);
 }

@@ -19,12 +19,12 @@ MongoTMDBController_v3::MongoTMDBController_v3(const QString& _db_name, const QS
 : TMDBController(MongoController_v3::read_delay)
 {
 	db_name = _db_name;
-	TMBDInterface = std::shared_ptr<MongoTMDBInterface_v3>(new MongoTMDBInterface_v3(QCoreApplication::applicationDirPath() + "/"+ _db_name+"_set.conf", _db_name, _db_rus_name, parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(TMBDInterface);
+	TMDBInterface = std::shared_ptr<MongoTMDBInterface_v3>(new MongoTMDBInterface_v3(QCoreApplication::applicationDirPath() + "/"+ _db_name+"_set.conf", _db_name, _db_rus_name, parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(TMDBInterface);
 
-	connect(TMBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(TMBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(TMBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(TMDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(TMDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(TMDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 MongoTMDBController_v3::~MongoTMDBController_v3()
@@ -282,17 +282,17 @@ QVariant MongoTMDBInterface_v3::getTMData(int tm_code)
 
 bool MongoTMDBController_v3::insertTMData(int tm_code, const QVariant& value)
 {
-	return TMBDInterface->insertTMData(tm_code, value);
+	return TMDBInterface->insertTMData(tm_code, value);
 }
 
 bool MongoTMDBController_v3::insertTMData(const std::vector<MsgFromTMDB>& msg_list)
 {
-	return TMBDInterface->insertTMData(msg_list);
+	return TMDBInterface->insertTMData(msg_list);
 }
 
 
 QVariant MongoTMDBController_v3::getTMData(int tm_code)
 {
-	return TMBDInterface->getTMData(tm_code);
+	return TMDBInterface->getTMData(tm_code);
 }
 

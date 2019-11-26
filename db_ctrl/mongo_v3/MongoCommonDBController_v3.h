@@ -63,10 +63,10 @@ public:
 	/**
 	*	\brief -- Установка соединения с базой;
 	*	\param col_name -- имя коллекции;
-	*	\param bd_ip -- ip адрес базы для подключения;
+	*	\param db_ip -- ip адрес базы для подключения;
 	*	\param create -- создавать коллекцию с именем #col_name при ее отсутствии.
 	*/
-	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
+	virtual bool tryConnect(QString col_name = "", QString db_ip = "", bool create = false);
 
 
 	/**
@@ -171,10 +171,10 @@ public:
 	/**
 	*	\brief -- Установка соединения с базой.
 	*	\param col_name -- имя коллекции;
-	*	\param bd_ip -- ip адрес базы для подключения;
+	*	\param db_ip -- ip адрес базы для подключения;
 	*	\param create -- создавать коллекцию с именем #col_name при ее отсутствии.
 	*/
-	virtual bool tryConnect(QString col_name = "", QString bd_ip = "", bool create = false);
+	virtual bool tryConnect(QString col_name = "", QString db_ip = "", bool create = false);
 
 	/**
 	*	\brief -- Получение блока данных;

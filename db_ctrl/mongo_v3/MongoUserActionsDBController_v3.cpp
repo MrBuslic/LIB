@@ -18,12 +18,12 @@ MongoUserActionsDBInterface_v3::MongoUserActionsDBInterface_v3(QString _settings
 MongoUserActionsDBController_v3::MongoUserActionsDBController_v3(QObject* parent)
 : UserActionsDBController(MongoController_v3::read_delay)
 {
-	UserActionsBDInterface = std::shared_ptr<MongoUserActionsDBInterface_v3>(new MongoUserActionsDBInterface_v3(QCoreApplication::applicationDirPath() + "/user_actionsdb_set.conf", MongoUserActionsDBController_v3::user_actions_db_name, "событий", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(UserActionsBDInterface);
+	UserActionsDBInterface = std::shared_ptr<MongoUserActionsDBInterface_v3>(new MongoUserActionsDBInterface_v3(QCoreApplication::applicationDirPath() + "/user_actionsdb_set.conf", MongoUserActionsDBController_v3::user_actions_db_name, "событий", parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(UserActionsDBInterface);
 
-	connect(UserActionsBDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(UserActionsBDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(UserActionsBDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(UserActionsDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(UserActionsDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(UserActionsDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 
@@ -94,14 +94,14 @@ QList<ScriptInfo> MongoUserActionsDBInterface_v3::getRecentProcesses()
 
 bool MongoUserActionsDBController_v3::insertActionData(ACTION_TYPE action_code, int user_id, QString data, long long dt)
 {
-	return UserActionsBDInterface->insertActionData(action_code, user_id, data, dt);
+	return UserActionsDBInterface->insertActionData(action_code, user_id, data, dt);
 }
 
 ScriptInfo MongoUserActionsDBController_v3::getScriptInfo(QString script_name)
 {
-	return UserActionsBDInterface->getScriptInfo(script_name);
+	return UserActionsDBInterface->getScriptInfo(script_name);
 }
 QList<ScriptInfo> MongoUserActionsDBController_v3::getRecentProcesses()
 {
-	return UserActionsBDInterface->getRecentProcesses();
+	return UserActionsDBInterface->getRecentProcesses();
 }

@@ -53,7 +53,7 @@ public:
 	/// -- Метка БВ;
 	QLabel *BTLabel;
 	/// -- Компановка;
-	QGridLayout *BD_ProtocolGridLayout;
+	QGridLayout *DB_ProtocolGridLayout;
 	QGridLayout *text_gridLayout;
 	QGridLayout * All_GridLayout;
 	QGroupBox *filterProtocolGroupBox;

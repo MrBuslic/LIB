@@ -88,8 +88,8 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	firstInterval = true;
 	//	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + db_name + "DB_settings.ini";
 	cur_thr = new DBReaderThread(db_name, DB_ip);
-	//DB_ip = instr::GetIpFromSettings(db_name + "_bd");
-	//ip_map.insert("Протокол", instr::GetIpFromSettings("protocol_bd"));
+	//DB_ip = instr::GetIpFromSettings(db_name + "_db");
+	//ip_map.insert("Протокол", instr::GetIpFromSettings("protocol_db"));
 	//cur_thr->connectWithCollection(collName, ip_map["Протокол"]);
 	connect(this, &MyDockWidget::updateTable, this, &MyDockWidget::showData, Qt::BlockingQueuedConnection);
 	connect(cur_thr, &DBReaderThread::error, this, &MyDockWidget::error);
