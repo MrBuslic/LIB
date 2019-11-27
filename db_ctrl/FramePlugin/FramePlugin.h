@@ -161,12 +161,12 @@ class FramePlugin : public QObject, public DBPluginInterface
 	Q_INTERFACES(DBPluginInterface)
 
 public:
-	virtual ~FramePlugin() { clearFilterWidget(); clearDockWidget(); }
+	virtual ~FramePlugin() { clearFilterWidget(); clearDockWidget(""); }
 	virtual QString getName() { return "Кадровый журнал"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
-	virtual void clearDockWidget();
+	virtual void clearDockWidget(const QString& title);
 private:
 	FrameWidget* dock_widg;
 	MyFilterWidget* filter_widg;

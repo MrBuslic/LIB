@@ -229,12 +229,12 @@ class MonitorPlugin : public QObject, public DBPluginInterface
 	Q_INTERFACES(DBPluginInterface)
 
 public:
-	virtual ~MonitorPlugin() { clearFilterWidget(); clearDockWidget(); }
+	virtual ~MonitorPlugin() { clearFilterWidget(); clearDockWidget(""); }
 	virtual QString getName() { return "MKO"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
-	virtual void clearDockWidget();
+	virtual void clearDockWidget(const QString& title);
 private:
 	MonitorWidget* dock_widg;
 	MyFilterWidget* filter_widg;

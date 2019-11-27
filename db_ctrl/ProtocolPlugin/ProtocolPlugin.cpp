@@ -235,7 +235,7 @@ MyFilterWidget* ProtocolPlugin::getFilterWidget(QWidget *parent)
 
 MyDockWidget* ProtocolPlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {
-	clearDockWidget();
+	clearDockWidget(title);
 	dock_widg = new ProtocolWidget(title, ip, parent);
 	return dock_widg;
 }
@@ -247,7 +247,7 @@ void ProtocolPlugin::clearFilterWidget()
 		delete filter_widg;
 }
 
-void ProtocolPlugin::clearDockWidget()
+void ProtocolPlugin::clearDockWidget(const QString& title)
 {
 	if (dock_widg == NULL)
 		delete dock_widg;

@@ -76,12 +76,12 @@ class ProtocolPlugin : public QObject, public DBPluginInterface
 	Q_INTERFACES(DBPluginInterface)
 
 public:
-	virtual ~ProtocolPlugin() { clearFilterWidget(); clearDockWidget(); }
+	virtual ~ProtocolPlugin() { clearFilterWidget(); clearDockWidget(""); }
 	virtual QString getName() { return "Протокол"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
-	virtual void clearDockWidget();
+	virtual void clearDockWidget(const QString& title);
 private:
 	ProtocolWidget* dock_widg;
 	MyFilterWidget* filter_widg;

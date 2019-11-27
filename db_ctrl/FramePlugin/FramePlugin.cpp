@@ -1210,7 +1210,7 @@ MyFilterWidget* FramePlugin::getFilterWidget(QWidget *parent)
 
 MyDockWidget* FramePlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {
-	clearDockWidget();
+	clearDockWidget(title);
 	dock_widg = new FrameWidget(title, ip, parent);
 	return dock_widg;
 }
@@ -1222,7 +1222,7 @@ void FramePlugin::clearFilterWidget()
 		delete filter_widg;
 }
 
-void FramePlugin::clearDockWidget()
+void FramePlugin::clearDockWidget(const QString& title)
 {
 	if (dock_widg == NULL)
 		delete dock_widg;

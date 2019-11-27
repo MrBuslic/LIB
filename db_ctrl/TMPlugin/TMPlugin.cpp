@@ -85,7 +85,7 @@ TMFilter::TMFilter(QWidget *parent) :MyFilterWidget(parent)
 	MSK2Edit->setMaximumWidth(135);
 	MSK2Edit->setInputMask("99.99.9999 99:99:99.999");
 
-	BTLabel = new QLabel("БВ", this);
+	/*BTLabel = new QLabel("БВ", this);
 	BT1Edit = new QLineEdit(this);
 	BT1Edit->setMaximumHeight(25);
 	BT1Edit->setMaximumWidth(135);
@@ -94,27 +94,32 @@ TMFilter::TMFilter(QWidget *parent) :MyFilterWidget(parent)
 	BT2Edit = new QLineEdit(this);
 	BT2Edit->setMaximumHeight(25);
 	BT2Edit->setMaximumWidth(135);
-	BT2Edit->setInputMask("99:99:99");
+	BT2Edit->setInputMask("99:99:99");*/
 
 	code_Label = new QLabel("Код сигнала", this);
 	code_Edit = new QLineEdit(this);
 	code_Edit->setMaximumHeight(25);
 	code_Edit->setMaximumWidth(155);
 
+	code_Edit_2 = new QLineEdit(this);
+	code_Edit_2->setMaximumHeight(25);
+	code_Edit_2->setMaximumWidth(155);
+
 	text_gridLayout = new QGridLayout;
-	text_gridLayout->addWidget(code_Label, 0, 0, 1, 1, Qt::AlignHCenter);
-	text_gridLayout->addWidget(code_Edit, 1, 0, 1, 1);
+	text_gridLayout->addWidget(code_Label, 0, 0, 1, 2, Qt::AlignHCenter);
+	text_gridLayout->addWidget(code_Edit, 1, 0);
+	text_gridLayout->addWidget(code_Edit_2, 1, 1);
 	text_gridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding),1,1);
 	BD_ProtocolGridLayout = new QGridLayout;
 	filterProtocolGroupBox = new QGroupBox();
 	h_filterProtocolLayout = new QHBoxLayout(this);
 	h2_filterProtocolLayout = new QHBoxLayout(this);
-	BD_ProtocolGridLayout->addWidget(code_Label,0,0,1,2,Qt::AlignHCenter);
-	BD_ProtocolGridLayout->addWidget(code_Edit, 1, 0);
-	BD_ProtocolGridLayout->addWidget(code_Edit, 1, 1);
-	BD_ProtocolGridLayout->addWidget(BTLabel, 2, 0, 1, 2, Qt::AlignHCenter);
-	BD_ProtocolGridLayout->addWidget(BT1Edit, 3, 0);
-	BD_ProtocolGridLayout->addWidget(BT2Edit, 3, 1);
+	BD_ProtocolGridLayout->addWidget(MSKLabel,0,0,1,2,Qt::AlignHCenter);
+	BD_ProtocolGridLayout->addWidget(MSK1Edit, 1, 0);
+	BD_ProtocolGridLayout->addWidget(MSK2Edit, 1, 1);
+	//BD_ProtocolGridLayout->addWidget(BTLabel, 2, 0, 1, 2, Qt::AlignHCenter);
+	//BD_ProtocolGridLayout->addWidget(BT1Edit, 3, 0);
+	//BD_ProtocolGridLayout->addWidget(BT2Edit, 3, 1);
 	BD_ProtocolGridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
 	All_GridLayout = new QGridLayout;
 	All_GridLayout->addLayout(BD_ProtocolGridLayout,0,0,1,2,Qt::AlignCenter);
@@ -152,6 +157,8 @@ QList<QMap<QString, QVariant> > TMFilter::getQueryStruct()
 		list[0].insert("MSK2", MSK2Edit->text());
 	if (!(code_Edit->text().isEmpty()))
 		list[0].insert("signalTM1", code_Edit->text());
+	if (!(code_Edit->text().isEmpty()))
+		list[0].insert("signalTM2", code_Edit_2->text());
 	/*if (!(ADREdit->text().isEmpty()))
 		list[0].insert("addr", ADREdit->text());
 	
@@ -171,6 +178,8 @@ QString TMFilter::textFromList()
 		formStr += "MSK2:" + list.at(0)["MSK2"].toString() + "; ";
 	if (list.at(0).contains("signalTM1"))
 		formStr += "signalTM1:" + list.at(0)["signalTM1"].toString() + "; ";
+	if (list.at(0).contains("signalTM2"))
+		formStr += "signalTM2:" + list.at(0)["signalTM2"].toString() + "; ";
 	/*if (list.at(0).contains("BT1"))
 		formStr += "БВ1:" + list.at(0)["BT1"].toString() + "; ";
 	if (list.at(0).contains("BT2"))
@@ -228,9 +237,7 @@ MyFilterWidget* TMPlugin::getFilterWidget(QWidget *parent)
 
 MyDockWidget* TMPlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {
-	QMap<QString, TMWidget*>::iterator itr = dock_widgets.find(title);
-	if (itr != dock_widgets.end())
-		delete *itr;
+	clearDockWidget(title);
 
 	QStringList db_list = title.split(" ");
 
@@ -246,13 +253,17 @@ void TMPlugin::clearFilterWidget()
 		delete filter_widg;
 }
 
-void TMPlugin::clearDockWidget()
+void TMPlugin::clearDockWidget(const QString& title)
 {
-	for (QMap<QString, TMWidget*>::iterator itr = dock_widgets.begin(); itr!= dock_widgets.end(); itr++)
-	{
+	QMap<QString, TMWidget*>::iterator itr = dock_widgets.find(title);
+	if (itr != dock_widgets.end())
 		delete *itr;
-	}
-	dock_widgets.clear();
 }
 
 
+TMPlugin::~TMPlugin()
+{
+	clearFilterWidget();
+	foreach(const auto& pl, dock_widgets.keys())
+		clearDockWidget(pl);
+}

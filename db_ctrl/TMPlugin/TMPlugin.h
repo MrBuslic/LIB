@@ -13,8 +13,8 @@ public:
 	TMWidget(const QString& title, const QString& _db_name, QString ip, QWidget* parent = 0)
 		: MyDockWidget(title, ip, _db_name, QStringList() << "№" << "MSK" << "Код сигнала" << "Значение", parent)
 	{
-		WordItemDelegate* word_delegate = new WordItemDelegate;
-		mainTable->setItemDelegateForColumn(3, word_delegate);
+		//WordItemDelegate* word_delegate = new WordItemDelegate;
+		//mainTable->setItemDelegateForColumn(3, word_delegate);
 		connect(cur_thr, &DBReaderThread::finishedRead, this, &TMWidget::updateData, Qt::DirectConnection);
 		mainTable->setContextMenuPolicy(Qt::CustomContextMenu);
 		connect(mainTable, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(slot_menu_prot(QPoint)));
@@ -62,6 +62,7 @@ public:
 	QHBoxLayout *h2_filterProtocolLayout;
 	QLabel *code_Label;
 	QLineEdit *code_Edit;
+	QLineEdit *code_Edit_2;
 public slots:
 	void MSKTextCheck(QString str);
 	void setDefaultFilters();
@@ -76,12 +77,12 @@ class TMPlugin : public QObject, public DBPluginInterface
 	Q_INTERFACES(DBPluginInterface)
 
 public:
-	virtual ~TMPlugin() { clearFilterWidget(); clearDockWidget(); }
+	virtual ~TMPlugin();
 	virtual QString getName() { return "ТМ"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
-	virtual void clearDockWidget();
+	virtual void clearDockWidget(const QString& title);
 private:
 	QMap<QString, TMWidget*> dock_widgets;
 	MyFilterWidget* filter_widg;

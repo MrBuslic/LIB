@@ -1037,15 +1037,9 @@ MyFilterWidget* MonitorPlugin::getFilterWidget(QWidget *parent)
 }
 
 
-
-
-
-
-
-
 MyDockWidget* MonitorPlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {
-	clearDockWidget();
+	clearDockWidget(title);
 	dock_widg = new MonitorWidget(title, ip, parent);
 	return dock_widg;
 }
@@ -1057,7 +1051,7 @@ void MonitorPlugin::clearFilterWidget()
 		delete filter_widg;
 }
 
-void MonitorPlugin::clearDockWidget()
+void MonitorPlugin::clearDockWidget(const QString& title)
 {
 	if (dock_widg == NULL)
 		delete dock_widg;

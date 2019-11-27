@@ -16,7 +16,7 @@ public:
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0) = 0;
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0) = 0;
 	virtual void clearFilterWidget() = 0;
-	virtual void clearDockWidget() = 0;
+	virtual void clearDockWidget(const QString& title) = 0;
 
 };
 
