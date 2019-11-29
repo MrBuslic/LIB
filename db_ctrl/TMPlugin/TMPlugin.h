@@ -79,6 +79,7 @@ class TMPlugin : public QObject, public DBPluginInterface
 public:
 	virtual ~TMPlugin();
 	virtual QString getName() { return "ТМ"; };
+	virtual QString getDBName() { return ""; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();

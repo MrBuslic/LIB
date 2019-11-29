@@ -231,6 +231,7 @@ class MonitorPlugin : public QObject, public DBPluginInterface
 public:
 	virtual ~MonitorPlugin() { clearFilterWidget(); clearDockWidget(""); }
 	virtual QString getName() { return "MKO"; };
+	virtual QString getDBName() { return "MKO_db"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();

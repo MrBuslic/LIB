@@ -78,6 +78,7 @@ class ProtocolPlugin : public QObject, public DBPluginInterface
 public:
 	virtual ~ProtocolPlugin() { clearFilterWidget(); clearDockWidget(""); }
 	virtual QString getName() { return "Протокол"; };
+	virtual QString getDBName() { return "Protocol_db"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
