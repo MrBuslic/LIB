@@ -291,6 +291,7 @@ void MyDockWidget::setDb_ip()
 	QThread::sleep(2);
 	collection();
 	QThread::sleep(1); //Без этого слипа глючит ползунок 	LastCollection();
+	startSearch();
 }
 
 void MyDockWidget::clear_btn_clicked()
