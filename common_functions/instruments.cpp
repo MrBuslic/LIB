@@ -7,11 +7,11 @@
 #include <qcoreapplication.h>
 #include <qsettings.h>
 
-QSettings *inSettings, *ipSettings;
-QString inSettingsFile, ipSettingsFile;
-MsgFromUsersDB currentUser;
-bool users_connected = false;
-std::shared_ptr<UsersDBController> users_db_ctrl;
+static QSettings *inSettings, *ipSettings;
+static QString inSettingsFile, ipSettingsFile;
+static MsgFromUsersDB currentUser;
+static bool users_connected = false;
+static std::shared_ptr<UsersDBController> users_db_ctrl;
 
 void instr::connectUsersDB()
 {
