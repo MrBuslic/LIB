@@ -103,6 +103,7 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	connect(mainTable->verticalScrollBar(), &QScrollBar::valueChanged, this, &MyDockWidget::slideBarIsMoved);
 	//connect(mainTable, SIGNAL(doubleClicked(const QModelIndex)), this, SLOT(synchronization(const QModelIndex &)));
 
+	
 	blockUp = 200;
 	numRecordsUp = 200;
 	countStrings = 200;
@@ -266,7 +267,17 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 //
 //}
 
-
+//void MyDockWidget::closeEvent(QCloseEvent *event)
+//{
+//	QDockWidget::closeEvent(event);
+//
+//}
+void MyDockWidget::closeEvent(QCloseEvent *event)
+{
+	emit closed();
+	QWidget::closeEvent(event);
+	QDockWidget::closeEvent(event);
+}
 
 QString MyDockWidget::get_ip()
 {

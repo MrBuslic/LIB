@@ -70,11 +70,11 @@ class MyDockWidget : public QDockWidget
 public:
 	MyDockWidget(const QString& title, QString ip, QString _db_name, const QStringList& _headers_list, QWidget* parent = 0);
 
-	void closeEvent(QCloseEvent* ev)
+	/*void closeEvent(QCloseEvent* ev)
 	{
 		emit closed();
 		QWidget::closeEvent(ev);
-	}
+	}*/
 	~MyDockWidget();
 	/// -- Список коллекций;
 	QStringList qlistColls;
@@ -183,7 +183,7 @@ protected:
 	QList<QAction*> recent_act_list;
 	
 	
-
+	void closeEvent(QCloseEvent *event);
 	
 signals:
 	void toLog(QString msg);
