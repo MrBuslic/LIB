@@ -27,8 +27,8 @@ QStringList Functions::checkFile(const QString& fileName, int flags,
 		QTextStream in(&file);
 		in.setCodec("utf-8");
 
-		//QFile v_file(":/jslint.js");
-		QFile v_file(QCoreApplication::applicationDirPath()+ "/jslint.js");
+		QFile v_file(":/jslint.js");
+		//QFile v_file(QCoreApplication::applicationDirPath()+ "/jslint.js");
 		if(!v_file.open(QIODevice::ReadOnly))
 		{
 			QTextCodec* codec = QTextCodec::codecForName("CP1251");
@@ -289,9 +289,9 @@ QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng
 									errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg("массив").arg(params.value(i)->type_name));
 								else
 									if (QString::fromStdWString(vec[iteratorVec]) != "массив_закр")	// Фикс масств_закр перед дефолтным значением
-										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ"\
-										"ПАРАМЕТРОВ ОПЕРАТОРА : %2. % 3 - Й ПАРАМЕТР %4. "\
-										"ОЖИДАЕТСЯ % 5")
+										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ "\
+										"ПАРАМЕТРОВ ОПЕРАТОРА : %2. %3-Й ПАРАМЕТР %4. "\
+										"ОЖИДАЕТСЯ %5")
 											.arg(CountRow)
 											.arg(name)
 											.arg(iteratorVec / 2)
@@ -440,7 +440,7 @@ bool Functions::limitsValue(QString ParamType, QString ParamVal, const Param* et
 		{
 			int left = etalon->leftlimit.toInt();
 			int right = etalon->rightlimit.toInt();
-			int val = ParamVal.toInt();
+			int val = ParamVal.toInt(0,0);
 
 			if ( etalon->inc_l)
 			{
@@ -618,7 +618,7 @@ bool Functions::fullFileCheck(const QString& fname, const QString& cur_dir,
 			pos += rx.matchedLength();
 		}
 
-		QStringList err_list = Functions::checkFile(fname, flags);
+		QStringList err_list = Functions::checkFile(fname, flags, op_list);
 		if(err_list.count()!= 0)
 		{
 			emit toLog(QString("Невозможно выполнение файла %1"\
