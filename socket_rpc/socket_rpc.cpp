@@ -6,7 +6,9 @@ int RPC_SLOT_Object::call_number = 0;
 void RPC_SLOT_Object::connect_to_server()
 {
 	SRPCSignalClass::Instance().toLog(QString("%1 slot connecting %2 %3").arg(objectName()).arg(addr).arg(port));
-	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
+	if (_sock == std::shared_ptr<QTcpSocket>())
+		_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
+	_sock->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
 	_sock->connectToHost(addr, port);
 	if (_sock->waitForConnected(3000))
 	{
@@ -19,12 +21,16 @@ void RPC_SLOT_Object::connect_to_server()
 		connected = false;
 		SRPCSignalClass::Instance().toLog(QString("%1 slot connection failed %2 %3").arg(objectName()).arg(_sock->error()).arg(_sock->errorString()));
 	}
+	
 }
 
 void RPC_SIGNAL_Object::connect_to_server()
 {
 	SRPCSignalClass::Instance().toLog(QString("%1 signal connecting %2 %3").arg(objectName()).arg(addr).arg(port));
-	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
+
+	if (_sock == std::shared_ptr<QTcpSocket>())
+		_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
+	_sock->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
 	_sock->connectToHost(addr, port);
 	if (_sock->waitForConnected(3000))
 	{
@@ -36,7 +42,7 @@ void RPC_SIGNAL_Object::connect_to_server()
 	else
 	{
 		connected = false;
-		SRPCSignalClass::Instance().toLog(QString("%1 signal connection failed %1 %2").arg(objectName()).arg(_sock->error()).arg(_sock->errorString()));
+		SRPCSignalClass::Instance().toLog(QString("%1 signal connection failed %2 %3").arg(objectName()).arg(_sock->error()).arg(_sock->errorString()));
 	}
 }
 
@@ -103,19 +109,21 @@ void RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
 	if (_err != QAbstractSocket::SocketError::SocketTimeoutError)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
-		reconnect_timer_slot();
+		if (_err == QAbstractSocket::SocketError::RemoteHostClosedError)
+			reconnect_timer.start(200);
 	}
 }
 
 void RPC_SLOT_Object::reconnect_timer_slot()
 {
+	SRPCSignalClass::Instance().toLog("reconnect_timer_slot " + QThread::currentThread()->objectName());
 	reconnect_timer.stop();
 	reconnect_count++;
 	connect_to_server();
 	if (!connected)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 Reconnect. Attempt %2 failed").arg(this->objectName()).arg(reconnect_count));
-		reconnect_timer.start(1000);
+		reconnect_timer.start(200);
 	}
 	else
 	{
@@ -219,8 +227,39 @@ void RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
 	if (_err != QAbstractSocket::SocketError::SocketTimeoutError)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
-		reconnect_timer_slot();
+		if (_err == QAbstractSocket::SocketError::RemoteHostClosedError)
+			reconnect_timer.start(200);
+
 	}
+}
+
+void RPC_SIGNAL_Object::connect_signal(QString signal_name, bool _connect)
+{
+	SRPCSignalClass::Instance().toLog(QString("%1 %2").arg(signal_name).arg(_connect ? "connected" : "disconnected"));
+	if (_connect)
+	{
+		connected_signals << signal_name;
+		emit connect_signal_s(signal_name, _connect);
+	}
+	else
+	{
+		connected_signals.removeOne(signal_name);
+		if (connected_signals.count(signal_name) == 0)
+			emit connect_signal_s(signal_name, _connect);
+	}
+}
+
+void RPC_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
+{
+	QByteArray tmp_arr2;
+	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+	if (_connect) tmp_stream2 << QString("connect"); else tmp_stream2 << QString("disconnect");
+	tmp_stream2 << signal_name;
+	QByteArray tmp_arr3;
+	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+	tmp_stream3 << tmp_arr2.size();
+	_sock->write(tmp_arr3 + tmp_arr2);
+	_sock->waitForBytesWritten(3000);
 }
 
 bool RPC_SIGNAL_Thread::wait_connected(int _timeout)
@@ -238,7 +277,7 @@ bool RPC_SIGNAL_Thread::wait_connected(int _timeout)
 	SRPCSignalClass::Instance().toLog(this->objectName() + " wait_connected false");
 	return false;
 }
-
+ 
 void RPC_SIGNAL_Object::reconnect_timer_slot()
 {
 	reconnect_timer.stop();
@@ -247,11 +286,17 @@ void RPC_SIGNAL_Object::reconnect_timer_slot()
 	if (!connected)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 Reconnect. Attempt %2 failed").arg(this->objectName()).arg(reconnect_count));
-		reconnect_timer.start(1000);
+		reconnect_timer.start(200);
 	}
 	else
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 Reconnect. Attempt %2 succeded").arg(this->objectName()).arg(reconnect_count));
+
+		foreach(const auto& sig, connected_signals)
+		{
+			send_connect(sig, true);
+		}
+
 	}
 }
 

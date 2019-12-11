@@ -22,7 +22,7 @@ struct Param
 	Param(const QString& _name, const QString& _type_name, QVariant::Type _type, 
 			const QString& _desc = QString())
 		: name(_name), type_name(_type_name), type(_type), 
-			desc(_desc), inc_l(true), inc_r(true), is_ret(false), rightlimit(""), leftlimit("")
+			desc(_desc), inc_l(true), inc_r(true), is_ret(false)
 	{
 	}
 	/**

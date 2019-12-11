@@ -14,72 +14,49 @@ void RPC_test_server_SIGNAL_Thread::run()
 	exec();
 }
 
-void RPC_test_server_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
-{
-	QByteArray tmp_arr2;
-	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-	if (_connect) tmp_stream2 << QString("connect"); else tmp_stream2 << QString("disconnect");
-	tmp_stream2 << signal_name;
-	QByteArray tmp_arr3;
-	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-	tmp_stream3 << tmp_arr2.size();
-	_sock->write(tmp_arr3 + tmp_arr2);
-	_sock->waitForBytesWritten(3000);
-}
-
 void RPC_test_server_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::string_msg)) {
-		SRPCSignalClass::Instance().toLog("string_msg connected");
-		emit connect_signal("string_msg(QString)", true);
+		connect_signal("string_msg(QString)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::int_msg)) {
-		SRPCSignalClass::Instance().toLog("int_msg connected");
-		emit connect_signal("int_msg(int)", true);
+		connect_signal("int_msg(int)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::int_return_signal)) {
-		SRPCSignalClass::Instance().toLog("int_return_signal connected");
-		emit connect_signal("int_return_signal(int&)", true);
+		connect_signal("int_return_signal(int&)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toLog)) {
-		SRPCSignalClass::Instance().toLog("toLog connected");
-		emit connect_signal("toLog(QString)", true);
+		connect_signal("toLog(QString)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toProtocol)) {
-		SRPCSignalClass::Instance().toLog("toProtocol connected");
-		emit connect_signal("toProtocol(QString)", true);
+		connect_signal("toProtocol(QString)", true);
 	}
 }
 
 void RPC_test_server_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::string_msg)) {
-		SRPCSignalClass::Instance().toLog("string_msg disconnected");
-		//emit connect_signal("string_msg(QString)", false);
+		connect_signal("string_msg(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::int_msg)) {
-		SRPCSignalClass::Instance().toLog("int_msg disconnected");
-		//emit connect_signal("int_msg(int)", false);
+		connect_signal("int_msg(int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::int_return_signal)) {
-		SRPCSignalClass::Instance().toLog("int_return_signal disconnected");
-		//emit connect_signal("int_return_signal(int&)", false);
+		connect_signal("int_return_signal(int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toLog)) {
-		SRPCSignalClass::Instance().toLog("toLog disconnected");
-		//emit connect_signal("toLog(QString)", false);
+		connect_signal("toLog(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_test_server_SIGNAL_Object::toProtocol)) {
-		SRPCSignalClass::Instance().toLog("toProtocol disconnected");
-		//emit connect_signal("toProtocol(QString)", false);
+		connect_signal("toProtocol(QString)", false);
 	}
 }
 
