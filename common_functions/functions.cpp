@@ -225,7 +225,7 @@ QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng
 								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(params.value(i)->type_name));
 								break;
 							}
-							if (QString::fromStdWString(vec[iteratorVec]) == "arr_end")
+							if (QString::fromStdWString(vec[iteratorVec]) == "arr_begin")
 							{
 								iteratorVec = checkMas(vec, iteratorVec, errorList, err, CountRow, name, params.value(i));
 								if (err)
@@ -384,7 +384,7 @@ int Functions::checkMas(std::vector<std::wstring> vec, int iteratorVec, QStringL
 
 int Functions::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, int ParamNum, QStringList& errorList, int CountRow, QString name, const Param* etalon)
 {
-	while ( QString::fromStdWString(vec[iteratorVec]) != "arr_begin" )	//	Пока не закрылся массив
+	while ( QString::fromStdWString(vec[iteratorVec]) != "arr_end" )	//	Пока не закрылся массив
 	{
 		++ParamNum;
 		int ind;
