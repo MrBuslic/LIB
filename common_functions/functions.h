@@ -15,7 +15,14 @@ public:
 	*/
 	enum CheckOptions { UNDEF = 1, UNUSED = 2, SEMANTIC = 4 };
 	Functions(QObject* parent = 0) : QObject(parent)
-	{}
+	{
+		eng_names.insert("string", "строка");
+		eng_names.insert("return", "запись");
+		eng_names.insert("int", "целое");
+		eng_names.insert("double", "вещественное");
+		eng_names.insert("arr_begin", "массив_откр");
+		eng_names.insert("arr_end", "массив_закр");
+	}
 	/**
 	*	\brief Проверка интерпретируемой программы на языке JS на ошибки
 	*	\param fileName - имя файла
@@ -119,6 +126,8 @@ signals:
 	*	\brief Сигнал закрытия диалогового окна ожидания
 	*/
 	void hideWaitMsg();
+private:
+	QMap <QString, QString> eng_names;
 };
 
 #endif //FUNCTIONS_H

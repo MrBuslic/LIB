@@ -85,6 +85,9 @@ QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng
 	{
 		emit showWaitMsg("Завершение проверки файла \n" + fileName);
 
+
+
+
 		//QList<ComDataForEval> tmp_arr = XMLReader::Instance().getCommands();
 		QFile file(fileName);
 		if (!file.open(QIODevice::ReadOnly))
@@ -222,7 +225,7 @@ QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng
 								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й ПАРАМЕТР ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg(params.value(i)->type_name));
 								break;
 							}
-							if (QString::fromStdWString(vec[iteratorVec]) == "массив_откр")
+							if (QString::fromStdWString(vec[iteratorVec]) == "arr_end")
 							{
 								iteratorVec = checkMas(vec, iteratorVec, errorList, err, CountRow, name, params.value(i));
 								if (err)
@@ -230,12 +233,12 @@ QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng
 								//iteratorVec = iteratorVec + 2;
 								continue;
 							}
-							if (QString::fromStdWString(vec[iteratorVec]) == "запись")
+							if (QString::fromStdWString(vec[iteratorVec]) == "return")
 							{
 								iteratorVec += 2;
 								continue;
 							}
-							if (QString::fromStdWString(vec[iteratorVec]) != "массив" && QString::fromStdWString(vec[iteratorVec]) != "запись")
+							if (QString::fromStdWString(vec[iteratorVec]) != "arr_begin" && QString::fromStdWString(vec[iteratorVec]) != "return")
 							{
 								err = true;
 								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. %3-Й "\
@@ -260,22 +263,22 @@ QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng
 								errorList.append(QString("%1 СТРОКА : ОПЕРАТОР: %2. ОЖИДАЕТСЯ %3-Й ПАРАМЕТР: %4").arg(CountRow).arg(name).arg(i + 1).arg(params.value(i)->type_name));
 								break;
 							}
-							if (QString::fromStdWString(vec[iteratorVec]) != params.value(i)->type_name)
+							if (eng_names[QString::fromStdWString(vec[iteratorVec])] != params.value(i)->type_name)
 							{
-								if (QString::fromStdWString(vec[iteratorVec]) == "запись")		//Если переменная
+								if (QString::fromStdWString(vec[iteratorVec]) == "return")		//Если переменная
 								{
 									iteratorVec = iteratorVec + 2;
 									continue;
 								}		// if запись
 
-								if (QString::fromStdWString(vec[iteratorVec]) == "строка" &&  params.value(i)->type_name.section("_", 0, 0/*, QString::SectionIncludeTrailingSep*/) == "запись")	//так же для остальных типов
+								if (QString::fromStdWString(vec[iteratorVec]) == "string" &&  params.value(i)->type_name.section("_", 0, 0/*, QString::SectionIncludeTrailingSep*/) == "запись")	//так же для остальных типов
 								{
 									// Если пришла "строка", а ждём запись - ок
 									iteratorVec = iteratorVec + 2;
 									continue;
 								}
 
-								if (QString::fromStdWString(vec[iteratorVec]) == "целое" && params.value(i)->type_name == "вещественное")
+								if (QString::fromStdWString(vec[iteratorVec]) == "int" && params.value(i)->type_name == "вещественное")
 								{
 									if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec + 1]), params.value(i)))	//проверка на граничные значения
 									{
@@ -285,10 +288,10 @@ QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng
 									iteratorVec = iteratorVec + 2;
 									continue;
 								}
-								if (QString::fromStdWString(vec[iteratorVec]) == "массив_откр")	//Фикс вывода ошибки
+								if (QString::fromStdWString(vec[iteratorVec]) == "arr_begin")	//Фикс вывода ошибки
 									errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ ПАРАМЕТРОВ ОПЕРАТОРА: %2. %3-Й ПАРАМЕТР %4. ОЖИДАЕТСЯ %5").arg(CountRow).arg(name).arg(iteratorVec / 2).arg("массив").arg(params.value(i)->type_name));
 								else
-									if (QString::fromStdWString(vec[iteratorVec]) != "массив_закр")	// Фикс масств_закр перед дефолтным значением
+									if (QString::fromStdWString(vec[iteratorVec]) != "arr_end")	// Фикс масств_закр перед дефолтным значением
 										errorList.append(QString("%1 СТРОКА : НЕСООТВЕТСТВИЕ "\
 										"ПАРАМЕТРОВ ОПЕРАТОРА : %2. %3-Й ПАРАМЕТР %4. "\
 										"ОЖИДАЕТСЯ %5")
@@ -335,9 +338,9 @@ QStringList Functions::checkSemantic(const QString& fileName, QScriptEngine* eng
 int Functions::checkMas(std::vector<std::wstring> vec, int iteratorVec, QStringList& errorList, bool& err, int CountRow, QString name, const Param* etalon)
 {
 	int ParamNum = 0;
-	if ( QString::fromStdWString(vec[iteratorVec]) != "массив_откр" )
+	if ( QString::fromStdWString(vec[iteratorVec]) != "arr_begin" )
 	{
-		if  (  ( QString::fromStdWString(vec[iteratorVec]) == "массив_закр" ) )		// Массив массивов закрылся,
+		if  (  ( QString::fromStdWString(vec[iteratorVec]) == "arr_end" ) )		// Массив массивов закрылся,
 			iteratorVec = iteratorVec + 2;	// смещаем если дальше что-то есть
 		else
 		{
@@ -349,12 +352,12 @@ int Functions::checkMas(std::vector<std::wstring> vec, int iteratorVec, QStringL
 		}
 	}
 	iteratorVec = iteratorVec + 2; // переврыгиваем открытие массива
-	if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	//если массив массивов
+	if ( QString::fromStdWString(vec[iteratorVec]) == "arr_begin" )	//если массив массивов
 	{
 		iteratorVec = iteratorVec + 2;	// переврыгиваем открытие массива-аргумента
-		while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//пока не закрылся массив массивов
+		while ( QString::fromStdWString(vec[iteratorVec]) != "arr_end" )	//пока не закрылся массив массивов
 		{
-			if ( QString::fromStdWString(vec[iteratorVec]) == "массив_откр" )	// Если открытие массива-аргумента
+			if ( QString::fromStdWString(vec[iteratorVec]) == "arr_begin" )	// Если открытие массива-аргумента
 				iteratorVec = iteratorVec + 2;	// перепрыгиваем
 
 			iteratorVec = checkMasInMas(vec, iteratorVec, ParamNum, errorList, CountRow, name, etalon);		// проверка подмассива
@@ -381,21 +384,21 @@ int Functions::checkMas(std::vector<std::wstring> vec, int iteratorVec, QStringL
 
 int Functions::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, int ParamNum, QStringList& errorList, int CountRow, QString name, const Param* etalon)
 {
-	while ( QString::fromStdWString(vec[iteratorVec]) != "массив_закр" )	//	Пока не закрылся массив
+	while ( QString::fromStdWString(vec[iteratorVec]) != "arr_begin" )	//	Пока не закрылся массив
 	{
 		++ParamNum;
 		int ind;
 		for (int j = 0, jend = etalon->children.count(); j < jend; ++j)	//проверяем параметры массива
 		{
-			if (QString::fromStdWString(vec[iteratorVec]) != etalon->children.value(j)->type_name) // если параметры не совпадают
+			if (eng_names[QString::fromStdWString(vec[iteratorVec])] != etalon->children.value(j)->type_name) // если параметры не совпадают
 			{
 				bool err = true;
-				if ((QString::fromStdWString(vec[iteratorVec]) == "запись" )) // для переменных можно с любым типом
+				if ((QString::fromStdWString(vec[iteratorVec]) == "return" )) // для переменных можно с любым типом
 				{
 					iteratorVec = iteratorVec + 2;
 					continue;
 				}//if запись
-				if (QString::fromStdWString(vec[iteratorVec]) == "целое" && etalon->children.value(j)->type_name == "вещественное")	// для целых можно с вещественным
+				if (QString::fromStdWString(vec[iteratorVec]) == "int" && etalon->children.value(j)->type_name == "вещественное")	// для целых можно с вещественным
 				{
 					if (!limitsValue(QString::fromStdWString(vec[iteratorVec]), QString::fromStdWString(vec[iteratorVec + 1]), etalon->children.value(j)))	//проверка на граничные значения
 					{
@@ -424,19 +427,20 @@ int Functions::checkMasInMas(std::vector<std::wstring>& vec, int iteratorVec, in
 bool Functions::limitsValue(QString ParamType, QString ParamVal, const Param* etalon)
 {
 	
-	if ( ParamType == "целое" ) 
+	if ( ParamType == "int" ) 
 	{
 		if (!etalon->fix_values.isEmpty())
 		{
 			bool ok;
-			uint a = ParamVal.toUInt(&ok, 16);	//если "целое" == hex
+			uint a = ParamVal.toUInt(&ok, 0);	//если "целое" == hex
 			if (ok)										//
 				ParamVal = QString::number(a);	//
 
 			if (etalon->fix_values.indexOf(ParamVal) == -1)
 				return false;
 		}
-		if ( ( etalon->leftlimit != "" ) && ( etalon->rightlimit!= "" ) )
+		else
+		if ( ( etalon->leftlimit.isValid() ) && ( etalon->rightlimit.isValid() ) )
 		{
 			int left = etalon->leftlimit.toInt();
 			int right = etalon->rightlimit.toInt();
@@ -468,14 +472,15 @@ bool Functions::limitsValue(QString ParamType, QString ParamVal, const Param* et
 		}
 	}
 
-	if ( ParamType == "вещественное" ) 
+	if ( ParamType == "double" ) 
 	{
 		if (!etalon->fix_values.isEmpty())
 		{
 			if (etalon->fix_values.indexOf(ParamVal) == -1)
 				return false;
 		}
-		if ( ( etalon->leftlimit != "" ) && ( etalon->rightlimit!= "" ) )
+		else
+		if ( ( etalon->leftlimit.isValid()) && ( etalon->rightlimit.isValid()) )
 		{
 			double left = etalon->leftlimit.toDouble();
 			double right = etalon->rightlimit.toDouble();
@@ -507,7 +512,7 @@ bool Functions::limitsValue(QString ParamType, QString ParamVal, const Param* et
 		}
 	}
 
-	if ( ParamType == "строка" ) 
+	if ( ParamType == "string" ) 
 	{
 		if (!etalon->fix_values.isEmpty())
 		{
