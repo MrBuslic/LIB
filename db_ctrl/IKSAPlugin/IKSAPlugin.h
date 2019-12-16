@@ -158,12 +158,13 @@ class IKSAPlugin : public QObject, public DBPluginInterface
 	Q_INTERFACES(DBPluginInterface)
 
 public:
-	virtual ~IKSAPlugin() { clearFilterWidget(); clearDockWidget(); }
+	virtual ~IKSAPlugin() { clearFilterWidget(); clearDockWidget(""); }
 	virtual QString getName() { return "Журнал М2"; };
+	virtual QString getDBName() { return "iksa_db"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
-	virtual void clearDockWidget();
+	virtual void clearDockWidget(const QString& title);
 private:
 	IKSAWidget* dock_widg;
 	MyFilterWidget* filter_widg;

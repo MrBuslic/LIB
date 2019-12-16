@@ -21,7 +21,7 @@ MongoIKSADBController_v3::MongoIKSADBController_v3(QObject* parent)
 : IKSADBController(MongoController_v3::read_delay)
 {
 	IKSABDInterface = std::shared_ptr<MongoIKSADBInterface_v3>(new MongoIKSADBInterface_v3(QCoreApplication::applicationDirPath() + "/iksadb_set.conf", MongoIKSADBController_v3::mon_db_name, "ИКСА", parent));
-	BDInterface = std::dynamic_pointer_cast<CommonDBInterface>(IKSABDInterface);
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(IKSABDInterface);
 
 	connect(IKSABDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
 	connect(IKSABDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
@@ -77,7 +77,7 @@ bsoncxx::document::view_or_value MongoIKSADBInterface_v3::convertToObj(const Msg
 
 	bsoncxx::builder::basic::document doc{};
 	doc.append(kvp("dt", (int64_t)msg.dt));
-	doc.append(kvp("chan", msg.num_MKO));
+	doc.append(kvp("num_MKO", msg.num_MKO));
 	doc.append(kvp("addr_O", msg.addr_O));
 	doc.append(kvp("addr_P", msg.addr_P));
 	const std::vector<unsigned short>& tmp_words = msg.data;

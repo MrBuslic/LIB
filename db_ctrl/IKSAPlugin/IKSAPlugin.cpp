@@ -469,7 +469,7 @@ void IKSAFilter::setAllFilters()
 
 MyDockWidget* IKSAPlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {
-	clearDockWidget();
+	clearDockWidget(title);
 	dock_widg = new IKSAWidget(title, ip, parent);
 	return dock_widg;
 }
@@ -481,7 +481,7 @@ void IKSAPlugin::clearFilterWidget()
 		delete filter_widg;
 }
 
-void IKSAPlugin::clearDockWidget()
+void IKSAPlugin::clearDockWidget(const QString& title)
 {
 	if (dock_widg == NULL)
 		delete dock_widg;
