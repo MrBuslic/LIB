@@ -20,6 +20,11 @@ class TestServer : public QObject
 	Q_OBJECT
 public:
 	TestServer(int slot_port, int signal_port);
+
+	void toProtocol_send(QString message)
+	{
+		emit toProtocol(message);
+	}
 public slots:
 	void int_no_return(int _a);
 	void string_no_return(QString _str);
@@ -49,6 +54,7 @@ signals:
 	*	\param message - текст сообщения
 	*/
 	void toLog(QString message);
+	//exception
 	void toProtocol(QString message);
 
 };

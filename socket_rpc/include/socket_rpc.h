@@ -13,7 +13,7 @@
 #include <QVariantList>
 #include "rpc_loger.h"
 
-#define AIK_RPC_VERSION 3
+#define AIK_RPC_VERSION 5
 
 struct SignalData
 {
@@ -118,6 +118,7 @@ public:
 	RPC_SIGNAL_Object(QString _addr, int _port) : QObject(), addr(_addr), port(_port), connected(false), thread_stopped(false), reconnect_count(0)
 	{
 		connect(&reconnect_timer, &QTimer::timeout, this, &RPC_SIGNAL_Object::reconnect_timer_slot);
+		connect(this, SIGNAL(connect_signal_s(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection);
 	}
 	/**
 	* \brief -- Получение текущего состояния подключения;
@@ -132,12 +133,15 @@ public slots:
 	void sock_error(QAbstractSocket::SocketError _err);
 	/// -- Обработчик таймера переподключения.
 	void reconnect_timer_slot();
-
+	void send_connect(QString signal_name, bool _connect);
 protected:
 	/// -- Сокет для связи с сервером;
 	std::shared_ptr<QTcpSocket> _sock;
 	/// -- Состояние подключения;
 	bool connected;
+	QStringList connected_signals;
+
+	void connect_signal(QString signal_name, bool _connect);
 	/// -- IP адрес сервера;
 	QString addr;
 	/// -- Порт сигналов на сервере;
@@ -148,6 +152,8 @@ protected:
 	QTimer reconnect_timer;
 	/// -- Счетчик переподключений.
 	int reconnect_count;
+signals:
+	void connect_signal_s(QString signal_name, bool _connect);
 };
 
 /**

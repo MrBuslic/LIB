@@ -411,12 +411,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			app->int_no_return(_a);
 			return 0;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 0;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -429,12 +431,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			app->string_no_return(_str);
 			return 0;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 0;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -446,12 +450,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 1;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -469,12 +475,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 0;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -486,12 +494,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return QString();
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return QString();
 		}
 	}
@@ -507,12 +517,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 0;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -528,12 +540,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 0;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -547,12 +561,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			app->int_sum(_a, _b);
 			return 0;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 0;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -567,12 +583,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 1;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -591,12 +609,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 1;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -614,12 +634,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 1;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -633,12 +655,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return 1;
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -650,12 +674,14 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(const std::exception &)
+		catch(const std::exception &err)
 		{
+			app->toProtocol_send(err.what());
 			return QString();
 		}
 		catch(...)
 		{
+			app->toProtocol_send("Неизвестное исключение");
 			return QString();
 		}
 	}

@@ -25,6 +25,7 @@ int TestServer::MASSIV_CELYX(QVariantList arr, double& result)
 	result = 0;
 	for (int i = 0; i < arr.count(); i++)
 		result += arr.at(i).toInt();
+	toProtocol(QString("Результат сложения: %1").arg(result));
 	return SUCCESS;
 }
 

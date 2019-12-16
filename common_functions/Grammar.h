@@ -76,19 +76,19 @@ struct sparta_grammar:qi::grammar<Iterator, std::vector<std::wstring>(), skip_gr
 							  
 			params	= (																										
 								( 
-								  paramStr	[push_back(qi::_val, L"строка")]		[push_back(qi::_val, qi::_1)]
-								| ( id		[push_back(qi::_val, L"запись")]		[push_back(qi::_val, qi::_1)] > -( MasOp /*[push_back(qi::_val, L"эл_массив_откр")] [push_back(qi::_val, qi::_1)]*/ > paramInt /*[push_back(qi::_val, L"целое")] [push_back(qi::_val, qi::_1)]*/ >MasClos/*[push_back(qi::_val, L"эл_массив_закр")]	[push_back(qi::_val, qi::_1)]*/))
-								| paramHex	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
-								| paramInt	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
-								| paramDoub	[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
-								|	*( MasOp		[push_back(qi::_val, L"массив_откр")]	[push_back(qi::_val, qi::_1)] > -MasOp [push_back(qi::_val, L"массив_откр")]	[push_back(qi::_val, qi::_1)]
-									> *(( paramStr	[push_back(qi::_val, L"строка")]			[push_back(qi::_val, qi::_1)]
-										| id			[push_back(qi::_val, L"запись")]			[push_back(qi::_val, qi::_1)]
-										| paramHex	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
-										| paramInt	[push_back(qi::_val, L"целое")]			[push_back(qi::_val, qi::_1)]
-										| paramDoub	[push_back(qi::_val, L"вещественное")]	[push_back(qi::_val, qi::_1)]
+								  paramStr	[push_back(qi::_val, L"string")]		[push_back(qi::_val, qi::_1)]
+								| ( id		[push_back(qi::_val, L"return")]		[push_back(qi::_val, qi::_1)] > -( MasOp /*[push_back(qi::_val, L"эл_массив_откр")] [push_back(qi::_val, qi::_1)]*/ > paramInt /*[push_back(qi::_val, L"целое")] [push_back(qi::_val, qi::_1)]*/ >MasClos/*[push_back(qi::_val, L"эл_массив_закр")]	[push_back(qi::_val, qi::_1)]*/))
+								| paramHex	[push_back(qi::_val, L"int")]			[push_back(qi::_val, qi::_1)]
+								| paramInt	[push_back(qi::_val, L"int")]			[push_back(qi::_val, qi::_1)]
+								| paramDoub	[push_back(qi::_val, L"double")]	[push_back(qi::_val, qi::_1)]
+								|	*( MasOp		[push_back(qi::_val, L"arr_begin")]	[push_back(qi::_val, qi::_1)] > -MasOp [push_back(qi::_val, L"arr_begin")]	[push_back(qi::_val, qi::_1)]
+									> *(( paramStr	[push_back(qi::_val, L"string")]			[push_back(qi::_val, qi::_1)]
+										| id			[push_back(qi::_val, L"return")]			[push_back(qi::_val, qi::_1)]
+										| paramHex	[push_back(qi::_val, L"int")]			[push_back(qi::_val, qi::_1)]
+										| paramInt	[push_back(qi::_val, L"int")]			[push_back(qi::_val, qi::_1)]
+										| paramDoub	[push_back(qi::_val, L"double")]	[push_back(qi::_val, qi::_1)]
 										) % qi::lit(','))
-										> MasClos	[push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)] > -MasClos [push_back(qi::_val, L"массив_закр")]	[push_back(qi::_val, qi::_1)]
+										> MasClos	[push_back(qi::_val, L"arr_end")]	[push_back(qi::_val, qi::_1)] > -MasClos [push_back(qi::_val, L"arr_end")]	[push_back(qi::_val, qi::_1)]
 									) 
 								) % qi::lit(',')
 							);

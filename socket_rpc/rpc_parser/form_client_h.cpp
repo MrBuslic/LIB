@@ -63,16 +63,14 @@ void RPC_PARSER::form_client_h()
 	out << QString("	RPC_%1_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)\n").arg(server_name);
 	out << "	{\n";
 	out << QString("		this->QObject::setObjectName(\"%1_signal_obj\");\n").arg(server_name);
-	out << "		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); \n";
 	out << "	}\n";
 	out << "public slots:\n";
 	out << "	void read_data();\n";
-	out << "	void send_connect(QString signal_name, bool _connect);\n";
 	out << "protected:\n";
 	out << "	void connectNotify(const QMetaMethod & signal);\n";
 	out << "	void disconnectNotify(const QMetaMethod & signal);\n";
-	out << "signals:\n";
-	out << "	void connect_signal(QString signal_name, bool _connect);\n";
+	if (!signal_list.empty())
+		out << "signals:\n";
 	for (int i = 0; i < signal_list.length(); ++i)
 	{
 		QStringList param_str_list;
