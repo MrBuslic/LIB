@@ -105,7 +105,7 @@ bool Potok_Controller::send(int address, int subaddress, int word_count, bool wi
 	if (Msg->CommandWord & CONTROL::NORESP)
 		throw Potok_OS_Error("Нет ответа", 0);
 
-	if (Msg->CommandWord & CONTROL::ERROR)
+	if (Msg->CommandWord & CONTROL::CONTR_ERROR)
 		throw Potok_OS_Error("Ошибка на линии", 0);
 
 	//Trace T("OMNI_Controller::send");
@@ -285,7 +285,7 @@ void Potok_Controller::set_bus(bool reserve)
 unsigned short Potok_Controller::getAmplitude()
 {
 	//Trace T("OMNI_Controller::getAmplitude");
-	unsigned short tmp;
+	unsigned short tmp = 0;
 	//BTI1553_ParamAmplitudeGet(&tmp, cur_channel, cur_core);
 	
 	//T <<  QString("amp %1 cur_channel %2 cur_core %3").arg(tmp).arg(cur_channel).arg(cur_core).toStdString() << std::endl;

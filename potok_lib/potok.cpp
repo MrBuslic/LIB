@@ -80,6 +80,7 @@ POTOK_INTERFACE::POTOK_INTERFACE(CARD_NUM card, CORE_NUM core) : base_bus(true)
 std::string POTOK_INTERFACE::getErrMsg(int errval) const
 {
 	//return BTICard_ErrDescStr(errval,hCard);
+	return "";
 }
 POTOK_INTERFACE::~POTOK_INTERFACE()
 {
@@ -142,6 +143,7 @@ Potok_Monitor* POTOK_INTERFACE::addMonitor(bool refresh_state)
 
 	//monitor = MONITOR(new Potok_Monitor(this));
 	//return getMonitor();
+	return nullptr;
 }
 
 Potok_Monitor* POTOK_INTERFACE::getMonitor() const
@@ -197,7 +199,7 @@ void POTOK_INTERFACE::setAmplitude(unsigned short ampl, CHANNELS chan)
 
 unsigned short POTOK_INTERFACE::getAmplitude(CHANNELS chan)
 {
-	unsigned short tmp;
+	unsigned short tmp = 0;
 	//BTI1553_ParamAmplitudeGet(&tmp, chan, cur_core);
 	return tmp;
 }
