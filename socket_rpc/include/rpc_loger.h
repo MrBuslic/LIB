@@ -1,6 +1,6 @@
 #ifndef RPC_LOGER_H
 #define RPC_LOGER_H
-#ifdef WIN32
+#ifdef _WIN32
 #include "winsock2.h"
 #endif
 #include <QObject>

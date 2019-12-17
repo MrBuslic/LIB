@@ -1,0 +1,233 @@
+#include "Potok_abonent.h"
+#include "potok.h"
+
+#pragma warning (push, 0)
+#include <boost/format.hpp>
+#include <boost/lambda/lambda.hpp>
+#include <boost/lambda/bind.hpp>
+
+namespace bl = boost::lambda;
+
+#include <functional>
+#include <stdexcept> 
+#include <algorithm>
+#pragma warning (pop) 
+
+const int Potok_Abonent::max_send_words = 32;
+
+Potok_Abonent::Potok_Abonent(POTOK_INTERFACE* potok_interface, CHANNELS channel, int addr) : chan_handle(0)
+{
+	card_interface = potok_interface;
+	address = addr;
+	cur_channel = channel;
+
+	device_name = potok_interface->getDeviceName();
+	if (device_name.empty())
+		throw Potok_MON_Error("Пустое имя устройства монитора!", Potok_MON_Error::Mon_OtherHardFailure);
+
+	//Trace T("OMNI_Abonent::OMNI_Abonent");
+
+	//cur_core = card_interface->getCurCore();
+
+	////T << QString("address %1 cur_channel %2 cur_core %3").arg(address).arg(cur_channel).arg(cur_core).toStdString() << std::endl;
+
+
+	//int errval = BTI1553_RTConfig(RTCFG1553_DEFAULT/*|RTCFG1553_TERMONAB*/, address, cur_channel, cur_core);
+	unsigned int errval = RT_OpenChannel(device_name.c_str(), cur_channel, &chan_handle);
+	if (errval)
+		throw Potok_MON_Error("Ошибка инициализации ОУ", Potok_MON_Error::Mon_OtherHardFailure);
+
+	//if (errval < 0)
+	//	throw OMNI_AB_Error((boost::format("Ошибка конфигурирования канала %i ядра %i в режиме абонента (код ошибки 0x%X)") % cur_channel % cur_core % errval).str().c_str(),errval);
+}
+
+Potok_Abonent::~Potok_Abonent()
+{
+	if (chan_handle == 0)
+		return;
+
+	unsigned int errval = RT_Stop(chan_handle);
+	errval = RT_CloseChannel(chan_handle);
+}
+
+bool Potok_Abonent::send_data_async(int sub_addr, int word_count, unsigned short* words)
+{
+	if(word_count > max_send_words)
+		throw Potok_AB_Error((boost::format("Попытка передать данные превышаюшающие максимальный размер %i слова в режиме абонента") % max_send_words).str().c_str(), -1);
+
+	//BTI1553_MsgDataWr(words, word_count, get_msg_addr(sub_addr), cur_core);
+
+	unsigned int errval = RT_SetMessage(chan_handle, static_cast<char>(sub_addr), static_cast<unsigned short>(word_count), words);
+	if (errval)
+		throw Potok_MON_Error("Ошибка задания данных на подадресе ОУ", Potok_MON_Error::Mon_OtherHardFailure);
+
+	return true;
+}
+
+bool Potok_Abonent::send_data_f5(int cmd_code, unsigned short _word)
+{
+	//BTI1553_MsgDataWr(&_word, 1, get_msg_addr(cmd_code, true), cur_core);
+	return true;
+}
+
+bool Potok_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned short* words)
+{
+	//int tail_words = word_count % max_send_words;
+	//
+	//int msg_count = word_count / max_send_words;
+	//std::shared_ptr<unsigned short> tmp_words = std::shared_ptr<unsigned short>(new unsigned short[max_send_words]);
+	//LISTADDR list_addr = get_list_addr(sub_addr, msg_count+ ( (tail_words != 0) ? 1 : 0 ));
+
+	//for (int i = 0; i< msg_count; i++)
+	//{
+	//	std::copy(words+i*max_send_words, words+(i+1)*max_send_words, tmp_words.get());
+	//
+	//	MSGADDR msg_addr = BTI1553_ListAddr(i, list_addr, cur_core);
+	//	if (msg_addr == 0)
+	//		throw OMNI_AB_Error((boost::format("Не удалось получить адрес сообщения для записи. Подадрес %i номер сообщения %i") % sub_addr % i).str().c_str(), -1);
+
+	//	BTI1553_MsgDataWr(tmp_words.get(), max_send_words, msg_addr, cur_core);
+	//	
+	//}
+	//if (tail_words != 0)
+	//{
+	//	std::copy(words+msg_count*max_send_words, words+msg_count*max_send_words+tail_words, tmp_words.get());
+	//	
+	//	MSGADDR msg_addr = BTI1553_ListAddr(msg_count, list_addr, cur_core);
+	//	if (msg_addr == 0)
+	//		throw OMNI_AB_Error((boost::format("Не удалось получить адрес сообщения для записи. Подадрес %i номер сообщения %i") % sub_addr % msg_count).str().c_str(), -1);
+
+	//	BTI1553_MsgDataWr(tmp_words.get(), tail_words, msg_addr, cur_core);
+	//	
+	//}
+
+	return true;
+}
+
+bool Potok_Abonent::send_datablock_async(int sub_addr, int word_count, unsigned short* words)
+{
+	//if((word_count % max_send_words) != 0)
+	//	throw OMNI_AB_Error((boost::format("Попытка отправки в блочном режиме %i слов (не кратно 32)") % word_count).str().c_str(), -1);
+
+	//int nMessages = word_count / max_send_words;
+	//std::vector<MSGADDR> addrs(nMessages);
+	//int startAddr = 2;
+	//std::generate(addrs.begin(), addrs.end(), [&]()
+	//{
+	//	return get_msg_addr(startAddr++);
+	//});
+
+	//BTI1553_MsgGroupDataWr(nMessages,  reinterpret_cast<unsigned short(*)[32]>(words), addrs.data(), cur_core);
+	return true;
+}
+
+int Potok_Abonent::read_data_async(int sub_addr, int max_word_count, unsigned short* words, void* RTMsg)
+{
+	////Trace T("OMNI_Controller::read_data_async");
+	////T <<  QString("sub_addr %1 word_count %2").arg(sub_addr).arg(max_word_count).toStdString() << std::endl;
+
+	//if(RTMsg == NULL)
+	//	throw std::invalid_argument("Пустая структура сообщения");
+	//
+	//*RTMsg = BTI1553_RTGetMsg(sub_addr, address, RCV, sub_addr, cur_channel, cur_core);
+
+	////T <<  QString("RTMsg %1").arg(*RTMsg).toStdString() << std::endl;
+
+	//BTI1553_MsgDataRd(words, max_word_count, *RTMsg, cur_core);
+
+	return 0;
+}
+
+void Potok_Abonent::wait_for_sending(int sub_addr)
+{
+//	MSGADDR f2msg = BTI1553_RTGetMsg(SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
+//	unsigned short typeval;
+//#ifdef WIN32
+//	unsigned long infoval;
+//#else
+//	unsigned int infoval;
+//#endif
+//	///todo Узнать что произошло с сообщением
+//	while (!(BTICard_EventLogRd(&typeval, &infoval, NULL, cur_core) && (typeval == EVENTTYPE_1553MSG) && (infoval == f2msg)));
+}
+
+//MSGADDR Potok_Abonent::get_msg_addr(int sub_addr, bool f5)
+//{
+//	//int key = sub_addr;
+//	//if (f5)
+//	//	key += 100;
+//	//auto itr = addrCache.find(key);
+//	//if (itr != addrCache.end())
+//	//	return itr->second;
+//
+//	//MSGADDR newEntry = BTI1553_RTCreateMsg(MSGCRT1553_LOG, f5 ? MODECODE : SUBADDRESS, address, XMT, sub_addr, cur_channel, cur_core);
+//	//addrCache[key] = newEntry;
+//
+//	//return newEntry;
+//}
+//
+//LISTADDR Potok_Abonent::get_list_addr(int sub_addr, int msg_count)
+//{
+//	//auto itr = addrCacheList.find(sub_addr);
+//	//if (itr != addrCacheList.end())
+//	//	return itr->second;
+//	//
+//
+//	//LISTADDR newEntry = BTI1553_RTCreateList(LISTCRT1553_CIRCULAR | LISTCRT1553_WRITE, 
+//	//	msg_count, 
+//	//	MSGCRT1553_DEFAULT, 
+//	//	SUBADDRESS, 
+//	//	address, 
+//	//	XMT, 
+//	//	sub_addr, 
+//	//	cur_channel, 
+//	//	cur_core);
+//	//
+//	//if (newEntry == 0)
+//	//	throw OMNI_AB_Error("Не удалось создать список для записи", -1);
+//	//addrCacheList[sub_addr] = newEntry;
+//
+//	//std::shared_ptr<unsigned short> tmp_words(new unsigned short[max_send_words], [](unsigned short *p) { delete[] p; });
+//	//std::fill(tmp_words.get(), tmp_words.get() + max_send_words-1, 0x5555);
+//
+//	//for (int i =0; i< msg_count; i++)
+//	//{
+//	//	tmp_words.get()[0] = i;
+//	//	int tmp_count = BTI1553_ListDataWr(tmp_words.get(), max_send_words, newEntry, cur_core);
+//	//	if (tmp_count == 0)
+//	//		throw OMNI_AB_Error((boost::format("Не удалось осуществить запись при создании списка. Подадрес %i") % sub_addr).str().c_str(), -1);
+//	//}
+//
+//	//return newEntry;
+//}
+//
+//void Potok_Abonent::reset_list(int sub_addr)
+//{
+//	auto itr = addrCacheList.find(sub_addr);
+//	if (itr != addrCacheList.end())
+//		addrCacheList.erase(sub_addr);
+//}
+
+
+void Potok_Abonent::set_rwd(unsigned short OS)
+{
+	//if (OS == 0)
+	//	OS = get_default_rwd();
+	//BTI1553_RTSWDWr(OS, address, cur_channel, cur_core);
+}
+
+int Potok_Abonent::get_default_rwd()
+{
+	return address << 11;
+}
+
+void Potok_Abonent::set_state(bool on)
+{
+	//BTI1553_RTSetMode(on ? RTCFG1553_SIMULATE : RTCFG1553_DISABLE, address, cur_channel, cur_core);
+	state = on;
+}
+
+bool Potok_Abonent::get_state()
+{
+	return state;
+}

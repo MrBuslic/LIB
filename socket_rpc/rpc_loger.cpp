@@ -26,7 +26,11 @@ LogWidget::LogWidget(QWidget *parent, QString _name) : QWidget(parent), auto_scr
 	v_lay->addWidget(auto_scroll_box);
 
 	QSettings sett("Cometa", "СПО АИК");
+#ifdef _WIN32
 	QString log_path = sett.value("log_path", "d:/logs").toString();
+#else
+	QString log_path = sett.value("log_path", "/tmp/logs/").toString();
+#endif
 
 	if (_name == "")
 	{
