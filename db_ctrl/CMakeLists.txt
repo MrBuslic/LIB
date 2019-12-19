@@ -5,14 +5,21 @@ set(CMAKE_AUTOMOC ON)
 enable_language(CXX)
 
 find_package(Qt5Core)
+find_package(Qt5Gui)
+find_package(Qt5Widgets)
 find_package(Qt5Network)
+	find_package (Qt5Script)
+	find_package (Qt5ScriptTools)
 
 add_definitions(${Qt5Core_DEFINITIONS})
 add_definitions(${Qt5Network_DEFINITIONS})
 add_definitions(-DNOMINMAX)
 
 include_directories(${Qt5Core_INCLUDES})
+include_directories(${Qt5Gui_INCLUDES})
+include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
+	include_directories(${Qt5Script_INCLUDES})
 
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
@@ -57,7 +64,7 @@ source_group(mongo_v3 FILES ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
 
 add_library(db_ctrl ${DBCTRL_SOURCES} ${DBCTRL_HEADERS} ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS})
-target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} mongo_controller_v3 ${LIBMONGOCXX_LIBRARIES} common_functions ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
+target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES}  mongo_controller_v3 ${LIBMONGOCXX_LIBRARIES} ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
 
 if(WIN32)
   qt5_use_modules(db_ctrl Core Network)

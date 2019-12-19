@@ -370,35 +370,6 @@ QString instr::convertIntToAccessRights(int accessNumber)
 }
 
 
-QString instr::GetPathFromSettings(QString applname)
-{
-	QString tmp_frame_path;
-	//if (frame_settings_dir_path.isEmpty())
-		inSettingsFile= QString(QCoreApplication::applicationDirPath() + "/" + "%1.ini").arg(applname);
-		inSettings = new QSettings(inSettingsFile, QSettings::IniFormat,  NULL);
-	inSettings->beginGroup("PATH");
-	tmp_frame_path = inSettings->value("FRAME_PATH", "").toString();
-	inSettings->endGroup();
-	return tmp_frame_path;
-
-
-}
-
-
-
-QString instr::GetIpFromSettings(QString srver)
-{
-	QString tmp_srvr_ip;
-	
-	//ipSettingsFile = QString(QCoreApplication::applicationDirPath() + "/" + "ipSettings.ini");
-	ipSettings = new QSettings("Cometa", "СПО АИК");
-	tmp_srvr_ip = ipSettings->value(QString("%1").arg(srver), "localhost").toString();
-	return tmp_srvr_ip;
-
-
-}
-
-
 QString instr::get_aik_colour(int _ind)
 {
 	QString _colour;
