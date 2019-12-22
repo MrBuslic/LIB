@@ -131,8 +131,12 @@ bool MongoViewerDBController_v3::tryConnect(QString col_name, QString db_ip, boo
 		if (!contains_dt)
 			createIndex(bsoncxx::from_json("{\"dt\":1}"));
 
+		QString tmp_srvr_ip;
+		QSettings ipSettings("Cometa", "СПО АИК");
+		tmp_srvr_ip = ipSettings.value("BV_db", "localhost").toString();
+
 		emit changeProgressMsg(20, "Подключаюсь к БД БВ");
-		if (BVController->tryConnect(col_name, instr::GetIpFromSettings("BV_db")))
+		if (BVController->tryConnect(col_name, tmp_srvr_ip))
 		{
 			emit changeProgressMsg(0, "Завершено");
 			return res;

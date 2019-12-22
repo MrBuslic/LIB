@@ -58,7 +58,10 @@ void DBReaderThread::run()
 		DB_controller.get(), &CommonDBController::getCollectionNames, Qt::DirectConnection);
 
 	if (ip == "")
-		ip = instr::GetIpFromSettings(currentDB + "_db");
+	{
+		QSettings ipSettings("Cometa", "СПО АИК");
+		ip = ipSettings.value(QString("%1_db").arg(currentDB), "localhost").toString();
+	}
 
 	if (!DB_controller->tryConnect("", ip))
 		/*return*/ emit error("Ошибка подключения к БД "+currentDB);

@@ -495,3 +495,28 @@ QList<TMDBs> instr::getTMDBs()
 	db_names_settings.endArray();
 	return db_names;
 }
+
+
+QString instr::GetPathFromSettings(QString applname)
+{
+	QString tmp_frame_path;
+	//if (frame_settings_dir_path.isEmpty())
+	QString inSettingsFile = QString(QCoreApplication::applicationDirPath() + "/" + "%1.ini").arg(applname);
+	QSettings inSettings(inSettingsFile, QSettings::IniFormat, NULL);
+	inSettings.beginGroup("PATH");
+	tmp_frame_path = inSettings.value("FRAME_PATH", "").toString();
+	inSettings.endGroup();
+	return tmp_frame_path;
+
+
+}
+
+QString instr::GetIpFromSettings(QString srver)
+{
+	QString tmp_srvr_ip;
+	QSettings ipSettings("Cometa", "СПО АИК");
+	tmp_srvr_ip = ipSettings.value(QString("%1").arg(srver), "localhost").toString();
+	return tmp_srvr_ip;
+
+
+}
