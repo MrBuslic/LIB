@@ -240,7 +240,7 @@ QString MongoUsersDBInterface_v3::getEmail(QString firstName, QString lastName, 
 	organization = organization.remove("\"", Qt::CaseSensitive);
 	subdivision = subdivision.remove("-", Qt::CaseSensitive);
 	subdivision = subdivision.remove(" ", Qt::CaseSensitive);
-	QString email = Translit::cyr2lat(firstName) + "." + Translit::cyr2lat(lastName) + "@" + Translit::cyr2lat(subdivision) + "." + Translit::cyr2lat(organization);
+	QString email = STranslit::Instance().cyr2lat(firstName) + "." + STranslit::Instance().cyr2lat(lastName) + "@" + STranslit::Instance().cyr2lat(subdivision) + "." + STranslit::Instance().cyr2lat(organization);
 	return email;
 }
 
