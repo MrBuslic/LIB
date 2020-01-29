@@ -20,4 +20,20 @@ public:
 
 Q_DECLARE_INTERFACE(VisualizePluginInterface, "VisualizeInterface_iid")
 
+class Plugin
+{
+public:
+	Plugin(const QString path = "");
+	~Plugin();
+	void unload();
+	bool load();
+	VisualizePluginInterface* getInterface() const;
+	const QString getLastError() const;
+private:
+	QString path;
+	VisualizePluginInterface* instance;
+	QPluginLoader* loader;
+	QString last_err;
+};
+
 #endif // VISUALIZEPLUGININTERFACE_H
