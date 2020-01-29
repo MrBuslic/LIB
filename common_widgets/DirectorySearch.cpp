@@ -1,9 +1,10 @@
 #include "DirectorySearch.h"
+#include "PasswordWindow.h"
 
 DirectorySearch::DirectorySearch(const QString& _title, bool _multiple_selection, const QString& path, bool only_dirs)
 {
 	multiple_selection = _multiple_selection;
-	user = instr::getCurrentUser();
+	user = users::getCurrentUser();
 	setWindowTitle(_title);
 	QSettings settings("Cometa", "file_manager");
 	repos_path = settings.value("settings/repository_path", "").toString();

@@ -19,7 +19,7 @@ include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories($ENV{LOKI_HOME}/include)
-include_directories(../../mongo_ctrl_v3 ../ ../../common_functions ../../socket_rpc/include)
+include_directories(../../mongo_ctrl_v3 ../ ../../common_functions ../../common_widgets ../../socket_rpc/include)
 
 ###
 #if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
@@ -49,7 +49,7 @@ link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS})
 
 add_library(iksa_plugin SHARED ${MONPLUGIN_HEADERS} ${MONPLUGIN_SOURCES})
 target_link_libraries (iksa_plugin ${Qt5Core_LIBRARIES} ${Qt5Widgets_LIBRARIES}  ${Qt5Network_LIBRARIES}
-                                      mongo_controller_v3 db_ctrl common_functions socket_rpc ${Boost_LIBRARIES} ${LIBMONGOCXX_LIBRARIES} ${ADDITIONAL_LIBS}) 
+                                      mongo_controller_v3 db_ctrl common_widgets socket_rpc ${Boost_LIBRARIES} ${LIBMONGOCXX_LIBRARIES} ${ADDITIONAL_LIBS}) 
 
 if(WIN32)
   qt5_use_modules(iksa_plugin Core Widgets Network)

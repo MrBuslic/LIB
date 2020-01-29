@@ -64,7 +64,7 @@ source_group(mongo_v3 FILES ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
 
 add_library(db_ctrl ${DBCTRL_SOURCES} ${DBCTRL_HEADERS} ${DBCTRL_MONGO_V3_SOURCES} ${DBCTRL_MONGO_V3_HEADERS})
-target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES}  mongo_controller_v3 ${LIBMONGOCXX_LIBRARIES} ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
+target_link_libraries (db_ctrl ${Qt5Core_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES} common_functions mongo_controller_v3 ${LIBMONGOCXX_LIBRARIES} ${Boost_LIBRARIES} ${ADDITIONAL_LIBS} )
 
 if(WIN32)
   qt5_use_modules(db_ctrl Core Network)

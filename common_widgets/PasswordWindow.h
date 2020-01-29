@@ -1,5 +1,8 @@
 #ifndef PASSWORDWINDOW_H
 #define PASSWORDWINDOW_H
+#ifdef WIN32
+#include <WinSock2.h>
+#endif
 
 #include <QDialog>
 #include <QLineEdit>
@@ -7,6 +10,16 @@
 #include "SearchBox.h"
 #include "instruments.h"
 #include "UsersDBController.hpp"
+
+namespace users
+{
+	void setCurrentUser(MsgFromUsersDB _user);
+	MsgFromUsersDB getCurrentUser();
+	int convertAccessRightsToInt(QString accessRiggts);
+	QString convertIntToAccessRights(int accessNumber);
+	std::shared_ptr<UsersDBController> getUsersCtrl();
+	void connectUsersDB();
+}
 
 class PasswordWindow : public QDialog
 {

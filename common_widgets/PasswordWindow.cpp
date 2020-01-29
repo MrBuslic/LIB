@@ -3,6 +3,34 @@
 #include <QLabel>
 #include <QMessageBox>
 
+static MsgFromUsersDB currentUser;
+static bool users_connected = false;
+static std::shared_ptr<UsersDBController> users_db_ctrl;
+
+void users::connectUsersDB()
+{
+	if (!users_connected)
+	{
+		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController_v3);
+		if (users_db_ctrl->tryConnect("users", instr::GetIpFromSettings("users_db"), true))
+			users_connected = true;
+	}
+}
+
+std::shared_ptr<UsersDBController> users::getUsersCtrl()
+{
+	return users_db_ctrl;
+}
+
+void users::setCurrentUser(MsgFromUsersDB _user)
+{
+	currentUser = _user;
+}
+MsgFromUsersDB users::getCurrentUser()
+{
+	return currentUser;
+}
+
 PasswordWindow::PasswordWindow(QString _name, QWidget* parent) : QDialog(parent)
 {
 	//users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController);
@@ -14,7 +42,7 @@ PasswordWindow::PasswordWindow(QString _name, QWidget* parent) : QDialog(parent)
 	//	mbox->exec();
 	//}
 
-	instr::connectUsersDB();
+	users::connectUsersDB();
 
 	QVBoxLayout* main_lay = new QVBoxLayout;
 	QHBoxLayout* hor_lay = new QHBoxLayout;
@@ -38,7 +66,7 @@ PasswordWindow::PasswordWindow(QString _name, QWidget* parent) : QDialog(parent)
 	accept_btn = new QPushButton("ОК");
 	exit_btn = new QPushButton("Выход");
 
-	users = instr::getUsersCtrl()->getUsersLogins();
+	users = users::getUsersCtrl()->getUsersLogins();
 	//QStringList login_list;
 	//login_list << "Калинин О.В. СОКБ-44";
 	//login_list << "Коротков Т.С. СОКБ-44";
@@ -84,9 +112,9 @@ void PasswordWindow::acceptBtnClicked()
 	QMap<QString, int>::iterator tmp_id = users.find(login_edit->currentText());
 	if (tmp_id == users.end())
 		return;
-	if (instr::getUsersCtrl()->authenticateUser(*tmp_id, password_edit->text()))
+	if (users::getUsersCtrl()->authenticateUser(*tmp_id, password_edit->text()))
 	{
-		instr::setCurrentUser(instr::getUsersCtrl()->getUserById(*tmp_id));
+		users::setCurrentUser(users::getUsersCtrl()->getUserById(*tmp_id));
 
 		accept();
 	}
@@ -94,3 +122,34 @@ void PasswordWindow::acceptBtnClicked()
 		QMessageBox::critical(this, "Ошибка ввода пароля", QString("Ошибка ввода пароля. Проверьте текущий язык и нажата ли CAPSLOCK."));
 }
 
+int users::convertAccessRightsToInt(QString accessRights)
+{
+	int accessNumber;
+	if (accessRights == "Представитель МО\\ОТК")
+		accessNumber = 0;
+	if (accessRights == "Оператор")
+		accessNumber = 1;
+	if (accessRights == "Руководитель работ")
+		accessNumber = 2;
+	if (accessRights == "Администратор")
+		accessNumber = 3;
+	if (accessRights == "Главный администратор")
+		accessNumber = 4;
+	return accessNumber;
+}
+
+QString users::convertIntToAccessRights(int accessNumber)
+{
+	QString acceessRights;
+	if (accessNumber == 0)
+		acceessRights = "Представитель МО\\ОТК";
+	if (accessNumber == 1)
+		acceessRights = "Оператор";
+	if (accessNumber == 2)
+		acceessRights = "Руководитель работ";
+	if (accessNumber == 3)
+		acceessRights = "Администратор";
+	if (accessNumber == 4)
+		acceessRights = "Главный администратор";
+	return acceessRights;
+}

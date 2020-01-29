@@ -9,33 +9,7 @@
 
 static QSettings *inSettings, *ipSettings;
 static QString inSettingsFile, ipSettingsFile;
-static MsgFromUsersDB currentUser;
-static bool users_connected = false;
-static std::shared_ptr<UsersDBController> users_db_ctrl;
 
-void instr::connectUsersDB()
-{
-	if (!users_connected)
-	{
-		users_db_ctrl = std::shared_ptr<UsersDBController>(new MongoUsersDBController_v3);
-		if (users_db_ctrl->tryConnect("users", GetIpFromSettings("users_db"), true))
-			users_connected = true;
-	}
-}
-
-std::shared_ptr<UsersDBController> instr::getUsersCtrl()
-{
-	return users_db_ctrl;
-}
-
-void instr::setCurrentUser(MsgFromUsersDB _user)
-{
-	currentUser = _user;
-}
-MsgFromUsersDB instr::getCurrentUser()
-{
-	return currentUser;
-}
 
 QString instr::displayString(const QString& str, bool hexformat)
 {	
@@ -336,38 +310,6 @@ int instr::showSimpleMsgButtons(const QString& title, const QString& text, const
 	return btns.indexOf(msg.clickedButton()->text());
 }
 
-
-int instr::convertAccessRightsToInt(QString accessRights)
-{
-	int accessNumber;
-	if (accessRights == "Представитель МО\\ОТК")
-		accessNumber = 0;
-	if (accessRights == "Оператор")
-		accessNumber = 1;
-	if (accessRights == "Руководитель работ")
-		accessNumber = 2;
-	if (accessRights == "Администратор")
-		accessNumber = 3;
-	if (accessRights == "Главный администратор")
-		accessNumber = 4;
-	return accessNumber;
-}
-
-QString instr::convertIntToAccessRights(int accessNumber)
-{
-	QString acceessRights;
-	if (accessNumber == 0)
-		acceessRights = "Представитель МО\\ОТК";
-	if (accessNumber == 1)
-		acceessRights = "Оператор";
-	if (accessNumber == 2)
-		acceessRights = "Руководитель работ";
-	if (accessNumber == 3)
-		acceessRights = "Администратор";
-	if (accessNumber == 4)
-		acceessRights = "Главный администратор";
-	return acceessRights;
-}
 
 
 QString instr::get_aik_colour(int _ind)

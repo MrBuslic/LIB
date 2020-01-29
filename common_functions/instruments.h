@@ -5,7 +5,6 @@
 #include <qscriptengine.h>
 #include <qfont.h>
 #include <qcoreapplication.h>
-#include "UsersDBController.hpp"
 #include <QDirIterator>
 
 struct TMDBs
@@ -96,12 +95,7 @@ namespace instr
 
 	bool showSimpleMsg(const QString& title, const QString& text);
 	int showSimpleMsgButtons(const QString& title, const QString& text, const QStringList& btns = QStringList());
-	void setCurrentUser(MsgFromUsersDB _user);
-	MsgFromUsersDB getCurrentUser();
-	int convertAccessRightsToInt(QString accessRiggts);
-	QString convertIntToAccessRights(int accessNumber);
-	std::shared_ptr<UsersDBController> getUsersCtrl();
-	void connectUsersDB();
+
 
 	QList<TMDBs> getTMDBs();
 

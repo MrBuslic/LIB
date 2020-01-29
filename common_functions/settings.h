@@ -1,7 +1,9 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 #include <qsettings.h>
-
+#ifdef WIN32
+#include <WinSock2.h>
+#endif
 /**
  *!\class CommonSettings
  *	\brief Настройки
