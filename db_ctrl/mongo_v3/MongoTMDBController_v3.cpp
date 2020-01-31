@@ -252,7 +252,7 @@ bsoncxx::document::view_or_value MongoTMDBInterface_v3::convertToObj(const MsgFr
 
 	case QVariant::List:
 	{
-		QVariantList& tmp_list = msg.value.toList();
+		QVariantList& tmp_list(msg.value.toList());
 		doc.append(kvp("value", [&tmp_list](sub_array child) {
 			foreach(const auto& w, tmp_list)
 			{
