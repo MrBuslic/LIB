@@ -88,6 +88,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["SLOZHENIE_VESSHESTVENNOE(double, double, double&)"] = &test_server_Socket_RPC_SLOT_Object::SLOZHENIE_VESSHESTVENNOE;
 		operators_map["MASSIV_CELYX(QVariantList, double&)"] = &test_server_Socket_RPC_SLOT_Object::MASSIV_CELYX;
 		operators_map["OZHIDANIE(int)"] = &test_server_Socket_RPC_SLOT_Object::OZHIDANIE;
+		operators_map["get_tm_data(int, QVariant&)"] = &test_server_Socket_RPC_SLOT_Object::get_tm_data;
 		operators_map["getXML()"] = &test_server_Socket_RPC_SLOT_Object::getXML;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
@@ -652,6 +653,31 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int MS = _values.at(0).value<int>();
 			int res = app->OZHIDANIE(MS);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant test_server_Socket_RPC_SLOT_Object::get_tm_data(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			int tm_code = _values.at(0).value<int>();
+			QVariant tm_data = _values.at(1).value<QVariant>();
+			int res = app->get_tm_data(tm_code, tm_data);
+			_values[1] = tm_data;
+			SRPCSignalClass::Instance().toLog(QString("%1 tm_data = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[1])));
+			with_return = true;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

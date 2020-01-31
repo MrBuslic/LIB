@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QThread>
 #include <qcoreapplication.h>
+#include "rpc_loger.h"
 
 int TestServer::SLOZHENIE_CELOE(int A, int B)
 {
@@ -17,6 +18,9 @@ int TestServer::SLOZHENIE_VESSHESTVENNOE(double A, double B, double& C)
 	C = A + B;
 	toProtocol(QString("%1 + %2 = %3").arg(A).arg(B).arg(C));
 	db_ctrl->insertTMData(2, C);
+	QVariantList tmp_list;
+	tmp_list << A << B;
+	db_ctrl->insertTMData(3, tmp_list);
 	return SUCCESS;
 }
 
@@ -34,6 +38,14 @@ int TestServer::OZHIDANIE(int MS)
 	int packs = MS / 100;
 	for (int i = 0; i < packs; i++)
 		QThread::msleep(100);
+	return SUCCESS;
+}
+
+
+int TestServer::get_tm_data(int tm_code, QVariant& tm_data)
+{
+	tm_data = db_ctrl->getTMData(tm_code);
+	SRPCSignalClass::Instance().toLog(QString("считан сигнал %1: %2").arg(tm_code).arg(RPCSignalClass::QVariantToString(tm_data)));
 	return SUCCESS;
 }
 

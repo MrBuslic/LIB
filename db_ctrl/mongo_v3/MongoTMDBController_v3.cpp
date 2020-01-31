@@ -41,7 +41,7 @@ QVariant MongoTMDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	MsgFromBVDB msg_BV;
 	msg.dt = obj["dt"].toLongLong();
 	msg.tm_code = obj["tm_code"].toInt();
-	msg.value = obj["value"].toDouble();
+	msg.value = obj["value"];
 
 	if (useBV)
 	{
@@ -187,28 +187,12 @@ QString MongoTMDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 
 bool MongoTMDBInterface_v3::insertTMData(int tm_code, const QVariant& value)
 {
-	bsoncxx::builder::basic::document doc{};
-	doc.append(kvp("dt", (int64_t)(QDateTime::currentMSecsSinceEpoch())));
-	doc.append(kvp("tm_code", tm_code));
+	MsgFromTMDB tmp_msg;
+	tmp_msg.dt = QDateTime::currentMSecsSinceEpoch();
+	tmp_msg.tm_code = tm_code;
+	tmp_msg.value = value;
 
-
-	switch (value.type())
-	{
-	case QVariant::Double: doc.append(kvp("value", value.toDouble())); break;
-	case QVariant::Int: doc.append(kvp("value", value.toInt())); break;
-	case QVariant::UInt: doc.append(kvp("value", (int)(value.toUInt()))); break;
-	case QVariant::ULongLong:
-	case QVariant::LongLong: doc.append(kvp("value", (int64_t)(value.toLongLong()))); break;
-	case QVariant::String: doc.append(kvp("value", value.toString().toStdString())); break;
-	case QVariant::Bool: doc.append(kvp("value", value.toBool())); break;
-	default:
-	{
-		//QByteArray ba = value.toByteArray();
-		//builder.appendBinData("value", ba.count(), mongo::BinDataGeneral, ba.data());
-	}
-	}
-
-	return insertData(doc.extract());
+	return insertData(convertToObj(tmp_msg));
 }
 
 bool MongoTMDBInterface_v3::insertTMData(const std::vector<MsgFromTMDB>& msg_list)
@@ -265,6 +249,30 @@ bsoncxx::document::view_or_value MongoTMDBInterface_v3::convertToObj(const MsgFr
 	case QVariant::LongLong: doc.append(kvp("value", (int64_t)(msg.value.toLongLong()))); break;
 	case QVariant::String: doc.append(kvp("value", msg.value.toString().toStdString())); break;
 	case QVariant::Bool: doc.append(kvp("value", msg.value.toBool())); break;
+
+	case QVariant::List:
+	{
+		QVariantList& tmp_list = msg.value.toList();
+		doc.append(kvp("value", [&tmp_list](sub_array child) {
+			foreach(const auto& w, tmp_list)
+			{
+				switch (w.type())
+				{
+					case QVariant::Double: child.append(w.toDouble()); break;
+					case QVariant::Int: child.append(w.toInt()); break;
+					case QVariant::UInt: child.append((int)(w.toUInt())); break;
+					case QVariant::ULongLong:
+					case QVariant::LongLong: child.append(w.toLongLong()); break;
+					case QVariant::String: child.append(w.toString().toStdString()); break;
+					case QVariant::Bool: child.append(w.toBool()); break;
+				};
+				
+			}
+		}));
+
+		break;
+	}
+
 	default:
 	{
 	}
@@ -276,7 +284,7 @@ bsoncxx::document::view_or_value MongoTMDBInterface_v3::convertToObj(const MsgFr
 QVariant MongoTMDBInterface_v3::getTMData(int tm_code)
 {
 	QVariantMap obj;
-	get1Record(obj, 0, QString("{{\"tm_code\":{\"$eq\":%1}}}").arg(tm_code), -1, "dt");
+	get1Record(obj, 0, QString("{\"tm_code\":{\"$eq\":%1}}").arg(tm_code), -1, "dt");
 	return obj["value"];
 }
 

@@ -268,6 +268,7 @@ private:
 	///Отключение от БД
 	void disconnectFromDB();
 	QVariantMap convertObjToMap(const bsoncxx::document::view& obj);
+
 protected:
 	std::vector<QVariantMap> last_block;
 	int count;

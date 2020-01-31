@@ -110,6 +110,7 @@ public:
 	QVariant SLOZHENIE_VESSHESTVENNOE(QVariantList& _values);
 	QVariant MASSIV_CELYX(QVariantList& _values);
 	QVariant OZHIDANIE(QVariantList& _values);
+	QVariant get_tm_data(QVariantList& _values);
 	QVariant getXML(QVariantList& _values);
 public slots:
 	void read_data();

@@ -40,6 +40,8 @@ public slots:
 	int SLOZHENIE_VESSHESTVENNOE(double A, double B, double& C);
 	int MASSIV_CELYX(QVariantList arr, double& result);
 	int OZHIDANIE(int MS);
+
+	int get_tm_data(int tm_code, QVariant& tm_data);
 	QString getXML();
 private:
 	int a;

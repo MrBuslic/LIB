@@ -321,6 +321,21 @@ int RPC_test_server_SLOT_Object::OZHIDANIE(int MS)
 	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished OZHIDANIE %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_test_server_SLOT_Object::get_tm_data(int tm_code, QVariant& tm_data)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(tm_code);
+	tmp_list << QVariant(tm_data);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call get_tm_data %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("get_tm_data(int, QVariant&)", tmp_list);
+	tm_data = tmp_list.at(1);
+	tmp_ret_params += " tm_data="+RPCSignalClass::QVariantToString(tmp_list.at(1));
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished get_tm_data %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 QString RPC_test_server_SLOT_Object::getXML()
 {
 	QVariantList tmp_list;

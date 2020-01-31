@@ -10,8 +10,13 @@ class TestClient : public QObject
 private:
 	RPC_test_server_SLOT_Thread* slot_thr;
 	RPC_test_server_SIGNAL_Thread* signal_thr;
+
+	QProcess* srv_process;
+
 private slots:
 	void initTestCase();
 	void test_int();
 	void test_double();
+	void test_db();
+	void cleanupTestCase();
 };

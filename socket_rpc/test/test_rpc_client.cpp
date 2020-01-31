@@ -62,6 +62,15 @@
 
 void TestClient::initTestCase()
 {
+	QProcess::execute(QApplication::applicationDirPath() + "/mongodb_export db");
+	QThread::currentThread()->msleep(100);
+	QProcess::execute(QApplication::applicationDirPath() + "/db_starter");
+
+	srv_process = new QProcess;
+	srv_process->start("test_rpc_server");
+
+	QThread::currentThread()->msleep(1000);
+
 	slot_thr = new RPC_test_server_SLOT_Thread;
 	slot_thr->set_connection_params("127.0.0.1", 20080);
 	slot_thr->start();
@@ -79,6 +88,12 @@ void TestClient::initTestCase()
 	QCOMPARE(signal_connected, true);
 }
 
+void TestClient::cleanupTestCase()
+{
+	srv_process->terminate();
+	QVERIFY(true);
+}
+
 void TestClient::test_int()
 {
 	auto srv_obj = slot_thr->get_test_server_obj();
@@ -93,6 +108,34 @@ void TestClient::test_int()
 void TestClient::test_double()
 {
 	QVERIFY(true);
+}
+
+void TestClient::test_db()
+{
+	auto srv_obj = slot_thr->get_test_server_obj();
+
+	srv_obj->SLOZHENIE_CELOE(2, 4);
+
+	QVariant int_sum;
+
+	srv_obj->get_tm_data(1, int_sum);
+
+	QCOMPARE(int_sum.toInt(), 6);
+
+	double a1 = 2.6;
+	double a2 = 4.7;
+	double c;
+	srv_obj->SLOZHENIE_VESSHESTVENNOE(a1, a2, c);
+
+	QVariant double_sum;
+
+	srv_obj->get_tm_data(2, double_sum);
+
+	QVariant double_list;
+
+	srv_obj->get_tm_data(3, double_list);
+
+	QVERIFY(qAbs(double_list.toList()[0].toDouble() + double_list.toList()[1].toDouble() - double_sum.toDouble()) < 0.1);
 }
 
 
