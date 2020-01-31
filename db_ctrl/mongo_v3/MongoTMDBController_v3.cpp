@@ -262,7 +262,7 @@ bsoncxx::document::view_or_value MongoTMDBInterface_v3::convertToObj(const MsgFr
 					case QVariant::Int: child.append(w.toInt()); break;
 					case QVariant::UInt: child.append((int)(w.toUInt())); break;
 					case QVariant::ULongLong:
-					case QVariant::LongLong: child.append(w.toLongLong()); break;
+					case QVariant::LongLong: child.append((int64_t)(w.toLongLong())); break;
 					case QVariant::String: child.append(w.toString().toStdString()); break;
 					case QVariant::Bool: child.append(w.toBool()); break;
 				};
