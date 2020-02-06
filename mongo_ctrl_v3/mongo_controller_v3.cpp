@@ -98,6 +98,11 @@ bool MongoController_v3::connectToDB(const QString& database_name, const QString
 	{
 		emit error(err_msg + QString(exp.what()));
 	}
+	catch (...)
+	{
+		emit error(err_msg + QString("Неизвестное исключение"));
+	}
+
 	return false;
 }
 
