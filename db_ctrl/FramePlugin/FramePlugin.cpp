@@ -115,8 +115,10 @@ void FrameWidget::info_dlg()
 		QList<int> mode_params = FrameParams().getParams().value(mode, QList<int>());
 		QString err_str = pfi.setModeParams(mode, mode_params);
 		tmp_index = table_model->index(row, PATH_FILE);
-		qDebug() << tmp_index.data().toString();
-		QString frame_path = QString("%1//%2").arg(remote_frame_path).arg(tmp_index.data().toString());
+		QString file_name = tmp_index.data().toString();
+		qDebug() << file_name;
+		file_name.remove(0, 2);
+		QString frame_path = QString("%1//%2").arg(remote_frame_path).arg(file_name);
 		//QString frame_path = tmp_index.data().toString();
 		QFile frame_file(frame_path);
 		frame_file.open(QIODevice::ReadOnly);
@@ -894,7 +896,7 @@ Image::Image() : Qim(100, 100, QImage::Format_RGB32) {}
 void FrameWidget::IKView()
 {
 	QModelIndexList selectedIndexes = mainTable->selectionModel()->selectedIndexes();
-	QString file_name = QString("%1//%2").arg(remote_frame_path).arg(table_model->index(selectedIndexes[0].row(), 14).data().toString());
+	QString file_name = QString("%1//%2").arg(remote_frame_path).arg(table_model->index(selectedIndexes[0].row(), 14).data().toString().remove(0,2));
 	//QString file_name = table_model->index(selectedIndexes[0].row(), 14).data().toString();
 	QString mode = table_model->index(selectedIndexes[0].row(), 6).data().toString();
 
@@ -1099,7 +1101,7 @@ void FrameFilter::setFormatIKButton()
 void FrameWidget::Q10View()
 {
 	QModelIndexList selectedIndexes = mainTable->selectionModel()->selectedIndexes();
-	QString file_name = QString("%1//%2").arg(remote_frame_path).arg(table_model->index(selectedIndexes[0].row(), 14).data().toString());
+	QString file_name = QString("%1//%2").arg(remote_frame_path).arg(table_model->index(selectedIndexes[0].row(), 14).data().toString().remove(0,2));
 	//QString file_name = QString("\"%1\"").arg(table_model->index(selectedIndexes[0].row(), 14).data().toString());
 
 	QProcess::startDetached("film_viewer " + file_name);
