@@ -311,8 +311,13 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 					QStringList tmp_sd_list = sd_list.at(i).split("m");
 					uint etalon = strToHexOneWord(tmp_sd_list.at(0));
 					uint maska = strToHexOneWord(tmp_sd_list.at(1));
+					uint one_mask = etalon & maska;
+					uint null_mask = (~etalon) & maska;
 					uint res = etalon & maska;
-					stackQuery += QString("{\"$where\": \"function() {return ((this.words[%1]&%2) == %3)}\"},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
+					if (one_mask != 0)
+						stackQuery += QString("{\"words.%1\" : {\"$bitsAllSet\" : %2}},").arg(i).arg(one_mask);
+					if (null_mask != 0)
+						stackQuery += QString("{\"words.%1\" : {\"$bitsAllClear\" : %2}},").arg(i).arg(null_mask);
 					//stackQuery += QString("{\"$expr\": {\"$eq\":[ {\"$multiply\":[\"words.%1\", \"NumberDecimal\"(\"%2\")] },\"NumberDecimal\"(\"%3\")]}},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
 
 					//{"$expr": {"$eq":[{"$multiply":[{"$arrayElemAt":["$words", 0]}, NumberDecimal("1")] }, NumberDecimal("1")]}}
@@ -322,14 +327,14 @@ QString MongoMonitorDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *
 				{
 					QString tmp_str = sd_list.at(i);
 					tmp_str.remove(0, 1);
-					stackQuery += QString("{\"words.%1\" : {\"$ne\" : %2}},").arg(QString::number(i)).arg(QString::number(strToHexOneWord(tmp_str)));
+					stackQuery += QString("{\"words.%1\" : {\"$ne\" : %2}},").arg(i).arg(strToHexOneWord(tmp_str));
 				}
 
 				if (sd_list.at(i).size() == 4)	//
 				{
 					if (sd_list.at(i) != "xxxx")	//8000
 					{
-						stackQuery += QString("{\"words.%1\" : {\"$eq\" : %2}},").arg(QString::number(i)).arg(QString::number(strToHexOneWord(sd_list.at(i))));
+						stackQuery += QString("{\"words.%1\" : {\"$eq\" : %2}},").arg(i).arg(strToHexOneWord(sd_list.at(i)));
 					}
 				}
 
