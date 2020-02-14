@@ -28,6 +28,15 @@ void MCA_TM_Db_Writer::add_message_db(MsgFromTMDB& msg)
 	msgs.push_back(msg);
 }
 
+void MCA_TM_Db_Writer::add_message(int tm_code, QVariant _data)
+{
+	MsgFromTMDB tmp_msg;
+	tmp_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+	tmp_msg.tm_code = tm_code;
+	tmp_msg.value = _data;
+	add_message_db(tmp_msg);
+}
+
 void MCA_TM_Db_Writer::timer_timeout()
 {
 	std::vector<MsgFromTMDB> tmp_msgs;
