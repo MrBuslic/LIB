@@ -4,7 +4,9 @@
 #include <qclipboard.h>
 #include "instruments.h"
 #include "rpc_loger.h"
+#include "OKs\OKReader.h"
 
+static OKController ok_ctrl;
 
 void MonitorWidget::updateData()
 {
@@ -52,10 +54,10 @@ void MonitorWidget::updateData()
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.nWords)));		// Количество слов данных COUNT_CD = 8 
 		QStandardItem* new_sd_item;
 		if ((obj.addr == 4) && ((obj.saddr == 28)||(obj.saddr == 29)))
-			new_sd_item = new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(8)).arg(obj.words));
+			new_sd_item = new QStandardItem(QString("<pre><font color = \"%1\" face = \"Consolas\" size = 4><b>%2</b></font></pre>").arg(instr::get_aik_colour(8)).arg(obj.words));
 			///////st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(8)).arg(obj.words)));
 		else
-			new_sd_item = new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(obj.addr)).arg(obj.words));
+			new_sd_item = new QStandardItem(QString("<pre><font color = \"%1\" face = \"Consolas\" size = 4><b>%2</b></font></pre>").arg(instr::get_aik_colour(obj.addr)).arg(obj.words));
 			///////st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(obj.addr)).arg(obj.words)));
 //		st_list.push_back(new QStandardItem(obj.words));
 		new_sd_item->setData(obj.words,44);
@@ -983,6 +985,36 @@ QList<QMap<QString, QVariant> > MonitorFilter::getQueryStruct()
 		if (UTCEdit2->text() != ".. ::")
 			list[0].insert("UTC1", UTCEdit2->text());
 
+		if (!(OKEdit->text().isEmpty()))
+		{
+			QString ok_str = OKEdit->text();
+			QStringList ok_str_list = ok_str.split(":");
+			const OKDesc* tmp_ok = ok_ctrl.getDescByNom(ok_str_list[0].toInt());
+			ADREdit->setText(QString::number(tmp_ok->get<0>()));
+			PADREdit->setText(QString::number(tmp_ok->get<1>()));
+			if (ok_str_list.count() > 1)
+			{
+				int word_num = tmp_ok->get<2>();
+				OKDATA tmp_okdata = tmp_ok->get<3>();
+
+				quint16 mask_word = 0;
+				for (int i = tmp_okdata.bits.first; i <= tmp_okdata.bits.second; i++)
+					mask_word += (1 << i);
+
+				quint16 et_word = ok_str_list[1].toInt() << tmp_okdata.bits.first;
+
+				QString sd_str;
+				for (int i = 0; i < word_num-1; i++)
+				{
+					sd_str += "xxxx ";
+				}
+				sd_str += QString("%1m%2").arg(et_word, 4, 16, QChar('0')).arg(mask_word, 4, 16, QChar('0'));
+				SDEdit->setText(sd_str);
+			}
+			else
+				SDEdit->setText("");
+
+		}
 		if (!(ADREdit->text().isEmpty()))
 			list[0].insert("addr", ADREdit->text());
 		if (!(PADREdit->text().isEmpty()))
@@ -991,8 +1023,7 @@ QList<QMap<QString, QVariant> > MonitorFilter::getQueryStruct()
 			list[0].insert("countSD", CountSDEdit->text());
 		if (!(SDEdit->toPlainText().isEmpty()))
 			list[0].insert("SD", SDEdit->toPlainText());//.replace(" ", "");
-		if (!(OKEdit->text().isEmpty()))
-			list[0].insert("OK", OKEdit->text());
+
 
 		if (allFilters)
 		{

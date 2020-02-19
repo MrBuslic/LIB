@@ -192,6 +192,17 @@ public:
 	QStringList getIndexesList();
 	/// -- Создание индекса.
 	void createIndex(const bsoncxx::document::view_or_value& keys);
+	/**
+	*	\brief Получение n записей текущей коллекции(таблицы)
+	*	\param res - результативный объект
+	*	\param start_pos - начальная позиция
+	*	\param n - количество записей
+	*	\param dt - дата
+	*	\param sort - сортировка. 1 - обычная, -1 - обратная
+	*  \return Флаг успешности получения n записей
+	*/
+	bool get1Record(QVariantMap &res,
+		const int start_pos, QString query_str = "{}", int sort = 0, QString sort_field = "_id");
 protected:
 	/**
 	*	\brief Возвращает индентификатор последней считанной записи из БД
@@ -209,17 +220,7 @@ protected:
 	mongocxx::client* getConnectPtr() const;
 	bool getAggregateRecords(std::vector<QVariantMap>& ret_vect, QMap<int, QString> querys);
 
-	/**
-	*	\brief Получение n записей текущей коллекции(таблицы)
-	*	\param res - результативный объект
-	*	\param start_pos - начальная позиция
-	*	\param n - количество записей
-	*	\param dt - дата
-	*	\param sort - сортировка. 1 - обычная, -1 - обратная
-	*  \return Флаг успешности получения n записей
-	*/
-	bool get1Record(QVariantMap &res,
-		const int start_pos, QString query_str = "{}", int sort = 0, QString sort_field = "_id");
+
 	/**
 	*	\brief Получение n записей текущей коллекции(таблицы)
 	*	\param ret_vect - последние добавленные записи

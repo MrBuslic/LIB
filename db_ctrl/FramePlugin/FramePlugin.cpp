@@ -1104,7 +1104,7 @@ void FrameWidget::Q10View()
 	QString file_name = QString("%1//%2").arg(remote_frame_path).arg(table_model->index(selectedIndexes[0].row(), 14).data().toString().remove(0,2));
 	//QString file_name = QString("\"%1\"").arg(table_model->index(selectedIndexes[0].row(), 14).data().toString());
 
-	QProcess::startDetached("film_viewer " + file_name);
+	QProcess::startDetached(QString("film_viewer \"%1\"").arg(file_name));
 
 }
 

@@ -46,9 +46,10 @@ endif()
 
 file(GLOB COMMON_SOURCES *.cpp)
 file(GLOB COMMON_HEADERS *.h *.hpp)
+file(GLOB OK_HEADERS OKs/*.h OKs/*.hpp)
+file(GLOB OK_SOURCES Oks/*.cpp)
 
 QT5_ADD_RESOURCES(RESOURCES common_functions.qrc)
 
-
-add_library(common_functions ${COMMON_SOURCES} ${COMMON_HEADERS} ${RESOURCES})
+add_library(common_functions ${COMMON_SOURCES} ${COMMON_HEADERS} ${RESOURCES} ${OK_HEADERS} ${OK_SOURCES})
 target_link_libraries (common_functions ${Boost_LIBRARIES} ${Qt5Core_LIBRARIES} ${Qt5Gui_LIBRARIES} ${Qt5Widgets_LIBRARIES} ${Qt5Network_LIBRARIES} ${Qt5Script_LIBRARIES} qscintilla ${LIBMONGOCXX_LIBRARIES})
