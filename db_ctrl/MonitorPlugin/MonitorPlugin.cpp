@@ -1031,11 +1031,8 @@ QList<QMap<QString, QVariant> > MonitorFilter::getQueryStruct()
 
 MyFilterWidget* MonitorPlugin::getFilterWidget(QWidget *parent)
 {
-	clearFilterWidget();
-	filter_widg = new MonitorFilter(parent);
-	return filter_widg;
+	return new MonitorFilter(parent);
 }
-
 
 MyDockWidget* MonitorPlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {
