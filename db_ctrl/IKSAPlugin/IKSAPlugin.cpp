@@ -435,9 +435,8 @@ QList<QMap<QString, QVariant> > IKSAFilter::getQueryStruct()
 
 MyFilterWidget* IKSAPlugin::getFilterWidget(QWidget *parent)
 {
-	clearFilterWidget();
-	filter_widg = new IKSAFilter(parent);
-	return filter_widg;
+
+	return  new IKSAFilter(parent);;
 }
 
 

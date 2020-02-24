@@ -203,7 +203,8 @@ protected:
 
 	QList<QAction*> recent_act_list;
 	
-	
+	QAction* find_action;
+
 	void closeEvent(QCloseEvent *event);
 	
 signals:
@@ -224,6 +225,8 @@ signals:
 public slots:
 
 	void filter_btn_clicked();
+
+	void find_act_activated();
 
 	void find_btn_clicked();
 

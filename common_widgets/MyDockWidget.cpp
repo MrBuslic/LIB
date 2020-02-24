@@ -4,6 +4,7 @@
 #include <QMessageBox>
 #include <QApplication>
 #include <qclipboard.h>
+#include <QShortcut>
 #include "instruments.h"
 //#include "rpc_loger.h"
 
@@ -107,7 +108,16 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	connect(vbar, &QScrollBar::sliderReleased, this, &MyDockWidget::slideVBarReleased);
 
 	connect(mainTable->verticalScrollBar(), &QScrollBar::valueChanged, this, &MyDockWidget::slideBarIsMoved);
+
 	//connect(mainTable, SIGNAL(doubleClicked(const QModelIndex)), this, SLOT(synchronization(const QModelIndex &)));
+
+
+	new QShortcut(QKeySequence("F3"), this, SLOT(find_act_activated()));
+
+	//find_action = new QAction(this);
+	//connect(find_action, &QAction::triggered, this, &MyDockWidget::find_act_activated);
+
+	//find_action->setShortcut(QKeySequence("Ctrl+F"));
 
 	
 	blockUp = 200;
@@ -740,6 +750,28 @@ void MyDockWidget::synchron_finished(int _count)
 
 void MyDockWidget::synchron_query(qint64 dt)
 {
+	if (table_model->rowCount() != 0)
+	{
+		QModelIndex first_ind = table_model->index(0, 1);
+		QModelIndex last_ind = table_model->index(table_model->rowCount()-1, 1);
+
+		long long first_dt = first_ind.data(44).toLongLong();
+		long long last_dt = last_ind.data(44).toLongLong();
+
+		if ((first_dt <= dt) && (last_dt >= dt))
+		{
+			for (int i = 0; i < table_model->rowCount(); i++)
+			{
+				if (table_model->index(i, 1).data(44).toLongLong() >= dt)
+				{ 
+					mainTable->setCurrentIndex(table_model->index(i, 0));
+					mainTable->verticalScrollBar()->setValue(i - mainTable->verticalScrollBar()->pageStep() / 2);
+					break;
+				}
+			}
+			return;
+		}
+	}
 	synchronizeFindList = standartFindList;
 	QString tmp_dt_string = QDateTime::fromMSecsSinceEpoch(dt).toString("dd.MM.yyyy hh:mm:ss.zzz");
 	synchronizeFindList[0].insert("MSK2", tmp_dt_string);
@@ -991,7 +1023,46 @@ void MyDockWidget::find_btn_clicked()
 
 	if (find_dialog->exec() == QDialog::Accepted)
 	{
-		QList<QMap<QString, QVariant> > findList = find_dialog->getQueryStruct();
-		
+		find_act_activated();
+	}
+}
+
+void MyDockWidget::find_act_activated()
+{
+
+	qDebug() << "find activated " << db_name;
+	QList<QMap<QString, QVariant> > findList = find_dialog->getQueryStruct();
+	if (findList.isEmpty())
+		return;
+
+	std::shared_ptr <CommonDBController> tm_ctrl = cur_thr->get_DB_controller();
+	std::shared_ptr<MongoViewerDBController_v3> bd_int = std::dynamic_pointer_cast<MongoViewerDBController_v3>(tm_ctrl->DBInterface);
+	QVariantMap res;
+
+	QString filter_query = bd_int->msgToQuery(&standartFindList);
+	QString find_query = bd_int->msgToQuery(&findList);
+
+	QString full_query;
+
+	if (find_dialog->getFromBegin())
+	{
+		full_query = QString("{\"$and\" : [%1,%2]}").arg(filter_query).arg(find_query);
+	}
+	else
+	{
+		int row = mainTable->currentIndex().row();
+		QModelIndex dt_table = table_model->index(row, 1); //отсчет начинается с 0 /строка, столбец по таблице
+		qint64 dt = dt_table.data(44).toLongLong();
+		full_query = QString("{\"$and\" : [%1,%2,{\"dt\":{\"$%3\" : %4}}]}").arg(filter_query).arg(find_query).arg(find_dialog->getDirection() ? "gt" : "lt").arg(dt);
+	}
+
+	qDebug() << "full find query:" << full_query;
+	bd_int->get1Record(res, 0, full_query, find_dialog->getDirection() ? 1 : -1, "dt");
+
+	if (!res.isEmpty())
+	{
+		qint64 _dt = res["dt"].toULongLong();
+		qDebug() << "found dt: " << _dt;
+		synchron_query(_dt);
 	}
 }

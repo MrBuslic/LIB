@@ -152,9 +152,8 @@ QList<QMap<QString, QVariant> > ProtocolFilter::getQueryStruct()
 		list[0].insert("BT1", BT1Edit->text());
 	if (BT2Edit->text() != "::")
 		list[0].insert("BT2", BT2Edit->text());
-	
-	/*if (!(MSGEdit->toPlainText().isEmpty()))
-		list[0].insert("MSG", MSGEdit->toPlainText());*/
+	if (!(MSGEdit->toPlainText().isEmpty()))
+		list[0].insert("MSG", MSGEdit->toPlainText());
 
 	return list;
 }
@@ -171,6 +170,10 @@ QString ProtocolFilter::textFromList()
 		formStr += "БВ1:" + list.at(0)["BT1"].toString() + "; ";
 	if (list.at(0).contains("BT2"))
 		formStr += "БВ2:" + list.at(0)["BT2"].toString() + "; ";
+	if (list.at(0).contains("MSG"))
+		formStr += "СООБЩ:" + list.at(0)["MSG"].toString() + "; ";
+
+
 	return formStr;
 }
 
@@ -227,9 +230,7 @@ void ProtocolFilter::setAllFilters()
 }
 MyFilterWidget* ProtocolPlugin::getFilterWidget(QWidget *parent)
 {
-	clearFilterWidget();
-	filter_widg = new ProtocolFilter(parent);
-	return filter_widg;
+	return new ProtocolFilter(parent);;
 }
 
 

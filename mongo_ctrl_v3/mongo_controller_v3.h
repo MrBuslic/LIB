@@ -230,7 +230,7 @@ protected:
 	*  \return Флаг успешности получения n записей
 	*/
 	bool getNRecords(std::vector<QVariantMap>& ret_vect,
-		const int start_pos, const int n, QString query_str = "{}", int sort = 0, QString sort_field = "_id");
+		const int start_pos, const int n, QString query_str = "{}", int sort = 1, QString sort_field = "dt");
 	/**
 	*	\brief Получение новых записей текущей коллекции(таблицы) с последнего вызова этой функции
 	*	\param ret_vect - новые записи

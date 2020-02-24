@@ -229,9 +229,7 @@ void TMFilter::setAllFilters()
 }
 MyFilterWidget* TMPlugin::getFilterWidget(QWidget *parent)
 {
-	clearFilterWidget();
-	filter_widg = new TMFilter(parent);
-	return filter_widg;
+	return new TMFilter(parent);;
 }
 
 

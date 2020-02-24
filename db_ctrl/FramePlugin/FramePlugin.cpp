@@ -1203,10 +1203,7 @@ QString FrameFilter::textFromList()
 
 MyFilterWidget* FramePlugin::getFilterWidget(QWidget *parent)
 {
-	
-	clearFilterWidget();
-	filter_widg = new FrameFilter(parent);
-	return filter_widg;
+	return new FrameFilter(parent);;
 }
 
 
