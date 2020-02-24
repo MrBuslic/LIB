@@ -44,6 +44,7 @@
 #include <QDockWidget>
 #include "WordItemDelegate.h"
 #include <QDesktopServices>
+#include <qradiobutton.h>
 
 #include "MyFilterWidget.h"
 
@@ -61,6 +62,25 @@ private:
 	QPushButton* okButton;
 	QPushButton* cancelButton;
 	
+};
+
+
+class FindDialog : public QDialog
+{
+	Q_OBJECT
+public:
+	FindDialog(MyFilterWidget* _filter_widget);
+	QList<QMap<QString, QVariant> > getQueryStruct() { return filter_widget->getQueryStruct(); }
+	QString textFromList() { return filter_widget->textFromList(); }
+	bool getFromBegin();
+	bool getDirection();
+private:
+	MyFilterWidget* filter_widget;
+	QPushButton* okButton;
+	QPushButton* cancelButton;
+	QCheckBox* fromBegin;
+	QRadioButton* forwardBtn;
+	QRadioButton* backBtn;
 };
 
 class MyDockWidget : public QDockWidget
@@ -81,6 +101,7 @@ public:
 	/// -- Флаг автопрокрутки;
 	bool autofl;
 	void set_filter_widget(MyFilterWidget* _filter_widget);
+	void set_find_widget(MyFilterWidget* _filter_widget);
 	
 protected:
 	bool flag = false;
@@ -102,6 +123,7 @@ protected:
 	QWidget* custom_widget;
 	QPushButton* clear_btn;
 	QPushButton* filter_btn;
+	QPushButton* find_btn;
 	/// -- Поток;
 	DBReaderThread* cur_thr;
 	/// -- Большая полоса прокрутки;
@@ -174,11 +196,10 @@ protected:
 	long long prev_dt;
 	int new_slider_value;
 
-
+	FindDialog* find_dialog;
 	FilterDialog* filter_dialog;
 	/// -- Поле поиска;
 	QLabel *filter_lbl;
-
 
 	QList<QAction*> recent_act_list;
 	
@@ -204,6 +225,7 @@ public slots:
 
 	void filter_btn_clicked();
 
+	void find_btn_clicked();
 
 	void clear_btn_clicked();
 	//void ipForMon();
