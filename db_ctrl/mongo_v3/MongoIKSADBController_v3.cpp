@@ -80,11 +80,11 @@ bsoncxx::document::view_or_value MongoIKSADBInterface_v3::convertToObj(const Msg
 	doc.append(kvp("num_MKO", msg.num_MKO));
 	doc.append(kvp("addr_O", msg.addr_O));
 	doc.append(kvp("addr_P", msg.addr_P));
-	const std::vector<unsigned short>& tmp_words = msg.data;
+	const QVariantList& tmp_words = msg.data;
 	doc.append(kvp("words", [&tmp_words](sub_array child) {
-			foreach(const unsigned short w, tmp_words)
+			foreach(const auto& w, tmp_words)
 			{
-				child.append(w);
+				child.append(w.toInt());
 			}
 		}));
 
@@ -134,7 +134,7 @@ QVariant MongoIKSADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 		}
 		unsigned short tmp_word = _word.toInt();
 		msg.data.push_back(tmp_word);
-		msg.words += QString("%1").arg(tmp_word, 4, 16, QChar('0')).toUpper();
+		msg.words += QString("%1").arg(tmp_word, 2, 16, QChar('0')).toUpper();
 		i++;
 	}
 	if (useBV)

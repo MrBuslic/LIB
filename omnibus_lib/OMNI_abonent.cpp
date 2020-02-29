@@ -151,6 +151,33 @@ MSGADDR OMNI_Abonent::get_msg_addr(int sub_addr, bool f5)
 	return newEntry;
 }
 
+
+QList<MKO_AB_MSG> OMNI_Abonent::read_buf()
+{
+	MSGFIELDS1553 tmp_data[LIST_SIZE];
+	QList<MKO_AB_MSG> tmp_list;
+	for (int sa = 0; sa <= 31; sa++)
+	{
+		LISTADDR list_addr = get_list_addr_read(sa, LIST_SIZE);
+		int len = LIST_SIZE;
+		if (BTI1553_ListMultiBlockRd(reinterpret_cast<USHORT*>(tmp_data), &len, list_addr, cur_core)!= 0)
+
+			for (int i = 0; i < len; ++i)
+			{
+				MKO_AB_MSG tmp_msg;
+				tmp_msg.saddr = sa;
+				int words_count = tmp_data[i].datacount;
+				for (int j = 0; j < words_count; j++)
+					tmp_msg.sd << tmp_data[i].data[j];
+
+				tmp_list << tmp_msg;
+			}
+
+	}
+	return tmp_list;
+}
+
+
 LISTADDR OMNI_Abonent::get_list_addr(int sub_addr, int msg_count)
 {
 	
@@ -173,16 +200,40 @@ LISTADDR OMNI_Abonent::get_list_addr(int sub_addr, int msg_count)
 		throw OMNI_AB_Error("Не удалось создать список для записи", -1);
 	addrCacheList[sub_addr] = newEntry;
 
-	std::shared_ptr<unsigned short> tmp_words(new unsigned short[max_send_words], [](unsigned short *p) { delete[] p; });
-	std::fill(tmp_words.get(), tmp_words.get() + max_send_words-1, 0x5555);
+	//std::shared_ptr<unsigned short> tmp_words(new unsigned short[max_send_words], [](unsigned short *p) { delete[] p; });
+	//std::fill(tmp_words.get(), tmp_words.get() + max_send_words-1, 0x5555);
 
-	for (int i =0; i< msg_count; i++)
-	{
-		tmp_words.get()[0] = i;
-		int tmp_count = BTI1553_ListDataWr(tmp_words.get(), max_send_words, newEntry, cur_core);
-		if (tmp_count == 0)
-			throw OMNI_AB_Error((boost::format("Не удалось осуществить запись при создании списка. Подадрес %i") % sub_addr).str().c_str(), -1);
-	}
+	//for (int i =0; i< msg_count; i++)
+	//{
+	//	tmp_words.get()[0] = i;
+	//	int tmp_count = BTI1553_ListDataWr(tmp_words.get(), max_send_words, newEntry, cur_core);
+	//	if (tmp_count == 0)
+	//		throw OMNI_AB_Error((boost::format("Не удалось осуществить запись при создании списка. Подадрес %i") % sub_addr).str().c_str(), -1);
+	//}
+
+	return newEntry;
+}
+
+LISTADDR OMNI_Abonent::get_list_addr_read(int sub_addr, int msg_count)
+{
+	auto itr = readCacheList.find(sub_addr);
+	if (itr != readCacheList.end())
+		return itr->second;
+
+
+	LISTADDR newEntry = BTI1553_RTCreateList(LISTCRT1553_FIFO,
+		LIST_SIZE,
+		MSGCRT1553_DEFAULT,
+		SUBADDRESS,
+		address,
+		RCV,
+		sub_addr,
+		cur_channel,
+		cur_core);
+
+	if (newEntry == 0)
+		throw OMNI_AB_Error("Не удалось создать список для чтения", -1);
+	readCacheList[sub_addr] = newEntry;
 
 	return newEntry;
 }

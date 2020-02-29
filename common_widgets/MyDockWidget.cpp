@@ -112,7 +112,7 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	//connect(mainTable, SIGNAL(doubleClicked(const QModelIndex)), this, SLOT(synchronization(const QModelIndex &)));
 
 
-	new QShortcut(QKeySequence("F3"), this, SLOT(find_act_activated()));
+	new QShortcut(QKeySequence("F3"), this, SLOT(find_act_activated()),(const char *)nullptr, Qt::WidgetWithChildrenShortcut);
 
 	//find_action = new QAction(this);
 	//connect(find_action, &QAction::triggered, this, &MyDockWidget::find_act_activated);

@@ -26,10 +26,9 @@ void IKSAWidget::updateData()
 		}
 		else
 			st_list.push_back(new QStandardItem(QString::number(++auto_num_table)));
-		MsgFromMonitorDB obj = qvariant_cast<MsgFromMonitorDB>(q_obj);
+		MsgFromIKSADB obj = qvariant_cast<MsgFromIKSADB>(q_obj);
 		qint64 tmp_long = obj.dt;
-		QString tmp_time_str1 = QDateTime::fromMSecsSinceEpoch(tmp_long / 1000).toString("dd.MM.yyyy hh:mm:ss.zzz");
-		tmp_time_str1 += QString(".%1").arg(tmp_long % 1000, 3, 10, QChar('0'));
+		QString tmp_time_str1 = QDateTime::fromMSecsSinceEpoch(tmp_long).toString("dd.MM.yyyy hh:mm:ss.zzz");
 		QStandardItem* msk_item = new QStandardItem(tmp_time_str1);
 		msk_item->setData(tmp_long, 44);
 		st_list.push_back(msk_item);	//MSK
@@ -39,19 +38,18 @@ void IKSAWidget::updateData()
 		
 
 	
-		QString lineMKO = (obj.reserveBus == false) ? "О" : "Р";
-		st_list.push_back(new QStandardItem(QString("%1.%2").arg(obj.chan).arg(lineMKO)));	// Магистраль и линия МКО LINE_MKO = 
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.num_MKO)));	// Магистраль  МКО LINE_MKO = 
 
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.reserveBus)));	// Линия МКО 
-		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr)));			// Адрес ADR 
-		st_list.push_back(new QStandardItem(QString("%1").arg(obj.saddr)));			// Подадрес PADR 
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr_O)));			// Адрес ADR 
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr_P)));			// Подадрес PADR 
 
 		QStandardItem* new_sd_item;
 		//if ((obj.addr == 4) && ((obj.saddr == 28)||(obj.saddr == 29)))
 		//	new_sd_item = new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(8)).arg(obj.words));
 			///////st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(8)).arg(obj.words)));
 		//else
-			new_sd_item = new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(obj.addr)).arg(obj.words));
+			new_sd_item = new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(obj.addr_O)).arg(obj.words));
 			///////st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(obj.addr)).arg(obj.words)));
 //		st_list.push_back(new QStandardItem(obj.words));
 		new_sd_item->setData(obj.words,44);
@@ -68,7 +66,7 @@ IKSAWidget::IKSAWidget(const QString& title, QString ip, QWidget* parent)
 	: MyDockWidget(title, ip, "IKSA", QStringList() << "№" << "MSK" << "МКО" << "Адрес отправителя" << "Адрес получателя"<< "Сообщение", parent)
 {
 	WordItemDelegate* word_delegate = new WordItemDelegate;
-	mainTable->setItemDelegateForColumn(9, word_delegate);
+	mainTable->setItemDelegateForColumn(5, word_delegate);
 	connect(cur_thr, &DBReaderThread::finishedRead, this, &IKSAWidget::updateData, Qt::DirectConnection);
 
 	mainTable->setContextMenuPolicy(Qt::CustomContextMenu);
