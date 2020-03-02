@@ -4,7 +4,7 @@
 #include <qclipboard.h>
 #include "instruments.h"
 #include "rpc_loger.h"
-#include "OKs\OKReader.h"
+#include "OKs/OKReader.h"
 
 static OKController ok_ctrl;
 
