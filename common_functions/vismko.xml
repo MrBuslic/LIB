@@ -1,0 +1,577 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<document>
+  <device name="МБК02">
+    <param num="0" name="ch_main1" ok="5" desc="КАНАЛ_ОСНОВНОЙ"/>
+    <param num="1" name="ch_main2" ok="13" desc="КАНАЛ_ОСНОВНОЙ"/>
+    <param num="2" name="ch_res1" ok="6" desc="КАНАЛ_РЕЗЕРВНЫЙ"/>
+    <param num="3" name="ch_res2" ok="14" desc="КАНАЛ_РЕЗЕРВНЫЙ"/>
+    <param num="4" name="lit1" ok="17" desc="ЛИТЕРА"/>
+    <param num="5" name="ant_mna_plus_y" ok="3" desc="АНТЕННА_МНА+Y"/>
+    <param num="6" name="ant_mna_minus_y" ok="4" desc="АНТЕННА_МНА-Y"/>
+    <param num="7" name="vch_signal_main1" ok="1" desc="ВЧ-СИГНАЛ_ОСНОВНОЙ"/>
+    <param num="8" name="vch_signal_main2" ok="9" desc="ВЧ-СИГНАЛ_ОСНОВНОЙ"/>
+    <param num="9" name="vch_signal_res1" ok="2" desc="ВЧ-СИГНАЛ_РЕЗЕРВНЫЙ"/>
+    <param num="10" name="vch_signal_res2" ok="10" desc="ВЧ-СИГНАЛ_РЕЗЕРВНЫЙ"/>
+    <param num="11" name="lit2" ok="25" desc="ЛИТЕРА (ПОВТОР)"/>
+  </device>
+  <device name="МБК04">
+    <param num="0" name="ch_main" ok="177" desc="КАНАЛ_ОСНОВНОЙ"/>
+    <param num="1" name="ch_res" ok="178" desc="КАНАЛ_РЕЗЕРВНЫЙ"/>
+    <param num="2" name="mode_vtf" ok="181" desc="РЕЖИМ_ВТФ"/>
+    <param num="3" name="mode_pi8" ok="180" desc="РЕЖИМ_ИК-8"/>
+    <param num="4" name="mode_pi15" ok="179" desc="РЕЖИМ_ИК-15"/>
+  </device>
+  <device name="ЛКА-05">
+    <param num="0" name="ch_mu_main" ok="199" desc="КАНАЛ_МУ_ОСНОВНОЙ"/>
+    <param num="1" name="ch_mu_res" ok="200" desc="КАНАЛ_МУ_РЕЗЕРВНЫЙ"/>
+  </device>
+  <device name="МБК07">
+    <param num="0" name="fsmu1" ok="713" desc="ФСМУ_1"/>
+    <param num="1" name="fsmu2" ok="714" desc="ФСМУ_2"/>
+    <param num="2" name="fsmu3" ok="715" desc="ФСМУ_3"/>
+    <param num="3" name="fsvu1" ok="716" desc="ФСВУ_1"/>
+    <param num="4" name="fsvu2" ok="717" desc="ФСВУ_2"/>
+    <param num="5" name="fsvu3" ok="718" desc="ФСВУ_3"/>
+    <param num="6" name="lit1" ok="729" desc="ЛИТЕРА1"/>
+    <param num="7" name="lit2" ok="730" desc="ЛИТЕРА2"/>
+    <param num="8" name="lit3" ok="731" desc="ЛИТЕРА3"/>
+    <param num="9" name="lit4" ok="732" desc="ЛИТЕРА4"/>
+    <param num="10" name="lit5" ok="733" desc="ЛИТЕРА5"/>
+    <param num="11" name="lit6" ok="734" desc="ЛИТЕРА6"/>
+    <param num="12" name="lit7" ok="735" desc="ЛИТЕРА7"/>
+    <param num="13" name="lit8" ok="736" desc="ЛИТЕРА8"/>
+    <param num="14" name="mode_vtf" ok="707" desc="РЕЖИМ_ВТФ"/>
+    <param num="15" name="mode_im" ok="709" desc="РЕЖИМ_ИМ"/>
+    <param num="16" name="mode_pi15" ok="705" desc="РЕЖИМ_ИК-15"/>
+    <param num="17" name="mode_pi8" ok="706" desc="РЕЖИМ_ИК-8"/>
+    <param num="18" name="mode_pi8_type" ok="711" desc="РЕЖИМ_ИК-8-15/1.5"/>
+    <param num="19" name="psp" ok="721" desc="ПСП"/>
+    <param num="20" name="ant_mna_plus_y" ok="724" desc="АНТЕННА_МНА+Y"/>
+    <param num="21" name="ant_mna_minus_y" ok="723" desc="АНТЕННА_МНА-Y"/>
+    <param num="22" name="ant_mna_ona" ok="725" desc="АНТЕННА_ОНА"/>
+    <param num="23" name="stable_high" ok="726" desc="СТАБИЛЬНОСТЬ_ВЫСОКАЯ"/>
+    <param num="24" name="stable_low_1" ok="727" desc="СТАБИЛЬНОСТЬ_НИЗКАЯ_КГ1"/>
+    <param num="25" name="stable_low_2" ok="728" desc="СТАБИЛЬНОСТЬ_НИЗКАЯ_КГ2"/>                                   
+  </device>
+  <device name="14Р733">
+    <param num="0" name="ch_mu_main" ok="599" desc="КАНАЛ_МУ_ОСНОВНОЙ"/>
+    <param num="1" name="ch_mu_res" ok="600" desc="КАНАЛ_МУ_РЕЗЕРВНЫЙ"/>
+    <param num="2" name="ch_mod_upi1" ok="465" desc="ВКЛЮЧЕННЫЙ КАНАЛ МОДУЛЯ УПИ1"/>
+    <param num="3" name="ch_mod_upi2" ok="473" desc="ВКЛЮЧЕННЫЙ КАНАЛ МОДУЛЯ УПИ2"/>
+    <param num="4" name="ch_mod_upi3" ok="481" desc="ВКЛЮЧЕННЫЙ КАНАЛ МОДУЛЯ УПИ3"/>
+    <param num="5" name="ch_mod_upi4" ok="489" desc="ВКЛЮЧЕННЫЙ КАНАЛ МОДУЛЯ УПИ4"/>
+    <param num="6" name="work_ch_upi1" ok="497" desc="РАБОЧИЙ КАНАЛ УПИ1"/>
+    <param num="7" name="work_ch_upi2" ok="498" desc="РАБОЧИЙ КАНАЛ УПИ2"/>
+    <param num="8" name="work_ch_upi3" ok="505" desc="РАБОЧИЙ КАНАЛ УПИ3"/>
+    <param num="9" name="work_ch_upi4" ok="506" desc="РАБОЧИЙ КАНАЛ УПИ4"/>
+    <param num="10" name="work_ch_upi5" ok="513" desc="РАБОЧИЙ КАНАЛ УПИ5"/>
+    <param num="11" name="work_ch_upi6" ok="514" desc="РАБОЧИЙ КАНАЛ УПИ6"/>
+    <param num="12" name="work_ch_upi7" ok="521" desc="РАБОЧИЙ КАНАЛ УПИ7"/>
+    <param num="13" name="work_ch_upi8" ok="522" desc="РАБОЧИЙ КАНАЛ УПИ8"/>
+    <param num="14" name="ctrl_ch_upi1" ok="499" desc="РАБОЧИЙ КАНАЛ УПИ1"/>
+    <param num="15" name="ctrl_ch_upi2" ok="500" desc="РАБОЧИЙ КАНАЛ УПИ2"/>
+    <param num="16" name="ctrl_ch_upi3" ok="507" desc="РАБОЧИЙ КАНАЛ УПИ3"/>
+    <param num="17" name="ctrl_ch_upi4" ok="508" desc="РАБОЧИЙ КАНАЛ УПИ4"/>
+    <param num="18" name="ctrl_ch_upi5" ok="515" desc="РАБОЧИЙ КАНАЛ УПИ5"/>
+    <param num="19" name="ctrl_ch_upi6" ok="516" desc="РАБОЧИЙ КАНАЛ УПИ6"/>
+    <param num="20" name="ctrl_ch_upi7" ok="523" desc="РАБОЧИЙ КАНАЛ УПИ7"/>
+    <param num="21" name="ctrl_ch_upi8" ok="524" desc="РАБОЧИЙ КАНАЛ УПИ8"/>
+    <param num="22" name="mode_vtf1" ok="531" desc="РЕЖИМ_ВТФ1"/>
+    <param num="23" name="mode_vtf2" ok="547" desc="РЕЖИМ_ВТФ2"/>
+    <param num="24" name="mode_vtf3" ok="563" desc="РЕЖИМ_ВТФ3"/>
+    <param num="25" name="mode_vtf4" ok="579" desc="РЕЖИМ_ВТФ4"/>
+    <param num="26" name="mode_pi8_1" ok="530" desc="РЕЖИМ_ПИ8_1"/>
+    <param num="27" name="mode_pi8_2" ok="546" desc="РЕЖИМ_ПИ8_2"/>
+    <param num="28" name="mode_pi8_3" ok="562" desc="РЕЖИМ_ПИ8_3"/>
+    <param num="29" name="mode_pi8_4" ok="578" desc="РЕЖИМ_ПИ8_4"/>
+    <param num="30" name="mode_pi15_1" ok="529" desc="РЕЖИМ_ПИ15_1"/>
+    <param num="31" name="mode_pi15_2" ok="545" desc="РЕЖИМ_ПИ15_2"/>
+    <param num="32" name="mode_pi15_3" ok="561" desc="РЕЖИМ_ПИ15_3"/>
+    <param num="33" name="mode_pi15_4" ok="577" desc="РЕЖИМ_ПИ15_4"/>
+    <param num="34" name="upi_on" cmd="0x55" desc="Команда включения"/>
+    <param num="35" name="upi_off" cmd="0xAA" desc="Команда выключения"/>
+  </device>
+  <device name="14Р732">
+    <param num="0" name="ch_mu" ok="39" desc="КАНАЛ_МУ"/>
+  </device>
+  <device name="БЭЧ-Е">
+    <param num="0" name="op_gen" ok="305" desc="ОПОРНЫЙ ГЕНЕРАТОР"/>
+    <param num="1" name="form_i_start" ok="308" desc="ФОРМИРОВАТЕЛЬ ИМПУЛЬСА НАЧАЛА ИНФОРМАЦИОННОГО КАДРА"/>
+    <param num="2" name="lka" ok="311" desc="ЛОКАЛЬНЫЙ КОНТРОЛЛЕР АБОНЕНТА"/>
+    <param num="3" name="ch_power" ok="312" desc="КАНАЛ ПИТАНИЯ"/>
+  </device>
+  <device name="АСН-Е">
+    <param num="0" name="ch_main" cmd="0x1001" desc="КАНАЛ ОСНОВНОЙ"/>
+    <param num="1" name="ch_res" cmd="0x1002" desc="КАНАЛ РЕЗЕРВНЫЙ"/>
+    <param num="2" name="workable" ok="145" desc="ПРИЗНАК ИСПРАВНОСТИ"/>
+    <param num="3" name="work_nav_sys" ok="156" desc="РАБОЧИЕ НАВИГАЦИОННЫЕ СИСТЕМЫ"/>
+  </device>
+  <device name="БУП-Е АФС БКУПИ">
+    <param num="0" name="ch" ok="25080" desc="КАНАЛ"/>
+    <param num="1" name="power_shd_nu" ok="25095" desc="ПИТАНИЕ ШД Ню (тетта)"/>
+    <param num="2" name="power_shd_fi" ok="25094" desc="ПИТАНИЕ ШД Фи (кси)"/>
+    <param num="3" name="power_du_nu" ok="25093" desc="ПИТАНИЕ ШД Ню (тетта)"/>
+    <param num="4" name="power_du_fi" ok="25092" desc="ПИТАНИЕ ШД Фи (кси)"/>
+    <param num="5" name="workable" ok="25079" desc="ИСПРАВНОСТЬ"/>
+  </device>
+  <device name="ШПК">
+    <param num="0" name="shpk" ok="2256" desc="ВКЛ/ВЫКЛ"/>
+    <param num="1" name="blk_main" ok="2241" desc="БЛК 14 ОСНОВНОЙ"/>
+    <param num="2" name="blk_res" ok="2242" desc="БЛК 14 РЕЗЕРВНЫЙ"/>
+    <param num="3" name="uf_main" ok="2243" desc="УФ 14 ОСНОВНОЙ"/>
+    <param num="4" name="uf_res" ok="2244" desc="УФ 14 РЕЗЕРВНЫЙ"/>
+    <param num="5" name="brv_main" ok="2245" desc="БРВ 14 ОСНОВНОЙ"/>
+    <param num="6" name="brv_res" ok="2246" desc="БРВ 14 РЕЗЕРВНЫЙ"/>
+    <param num="7" name="heat_stable_main" ok="2247" desc="ТЕРМОСТАБИЛИЗАТОР УФ 14 ОСНОВНОЙ"/>
+    <param num="8" name="heat_stable_res" ok="2248" desc="ТЕРМОСТАБИЛИЗАТОР УФ 14 РЕЗЕРВНЫЙ"/>
+    <param num="9" name="amp_grid" ok="2305" desc="ТОК СЕТКИ ШПК"/>
+  </device>
+  <device name="УПК">
+    <param num="0" name="upk" ok="2368" desc="ВКЛ/ВЫКЛ"/>
+    <param num="1" name="blk_main" ok="2353" desc="БЛК 15 ОСНОВНОЙ"/>
+    <param num="2" name="blk_res" ok="2354" desc="БЛК 15 РЕЗЕРВНЫЙ"/>
+    <param num="3" name="uf_main" ok="2355" desc="УФ 15 ОСНОВНОЙ"/>
+    <param num="4" name="uf_res" ok="2356" desc="УФ 15 РЕЗЕРВНЫЙ"/>
+    <param num="5" name="brv_main" ok="2357" desc="БРВ 15 ОСНОВНОЙ"/>
+    <param num="6" name="brv_res" ok="2358" desc="БРВ 15 РЕЗЕРВНЫЙ"/>
+    <param num="7" name="heat_stable_main" ok="2359" desc="ТЕРМОСТАБИЛИЗАТОР УФ 15 ОСНОВНОЙ"/>
+    <param num="8" name="heat_stable_res" ok="2360" desc="ТЕРМОСТАБИЛИЗАТОР УФ 15 РЕЗЕРВНЫЙ"/>
+    <param num="9" name="amp_grid" ok="2417" desc="ТОК СЕТКИ ШПК"/>
+  </device>
+  <device name="ОС">
+    <param num="0" name="blk_main" ok="2577" desc="БЛК 16 ОСНОВНОЙ"/>
+    <param num="1" name="blk_res" ok="2578" desc="БЛК 16 РЕЗЕРВНЫЙ"/>
+    <param num="2" name="ii_fk_shpk_state" ok="2589" desc="ИИ ФК ШПК ВКЛ/ВЫКЛ"/>
+    <param num="3" name="ii_fk_shpk_ch" ok="2477" desc="ИИ ФК ШПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="4" name="sf_shpk" ok="2585" desc="СФ ШПК УСТАНОВЛЕН/НЕ УСТАНОВЛЕН"/>
+    <param num="5" name="gl_shpk" ok="2586" desc="ЗЕРКАЛО ШПК УСТАНОВЛЕНО/НЕ УСТАНОВЛЕНО"/>
+    <param num="6" name="eld_turret_shpk" ok="2581" desc="ЭП ТУРЕЛИ ШПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="7" name="eld_focus_shpk" ok="2473" desc="ЭП ФОКУСИРОВКИ ШПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="8" name="focus_el_shpk" ok="2569" desc="ПОЛОЖЕНИЕ ФОКУСИРУЮЩЕГО ЭЛЕМЕНТА ШПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="9" name="eld_usd_shpk" ok="2476" desc="ЭП УСД ШПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="10" name="diaf_shpk1" ok="2497" desc="ДИАФРАГМА ШПК1 ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="11" name="diaf_shpk2" ok="2498" desc="ДИАФРАГМА ШПК2 ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="12" name="diaf_shpk3" ok="2499" desc="ДИАФРАГМА ШПК3 ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="13" name="ii_fk_upk_state" ok="2590" desc="ИИ ФК УПК ВКЛ/ВЫКЛ"/>
+    <param num="14" name="ii_fk_upk_ch" ok="2478" desc="ИИ ФК УПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="15" name="sf_upk" ok="2587" desc="СФ УПК УСТАНОВЛЕН/НЕ УСТАНОВЛЕН"/>
+    <param num="16" name="gl_upk" ok="2588" desc="ЗЕРКАЛО УПК УСТАНОВЛЕНО/НЕ УСТАНОВЛЕНО"/>
+    <param num="17" name="eld_turret_upk" ok="2582" desc="ЭП ТУРЕЛИ УПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="18" name="eld_focus_upk" ok="2472" desc="ЭП ФОКУСИРОВКИ УПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="19" name="focus_el_upk" ok="2561" desc="ПОЛОЖЕНИЕ ФОКУСИРУЮЩЕГО ЭЛЕМЕНТА УПК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="20" name="kit_driver" ok="2481" desc="К-ТЫ ДАТЧИКОВ ПРИВОДОВ ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="21" name="retarget_sys" ok="2594" desc="СПН ВКЛ/ВЫКЛ"/>
+    <param num="22" name="retarget_sys_y" ok="2605" desc="СПН ПО ОСИ Y ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="23" name="retarget_sys_z" ok="2606" desc="СПН ПО ОСИ Z ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="24" name="att_sensor_y" ok="2605" desc="ДАТЧИК УГЛА ПО ОСИ Y ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="25" name="att_sensor_z" ok="2606" desc="ДАТЧИК УГЛА ПО ОСИ Z ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="26" name="eld_szk" ok="2580" desc="ЭЛЕКТРОПРИВОД СЗК ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="27" name="szk_open" ok="2583" desc="СЗК ОТКР"/>
+    <param num="28" name="szk_close" ok="2584" desc="СЗК ЗАКР"/>
+  </device>
+  <device name="СГО и СОТР">
+    <param num="0" name="blk_main" ok="2704" desc="БЛК 17 ОСНОВНОЙ"/>
+    <param num="1" name="blk_res" ok="2703" desc="БЛК 17 РЕЗЕРВНЫЙ"/>
+    <param num="2" name="ii_main_block" ok="2702" desc="ВНУТРЕННИЙ ИНТЕРФЕЙС ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="3" name="ii_state" ok="2699" desc="ФЛАГ РАБОТЫ"/>
+    <param num="4" name="man_ctrl_sys_main" ok="2701" desc="СКУ ОСНОВНОЙ"/>
+    <param num="5" name="man_ctrl_sys_res" ok="2700" desc="СКУ РЕЗЕРВНЫЙ"/>
+    <param num="6" name="microcryogenic_sys_main" ok="2691" desc="МКС ОСНОВНОЙ"/>
+    <param num="7" name="microcryogenic_sys_res" ok="2692" desc="МКС РЕЗЕРВНЫЙ"/>
+    <param num="8" name="heater1" ok="2705" desc="НАГРЕВАТЕЛЬ 1"/>
+    <param num="9" name="heater2" ok="2706" desc="НАГРЕВАТЕЛЬ 2"/>
+    <param num="10" name="heater3" ok="2707" desc="НАГРЕВАТЕЛЬ 3"/>
+    <param num="11" name="heater4" ok="2708" desc="НАГРЕВАТЕЛЬ 4"/>
+    <param num="12" name="heater5" ok="2709" desc="НАГРЕВАТЕЛЬ 5"/>
+    <param num="13" name="heater6" ok="2710" desc="НАГРЕВАТЕЛЬ 6"/>
+    <param num="14" name="heater7" ok="2711" desc="НАГРЕВАТЕЛЬ 7"/>
+    <param num="15" name="heater8" ok="2712" desc="НАГРЕВАТЕЛЬ 8"/>
+    <param num="16" name="heater9" ok="2713" desc="НАГРЕВАТЕЛЬ 9"/>
+    <param num="17" name="heater10" ok="2714" desc="НАГРЕВАТЕЛЬ 10"/>
+    <param num="18" name="heater11" ok="2715" desc="НАГРЕВАТЕЛЬ 11"/>
+    <param num="19" name="heater12" ok="2716" desc="НАГРЕВАТЕЛЬ 12"/>
+    <param num="20" name="heater13" ok="2721" desc="НАГРЕВАТЕЛЬ 13"/>
+    <param num="21" name="heater14" ok="2722" desc="НАГРЕВАТЕЛЬ 14"/>
+    <param num="22" name="heater15" ok="2723" desc="НАГРЕВАТЕЛЬ 15"/>
+    <param num="23" name="heater16" ok="2724" desc="НАГРЕВАТЕЛЬ 16"/>
+    <param num="24" name="heater17" ok="2725" desc="НАГРЕВАТЕЛЬ 17"/>
+    <param num="25" name="heater18" ok="2737" desc="НАГРЕВАТЕЛЬ 18"/>
+    <param num="26" name="heater19" ok="2738" desc="НАГРЕВАТЕЛЬ 19"/>
+    <param num="27" name="heater20" ok="2739" desc="НАГРЕВАТЕЛЬ 20"/>
+    <param num="28" name="heater21" ok="2740" desc="НАГРЕВАТЕЛЬ 21"/>
+    <param num="29" name="heater22" ok="2741" desc="НАГРЕВАТЕЛЬ 22"/>
+    <param num="30" name="heater23" ok="2742" desc="НАГРЕВАТЕЛЬ 23"/>
+    <param num="31" name="heater24" ok="2743" desc="НАГРЕВАТЕЛЬ 24"/>
+    <param num="32" name="heater25" ok="2744" desc="НАГРЕВАТЕЛЬ 25"/>
+    <param num="33" name="heater26" ok="2745" desc="НАГРЕВАТЕЛЬ 26"/>
+    <param num="34" name="heater27" ok="2746" desc="НАГРЕВАТЕЛЬ 27"/>
+    <param num="35" name="heater28" ok="2747" desc="НАГРЕВАТЕЛЬ 28"/>
+    <param num="36" name="heater29" ok="2748" desc="НАГРЕВАТЕЛЬ 29"/>
+    <param num="37" name="heater30" ok="2753" desc="НАГРЕВАТЕЛЬ 30"/>
+    <param num="38" name="heater31" ok="2754" desc="НАГРЕВАТЕЛЬ 31"/>
+    <param num="39" name="heater32" ok="2755" desc="НАГРЕВАТЕЛЬ 32"/>
+    <param num="40" name="heater33" ok="2756" desc="НАГРЕВАТЕЛЬ 33"/>
+    <param num="41" name="heater34" ok="2757" desc="НАГРЕВАТЕЛЬ 34"/>
+  </device>
+  <device name="УСУ">
+    <param num="0" name="bs_bao_sh_fzu1" ok="1353" desc="БС БАО Ш ФЗУ 1"/>
+    <param num="1" name="bs_bao_sh_fzu2" ok="1401" desc="БС БАО Ш ФЗУ 2"/>
+    <param num="2" name="bs_bao_sh_fzu3" ok="1449" desc="БС БАО Ш ФЗУ 3"/>
+    <param num="3" name="bs_bao_sh_fzu4" ok="1497" desc="БС БАО Ш ФЗУ 4"/>
+    <param num="4" name="bs_bao_sh_mark_fzu1" ok="1383" desc="БС БАО Ш Метка БСО (ФЗУ 1)"/>
+    <param num="5" name="bs_bao_sh_mark_fzu2" ok="1431" desc="БС БАО Ш Метка БСО (ФЗУ 2)"/>
+    <param num="6" name="bs_bao_sh_mark_fzu3" ok="1479" desc="БС БАО Ш Метка БСО (ФЗУ 3)"/>
+    <param num="7" name="bs_bao_sh_mark_fzu4" ok="1527" desc="БС БАО Ш Метка БСО (ФЗУ 4)"/>
+    <param num="8" name="bs_bao_u_fzu1" ok="1545" desc="БС БАО У ФЗУ 1"/>
+    <param num="9" name="bs_bao_u_fzu2" ok="1593" desc="БС БАО У ФЗУ 2"/>
+    <param num="10" name="bs_bao_u_fzu3" ok="1641" desc="БС БАО У ФЗУ 3"/>
+    <param num="11" name="bs_bao_u_fzu4" ok="1689" desc="БС БАО У ФЗУ 4"/>
+    <param num="12" name="bs_bao_u_mark_fzu1" ok="1575" desc="БС БАО У Метка БСО (ФЗУ 1)"/>
+    <param num="13" name="bs_bao_u_mark_fzu2" ok="1623" desc="БС БАО У Метка БСО (ФЗУ 2)"/>
+    <param num="14" name="bs_bao_u_mark_fzu3" ok="1671" desc="БС БАО У Метка БСО (ФЗУ 3)"/>
+    <param num="15" name="bs_bao_u_mark_fzu4" ok="1719" desc="БС БАО У Метка БСО (ФЗУ 4)"/>
+    <param num="16" name="u_bsi1" ok="1737" desc="У БСИ ФЗУ 1"/>
+    <param num="17" name="u_bsi2" ok="1785" desc="У БСИ ФЗУ 2"/>
+    <param num="18" name="u_bsi3" ok="1833" desc="У БСИ ФЗУ 3"/>
+    <param num="19" name="u_bsi4" ok="1881" desc="У БСИ ФЗУ 4"/>
+    <param num="20" name="sh_bsi1" ok="1929" desc="Ш БСИ ФЗУ 1"/>
+    <param num="21" name="sh_bsi2" ok="1977" desc="Ш БСИ ФЗУ 2"/>
+    <param num="22" name="sh_bsi3" ok="2025" desc="Ш БСИ ФЗУ 3"/>
+    <param num="23" name="sh_bsi4" ok="2073" desc="Ш БСИ ФЗУ 4"/>
+    <param num="24" name="bs_ufk1" ok="2121" desc="БС УФК ФЗУ 1"/>
+    <param num="25" name="bs_ufk2" ok="2153" desc="БС УФК ФЗУ 2"/>
+    <param num="26" name="bs_ufk3" ok="2185" desc="БС УФК ФЗУ 3"/>
+    <param num="27" name="bs_ufk4" ok="2217" desc="БС УФК ФЗУ 4"/>
+    <param num="28" name="ou_bkoi_main" cmd="0x7010" desc="ОУ БКОИ ОСНОВНОЙ"/>
+    <param num="29" name="ou_bkoi_res" cmd="0x7020" desc="ОУ БКОИ РЕЗЕРВНЫЙ"/>
+    <param num="30" name="ou_bkoi_off" cmd="0x7080" desc="ОУ БКОИ ВЫКЛ"/>
+  </device>
+  <device name="БСО">
+    <param num="0" name="bsosh_main" cmd="0x7001" desc="БСОШ ОСНОВНОЙ"/>
+    <param num="1" name="bsosh_res" cmd="0x7002" desc="БСОШ РЕЗЕРВНЫЙ"/>
+    <param num="2" name="bsou_main" cmd="0x7004" desc="БСОУ ОСНОВНОЙ"/>
+    <param num="3" name="bsou_res" cmd="0x7008" desc="БСОУ РЕЗЕРВНЫЙ"/>
+  </device>
+  <device name="БАО-В">
+    <param num="0" name="work_chain1" cmd="0x4001" desc="РЦ1"/>
+    <param num="1" name="work_chain2" cmd="0x4002" desc="РЦ2"/>
+    <param num="2" name="work_chain3" cmd="0x4004" desc="РЦ3"/>
+    <param num="3" name="work_chain4" cmd="0x4008" desc="РЦ4"/>
+    <param num="4" name="work_chain_off" cmd="0x4010" desc="РЦ ВЫКЛ"/>
+    <param num="5" name="uco1" ok="1305" desc="УЦО1"/>
+    <param num="6" name="uco2" ok="1306" desc="УЦО2"/>
+    <param num="7" name="brgi1_1" ok="1313" desc="БРГИ1_1"/>
+    <param num="8" name="brgi1_2" ok="1315" desc="БРГИ1_2"/>
+    <param num="9" name="brgi1_3" ok="1317" desc="БРГИ1_3"/>
+    <param num="10" name="brgi1_4" ok="1319" desc="БРГИ1_4"/>
+    <param num="11" name="brgi2_1" ok="1314" desc="БРГИ2_1"/>
+    <param num="12" name="brgi2_2" ok="1316" desc="БРГИ2_2"/>
+    <param num="13" name="brgi2_3" ok="1318" desc="БРГИ2_3"/>
+    <param num="14" name="brgi2_4" ok="1320" desc="БРГИ2_4"/>
+    <param num="15" name="bo1_1" ok="1321" desc="БО1_1"/>
+    <param num="16" name="bo1_2" ok="1322" desc="БО1_2"/>
+    <param num="17" name="bo1_3" ok="1323" desc="БО1_3"/>
+    <param num="18" name="bo2_1" ok="1325" desc="БО2_1"/>
+    <param num="19" name="bo2_2" ok="1326" desc="БО2_2"/>
+    <param num="20" name="bo2_3" ok="1327" desc="БО2_3"/>
+  </device>
+  <device name="БАУ">
+    <param num="0" name="mu1" cmd="0x5001" desc="МОДУЛЬ УПРАВЛЕНИЯ 1"/>
+    <param num="1" name="mu2" cmd="0x5002" desc="МОДУЛЬ УПРАВЛЕНИЯ 2"/>
+    <param num="2" name="mu3" cmd="0x5004" desc="МОДУЛЬ УПРАВЛЕНИЯ 3"/>
+    <param num="3" name="mu_off1" cmd="0x5008" desc="МОДУЛЬ УПРАВЛЕНИЯ ВЫКЛ"/>
+    <param num="4" name="mu_off2" cmd="0x5010" desc="МОДУЛЬ УПРАВЛЕНИЯ ВЫКЛ"/>
+    <param num="5" name="mu_off3" cmd="0x5020" desc="МОДУЛЬ УПРАВЛЕНИЯ ВЫКЛ"/>
+    <param num="6" name="tm_module" ok="977" desc="МОДУЛЬ ТЕЛЕМЕТРИИ НОМЕР"/>
+    <param num="7" name="tm_1" ok="987" desc="МОДУЛЬ ТЕЛЕМЕТРИИ1"/>
+    <param num="8" name="tm_2" ok="988" desc="МОДУЛЬ ТЕЛЕМЕТРИИ2"/>
+    <param num="9" name="tm_3" ok="989" desc="МОДУЛЬ ТЕЛЕМЕТРИИ3"/>
+    <param num="10" name="mcmd_module" ok="979" desc="МОДУЛЬ КОМАНД НОМЕР"/>
+    <param num="11" name="mcmd_1" ok="990" desc="МОДУЛЬ КОМАНД 1"/>
+    <param num="12" name="mcmd_2" ok="991" desc="МОДУЛЬ КОМАНД 2"/>
+    <param num="13" name="mcmd_3" ok="992" desc="МОДУЛЬ КОМАНД 3"/>
+  </device>
+  <device name="БАЛОИ">
+    <param num="0" name="bvm_ch_a" ok="823" desc="ГОТОВНОСТЬ БВМ КАНАЛ А"/>
+    <param num="1" name="bvm_ch_b" ok="822" desc="ГОТОВНОСТЬ БВМ КАНАЛ В"/>
+    <param num="2" name="bvm_ch_c" ok="821" desc="ГОТОВНОСТЬ БВМ КАНАЛ С"/>
+    <param num="3" name="apd_mt" ok="13131" desc="АПД МТ"/>
+    <param num="4" name="apd_at" ok="13135" desc="АПД АТ"/>
+  </device>
+  <device name="БППА МТ">
+    <param num="0" name="um" ok="12221" desc="УМ"/>
+    <param num="1" name="lbv_1" ok="817" desc="ЛБВ1"/>
+    <param num="2" name="lbv_2" ok="848" desc="ЛБВ2"/>
+    <param num="3" name="lbv_3" ok="847" desc="ЛБВ3"/>
+    <param num="4" name="sha952" ok="789" desc="ША952"/>
+    <param num="5" name="sha952a" ok="787" desc="ША952А"/>
+    <param num="6" name="sha953_12" ok="785" desc="ША952"/>
+    <param num="7" name="sha953_34" ok="815" desc="ША952А"/>
+    <param num="8" name="sha954" ok="813" desc="ША954"/>
+    <param num="9" name="sha958" ok="818" desc="ША958"/>
+    <param num="10" name="aos" ok="844" desc="АОС"/>
+  </device>
+  <device name="БПА АТ">
+    <param num="0" name="form_mod" ok="779" desc="МФС"/>
+    <param num="1" name="alps" ok="782" desc="АЛПС"/>
+    <param num="2" name="lpch" ok="771" desc="ЛПЧ"/>
+    <param num="3" name="form_fail" ok="13155" desc="ОТКАЗ БФС"/>
+  </device>
+  <device name="АФАР АТ">
+    <param num="0" name="bufar" ok="791" desc="БУФАР"/>
+    <param num="1" name="bum1" ok="1009" desc="БУМ 1"/>
+    <param num="2" name="bum1_1" ok="1040" desc="БУМ 1_1"/>
+    <param num="3" name="bum1_2" ok="1039" desc="БУМ 1_2"/>
+    <param num="4" name="bum1_3" ok="1038" desc="БУМ 1_3"/>
+    <param num="5" name="bum1_4" ok="1037" desc="БУМ 1_4"/>
+    <param num="6" name="bum2" ok="1010" desc="БУМ 2"/>
+    <param num="7" name="bum2_1" ok="1036" desc="БУМ 2_1"/>
+    <param num="8" name="bum2_2" ok="1035" desc="БУМ 2_2"/>
+    <param num="9" name="bum2_3" ok="1034" desc="БУМ 2_3"/>
+    <param num="10" name="bum2_4" ok="1033" desc="БУМ 2_4"/>
+    <param num="11" name="bum3" ok="1011" desc="БУМ 3"/>
+    <param num="12" name="bum3_1" ok="1032" desc="БУМ 3_1"/>
+    <param num="13" name="bum3_2" ok="1031" desc="БУМ 3_2"/>
+    <param num="14" name="bum3_3" ok="1030" desc="БУМ 3_3"/>
+    <param num="15" name="bum3_4" ok="1029" desc="БУМ 3_4"/>  
+    <param num="16" name="bum4" ok="1012" desc="БУМ 4"/>
+    <param num="17" name="bum4_1" ok="1028" desc="БУМ 4_1"/>
+    <param num="18" name="bum4_2" ok="1027" desc="БУМ 4_2"/>
+    <param num="19" name="bum4_3" ok="1026" desc="БУМ 4_3"/>
+    <param num="20" name="bum4_4" ok="1025" desc="БУМ 4_4"/>
+    <param num="21" name="bum5" ok="1013" desc="БУМ 5"/>
+    <param num="22" name="bum5_1" ok="1056" desc="БУМ 5_1"/>
+    <param num="23" name="bum5_2" ok="1055" desc="БУМ 5_2"/>
+    <param num="24" name="bum5_3" ok="1054" desc="БУМ 5_3"/>
+    <param num="25" name="bum5_4" ok="1053" desc="БУМ 5_4"/>
+    <param num="26" name="bum6" ok="1014" desc="БУМ 6"/>
+    <param num="27" name="bum6_1" ok="1052" desc="БУМ 6_1"/>
+    <param num="28" name="bum6_2" ok="1051" desc="БУМ 6_2"/>
+    <param num="29" name="bum6_3" ok="1050" desc="БУМ 6_3"/>
+    <param num="30" name="bum6_4" ok="1049" desc="БУМ 6_4"/>
+    <param num="31" name="bum7" ok="1015" desc="БУМ 7"/>
+    <param num="32" name="bum7_1" ok="1048" desc="БУМ 7_1"/>
+    <param num="33" name="bum7_2" ok="1047" desc="БУМ 7_2"/>
+    <param num="34" name="bum7_3" ok="1046" desc="БУМ 7_3"/>
+    <param num="35" name="bum7_4" ok="1045" desc="БУМ 7_4"/>
+    <param num="36" name="bum8" ok="1016" desc="БУМ 8"/>
+    <param num="37" name="bum8_1" ok="1044" desc="БУМ 8_1"/>
+    <param num="38" name="bum8_2" ok="1043" desc="БУМ 8_2"/>
+    <param num="39" name="bum8_3" ok="1042" desc="БУМ 8_3"/>
+    <param num="40" name="bum8_4" ok="1041" desc="БУМ 8_4"/>
+    <param num="41" name="bum9" ok="1017" desc="БУМ 9"/>
+    <param num="42" name="bum9_1" ok="1072" desc="БУМ 9_1"/>
+    <param num="43" name="bum9_2" ok="1071" desc="БУМ 9_2"/>
+    <param num="44" name="bum9_3" ok="1070" desc="БУМ 9_3"/>
+    <param num="45" name="bum9_4" ok="1069" desc="БУМ 9_4"/>
+    <param num="46" name="bum10" ok="1018" desc="БУМ 10"/>
+    <param num="47" name="bum10_1" ok="1068" desc="БУМ 10_1"/>
+    <param num="48" name="bum10_2" ok="1067" desc="БУМ 10_2"/>
+    <param num="49" name="bum10_3" ok="1066" desc="БУМ 10_3"/>
+    <param num="50" name="bum10_4" ok="1065" desc="БУМ 10_4"/>
+    <param num="51" name="bum11" ok="1019" desc="БУМ 11"/>
+    <param num="52" name="bum11_1" ok="1064" desc="БУМ 11_1"/>
+    <param num="53" name="bum11_2" ok="1063" desc="БУМ 11_2"/>
+    <param num="54" name="bum11_3" ok="1062" desc="БУМ 11_3"/>
+    <param num="55" name="bum11_4" ok="1061" desc="БУМ 11_4"/>
+    <param num="56" name="bum12" ok="1020" desc="БУМ 12"/>
+    <param num="57" name="bum12_1" ok="1060" desc="БУМ 12_1"/>
+    <param num="58" name="bum12_2" ok="1059" desc="БУМ 12_2"/>
+    <param num="59" name="bum12_3" ok="1058" desc="БУМ 12_3"/>
+    <param num="60" name="bum12_4" ok="1057" desc="БУМ 12_4"/>
+    <param num="61" name="bum13" ok="1021" desc="БУМ 13"/>
+    <param num="62" name="bum13_1" ok="1088" desc="БУМ 13_1"/>
+    <param num="63" name="bum13_2" ok="1087" desc="БУМ 13_2"/>
+    <param num="64" name="bum13_3" ok="1086" desc="БУМ 13_3"/>
+    <param num="65" name="bum13_4" ok="1085" desc="БУМ 13_4"/>
+    <param num="66" name="bum14" ok="1022" desc="БУМ 14"/>
+    <param num="67" name="bum14_1" ok="1084" desc="БУМ 14_1"/>
+    <param num="68" name="bum14_2" ok="1083" desc="БУМ 14_2"/>
+    <param num="69" name="bum14_3" ok="1082" desc="БУМ 14_3"/>
+    <param num="70" name="bum14_4" ok="1081" desc="БУМ 14_4"/>
+    <param num="71" name="bum15" ok="1023" desc="БУМ 15"/>
+    <param num="72" name="bum15_1" ok="1080" desc="БУМ 15_1"/>
+    <param num="73" name="bum15_2" ok="1079" desc="БУМ 15_2"/>
+    <param num="74" name="bum15_3" ok="1078" desc="БУМ 15_3"/>
+    <param num="75" name="bum15_4" ok="1077" desc="БУМ 15_4"/>
+    <param num="76" name="bum16" ok="1024" desc="БУМ 16"/>
+    <param num="77" name="bum16_1" ok="1076" desc="БУМ 16_1"/>
+    <param num="78" name="bum16_2" ok="1075" desc="БУМ 16_2"/>
+    <param num="79" name="bum16_3" ok="1074" desc="БУМ 16_3"/>
+    <param num="80" name="bum16_4" ok="1073" desc="БУМ 16_4"/>
+    <param num="81" name="bum17" ok="993" desc="БУМ 17"/>
+    <param num="82" name="bum17_1" ok="1104" desc="БУМ 17_1"/>
+    <param num="83" name="bum17_2" ok="1103" desc="БУМ 17_2"/>
+    <param num="84" name="bum17_3" ok="1102" desc="БУМ 17_3"/>
+    <param num="85" name="bum17_4" ok="1101" desc="БУМ 17_4"/>
+    <param num="86" name="bum18" ok="994" desc="БУМ 18"/>
+    <param num="87" name="bum18_1" ok="1100" desc="БУМ 18_1"/>
+    <param num="88" name="bum18_2" ok="1099" desc="БУМ 18_2"/>
+    <param num="89" name="bum18_3" ok="1098" desc="БУМ 18_3"/>
+    <param num="90" name="bum18_4" ok="1097" desc="БУМ 18_4"/>
+    <param num="91" name="bum19" ok="995" desc="БУМ 19"/>
+    <param num="92" name="bum19_1" ok="1096" desc="БУМ 19_1"/>
+    <param num="93" name="bum19_2" ok="1095" desc="БУМ 19_2"/>
+    <param num="94" name="bum19_3" ok="1094" desc="БУМ 19_3"/>
+    <param num="95" name="bum19_4" ok="1093" desc="БУМ 19_4"/>
+    <param num="96" name="bum20" ok="996" desc="БУМ 20"/>
+    <param num="97" name="bum20_1" ok="1092" desc="БУМ 20_1"/>
+    <param num="98" name="bum20_2" ok="1091" desc="БУМ 20_2"/>
+    <param num="99" name="bum20_3" ok="1090" desc="БУМ 20_3"/>
+    <param num="100" name="bum20_4" ok="1089" desc="БУМ 20_4"/>
+    <param num="101" name="bum21" ok="997" desc="БУМ 21"/>
+    <param num="102" name="bum21_1" ok="1120" desc="БУМ 21_1"/>
+    <param num="103" name="bum21_2" ok="1119" desc="БУМ 21_2"/>
+    <param num="104" name="bum21_3" ok="1118" desc="БУМ 21_3"/>
+    <param num="105" name="bum21_4" ok="1117" desc="БУМ 21_4"/>
+    <param num="106" name="bum22" ok="998" desc="БУМ 22"/>
+    <param num="107" name="bum22_1" ok="1116" desc="БУМ 22_1"/>
+    <param num="108" name="bum22_2" ok="1115" desc="БУМ 22_2"/>
+    <param num="109" name="bum22_3" ok="1114" desc="БУМ 22_3"/>
+    <param num="110" name="bum22_4" ok="1113" desc="БУМ 22_4"/>
+    <param num="111" name="bum23" ok="999" desc="БУМ 23"/>
+    <param num="112" name="bum23_1" ok="1112" desc="БУМ 23_1"/>
+    <param num="113" name="bum23_2" ok="1111" desc="БУМ 23_2"/>
+    <param num="114" name="bum23_3" ok="1110" desc="БУМ 23_3"/>
+    <param num="115" name="bum23_4" ok="1109" desc="БУМ 23_4"/>
+    <param num="116" name="bum24" ok="1000" desc="БУМ 24"/>
+    <param num="117" name="bum24_1" ok="1108" desc="БУМ 24_1"/>
+    <param num="118" name="bum24_2" ok="1107" desc="БУМ 24_2"/>
+    <param num="119" name="bum24_3" ok="1106" desc="БУМ 24_3"/>
+    <param num="120" name="bum24_4" ok="1105" desc="БУМ 24_4"/>
+    <param num="121" name="bum25" ok="1001" desc="БУМ 25"/>
+    <param num="122" name="bum25_1" ok="1136" desc="БУМ 25_1"/>
+    <param num="123" name="bum25_2" ok="1135" desc="БУМ 25_2"/>
+    <param num="124" name="bum25_3" ok="1134" desc="БУМ 25_3"/>
+    <param num="125" name="bum25_4" ok="1133" desc="БУМ 25_4"/>
+  </device>
+  <device name="БУП-Е ОНА 1 МТ">
+    <param num="0" name="ch" ok="19024" desc="КАНАЛ"/>
+    <param num="1" name="power_shd_nu" ok="19017" desc="ПИТАНИЕ ШД Ню (тетта)"/>
+    <param num="2" name="power_shd_fi" ok="19018" desc="ПИТАНИЕ ШД Фи (кси)"/>
+    <param num="3" name="power_du_nu" ok="19019" desc="ПИТАНИЕ ШД Ню (тетта)"/>
+    <param num="4" name="power_du_fi" ok="19020" desc="ПИТАНИЕ ШД Фи (кси)"/>
+    <param num="5" name="workable" ok="19016" desc="ИСПРАВНОСТЬ"/>
+  </device>
+  <device name="БУП-Е ОНА 2 МТ">
+    <param num="0" name="ch" ok="20024" desc="КАНАЛ"/>
+    <param num="1" name="power_shd_nu" ok="20017" desc="ПИТАНИЕ ШД Ню (тетта)"/>
+    <param num="2" name="power_shd_fi" ok="20018" desc="ПИТАНИЕ ШД Фи (кси)"/>
+    <param num="3" name="power_du_nu" ok="20019" desc="ПИТАНИЕ ШД Ню (тетта)"/>
+    <param num="4" name="power_du_fi" ok="20020" desc="ПИТАНИЕ ШД Фи (кси)"/>
+    <param num="5" name="workable" ok="20016" desc="ИСПРАВНОСТЬ"/>
+  </device>
+  <device name="БКиС СОТР МЦА">
+    <param num="0" name="blk_main" ok="2944" desc="БЛК ОСНОВНОЙ"/>
+    <param num="1" name="blk_res" ok="2943" desc="БЛК РЕЗЕРВНЫЙ"/>
+    <param num="2" name="ii" ok="2942" desc="ВНУТРЕННИЙ ИНТЕРФЕЙС ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="3" name="ii_workable" ok="2939" desc="ИСПРАВНОСТЬ ВНУТРЕННЕГО ИНТЕРФЕЙСА ОСНОВНОЙ/РЕЗЕРВНЫЙ"/>
+    <param num="4" name="ppp_main" ok="3037" desc="ПИТАНИЕ ШИН ПИРОТЕХНИКИ ОСНОВНОЙ"/>
+    <param num="5" name="ppp_res" ok="3039" desc="ПИТАНИЕ ШИН ПИРОТЕХНИКИ РЕЗЕРВНЫЙ"/>
+    <param num="6" name="heater1" ok="3039" desc="ПИТАНИЕ ШИН ПИРОТЕХНИКИ РЕЗЕРВНЫЙ"/> 
+    <param num="7" name="heater1" ok="2945" desc="НАГРЕВАТЕЛЬ 1"/>
+    <param num="8" name="heater2" ok="2946" desc="НАГРЕВАТЕЛЬ 2"/>
+    <param num="9" name="heater3" ok="2947" desc="НАГРЕВАТЕЛЬ 3"/>
+    <param num="10" name="heater4" ok="2948" desc="НАГРЕВАТЕЛЬ 4"/>
+    <param num="11" name="heater5" ok="2949" desc="НАГРЕВАТЕЛЬ 5"/>
+    <param num="12" name="heater6" ok="2950" desc="НАГРЕВАТЕЛЬ 6"/>
+    <param num="13" name="heater7" ok="2951" desc="НАГРЕВАТЕЛЬ 7"/>
+    <param num="14" name="heater8" ok="2952" desc="НАГРЕВАТЕЛЬ 8"/>
+    <param num="15" name="heater9" ok="2953" desc="НАГРЕВАТЕЛЬ 9"/>
+    <param num="16" name="heater10" ok="2954" desc="НАГРЕВАТЕЛЬ 10"/>
+    <param num="17" name="heater11" ok="2955" desc="НАГРЕВАТЕЛЬ 11"/>
+    <param num="18" name="heater12" ok="2956" desc="НАГРЕВАТЕЛЬ 12"/>
+    <param num="20" name="heater13_f" ok="2961" desc="НАГРЕВАТЕЛЬ 13 ПРЯМОЕ"/>
+    <param num="21" name="heater13_r" ok="2969" desc="НАГРЕВАТЕЛЬ 13 ОБРАТНОЕ"/>
+    <param num="22" name="heater14_f" ok="2962" desc="НАГРЕВАТЕЛЬ 14 ПРЯМОЕ"/>
+    <param num="23" name="heater14_r" ok="2970" desc="НАГРЕВАТЕЛЬ 14 ОБРАТНОЕ"/>
+    <param num="24" name="heater15_f" ok="2963" desc="НАГРЕВАТЕЛЬ 15 ПРЯМОЕ"/>
+    <param num="25" name="heater15_r" ok="2971" desc="НАГРЕВАТЕЛЬ 15 ОБРАТНОЕ"/>
+    <param num="22" name="heater16" ok="2964" desc="НАГРЕВАТЕЛЬ 16"/>
+    <param num="23" name="heater17" ok="2965" desc="НАГРЕВАТЕЛЬ 17"/>
+    <param num="24" name="heater18" ok="2977" desc="НАГРЕВАТЕЛЬ 18"/>
+    <param num="25" name="heater19" ok="2978" desc="НАГРЕВАТЕЛЬ 19"/>
+    <param num="26" name="heater20" ok="2979" desc="НАГРЕВАТЕЛЬ 20"/>
+    <param num="27" name="heater21" ok="2980" desc="НАГРЕВАТЕЛЬ 21"/>
+    <param num="28" name="heater22" ok="2981" desc="НАГРЕВАТЕЛЬ 22"/>
+    <param num="29" name="heater23" ok="2982" desc="НАГРЕВАТЕЛЬ 23"/>
+    <param num="30" name="heater24" ok="2983" desc="НАГРЕВАТЕЛЬ 24"/>
+    <param num="31" name="heater25" ok="2984" desc="НАГРЕВАТЕЛЬ 25"/>
+    <param num="32" name="heater26" ok="2985" desc="НАГРЕВАТЕЛЬ 26"/>
+    <param num="33" name="heater27" ok="2986" desc="НАГРЕВАТЕЛЬ 27"/>
+    <param num="34" name="heater28" ok="2987" desc="НАГРЕВАТЕЛЬ 28"/>
+    <param num="35" name="heater29" ok="2988" desc="НАГРЕВАТЕЛЬ 29"/>
+    <param num="36" name="heater30_f" ok="2993" desc="НАГРЕВАТЕЛЬ 30 ПРЯМОЕ"/>
+    <param num="37" name="heater30_r" ok="3001" desc="НАГРЕВАТЕЛЬ 30 ОБРАТНОЕ"/>
+    <param num="38" name="heater31_f" ok="2994" desc="НАГРЕВАТЕЛЬ 31 ПРЯМОЕ"/>
+    <param num="39" name="heater31_r" ok="3002" desc="НАГРЕВАТЕЛЬ 31 ОБРАТНОЕ"/>
+    <param num="40" name="heater32_f" ok="2995" desc="НАГРЕВАТЕЛЬ 32 ПРЯМОЕ"/>
+    <param num="41" name="heater32_r" ok="3003" desc="НАГРЕВАТЕЛЬ 32 ОБРАТНОЕ"/>
+    <param num="42" name="heater33" ok="2996" desc="НАГРЕВАТЕЛЬ 33"/>
+    <param num="43" name="heater34" ok="2997" desc="НАГРЕВАТЕЛЬ 34"/>
+  </device>
+  <device name="ПИРОПАТРОНЫ">    
+    <param num="0" name="pp1_main1" ok="3009" desc="Поле ПП 1 ОСНОВНАЯ НИТЬ"/>
+    <param num="1" name="pp1_main2" ok="3041" desc="Поле ПП 1 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="2" name="pp1_res1" ok="3010" desc="Поле ПП 1 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="3" name="pp1_res2" ok="3042" desc="Поле ПП 1 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="4" name="pp2_main1" ok="3011" desc="Поле ПП 2 ОСНОВНАЯ НИТЬ"/>
+    <param num="5" name="pp2_main2" ok="3043" desc="Поле ПП 2 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="6" name="pp2_res1" ok="3012" desc="Поле ПП 2 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="7" name="pp2_res2" ok="3044" desc="Поле ПП 2 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="8" name="pp3_main1" ok="3013" desc="Поле ПП 3 ОСНОВНАЯ НИТЬ"/>
+    <param num="9" name="pp3_main2" ok="3045" desc="Поле ПП 3 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="10" name="pp3_res1" ok="3014" desc="Поле ПП 3 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="11" name="pp3_res2" ok="3046" desc="Поле ПП 3 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="12" name="pp4_main1" ok="3015" desc="Поле ПП 4 ОСНОВНАЯ НИТЬ"/>
+    <param num="13" name="pp4_main2" ok="3047" desc="Поле ПП 4 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="14" name="pp4_res1" ok="3016" desc="Поле ПП 4 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="15" name="pp4_res2" ok="3048" desc="Поле ПП 4 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="16" name="pp5_main1" ok="3017" desc="Поле ПП 5 ОСНОВНАЯ НИТЬ"/>
+    <param num="17" name="pp5_main2" ok="3049" desc="Поле ПП 5 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="18" name="pp5_res1" ok="3018" desc="Поле ПП 5 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="19" name="pp5_res2" ok="3050" desc="Поле ПП 5 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="20" name="pp6_main1" ok="3019" desc="Поле ПП 6 ОСНОВНАЯ НИТЬ"/>
+    <param num="21" name="pp6_main2" ok="3051" desc="Поле ПП 6 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="22" name="pp6_res1" ok="3020" desc="Поле ПП 6 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="23" name="pp6_res2" ok="3052" desc="Поле ПП 6 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="24" name="pp7_main1" ok="3021" desc="Поле ПП 7 ОСНОВНАЯ НИТЬ"/>
+    <param num="25" name="pp7_main2" ok="3053" desc="Поле ПП 7 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="26" name="pp7_res1" ok="3022" desc="Поле ПП 7 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="27" name="pp7_res2" ok="3054" desc="Поле ПП 7 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="28" name="pp8_main1" ok="3023" desc="Поле ПП 8 ОСНОВНАЯ НИТЬ"/>
+    <param num="29" name="pp8_main2" ok="3055" desc="Поле ПП 8 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="30" name="pp8_res1" ok="3024" desc="Поле ПП 8 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="31" name="pp8_res2" ok="3056" desc="Поле ПП 8 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="32" name="pp9_main1" ok="3025" desc="Поле ПП 9 ОСНОВНАЯ НИТЬ"/>
+    <param num="33" name="pp9_main2" ok="3057" desc="Поле ПП 9 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="34" name="pp9_res1" ok="3026" desc="Поле ПП 9 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="35" name="pp9_res2" ok="3058" desc="Поле ПП 9 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="36" name="pp10_main1" ok="3027" desc="Поле ПП 10 ОСНОВНАЯ НИТЬ"/>
+    <param num="37" name="pp10_main2" ok="3059" desc="Поле ПП 10 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="38" name="pp10_res1" ok="3028" desc="Поле ПП 10 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="39" name="pp10_res2" ok="3060" desc="Поле ПП 10 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="40" name="pp11_main1" ok="3029" desc="Поле ПП 11 ОСНОВНАЯ НИТЬ"/>
+    <param num="41" name="pp11_main2" ok="3061" desc="Поле ПП 11 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="42" name="pp11_res1" ok="3030" desc="Поле ПП 11 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="43" name="pp11_res2" ok="3062" desc="Поле ПП 11 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="44" name="pp12_main1" ok="3031" desc="Поле ПП 12 ОСНОВНАЯ НИТЬ"/>
+    <param num="45" name="pp12_main2" ok="3063" desc="Поле ПП 12 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="46" name="pp12_res1" ok="3032" desc="Поле ПП 12 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="47" name="pp12_res2" ok="3064" desc="Поле ПП 12 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="48" name="pp13_main1" ok="3033" desc="Поле ПП 13 ОСНОВНАЯ НИТЬ"/>
+    <param num="49" name="pp13_main2" ok="3065" desc="Поле ПП 13 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="50" name="pp13_res1" ok="3034" desc="Поле ПП 13 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="51" name="pp13_res2" ok="3066" desc="Поле ПП 13 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="52" name="pp14_main1" ok="3035" desc="Поле ПП 14 ОСНОВНАЯ НИТЬ"/>
+    <param num="53" name="pp14_main2" ok="3067" desc="Поле ПП 14 ОСНОВНАЯ НИТЬ (повтор)"/>
+    <param num="54" name="pp14_res1" ok="3036" desc="Поле ПП 14 РЕЗЕРВНАЯ НИТЬ"/>
+    <param num="55" name="pp14_res2" ok="3068" desc="Поле ПП 14 РЕЗЕРВНАЯ НИТЬ (повтор)"/>
+    <param num="56" name="gr1_cmd" cmd="0x6601" desc="Подрыв первой группы ПП(1-2)"/>
+    <param num="57" name="gr2_cmd" cmd="0x6602" desc="Подрыв второй группы ПП(3-4)"/>
+    <param num="58" name="gr3_cmd" cmd="0x6603" desc="Подрыв третьей группы ПП(5-6)"/>
+    <param num="59" name="gr4_cmd" cmd="0x6604" desc="Подрыв четвертой группы ПП(7-8)"/>
+    <param num="60" name="gr5_cmd" cmd="0x6605" desc="Подрыв пятой группы ПП(9-10)"/>
+    <param num="61" name="gr6_cmd" cmd="0x6606" desc="Подрыв шестой группы ПП(11-14)"/>
+  </device>
+</document>
