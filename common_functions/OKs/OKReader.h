@@ -36,7 +36,7 @@ struct OKDATA
 	*
 	*	\brief конструктор
 	*/
-	OKDATA() {};
+    OKDATA() {}
 	/**
 	*
 	*	\brief конструктор

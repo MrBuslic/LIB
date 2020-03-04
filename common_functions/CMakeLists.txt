@@ -47,7 +47,7 @@ endif()
 file(GLOB COMMON_SOURCES *.cpp)
 file(GLOB COMMON_HEADERS *.h *.hpp)
 file(GLOB OK_HEADERS OKs/*.h OKs/*.hpp)
-file(GLOB OK_SOURCES Oks/*.cpp)
+file(GLOB OK_SOURCES OKs/*.cpp)
 
 QT5_ADD_RESOURCES(RESOURCES common_functions.qrc)
 

@@ -16,6 +16,18 @@
 
 #include "defines.h"
 
+union MKOWord
+{
+    quint16 com_word;				 // командное слово целиком
+    struct
+    {
+        quint16 count_word : 5,    // число сл.данных / команда
+            subadr : 5,   // подадрес
+            trans_dir : 1,       // направление передачи(1-чт.ќ”)
+            adr : 5;
+    };
+};
+
 struct AB_PARAMS
 {
 	CHANNELS channel;
