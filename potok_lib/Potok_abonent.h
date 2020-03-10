@@ -171,6 +171,8 @@ private:
 	//static const int LIST_SIZE = 511;
 	static const int LIST_SIZE = 100;
 	bool state;
+
+    bool need_os = true;
 };
 
 #endif

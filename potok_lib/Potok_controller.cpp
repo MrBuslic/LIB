@@ -98,6 +98,9 @@ bool Potok_Controller::send(int address, int subaddress, int word_count, bool wi
     qDebug() << "msg send";
 	if (!Msg)
 		throw std::invalid_argument("Сообщение не задано");
+    std::vector<MsgFromMonitorDB> db_vect;
+    MsgFromMonitorDB db_msg;
+
 
     MKOWord tmp_cwd;
     tmp_cwd.adr = address;
@@ -111,16 +114,58 @@ bool Potok_Controller::send(int address, int subaddress, int word_count, bool wi
 
 	run_message(Msg);
 
-    if (Msg->ControlWord & CONTROL::NORESP)
-    {
-            qDebug() << "NORESP";
-		throw Potok_OS_Error("Нет ответа", 0);
-    }
-
     if (Msg->ControlWord & CONTROL::CONTR_ERROR)
     {
         qDebug() << "CONTR_ERROR";
 		throw Potok_OS_Error("Ошибка на линии", 0);
+    }
+    db_msg.dt = QDateTime::currentMSecsSinceEpoch()*1000;
+    db_msg.addr = address;
+    db_msg.saddr = subaddress;
+    db_msg.receive = with_answer ? 1 : 0;
+    db_msg.nWords = word_count;
+    db_msg.cwd = tmp_cwd.com_word;
+    db_msg.reserveBus = false;
+    db_msg.chan = 0;
+
+    if (Msg->Format < 3)
+    {
+        PPotokMessage1 msg1 = static_cast<PPotokMessage1>(Msg);
+        db_msg.swd = msg1->StatusResponse;
+        for (int i =0; i < word_count; i++)
+            db_msg.data.push_back(msg1->Data[i]);
+    }
+    if (Msg->Format == 4)
+    {
+        PPotokMessage4 msg4 = static_cast<PPotokMessage4>(Msg);
+        db_msg.swd = msg4->StatusResponse;
+    }
+    if (Msg->Format == 5)
+    {
+        PPotokMessage5 msg5 = static_cast<PPotokMessage5>(Msg);
+        db_msg.swd = msg5->StatusResponse;
+        db_msg.data.push_back(msg5->Data);
+    }
+    if (Msg->Format == 6)
+    {
+        PPotokMessage6 msg6 = static_cast<PPotokMessage6>(Msg);
+        db_msg.swd = msg6->StatusResponse;
+        db_msg.data.push_back(msg6->Data);
+    }
+
+
+    if (Msg->ControlWord & CONTROL::NORESP)
+    {
+        db_msg.swd = 0xFF;
+    }
+    db_vect.push_back(db_msg);
+
+    card_interface->mon_db_ctrl->insertMKOData(db_vect);
+
+    if (Msg->ControlWord & CONTROL::NORESP)
+    {
+            qDebug() << "NORESP";
+        throw Potok_OS_Error("Нет ответа", 0);
     }
 
     last_cwd = Msg->CommandWord;
@@ -263,7 +308,7 @@ bool Potok_Controller::send_command(int address, F4_COMMAND code, unsigned short
     }
 
 
-    send(address, 0, code, itr->second.first, msg);
+    send(address, 31, code, itr->second.first, msg);
 
     if((itr->second.first == true) &&  (itr->second.second == true)/*Есть прием данных*/)
     {

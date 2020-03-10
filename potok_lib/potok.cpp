@@ -6,6 +6,8 @@
 
 #include "potok.h"
 
+#include "instruments.h"
+
 POTOK_INTERFACE::POTOK_INTERFACE(CARD_NUM card, CORE_NUM core) : base_bus(true)
 {
 
@@ -59,6 +61,13 @@ POTOK_INTERFACE::POTOK_INTERFACE(CARD_NUM card, CORE_NUM core) : base_bus(true)
 	qDebug() << "Control device '" << device_name.c_str() << "' has chans #=" << int(control_n_chans);
 	if (control_n_chans < 2)
 		throw Potok_CORE_Error("Недостаточное количество каналов на ведущей карте!", 0);
+
+
+    mon_db_ctrl = std::make_unique<MongoMonitorDBController_v3>();
+
+    QString conn = instr::GetIpFromSettings("MKO_db");
+
+    mon_db_ctrl->tryConnect("", conn, false);
 
 	//// Инициализация второй карты (при наличии) как монитора
 	//if (count < 2)

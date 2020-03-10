@@ -10,6 +10,8 @@
 #include <QtCore>
 #pragma warning (pop)
 
+#include "MonitorDBController.hpp"
+
 #include "Potok_controller.h"
 #include "Potok_abonent.h"
 #include "Potok_monitor.h"
@@ -87,7 +89,10 @@ private:
 	///Список мониторов
 	//MONITORS monitors;
 
+
+
 public:
+    std::unique_ptr<MongoMonitorDBController_v3> mon_db_ctrl;
 	union MKOWord
 	{
 		quint16 com_word;				 // командное слово целиком
