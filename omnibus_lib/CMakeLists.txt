@@ -11,15 +11,20 @@ cmake_minimum_required(VERSION 2.8)
 	include_directories(${Boost_INCLUDE_DIRS})
 	find_package(Qt5Core)
 	include_directories($ENV{LOKI_HOME}/include)
-	include_directories(${Qt5Core_INCLUDES} $ENV{OMNIBUS_HOME}/include)
-	link_directories($ENV{OMNIBUS_HOME}/lib)
+        include_directories(${Qt5Core_INCLUDES})
+
 	add_definitions(${Qt5Core_DEFINITIONS})
 
 	set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 	if(WIN32)
 		set(CMAKE_CXX_FLAGS "/EHa")
+                include_directories( $ENV{OMNIBUS_HOME}/include )
+                link_directories($ENV{OMNIBUS_HOME}/lib)
 		set(ADDITIONAL_LIBS BTI1553.LIB BTICARD.LIB)
 	else()
+                include_directories( $ENV{OMNIBUS_HOME} )
+                link_directories($ENV{OMNIBUS_HOME})
+
 		set(ADDITIONAL_LIBS btiCard bti1553 pthread)
 	endif()
 	
