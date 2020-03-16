@@ -773,9 +773,13 @@ void MyDockWidget::synchron_query(qint64 dt)
 		}
 	}
 	synchronizeFindList = standartFindList;
+	prev_dt = dt;
+	if (QString(typeid(*this).name()).contains("MonitorWidget"))
+	{
+		dt /= 1000;
+	}
 	QString tmp_dt_string = QDateTime::fromMSecsSinceEpoch(dt).toString("dd.MM.yyyy hh:mm:ss.zzz");
 	synchronizeFindList[0].insert("MSK2", tmp_dt_string);
-	prev_dt = dt;
 	cur_thr->synchronize(&synchronizeFindList);
 }
 
@@ -1063,6 +1067,7 @@ void MyDockWidget::find_act_activated()
 	{
 		qint64 _dt = res["dt"].toULongLong();
 		qDebug() << "found dt: " << _dt;
+
 		synchron_query(_dt);
 	}
 }
