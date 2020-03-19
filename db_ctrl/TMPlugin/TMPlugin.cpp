@@ -71,6 +71,7 @@ void TMWidget::slot_menu_prot(QPoint pos)
 
 TMFilter::TMFilter(QWidget *parent) :MyFilterWidget(parent)
 {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
 	QVBoxLayout *v_layout = new QVBoxLayout(this);
 	//setFixedSize(100, 100);
 	setMinimumWidth(400);
@@ -105,6 +106,10 @@ TMFilter::TMFilter(QWidget *parent) :MyFilterWidget(parent)
 	code_Edit_2->setMaximumHeight(25);
 	code_Edit_2->setMaximumWidth(155);
 
+	loadFilter_btn = new QPushButton("Загрузить фильтры", this);
+	saveFilter_btn = new QPushButton("Сохранить фильтры ", this);
+	cleanFilter_btn = new QPushButton("Очистить фильтры", this);
+
 	text_gridLayout = new QGridLayout;
 	text_gridLayout->addWidget(code_Label, 0, 0, 1, 2, Qt::AlignHCenter);
 	text_gridLayout->addWidget(code_Edit, 1, 0);
@@ -131,21 +136,72 @@ TMFilter::TMFilter(QWidget *parent) :MyFilterWidget(parent)
 	h_filterProtocolLayout->addWidget(filterProtocolGroupBox);
 	h_filterProtocolLayout->addWidget(filter_textProtocolGroupBox);
 	//h_filterProtocolLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
-
+	QHBoxLayout *lay_buttons = new QHBoxLayout();
+	lay_buttons->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+	lay_buttons->addWidget(saveFilter_btn);
+	lay_buttons->addWidget(loadFilter_btn);
+	lay_buttons->addWidget(cleanFilter_btn);
 
 
 	v_layout->setMargin(1);
 	v_layout->setSpacing(1);
 	v_layout->addLayout(h_filterProtocolLayout);
-	
+	v_layout->addLayout(lay_buttons);
 
 	connect(MSK1Edit, &QLineEdit::textChanged, this, &TMFilter::MSKTextCheck);
 	connect(MSK2Edit, &QLineEdit::textChanged, this, &TMFilter::MSKTextCheck);
-	
+	connect(cleanFilter_btn, &QPushButton::clicked, this, &TMFilter::CleanFilters);
+	connect(loadFilter_btn, &QPushButton::clicked, this, &TMFilter::LoadFilters);
+	connect(saveFilter_btn, &QPushButton::clicked, this, &TMFilter::SaveFilters);
 
 
 }
 
+void TMFilter::CleanFilters() {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "clear_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	code_Edit->setText(settings->value("code_Edit", "").toString());
+	code_Edit_2->setText(settings->value("code_Edit_2", "").toString());
+	settings->endGroup();
+}
+void TMFilter::LoadFilters() {
+	settings_dir_path = QFileDialog::getOpenFileName(this, "Открыть набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	code_Edit->setText(settings->value("code_Edit", "").toString());
+	code_Edit_2->setText(settings->value("code_Edit_2", "").toString());
+	settings->endGroup();
+}
+void TMFilter::SaveFilters() {
+	settings_dir_path = QFileDialog::getSaveFileName(this, "Сохранить набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->remove("");
+	settings->beginGroup("StandartSettigs");
+	settings->setValue("MSK1Edit", MSK1Edit->text());
+	settings->setValue("MSK2Edit", MSK2Edit->text());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	settings->setValue("code_Edit", MSK1Edit->text());
+	settings->setValue("code_Edit_2", MSK2Edit->text());
+	settings->endGroup();
+	//settings->setValue("Forms/countForms", formValueList.size() - 1);
+	settings->sync();
+}
 QList<QMap<QString, QVariant> > TMFilter::getQueryStruct()
 {
 	list.clear();

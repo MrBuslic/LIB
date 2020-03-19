@@ -678,6 +678,7 @@ void FrameWidget::Any_dlg(QString SD)
 
 FrameFilter::FrameFilter(QWidget *parent) :MyFilterWidget(parent)
 {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
 	QVBoxLayout *v_layout = new QVBoxLayout(this);
 
 	MSKLabel = new QLabel("MSK", this);
@@ -768,6 +769,10 @@ FrameFilter::FrameFilter(QWidget *parent) :MyFilterWidget(parent)
 	connect(FormatIK15, &QPushButton::clicked, this, &FrameFilter::setFormatIKButton);
 	connect(FormatIK8, &QPushButton::clicked, this, &FrameFilter::setFormatIKButton);
 	connect(FormatIKWTF8, &QPushButton::clicked, this, &FrameFilter::setFormatIKButton);
+	
+	loadFilter_btn = new QPushButton("Загрузить фильтры", this);
+	saveFilter_btn = new QPushButton("Сохранить фильтры ", this);
+	cleanFilter_btn = new QPushButton("Очистить фильтры", this);
 
 	//translateToQ10Button = new QPushButton("Преобразовать в q10",this);
 	//translateToQ10Button->setFlat(true);
@@ -872,12 +877,17 @@ FrameFilter::FrameFilter(QWidget *parent) :MyFilterWidget(parent)
 
 	h_filterIKLayout->addWidget(filter1IkGroupBox);
 	h_filterIKLayout->addWidget(filter2IkGroupBox);
+	QHBoxLayout *lay_buttons = new QHBoxLayout();
+	lay_buttons->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
 
+	lay_buttons->addWidget(saveFilter_btn);
+	lay_buttons->addWidget(loadFilter_btn);
+	lay_buttons->addWidget(cleanFilter_btn);
 	//h_filterIKLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
 	v_layout->setMargin(11);
 	v_layout->setSpacing(8);
 	v_layout->addLayout(h_filterIKLayout);
-	//v_layout->addLayout(BD_IKmini2GridLayout);
+    v_layout->addLayout(lay_buttons);
 	
 
 	// connect(findButton, &QPushButton::clicked, &MyDockWidget::startSearch); //подключение к обновлен таблицы
@@ -885,12 +895,93 @@ FrameFilter::FrameFilter(QWidget *parent) :MyFilterWidget(parent)
 	 connect(MSK2Edit, &QLineEdit::textChanged, this, &FrameFilter::MSKTextCheck);
 	 connect(BT1Edit, &QLineEdit::textChanged, this, &FrameFilter::MSKTextCheck);
 	 connect(BT2Edit, &QLineEdit::textChanged, this, &FrameFilter::MSKTextCheck);
+	 connect(cleanFilter_btn, &QPushButton::clicked, this, &FrameFilter::CleanFilters);
+	 connect(loadFilter_btn, &QPushButton::clicked, this, &FrameFilter::LoadFilters);
+	 connect(saveFilter_btn, &QPushButton::clicked, this, &FrameFilter::SaveFilters);
 	 // connect(IKViewButton, &QPushButton::clicked, this, &FrameFilter::IKView);
 	// connect(translateToQ10Button, &QPushButton::clicked, this, &FrameFilter::Q10View);
 	//mainTable->resizeColumnsToContents();
 
 }
 Image::Image() : Qim(100, 100, QImage::Format_RGB32) {}
+
+
+
+void FrameFilter::CleanFilters() {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "clear_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	BT1Edit->setText(settings->value("BT1Edit", "").toString());
+	BT2Edit->setText(settings->value("BT2Edit", "").toString());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	nStartFrameEdit->setText(settings->value("nStartFrameEdit", "").toString());
+	nEndFrameEdit->setText(settings->value("nEndFrameEdit", "").toString());
+	KFKEdit1->setText(settings->value("KFKEdit1", "").toString());
+	KFKEdit2->setText(settings->value("KFKEdit2", "").toString());
+	Kvitancii_ComboBox->setCurrentText(settings->value("Kvitancii_ComboBox", "").toString());
+	DTK_ComboBox->setCurrentText(settings->value("DTK_ComboBox", "").toString());
+	MD_CBK_ComboBox->setCurrentText(settings->value("MD_CBK_ComboBox", "").toString());
+	FormatIK15->setStyleSheet(settings->value("FormatIK15", "").toString());
+	FormatIK8->setStyleSheet(settings->value("FormatIK8", "").toString());
+	FormatIKWTF8->setStyleSheet(settings->value("FormatIKWTF8", "").toString());
+	settings->endGroup();
+}
+void FrameFilter::LoadFilters() {
+	settings_dir_path = QFileDialog::getOpenFileName(this, "Открыть набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	BT1Edit->setText(settings->value("BT1Edit", "").toString());
+	BT2Edit->setText(settings->value("BT2Edit", "").toString());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	nStartFrameEdit->setText(settings->value("nStartFrameEdit", "").toString());
+	nEndFrameEdit->setText(settings->value("nEndFrameEdit", "").toString());
+	KFKEdit1->setText(settings->value("KFKEdit1", "").toString());
+	KFKEdit2->setText(settings->value("KFKEdit2", "").toString());
+	Kvitancii_ComboBox->setCurrentText(settings->value("Kvitancii_ComboBox", "").toString());
+	DTK_ComboBox->setCurrentText(settings->value("DTK_ComboBox", "").toString());
+	MD_CBK_ComboBox->setCurrentText(settings->value("MD_CBK_ComboBox", "").toString());
+	FormatIK15->setStyleSheet(settings->value("FormatIK15", "").toString());
+	FormatIK8->setStyleSheet(settings->value("FormatIK8", "").toString());
+	FormatIKWTF8->setStyleSheet(settings->value("FormatIKWTF8", "").toString());
+	settings->endGroup();
+
+}
+void FrameFilter::SaveFilters() {
+	settings_dir_path = QFileDialog::getSaveFileName(this, "Сохранить набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->remove("");
+	settings->beginGroup("StandartSettigs");
+	settings->setValue("MSK1Edit", MSK1Edit->text());
+	settings->setValue("MSK2Edit", MSK2Edit->text());
+	settings->setValue("BT1Edit", BT1Edit->text());
+	settings->setValue("BT2Edit", BT2Edit->text());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	settings->setValue("nStartFrameEdit", nStartFrameEdit->text());
+	settings->setValue("nEndFrameEdit", nEndFrameEdit->text());
+	settings->setValue("KFKEdit1", KFKEdit1->text());
+	settings->setValue("KFKEdit2", KFKEdit2->text());
+	settings->setValue("Kvitancii_ComboBox", Kvitancii_ComboBox->currentText());
+	settings->setValue("DTK_ComboBox", DTK_ComboBox->currentText());
+	settings->setValue("MD_CBK_ComboBox", MD_CBK_ComboBox->currentText());
+	settings->setValue("FormatIK15", FormatIK15->styleSheet());
+	settings->setValue("FormatIK8", FormatIK8->styleSheet());
+	settings->setValue("FormatIKWTF8", FormatIKWTF8->styleSheet());
+	settings->endGroup();
+	settings->sync();
+}
 
 
 void FrameWidget::IKView()

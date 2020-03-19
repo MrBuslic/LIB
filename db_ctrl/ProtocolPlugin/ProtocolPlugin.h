@@ -34,7 +34,7 @@ class ProtocolFilter : public MyFilterWidget
 	Q_OBJECT
 public:
 	ProtocolFilter(QWidget* parent = 0);
-	
+
 
 public:
 	virtual QList<QMap<QString, QVariant> > getQueryStruct();
@@ -62,10 +62,17 @@ public:
 	QHBoxLayout *h2_filterProtocolLayout;
 	QLabel *MSGLabel;
 	QTextEdit *MSGEdit;
+	QString settings_dir_path;
+	QPushButton * cleanFilter_btn;
+	QPushButton * saveFilter_btn;
+	QPushButton * loadFilter_btn;
 public slots:
 	void MSKTextCheck(QString str);
 	void setDefaultFilters();
 	void setAllFilters();
+	void CleanFilters();
+	void LoadFilters();
+	void SaveFilters();
 };
 
 
