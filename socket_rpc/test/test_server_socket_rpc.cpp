@@ -419,7 +419,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 0;
 		}
 	}
@@ -439,7 +439,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 0;
 		}
 	}
@@ -458,7 +458,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 1;
 		}
 	}
@@ -483,7 +483,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 0;
 		}
 	}
@@ -502,7 +502,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return QString();
 		}
 	}
@@ -525,7 +525,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 0;
 		}
 	}
@@ -548,7 +548,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 0;
 		}
 	}
@@ -569,7 +569,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 0;
 		}
 	}
@@ -591,7 +591,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 1;
 		}
 	}
@@ -617,7 +617,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 1;
 		}
 	}
@@ -642,7 +642,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 1;
 		}
 	}
@@ -663,7 +663,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 1;
 		}
 	}
@@ -688,7 +688,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return 1;
 		}
 	}
@@ -707,7 +707,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("ÕÂËÁ‚ÂÒÚÌÓÂ ËÒÍÎ˛˜ÂÌËÂ");
+			app->toProtocol_send("–ù–µ–∏–∑–≤–µ—Å—Ç–Ω–æ–µ –∏—Å–∫–ª—é—á–µ–Ω–∏–µ");
 			return QString();
 		}
 	}

@@ -89,19 +89,83 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
             db_msg.chan = 1;
             db_msg.addr = address;
 
-            if (ev_str.Format == 6)
+
+            MKOWord tmp_cwd;
+
+            if (ev_str.Format == 4)
+            {
+
+                db_msg.saddr = 31;
+                tmp_cwd.trans_dir = 1;
+
+                unsigned int errval = RT_Stop(chan_handle);
+                errval = RT_CloseChannel(chan_handle);
+                errval = RT_OpenChannel(device_name.c_str(), cur_channel, &chan_handle);
+                qDebug() << "reconfig errval " << errval;
+
+                RT_CONFIG rt_conf;
+                rt_conf.Fault = 0;
+                rt_conf.RuleCommandEnable = 0xFFFFFFFF;
+                rt_conf.ReceiveParameters = FORBIDSRQRST;
+                rt_conf.AnswerBits = 0;
+
+
+                errval = RT_SetConfig(chan_handle, &rt_conf);
+               qDebug() << "reconfig errval 2 " << errval;
+
+
+
+                  errval = RT_Start(chan_handle, address);
+
+
+                  send_data_f5(0, last_vs);
+            }
+
+            if ((ev_str.Format == 6) || (ev_str.Format == 5))
             {
                 tmp_msg.sd << ev_str.Data[0];
                 tmp_msg.saddr = 31;
-                tmp_list << tmp_msg;
+
+                db_msg.saddr = 31;
+                if (ev_str.Format == 6)
+                {
+                    db_msg.data.push_back(ev_str.Data[0]);
+                    tmp_list << tmp_msg;
+                    tmp_cwd.trans_dir = 0;
+                }
+                else {
+                    db_msg.data.push_back(last_vs);
+                    tmp_cwd.trans_dir = 1;
+                }
             }
-            if (ev_str.Format == 1)
+            if ((ev_str.Format == 1) || (ev_str.Format == 2))
             {
                 for (int i =0 ; i < ev_str.Size_Command; i++)
+                {
                     tmp_msg.sd << ev_str.Data[i];
+                    db_msg.data.push_back(ev_str.Data[i]);
+                }
                 tmp_msg.saddr = ev_str.Subaddr;
-                tmp_list << tmp_msg;
+                db_msg.saddr = ev_str.Subaddr;
+
+                if (ev_str.Format == 1)
+                {
+                    tmp_list << tmp_msg;
+                    tmp_cwd.trans_dir = 0;
+                }
+                else {
+                    tmp_cwd.trans_dir = 1;
+                }
             }
+
+
+            tmp_cwd.adr = db_msg.addr;
+            tmp_cwd.subadr = db_msg.saddr;
+            db_msg.nWords = ev_str.Size_Command;
+            tmp_cwd.count_word = db_msg.nWords;
+
+            db_msg.cwd = tmp_cwd.com_word;
+
             db_vect.push_back(db_msg);
             qDebug() << QString("new msg format %1 flags %2 Subaddr %3 Size_Command %4").arg(ev_str.Format).arg(ev_str.Flags, 2, 16, QChar('0')).arg(ev_str.Subaddr).arg(ev_str.Size_Command);
         }
@@ -128,7 +192,7 @@ bool Potok_Abonent::send_data_f5(int cmd_code, unsigned short _word)
 {
     qDebug() << "set f5 " << _word;
     //unsigned int errval = RT_SetMessage(chan_handle, static_cast<char>(31), static_cast<unsigned short>(1), &_word);
-
+    last_vs = _word;
     unsigned int errval = RT_SetRequest(chan_handle, _word, need_os ? 0 : 8);
     if (errval)
         throw Potok_MON_Error("Ошибка задания данных ф5 на подадресе ОУ", Potok_MON_Error::Mon_OtherHardFailure);

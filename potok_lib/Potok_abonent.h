@@ -173,6 +173,9 @@ private:
 	bool state;
 
     bool need_os = true;
+
+    unsigned short last_vs;
+
 };
 
 #endif
