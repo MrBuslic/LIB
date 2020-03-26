@@ -921,12 +921,19 @@ void FrameFilter::CleanFilters() {
 	nEndFrameEdit->setText(settings->value("nEndFrameEdit", "").toString());
 	KFKEdit1->setText(settings->value("KFKEdit1", "").toString());
 	KFKEdit2->setText(settings->value("KFKEdit2", "").toString());
-	Kvitancii_ComboBox->setCurrentText(settings->value("Kvitancii_ComboBox", "").toString());
-	DTK_ComboBox->setCurrentText(settings->value("DTK_ComboBox", "").toString());
-	MD_CBK_ComboBox->setCurrentText(settings->value("MD_CBK_ComboBox", "").toString());
+	Kvitancii_ComboBox->setCurrentText(settings->value("Kvitancii_ComboBox", "Все").toString());
+	DTK_ComboBox->setCurrentText(settings->value("DTK_ComboBox", "Все").toString());
+	MD_CBK_ComboBox->setCurrentText(settings->value("MD_CBK_ComboBox", "Все").toString());
+	//Kvitancii_ComboBox->setCurrentText(Kvitancii_ComboBox(0).toS);
+	//MD_CBK_ComboBox->setCurrentText("Все");
+	//DTK_ComboBox->setCurrentText("Все");
+	//Kvitancii_ComboBox->setCurrentText("Все");
 	FormatIK15->setStyleSheet(settings->value("FormatIK15", "").toString());
 	FormatIK8->setStyleSheet(settings->value("FormatIK8", "").toString());
 	FormatIKWTF8->setStyleSheet(settings->value("FormatIKWTF8", "").toString());
+	//FormatIK15->setStyleSheet("background - color: rgb(149, 188, 242);");
+	//FormatIK8->setStyleSheet("background - color: rgb(149, 188, 242);");
+	//FormatIKWTF8->setStyleSheet("background - color: rgb(149, 188, 242);");
 	settings->endGroup();
 }
 void FrameFilter::LoadFilters() {
