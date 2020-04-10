@@ -4,6 +4,7 @@
 #include <qsize.h>
 #include <qrect.h>
 #include <QtPlugin>
+#include <qpluginloader.h>
 #include <qvector.h>
 #include <qstringlist.h>
 #include <qmutex.h>
