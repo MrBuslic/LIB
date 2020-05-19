@@ -135,7 +135,11 @@ Param* OperatorsXmlReader::parseParam(const boost::property_tree::wptree::value_
 			par->fix_values.push_back(instr::convertToVariant(val, par->type, &eng));
 		}
 	}
-
+	if (!par->children.isEmpty())
+	{
+		par->def_value = QVariant();
+		par->fix_values = QVariantList();
+	}
 	return par;
 }
 
