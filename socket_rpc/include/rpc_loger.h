@@ -15,7 +15,8 @@
 #include <memory>
 #include <qlayout.h>
 #include <loki/Singleton.h>
-
+#include <qdebug.h>
+#include <qdatetime.h>
 #ifndef SINGLETON_DEF
 #define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
 #endif
@@ -47,6 +48,7 @@ public:
 	*/
 	void toLog(QString _str) 
 	{
+		//qDebug() << QTime::currentTime().toString("hh:mm:ss.zzz ") + _str;
 		emit rpc_toLog(_str);
 	}
 	static QString QVariantToString(const QVariant& _var)

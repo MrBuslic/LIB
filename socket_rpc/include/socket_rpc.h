@@ -1,5 +1,10 @@
 #ifndef SOCKET_RPC_H
 #define SOCKET_RPC_H
+
+#ifdef _AFXDLL
+#include <afxmt.h>
+#endif
+
 #ifdef _WIN32
 #include "winsock2.h"
 #endif
