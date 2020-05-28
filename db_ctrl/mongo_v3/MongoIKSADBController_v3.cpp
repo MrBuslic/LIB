@@ -174,153 +174,77 @@ QString MongoIKSADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 	{
 		stackQuery.clear();
 
-		if (queryList->at(i).contains("BT1") || queryList->at(i).contains("BT2") || queryList->at(i).contains("UTC1") || queryList->at(i).contains("UTC2"))
-		{
-			QString bv_query = "";
-
-			if (queryList->at(i).contains("BT1") || queryList->at(i).contains("BT2"))
-			{
-				QTime c = QTime::fromString(queryList->at(i)["BT1"].toString(), "hh:mm:ss");
-				int BVDiscret1 = c.second() + c.minute() * 60 + c.hour() * 3600;
-				queryList->at(i).contains("BT1") ? BVDiscret1 /= 4 : BVDiscret1 = 0;
-				c = QTime::fromString(queryList->at(i)["BT2"].toString(), "hh:mm:ss");
-				int BVDiscret2 = c.second() + c.minute() * 60 + c.hour() * 3600;
-				queryList->at(i).contains("BT2") ? BVDiscret2 /= 4 : BVDiscret2 = 21600;
-				BVDiscret2 += 1;	// на дискрет больше, чтобы отображать все обмены введёного дискрета, а не один
-				QStringList dtList = BVController->getDTbyBV(BVDiscret1, BVDiscret2);
-				QString tmp_string = "";
-				QString and_string = "";
-				bool and_flag = false;	// Если в листе нечётное количество, последний dt останется без {$and}
-				if (!dtList.isEmpty())
-				{
-					for (int i = 0; i <= dtList.size() - 1; i++)
-					{
-						and_flag = false;
-						if (i % 2 == 0)
-							tmp_string += QString("{\"dt\":{\"$gte\":%1}},").arg(dtList.at(i));
-						else
-						{
-							and_flag = true;
-							tmp_string += QString("{\"dt\":{\"$lte\":%1}},").arg(dtList.at(i));
-							tmp_string.remove(tmp_string.size() - 1, 1);
-							and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
-							tmp_string.clear();
-						}
-						
-					}
-					if (!and_flag)
-					{
-						tmp_string.remove(tmp_string.size() - 1, 1);
-						and_string += QString("{\"$and\":[%1]},").arg(tmp_string);
-					}
-					and_string.remove(and_string.size() - 1, 1);
-					stackQuery += QString("{\"$or\":[%1]},").arg(and_string);
-
-					//QString dt = dtList.at(dtList.size() - 1);
-					//stackQuery += QString("{dt:{$lt: %1}},").arg(dt);
-				}
-				else
-				{
-					stackQuery += QString("{\"dt\":{\"$eq\": 0}},"); // Ломаю поиск, если БВ не нашёлся
-				}
-
-			}
-
-			if (queryList->at(i).contains("UTC1"))
-			{
-				qint64 tmp_time = QDateTime::fromString(queryList->at(i)["UTC1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
-				tmp_time *= 1000;
-				bv_query = QString("{\"utc\":{\"$gte\":%1}}").arg(QString::number(tmp_time));
-				QStringList dtList = BVController->getDTbyBV(bv_query);
-				if (!dtList.isEmpty())
-				{
-
-					QString dt = dtList.at(0);
-					stackQuery += QString("{\"dt\":{\"$gte\": %1}},").arg(dt);
-				}
-				else
-				{
-					stackQuery += QString("{\"dt\":{\"$eq\": 0}},"); // Ломаю поиск, если БВ не нашёлся
-				}
-			}
-			if (queryList->at(i).contains("UTC2"))
-			{
-				qint64 tmp_time = QDateTime::fromString(queryList->at(i)["UTC2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
-				tmp_time *= 1000;
-				bv_query = QString("{\"utc\":{\"$lte\":%1}}").arg(QString::number(tmp_time));
-				QStringList dtList = BVController->getDTbyBV(bv_query);
-				if (!dtList.isEmpty())
-				{
-
-					QString dt = dtList.at(0);
-					stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(dt);
-				}
-				else
-				{
-					stackQuery += QString("{\"dt\":{\"$eq\": 0}},"); // Ломаю поиск, если БВ не нашёлся
-				}
-			}
-		}
-		if (queryList->at(i).contains("MSK1"))
+        if (queryList->at(i).contains("MSK1"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
-			tmp_time *= 1000;
 			stackQuery += QString("{\"dt\":{\"$gte\": %1}},").arg(QString::number(tmp_time));
 		}
 		if (queryList->at(i).contains("MSK2"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
-			tmp_time *= 1000;
 			stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(QString::number(tmp_time));
 		}
-		if (queryList->at(i).contains("addr"))
+        if (queryList->at(i).contains("AO"))
 		{
-			int tmp_addr = queryList->at(i)["addr"].toInt();
+            int tmp_addr = queryList->at(i)["AO"].toInt();
 			if (tmp_addr < 0)
-				stackQuery += QString("{\"addr\":{\"$ne\":%1}},").arg(-tmp_addr);
+                stackQuery += QString("{\"addr_O\":{\"$ne\":%1}},").arg(-tmp_addr);
 			else
-				stackQuery += QString("{\"addr\":{\"$eq\":%1}},").arg(tmp_addr);
+                stackQuery += QString("{\"addr_O\":{\"$eq\":%1}},").arg(tmp_addr);
 		}
-		if (queryList->at(i).contains("paddr"))
+        if (queryList->at(i).contains("AP"))
+        {
+            int tmp_addr = queryList->at(i)["AP"].toInt();
+            if (tmp_addr < 0)
+                stackQuery += QString("{\"addr_P\":{\"$ne\":%1}},").arg(-tmp_addr);
+            else
+                stackQuery += QString("{\"addr_P\":{\"$eq\":%1}},").arg(tmp_addr);
+        }
+
+        if (queryList->at(i).contains("MKO"))
 		{
-			stackQuery += QString("{\"saddr\":{\"$eq\":%1}},").arg(queryList->at(i)["paddr"].toInt());
+            stackQuery += QString("{\"num_MKO\":{\"$eq\":%1}},").arg(queryList->at(i)["MKO"].toInt());
 		}
 
-		if (queryList->at(i).contains("countSD"))
-		{
-			stackQuery += QString("{\"nWords\":{\"$eq\":%1}},").arg(queryList->at(i)["countSD"].toInt());
-		}
-		if (queryList->at(i).contains("SD"))
+        if (queryList->at(i).contains("filter"))
 		{
 			//"{$or:[{$and:[{addr:{$eq:4}},{saddr:{$eq:4}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]},{$and:[{addr:{$eq:4}},{saddr:{$eq:3}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]}]}";
-			QStringList sd_list = queryList->at(i)["SD"].toString().split(" ");
-			for (int i = 0; i < sd_list.size(); ++i)
-			{
-				if (sd_list.at(i).size() == 9)	//8000mFF00
-				{
-					QStringList tmp_sd_list = sd_list.at(i).split("m");
-					uint etalon = strToHexOneWord(tmp_sd_list.at(0));
-					uint maska = strToHexOneWord(tmp_sd_list.at(1));
-					uint res = etalon & maska;
-					stackQuery += QString("{\"$where\": \"sdmask(this.words[%1], %2) == %3\"},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
-				}
+            QStringList sd_list = queryList->at(i)["filter"].toString().split(" ");
+            for (int i = 0; i < sd_list.size(); ++i)
+            {
+                if (sd_list.at(i).size() == 5)	//8000mFF00
+                {
+                    QStringList tmp_sd_list = sd_list.at(i).split("m");
+                    uint etalon = strToHexOneWord(tmp_sd_list.at(0));
+                    uint maska = strToHexOneWord(tmp_sd_list.at(1));
+                    uint one_mask = etalon & maska;
+                    uint null_mask = (~etalon) & maska;
+                    uint res = etalon & maska;
+                    if (one_mask != 0)
+                        stackQuery += QString("{\"words.%1\" : {\"$bitsAllSet\" : %2}},").arg(i).arg(one_mask);
+                    if (null_mask != 0)
+                        stackQuery += QString("{\"words.%1\" : {\"$bitsAllClear\" : %2}},").arg(i).arg(null_mask);
+                    //stackQuery += QString("{\"$expr\": {\"$eq\":[ {\"$multiply\":[\"words.%1\", \"NumberDecimal\"(\"%2\")] },\"NumberDecimal\"(\"%3\")]}},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
 
-				if (sd_list.at(i).size() == 5)	//!8000
-				{
-					QString tmp_str = sd_list.at(i);
-					tmp_str.remove(0, 1);
-					stackQuery += QString("{\"$where\": \"this.words[%1] != testprint(%2)\"},").arg(QString::number(i)).arg(QString::number(strToHexOneWord(tmp_str)));
-				}
+                    //{"$expr": {"$eq":[{"$multiply":[{"$arrayElemAt":["$words", 0]}, NumberDecimal("1")] }, NumberDecimal("1")]}}
+                }
 
-				if (sd_list.at(i).size() == 4)	//
-				{
-					if (sd_list.at(i) != "xxxx")	//8000
-					{
-						stackQuery += QString("{\"$where\": \"this.words[%1] == testprint(%2)\"},").arg(QString::number(i)).arg(QString::number(strToHexOneWord(sd_list.at(i))));
-					}
-				}
+                if (sd_list.at(i).size() == 3)	//!8000
+                {
+                    QString tmp_str = sd_list.at(i);
+                    tmp_str.remove(0, 1);
+                    stackQuery += QString("{\"words.%1\" : {\"$ne\" : %2}},").arg(i).arg(strToHexOneWord(tmp_str));
+                }
 
-			}
+                if (sd_list.at(i).size() == 2)	//
+                {
+                    if (sd_list.at(i) != "xx")	//8000
+                    {
+                        stackQuery += QString("{\"words.%1\" : {\"$eq\" : %2}},").arg(i).arg(strToHexOneWord(sd_list.at(i)));
+                    }
+                }
+
+            }
 			//QString tmp = queryList->at(i)->SD;
 			//int q = tmp.size();
 			//while (tmp.size() % 4)
@@ -336,54 +260,9 @@ QString MongoIKSADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 			//stackQuery.remove(stackQuery.size() - 1, 1); //удалить последнюю запятую
 			//stackQuery += QString("]},");
 		}
-		//if (!queryList->at(i)->OK.isEmpty())
-		//{
-		//	stackQuery += QString("{saddr:{$eq:%1}},").arg(queryList->at(i)->OK);
-		//}
-		if (queryList->at(i).contains("CW"))
-		{
-			stackQuery += strToHex("\"cwd\"", queryList->at(i)["CW"].toString());
-			//stackQuery += QString("{cwd:{$eq:%1}},").arg(queryList->at(i)->CW);
-		}
-		if (queryList->at(i).contains("AW"))
-		{
-			stackQuery += strToHex("\"swd\"", queryList->at(i)["AW"].toString());
-			//stackQuery += QString("{swd:{$eq:%1}},").arg(queryList->at(i)->AW);
-		}
-		if (queryList->at(i).contains("MMKO1") && !queryList->at(i)["MMKO1"].toBool())
-			stackQuery += QString("{\"chan\":{\"$ne\": 0}},");
-		if (queryList->at(i).contains("MMKO2") && !queryList->at(i)["MMKO2"].toBool())
-			stackQuery += QString("{\"chan\":{\"$ne\": 1}},");
-
-		if (queryList->at(i).contains("LMKO1") && !queryList->at(i)["LMKO1"].toBool())
-			stackQuery += QString("{\"reserveBus\":{\"$ne\": false}},");
-		if (queryList->at(i).contains("LMKO2") && !queryList->at(i)["LMKO2"].toBool())
-			stackQuery += QString("{\"reserveBus\":{\"$ne\": true}},");
 
 		if (queryList->at(i).contains("fullquery"))
 			stackQuery += queryList->at(i)["fullquery"].toString()+",";
-
-		bool tmp_format1 = true;
-		bool tmp_format2 = true;
-		bool tmp_format4 = true;
-		if (queryList->at(i).contains("format1") && !queryList->at(i)["format1"].toBool())
-			tmp_format1 = false;
-		if (queryList->at(i).contains("format2") && !queryList->at(i)["format2"].toBool())
-			tmp_format2 = false;
-		if (queryList->at(i).contains("format3") && !queryList->at(i)["format3"].toBool())
-			tmp_format4 = false;
-
-		if (!tmp_format1)
-			stackQuery += QString("{\"receive\":{\"$eq\": true}},");
-
-		if (!tmp_format2 && tmp_format4)
-			stackQuery += QString("{\"$or\":[{\"receive\":{\"$eq\": false}}, {\"$or\":[{\"saddr\":{\"$eq\": 0}}, {\"saddr\":{\"$eq\": 31}}]}]},");
-
-		if (!tmp_format2 && !tmp_format4)
-			stackQuery += QString("{\"receive\":{\"$eq\": false}},");
-
-		if (tmp_format2 && !tmp_format4)
-			stackQuery += QString("{\"$and\":[{\"saddr\":{\"$ne\": 0}}, {\"saddr\":{\"$ne\": 31}}]},");
 
 		QString last_id = getLastId();
 
