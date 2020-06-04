@@ -266,7 +266,8 @@ void RPC_PARSER::form_srv_cpp()
 	out << "			QVariantList signal_data;\n";
 	out << "			QString signal_name;\n";
 	out << "			tmp_stream >> signal_name;\n";
-		
+	out << "			if (!data_map.contains(signal_name))\n";
+	out << "				return;\n";
 	out << "			if (signal_name == \"connect\")\n";
 	out << "			{\n";
 	out << "				tmp_stream >> signal_name;\n";
