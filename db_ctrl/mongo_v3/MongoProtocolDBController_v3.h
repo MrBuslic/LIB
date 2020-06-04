@@ -53,6 +53,7 @@ public:
 	*	\return -- запрос в виде строки.
 	*/
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
+	virtual bool tryConnect(QString col_name, QString db_ip, bool create);
 private:
 	/**
 	*	\brief -- Конвертация сообщения в объект BSON;

@@ -10,11 +10,25 @@
 #include <QtCore>
 #pragma warning (pop)
 
+#include "MonitorDBController.hpp"
+
 #include "Potok_controller.h"
 #include "Potok_abonent.h"
 #include "Potok_monitor.h"
 
 #include "defines.h"
+
+union MKOWord
+{
+    quint16 com_word;				 // командное слово целиком
+    struct
+    {
+        quint16 count_word : 5,    // число сл.данных / команда
+            subadr : 5,   // подадрес
+            trans_dir : 1,       // направление передачи(1-чт.ќ”)
+            adr : 5;
+    };
+};
 
 struct AB_PARAMS
 {
@@ -75,7 +89,10 @@ private:
 	///Список мониторов
 	//MONITORS monitors;
 
+
+
 public:
+    std::unique_ptr<MongoMonitorDBController_v3> mon_db_ctrl;
 	union MKOWord
 	{
 		quint16 com_word;				 // командное слово целиком

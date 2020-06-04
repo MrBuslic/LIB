@@ -17,6 +17,11 @@
 
 class OMNIBUS_INTERFACE;
 
+struct MKO_AB_MSG
+{
+	int saddr;
+	QVariantList sd;
+};
 
 /**
  * \class OMNI_AB_Error
@@ -86,6 +91,8 @@ public:
 	 */
 	bool send_datablock_async(int sub_addr, int word_count, unsigned short* words);
 
+	QList<MKO_AB_MSG> read_buf();
+
 	///Получение текущего канала передачи МКО
 	CHANNELS get_channel() const
 	{
@@ -141,9 +148,11 @@ protected:
 
 	MSGADDR get_msg_addr(int sub_addr, bool f5 = false);
 	LISTADDR get_list_addr(int sub_addr, int msg_count);
+	LISTADDR get_list_addr_read(int sub_addr, int msg_count);
 private:
 	std::map<int, MSGADDR> addrCache;	// subaddr -> MSGADDR
 	std::map<int, LISTADDR> addrCacheList;
+	std::map<int, LISTADDR> readCacheList;
 	///Указатель на объект управления OMNIBusBox
 	OMNIBUS_INTERFACE *card_interface;
 	///Текущий канал МКО

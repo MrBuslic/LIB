@@ -1,5 +1,7 @@
 <RCC>
     <qresource prefix="/">
 	<file>jslint.js</file>
+      <file>okdata.xml</file>
+      <file>vismko.xml</file>
     </qresource>
 </RCC>

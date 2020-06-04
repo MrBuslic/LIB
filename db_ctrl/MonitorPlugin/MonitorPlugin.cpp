@@ -4,7 +4,9 @@
 #include <qclipboard.h>
 #include "instruments.h"
 #include "rpc_loger.h"
+#include "OKs/OKReader.h"
 
+static OKController ok_ctrl;
 
 void MonitorWidget::updateData()
 {
@@ -52,10 +54,10 @@ void MonitorWidget::updateData()
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.nWords)));		// Количество слов данных COUNT_CD = 8 
 		QStandardItem* new_sd_item;
 		if ((obj.addr == 4) && ((obj.saddr == 28)||(obj.saddr == 29)))
-			new_sd_item = new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(8)).arg(obj.words));
+			new_sd_item = new QStandardItem(QString("<pre><font color = \"%1\" face = \"Consolas\" size = 4><b>%2</b></font></pre>").arg(instr::get_aik_colour(8)).arg(obj.words));
 			///////st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(8)).arg(obj.words)));
 		else
-			new_sd_item = new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(obj.addr)).arg(obj.words));
+			new_sd_item = new QStandardItem(QString("<pre><font color = \"%1\" face = \"Consolas\" size = 4><b>%2</b></font></pre>").arg(instr::get_aik_colour(obj.addr)).arg(obj.words));
 			///////st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(instr::get_aik_colour(obj.addr)).arg(obj.words)));
 //		st_list.push_back(new QStandardItem(obj.words));
 		new_sd_item->setData(obj.words,44);
@@ -494,6 +496,8 @@ void MonitorWidget::cb_changed(int state)
 
 MonitorFilter::MonitorFilter(QWidget *parent) :MyFilterWidget(parent)
 {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+
 	QVBoxLayout *v_layout = new QVBoxLayout(this);
 	//setFixedSize(100, 100);
 	setMinimumWidth(1600);
@@ -632,8 +636,10 @@ MonitorFilter::MonitorFilter(QWidget *parent) :MyFilterWidget(parent)
 	//metkaEdit->setMinimumWidth(206);
 
 	allFilters_btn = new QPushButton("Все фильтры", this);
-
+	cleanFilter_btn = new QPushButton("Очистить фильтры", this);
 	defaultFilter_btn = new QPushButton("Фильтры по умолчанию ", this);
+	loadFilter_btn = new QPushButton("Загрузить фильтры", this);
+	saveFilter_btn = new QPushButton("Сохранить фильтры ", this);
 	defaultFilter_btn->setVisible(false);
 	h_filterMKOLayout = new QHBoxLayout();
 
@@ -723,6 +729,9 @@ MonitorFilter::MonitorFilter(QWidget *parent) :MyFilterWidget(parent)
 	h_filterMKOLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
 	QHBoxLayout *lay_buttons = new QHBoxLayout();
 	lay_buttons->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+	lay_buttons->addWidget(saveFilter_btn);
+	lay_buttons->addWidget(loadFilter_btn);
+	lay_buttons->addWidget(cleanFilter_btn);
 	lay_buttons->addWidget(allFilters_btn);
 	lay_buttons->addWidget(defaultFilter_btn);
 	//lay_buttons->addWidget(okButton);
@@ -746,10 +755,165 @@ MonitorFilter::MonitorFilter(QWidget *parent) :MyFilterWidget(parent)
 	connect(BT2Edit, &QLineEdit::textChanged, this, &MonitorFilter::MSKTextCheck);
 	connect(allFilters_btn, &QPushButton::clicked, this, &MonitorFilter::setAllFilters);
 	connect(defaultFilter_btn, &QPushButton::clicked, this, &MonitorFilter::setDefaultFilters);
+	connect(cleanFilter_btn, &QPushButton::clicked, this, &MonitorFilter::CleanFilters);
+	connect(loadFilter_btn, &QPushButton::clicked, this, &MonitorFilter::LoadFilters);
+	connect(saveFilter_btn, &QPushButton::clicked, this, &MonitorFilter::SaveFilters);
+
 	setDefaultFilters();
 	
 }
 
+void MonitorFilter::CleanFilters() {
+	//settings_dir_path = QFileDialog::getOpenFileName(this, "Открыть набор фильтров",
+	//	settings_dir_path, "clear_settings(*.ini)");
+	//if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "clear_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	BT1Edit->setText(settings->value("BT1Edit", "").toString());
+	BT2Edit->setText(settings->value("BT2Edit", "").toString());
+	ADREdit->setText(settings->value("ADREdit", "").toString());
+	PADREdit->setText(settings->value("PADREdit", "").toString());
+	CountSDEdit->setText(settings->value("CountSDEdit", "").toString());
+	OKEdit->setText(settings->value("OKEdit", "").toString());
+	SDEdit->setText(settings->value("SDEdit", "").toString());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	UTCEdit->setText(settings->value("UTCEdit", "").toString());
+	UTCEdit2->setText(settings->value("UTCEdit2", "").toString());
+	diffBTEdit->setText(settings->value("diffBTEdit", "").toString());
+	diffBTEdit2->setText(settings->value("diffBTEdit2", "").toString());
+	CWEdit->setText(settings->value("CWEdit", "").toString());
+	AWEdit->setText(settings->value("AWEdit", "").toString());
+	KU_SPOBUEdit->setText(settings->value("KU_SPOBUEdit", "").toString());
+	KS_KPI2Edit->setText(settings->value("KS_KPI2Edit", "").toString());
+	metkaEdit->setText(settings->value("metkaEdit", "").toString());
+	MD_CBKEdit->setText(settings->value("MD_CBKEdit", "").toString());
+
+	MMKOCheckBox1->setChecked(settings->value("FormatCheckBox1", true).toBool());
+	MMKOCheckBox2->setChecked(settings->value("MMKOCheckBox2", true).toBool());
+	LMKOCheckBox1->setChecked(settings->value("LMKOCheckBox1", true).toBool());
+	LMKOCheckBox2->setChecked(settings->value("LMKOCheckBox2", true).toBool());
+	FormatCheckBox1->setChecked(settings->value("FormatCheckBox1", true).toBool());
+	FormatCheckBox2->setChecked(settings->value("FormatCheckBox2", true).toBool());
+	FormatCheckBox3->setChecked(settings->value("FormatCheckBox3", true).toBool());
+	settings->endGroup();
+
+}
+
+void MonitorFilter::SaveFilters() {
+	settings_dir_path = QFileDialog::getSaveFileName(this, "Сохранить набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->remove("");
+	settings->beginGroup("StandartSettigs");
+	settings->setValue("MSK1Edit", MSK1Edit->text());
+	settings->setValue("MSK2Edit", MSK2Edit->text());
+	settings->setValue("BT1Edit", BT1Edit->text());
+	settings->setValue("BT2Edit", BT2Edit->text());
+	settings->setValue("ADREdit", ADREdit->text());
+	settings->setValue("PADREdit", PADREdit->text());
+	settings->setValue("CountSDEdit", CountSDEdit->text());
+	settings->setValue("OKEdit", OKEdit->text());
+	settings->setValue("SDEdit", SDEdit->toPlainText());
+	settings->setValue("CWEdit", CWEdit->text());
+	settings->setValue("AWEdit", AWEdit->text());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	settings->setValue("UTCEdit", UTCEdit->text());
+	settings->setValue("UTCEdit2", UTCEdit2->text());
+	settings->setValue("diffBTEdit", diffBTEdit->text());
+	settings->setValue("diffBTEdit2", diffBTEdit2->text());
+	settings->setValue("KU_SPOBUEdit", KU_SPOBUEdit->text());
+	settings->setValue("KS_KPI2Edit", KS_KPI2Edit->text());
+	settings->setValue("metkaEdit", metkaEdit->text());
+	settings->setValue("MD_CBKEdit", MD_CBKEdit->text());
+
+	settings->setValue("MMKOCheckBox1", MMKOCheckBox1->isChecked());
+	settings->setValue("MMKOCheckBox2", MMKOCheckBox2->isChecked());
+	settings->setValue("LMKOCheckBox1", LMKOCheckBox1->isChecked());
+	settings->setValue("LMKOCheckBox2", LMKOCheckBox2->isChecked());
+	settings->setValue("FormatCheckBox1", FormatCheckBox1->isChecked());
+	settings->setValue("FormatCheckBox2", FormatCheckBox2->isChecked());
+	settings->setValue("FormatCheckBox3", FormatCheckBox3->isChecked());
+	settings->endGroup();
+
+	settings->setValue("Forms/countForms", formValueList.size() - 1);
+
+	/*for (int i = 0; i < formValueList.size(); i++)
+	{
+		settings->beginGroup(QString("multyFilter%1").arg(i));
+		settings->setValue("MSK1", formValueList.at(i)["MSK1"]);
+		settings->setValue("MSK2", formValueList.at(i)["MSK2"]);
+		settings->setValue("BT1", formValueList.at(i)["BT1"]);
+		settings->setValue("BT2", formValueList.at(i)["BT2"]);
+		settings->setValue("addr", formValueList.at(i)["addr"]);
+		settings->setValue("paddr", formValueList.at(i)["paddr"]);
+		settings->setValue("countSD", formValueList.at(i)["countSD"]);
+		settings->setValue("OK", formValueList.at(i)["OK"]);
+		settings->setValue("SD", formValueList.at(i)["SD"]);
+		settings->setValue("CW", formValueList.at(i)["CW"]);
+		settings->setValue("AW", formValueList.at(i)["AW"]);
+
+		settings->setValue("UTC1", formValueList.at(i)["UTC1"]);
+		settings->setValue("UTC2", formValueList.at(i)["UTC2"]);
+		settings->setValue("diffBT1", formValueList.at(i)["diffBT1"]);
+		settings->setValue("diffBT2", formValueList.at(i)["diffBT2"]);
+		settings->setValue("KU_SPOBU", formValueList.at(i)["KU_SPOBU"]);
+		settings->setValue("KS_KPI2", formValueList.at(i)["KS_KPI2"]);
+		settings->setValue("MMKO1", formValueList.at(i)["MMKO1"]);
+		settings->setValue("MMKO2", formValueList.at(i)["MMKO2"]);
+		settings->setValue("LMKO1", formValueList.at(i)["LMKO1"]);
+		settings->setValue("LMKO2", formValueList.at(i)["LMKO2"]);
+		settings->setValue("format1", formValueList.at(i)["format1"]);
+		settings->setValue("format2", formValueList.at(i)["format2"]);
+		settings->setValue("format3", formValueList.at(i)["format3"]);
+		settings->endGroup();
+	}*/
+	settings->sync();
+}
+void MonitorFilter::LoadFilters() {
+	settings_dir_path = QFileDialog::getOpenFileName(this, "Открыть набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	BT1Edit->setText(settings->value("BT1Edit", "").toString());
+	BT2Edit->setText(settings->value("BT2Edit", "").toString());
+	ADREdit->setText(settings->value("ADREdit", "").toString());
+	PADREdit->setText(settings->value("PADREdit", "").toString());
+	CountSDEdit->setText(settings->value("CountSDEdit", "").toString());
+	OKEdit->setText(settings->value("OKEdit", "").toString());
+	SDEdit->setText(settings->value("SDEdit", "").toString());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	UTCEdit->setText(settings->value("UTCEdit", "").toString());
+	UTCEdit2->setText(settings->value("UTCEdit2", "").toString());
+	diffBTEdit->setText(settings->value("diffBTEdit", "").toString());
+	diffBTEdit2->setText(settings->value("diffBTEdit2", "").toString());
+	CWEdit->setText(settings->value("CWEdit", "").toString());
+	AWEdit->setText(settings->value("AWEdit", "").toString());
+	KU_SPOBUEdit->setText(settings->value("KU_SPOBUEdit", "").toString());
+	KS_KPI2Edit->setText(settings->value("KS_KPI2Edit", "").toString());
+	metkaEdit->setText(settings->value("metkaEdit", "").toString());
+	MD_CBKEdit->setText(settings->value("MD_CBKEdit", "").toString());
+
+	MMKOCheckBox1->setChecked(settings->value("FormatCheckBox1", true).toBool());
+	MMKOCheckBox2->setChecked(settings->value("MMKOCheckBox2", true).toBool());
+	LMKOCheckBox1->setChecked(settings->value("LMKOCheckBox1", true).toBool());
+	LMKOCheckBox2->setChecked(settings->value("LMKOCheckBox2", true).toBool());
+	FormatCheckBox1->setChecked(settings->value("FormatCheckBox1", true).toBool());
+	FormatCheckBox2->setChecked(settings->value("FormatCheckBox2", true).toBool());
+	FormatCheckBox3->setChecked(settings->value("FormatCheckBox3", true).toBool());
+	settings->endGroup();
+}
 
 QString MonitorFilter::textFromList()
 {
@@ -983,6 +1147,36 @@ QList<QMap<QString, QVariant> > MonitorFilter::getQueryStruct()
 		if (UTCEdit2->text() != ".. ::")
 			list[0].insert("UTC1", UTCEdit2->text());
 
+		if (!(OKEdit->text().isEmpty()))
+		{
+			QString ok_str = OKEdit->text();
+			QStringList ok_str_list = ok_str.split(":");
+			const OKDesc* tmp_ok = ok_ctrl.getDescByNom(ok_str_list[0].toInt());
+			ADREdit->setText(QString::number(tmp_ok->get<0>()));
+			PADREdit->setText(QString::number(tmp_ok->get<1>()));
+			if (ok_str_list.count() > 1)
+			{
+				int word_num = tmp_ok->get<2>();
+				OKDATA tmp_okdata = tmp_ok->get<3>();
+
+				quint16 mask_word = 0;
+				for (int i = tmp_okdata.bits.first; i <= tmp_okdata.bits.second; i++)
+					mask_word += (1 << i);
+
+				quint16 et_word = ok_str_list[1].toInt() << tmp_okdata.bits.first;
+
+				QString sd_str;
+				for (int i = 0; i < word_num-1; i++)
+				{
+					sd_str += "xxxx ";
+				}
+				sd_str += QString("%1m%2").arg(et_word, 4, 16, QChar('0')).arg(mask_word, 4, 16, QChar('0'));
+				SDEdit->setText(sd_str);
+			}
+			else
+				SDEdit->setText("");
+
+		}
 		if (!(ADREdit->text().isEmpty()))
 			list[0].insert("addr", ADREdit->text());
 		if (!(PADREdit->text().isEmpty()))
@@ -991,8 +1185,7 @@ QList<QMap<QString, QVariant> > MonitorFilter::getQueryStruct()
 			list[0].insert("countSD", CountSDEdit->text());
 		if (!(SDEdit->toPlainText().isEmpty()))
 			list[0].insert("SD", SDEdit->toPlainText());//.replace(" ", "");
-		if (!(OKEdit->text().isEmpty()))
-			list[0].insert("OK", OKEdit->text());
+
 
 		if (allFilters)
 		{
@@ -1031,11 +1224,8 @@ QList<QMap<QString, QVariant> > MonitorFilter::getQueryStruct()
 
 MyFilterWidget* MonitorPlugin::getFilterWidget(QWidget *parent)
 {
-	clearFilterWidget();
-	filter_widg = new MonitorFilter(parent);
-	return filter_widg;
+	return new MonitorFilter(parent);
 }
-
 
 MyDockWidget* MonitorPlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {

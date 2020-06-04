@@ -4,11 +4,12 @@
 #include <QMessageBox>
 #include <QApplication>
 #include <qclipboard.h>
+#include <QShortcut>
 #include "instruments.h"
 //#include "rpc_loger.h"
 
 MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, const QStringList& _headers_list, QWidget *parent)
-	: QDockWidget(title, parent), table_model(0), db_name(_db_name), headers_list(_headers_list), new_model(0), DB_ip(ip), prev_dt(0), new_slider_value(0), filter_dialog(NULL)
+	: QDockWidget(title, parent), table_model(0), db_name(_db_name), headers_list(_headers_list), new_model(0), DB_ip(ip), prev_dt(0), new_slider_value(0), filter_dialog(NULL), find_dialog(NULL)
 {
 	widg = new QWidget(this);
 	//connect(this, &MyDockWidget::toLog, &SRPCSignalClass::Instance(), &RPCSignalClass::rpc_toLog, Qt::DirectConnection);
@@ -35,12 +36,18 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	tool_bar_lay->addWidget(custom_widget);
 	
 
+	find_btn = new QPushButton("Поиск");
+	find_btn->setFixedWidth(130);
+	tool_bar_lay->addWidget(find_btn);
+	connect(find_btn, &QPushButton::clicked, this, &MyDockWidget::find_btn_clicked);
 
 	clear_btn = new QPushButton("Очистка");
-	clear_btn->setFixedWidth(70);
+	clear_btn->setFixedWidth(130);
 	tool_bar_lay->addWidget(clear_btn);
 	connect(clear_btn, &QPushButton::clicked, this, &MyDockWidget::clear_btn_clicked);
 	
+
+
 	filter_btn = new QPushButton("Показать фильтры");
 	filter_btn->setFixedWidth(130);
 	tool_bar_lay->addWidget(filter_btn);
@@ -101,7 +108,16 @@ MyDockWidget::MyDockWidget(const QString& title, QString ip, QString _db_name, c
 	connect(vbar, &QScrollBar::sliderReleased, this, &MyDockWidget::slideVBarReleased);
 
 	connect(mainTable->verticalScrollBar(), &QScrollBar::valueChanged, this, &MyDockWidget::slideBarIsMoved);
+
 	//connect(mainTable, SIGNAL(doubleClicked(const QModelIndex)), this, SLOT(synchronization(const QModelIndex &)));
+
+
+	new QShortcut(QKeySequence("F3"), this, SLOT(find_act_activated()),(const char *)nullptr, Qt::WidgetWithChildrenShortcut);
+
+	//find_action = new QAction(this);
+	//connect(find_action, &QAction::triggered, this, &MyDockWidget::find_act_activated);
+
+	//find_action->setShortcut(QKeySequence("Ctrl+F"));
 
 	
 	blockUp = 200;
@@ -734,7 +750,34 @@ void MyDockWidget::synchron_finished(int _count)
 
 void MyDockWidget::synchron_query(qint64 dt)
 {
+	if (table_model->rowCount() != 0)
+	{
+		QModelIndex first_ind = table_model->index(0, 1);
+		QModelIndex last_ind = table_model->index(table_model->rowCount()-1, 1);
+
+		long long first_dt = first_ind.data(44).toLongLong();
+		long long last_dt = last_ind.data(44).toLongLong();
+
+		if ((first_dt <= dt) && (last_dt >= dt))
+		{
+			for (int i = 0; i < table_model->rowCount(); i++)
+			{
+				if (table_model->index(i, 1).data(44).toLongLong() >= dt)
+				{ 
+					mainTable->setCurrentIndex(table_model->index(i, 0));
+					mainTable->verticalScrollBar()->setValue(i - mainTable->verticalScrollBar()->pageStep() / 2);
+					break;
+				}
+			}
+			return;
+		}
+	}
 	synchronizeFindList = standartFindList;
+	prev_dt = dt;
+	if (QString(typeid(*this).name()).contains("MonitorWidget"))
+	{
+		dt /= 1000;
+	}
 	QString tmp_dt_string = QDateTime::fromMSecsSinceEpoch(dt).toString("dd.MM.yyyy hh:mm:ss.zzz");
 	synchronizeFindList[0].insert("MSK2", tmp_dt_string);
 	cur_thr->synchronize(&synchronizeFindList);
@@ -851,6 +894,16 @@ void MyDockWidget::set_filter_widget(MyFilterWidget* _filter_widget)
 		delete filter_dialog;
 
 	filter_dialog = new FilterDialog(_filter_widget);
+
+}
+
+void MyDockWidget::set_find_widget(MyFilterWidget* _filter_widget)
+{
+	if (find_dialog != NULL)
+		delete find_dialog;
+
+	find_dialog = new FindDialog(_filter_widget);
+
 }
 
 void MyDockWidget::filter_btn_clicked()
@@ -904,3 +957,117 @@ FilterDialog::FilterDialog(MyFilterWidget* _filter_widget) : QDialog(), filter_w
 
 }
 
+FindDialog::FindDialog(MyFilterWidget* _filter_widget) : QDialog(), filter_widget(_filter_widget)
+{
+	QVBoxLayout* main_lay = new QVBoxLayout(this);
+
+	main_lay->addWidget(filter_widget);
+	QGroupBox* sett_box = new QGroupBox(this);
+	QHBoxLayout* sett_lay = new QHBoxLayout(this);
+
+	fromBegin = new QCheckBox(this);
+	fromBegin->setText("С начала");
+	sett_lay->addWidget(fromBegin);
+	forwardBtn = new QRadioButton(this);
+	forwardBtn->setText("Вперед");
+	backBtn = new QRadioButton(this);
+	backBtn->setText("Назад");
+	
+	sett_lay->addWidget(forwardBtn);
+	sett_lay->addWidget(backBtn);
+
+	sett_box->setLayout(sett_lay);
+	main_lay->addWidget(sett_box);
+
+	forwardBtn->setChecked(true);
+
+	QHBoxLayout* btn_lay = new QHBoxLayout(this);
+
+	okButton = new QPushButton(this);
+	okButton->setFlat(true);
+	QPixmap pix(":img/ok.png");
+	okButton->setIcon(pix);
+	okButton->setIconSize(QSize(30, 29));
+
+	cancelButton = new QPushButton(this);
+	cancelButton->setFlat(true);
+	QPixmap pix2(":img/cancel.png");
+	cancelButton->setIcon(pix2);
+	cancelButton->setIconSize(QSize(30, 29));
+
+	btn_lay->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+	btn_lay->addWidget(okButton);
+	btn_lay->addWidget(cancelButton);
+
+	main_lay->addLayout(btn_lay);
+	connect(cancelButton, &QPushButton::clicked, this, &QDialog::reject);
+
+	connect(okButton, &QPushButton::clicked, this, &QDialog::accept);
+
+
+}
+
+bool FindDialog::getFromBegin()
+{
+	return fromBegin->isChecked();
+}
+
+bool FindDialog::getDirection()
+{
+	return forwardBtn->isChecked();
+}
+
+
+void MyDockWidget::find_btn_clicked()
+{
+	if (find_dialog == NULL)
+	{
+		return;
+	}
+
+	if (find_dialog->exec() == QDialog::Accepted)
+	{
+		find_act_activated();
+	}
+}
+
+void MyDockWidget::find_act_activated()
+{
+
+	qDebug() << "find activated " << db_name;
+	QList<QMap<QString, QVariant> > findList = find_dialog->getQueryStruct();
+	if (findList.isEmpty())
+		return;
+
+	std::shared_ptr <CommonDBController> tm_ctrl = cur_thr->get_DB_controller();
+	std::shared_ptr<MongoViewerDBController_v3> bd_int = std::dynamic_pointer_cast<MongoViewerDBController_v3>(tm_ctrl->DBInterface);
+	QVariantMap res;
+
+	QString filter_query = bd_int->msgToQuery(&standartFindList);
+	QString find_query = bd_int->msgToQuery(&findList);
+
+	QString full_query;
+
+	if (find_dialog->getFromBegin())
+	{
+		full_query = QString("{\"$and\" : [%1,%2]}").arg(filter_query).arg(find_query);
+	}
+	else
+	{
+		int row = mainTable->currentIndex().row();
+		QModelIndex dt_table = table_model->index(row, 1); //отсчет начинается с 0 /строка, столбец по таблице
+		qint64 dt = dt_table.data(44).toLongLong();
+		full_query = QString("{\"$and\" : [%1,%2,{\"dt\":{\"$%3\" : %4}}]}").arg(filter_query).arg(find_query).arg(find_dialog->getDirection() ? "gt" : "lt").arg(dt);
+	}
+
+	qDebug() << "full find query:" << full_query;
+	bd_int->get1Record(res, 0, full_query, find_dialog->getDirection() ? 1 : -1, "dt");
+
+	if (!res.isEmpty())
+	{
+		qint64 _dt = res["dt"].toULongLong();
+		qDebug() << "found dt: " << _dt;
+
+		synchron_query(_dt);
+	}
+}

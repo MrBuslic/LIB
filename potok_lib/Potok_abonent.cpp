@@ -34,8 +34,28 @@ Potok_Abonent::Potok_Abonent(POTOK_INTERFACE* potok_interface, CHANNELS channel,
 
 	//int errval = BTI1553_RTConfig(RTCFG1553_DEFAULT/*|RTCFG1553_TERMONAB*/, address, cur_channel, cur_core);
 	unsigned int errval = RT_OpenChannel(device_name.c_str(), cur_channel, &chan_handle);
+    qDebug() << "ab errval " << errval;
 	if (errval)
 		throw Potok_MON_Error("Ошибка инициализации ОУ", Potok_MON_Error::Mon_OtherHardFailure);
+
+    RT_CONFIG rt_conf;
+    rt_conf.Fault = 0;
+    rt_conf.RuleCommandEnable = 0xFFFFFFFF;
+    rt_conf.ReceiveParameters = FORBIDSRQRST;
+    rt_conf.AnswerBits = 0;
+
+
+    errval = RT_SetConfig(chan_handle, &rt_conf);
+   qDebug() << "ab errval 2 " << errval;
+   if (errval)
+       throw Potok_MON_Error("Ошибка инициализации ОУ 2", Potok_MON_Error::Mon_OtherHardFailure);
+
+
+
+      errval = RT_Start(chan_handle, address);
+   qDebug() << "ab errval 3 " << errval;
+   if (errval)
+       throw Potok_MON_Error("Ошибка инициализации ОУ", Potok_MON_Error::Mon_OtherHardFailure);
 
 	//if (errval < 0)
 	//	throw OMNI_AB_Error((boost::format("Ошибка конфигурирования канала %i ядра %i в режиме абонента (код ошибки 0x%X)") % cur_channel % cur_core % errval).str().c_str(),errval);
@@ -50,13 +70,117 @@ Potok_Abonent::~Potok_Abonent()
 	errval = RT_CloseChannel(chan_handle);
 }
 
+QList<MKO_AB_MSG> Potok_Abonent::read_buf()
+{
+    std::vector<MsgFromMonitorDB> db_vect;
+
+    QList<MKO_AB_MSG> tmp_list;
+    unsigned int errval = WaitSomething(chan_handle, 0, 100000);
+    if (errval > 0)
+    {
+        EvCommon ev_str;
+
+        while (!RT_GetEvent(chan_handle, &ev_str))
+        {
+            MKO_AB_MSG tmp_msg;
+            MsgFromMonitorDB db_msg;
+            db_msg.dt = QDateTime::currentMSecsSinceEpoch()*1000;
+            db_msg.reserveBus = false;
+            db_msg.chan = 1;
+            db_msg.addr = address;
+
+
+            MKOWord tmp_cwd;
+
+            if (ev_str.Format == 4)
+            {
+
+                db_msg.saddr = 31;
+                tmp_cwd.trans_dir = 1;
+
+                unsigned int errval = RT_Stop(chan_handle);
+                errval = RT_CloseChannel(chan_handle);
+                errval = RT_OpenChannel(device_name.c_str(), cur_channel, &chan_handle);
+                qDebug() << "reconfig errval " << errval;
+
+                RT_CONFIG rt_conf;
+                rt_conf.Fault = 0;
+                rt_conf.RuleCommandEnable = 0xFFFFFFFF;
+                rt_conf.ReceiveParameters = FORBIDSRQRST;
+                rt_conf.AnswerBits = 0;
+
+
+                errval = RT_SetConfig(chan_handle, &rt_conf);
+               qDebug() << "reconfig errval 2 " << errval;
+
+
+
+                  errval = RT_Start(chan_handle, address);
+
+
+                  send_data_f5(0, last_vs);
+            }
+
+            if ((ev_str.Format == 6) || (ev_str.Format == 5))
+            {
+                tmp_msg.sd << ev_str.Data[0];
+                tmp_msg.saddr = 31;
+
+                db_msg.saddr = 31;
+                if (ev_str.Format == 6)
+                {
+                    db_msg.data.push_back(ev_str.Data[0]);
+                    tmp_list << tmp_msg;
+                    tmp_cwd.trans_dir = 0;
+                }
+                else {
+                    db_msg.data.push_back(last_vs);
+                    tmp_cwd.trans_dir = 1;
+                }
+            }
+            if ((ev_str.Format == 1) || (ev_str.Format == 2))
+            {
+                for (int i =0 ; i < ev_str.Size_Command; i++)
+                {
+                    tmp_msg.sd << ev_str.Data[i];
+                    db_msg.data.push_back(ev_str.Data[i]);
+                }
+                tmp_msg.saddr = ev_str.Subaddr;
+                db_msg.saddr = ev_str.Subaddr;
+
+                if (ev_str.Format == 1)
+                {
+                    tmp_list << tmp_msg;
+                    tmp_cwd.trans_dir = 0;
+                }
+                else {
+                    tmp_cwd.trans_dir = 1;
+                }
+            }
+
+
+            tmp_cwd.adr = db_msg.addr;
+            tmp_cwd.subadr = db_msg.saddr;
+            db_msg.nWords = ev_str.Size_Command;
+            tmp_cwd.count_word = db_msg.nWords;
+
+            db_msg.cwd = tmp_cwd.com_word;
+
+            db_vect.push_back(db_msg);
+            qDebug() << QString("new msg format %1 flags %2 Subaddr %3 Size_Command %4").arg(ev_str.Format).arg(ev_str.Flags, 2, 16, QChar('0')).arg(ev_str.Subaddr).arg(ev_str.Size_Command);
+        }
+        card_interface->mon_db_ctrl->insertMKOData(db_vect);
+    }
+    return tmp_list;
+}
+
 bool Potok_Abonent::send_data_async(int sub_addr, int word_count, unsigned short* words)
 {
 	if(word_count > max_send_words)
 		throw Potok_AB_Error((boost::format("Попытка передать данные превышаюшающие максимальный размер %i слова в режиме абонента") % max_send_words).str().c_str(), -1);
 
 	//BTI1553_MsgDataWr(words, word_count, get_msg_addr(sub_addr), cur_core);
-
+    qDebug() << "set data " << word_count;
 	unsigned int errval = RT_SetMessage(chan_handle, static_cast<char>(sub_addr), static_cast<unsigned short>(word_count), words);
 	if (errval)
 		throw Potok_MON_Error("Ошибка задания данных на подадресе ОУ", Potok_MON_Error::Mon_OtherHardFailure);
@@ -66,7 +190,22 @@ bool Potok_Abonent::send_data_async(int sub_addr, int word_count, unsigned short
 
 bool Potok_Abonent::send_data_f5(int cmd_code, unsigned short _word)
 {
-	//BTI1553_MsgDataWr(&_word, 1, get_msg_addr(cmd_code, true), cur_core);
+    qDebug() << "set f5 " << _word;
+    //unsigned int errval = RT_SetMessage(chan_handle, static_cast<char>(31), static_cast<unsigned short>(1), &_word);
+    last_vs = _word;
+    unsigned int errval = RT_SetRequest(chan_handle, _word, need_os ? 0 : 8);
+    if (errval)
+        throw Potok_MON_Error("Ошибка задания данных ф5 на подадресе ОУ", Potok_MON_Error::Mon_OtherHardFailure);
+/*
+    RT_CONFIG rt_conf;
+    rt_conf.Fault = 0;
+    rt_conf.RuleCommandEnable = 0xFFFFFFFF;
+    rt_conf.ReceiveParameters = FORBIDSRQRST;
+    rt_conf.AnswerBits = SERVICE_REQUEST;
+
+
+    errval = RT_SetConfig(chan_handle, &rt_conf);
+*/
 	return true;
 }
 
@@ -211,6 +350,10 @@ void Potok_Abonent::wait_for_sending(int sub_addr)
 
 void Potok_Abonent::set_rwd(unsigned short OS)
 {
+    if ((OS & 0x100) == 0x100)
+        need_os = true;
+    else
+        need_os = false;
 	//if (OS == 0)
 	//	OS = get_default_rwd();
 	//BTI1553_RTSWDWr(OS, address, cur_channel, cur_core);

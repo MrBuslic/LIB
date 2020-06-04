@@ -66,9 +66,9 @@ Potok_Controller::Potok_Controller(POTOK_INTERFACE* potok_interface, CHANNELS ch
 	for(F4_COMMAND a = F4_COMMAND(RESERVE + 1); a != END; ++a)
 		commands[a] = std::make_pair(true/*прием/передача*/, true/*со словом данных*/);
 
-	//commands[SYNC_WITH_DW].first			= false;
-	//commands[BLOCK_Nth_TRANSMITTER].first	= false;
-	//commands[DEBLOCK_Nth_TRANSMITTER].first = false;
+    commands[SYNC_WITH_DW].first			= false;
+    commands[BLOCK_Nth_TRANSMITTER].first	= false;
+    commands[DEBLOCK_Nth_TRANSMITTER].first = false;
 
 	//error_names["ЧЕТНОСТЬ"] = ERRDEF1553_PAR;
 	//error_names["ЧИСЛО_СЛОВ_АБС"] = ERRDEF1553_CNTWRDABS;
@@ -95,18 +95,80 @@ Potok_Controller::~Potok_Controller()
 
 bool Potok_Controller::send(int address, int subaddress, int word_count, bool with_answer, PotokMessageBase* Msg)
 {
+    qDebug() << "msg send";
 	if (!Msg)
 		throw std::invalid_argument("Сообщение не задано");
+    std::vector<MsgFromMonitorDB> db_vect;
+    MsgFromMonitorDB db_msg;
 
-	Msg->ControlWord = COMMAND_WORD(address, subaddress, word_count); //  POTOK_INTERFACE::formCmdWord ?
+
+    MKOWord tmp_cwd;
+    tmp_cwd.adr = address;
+    tmp_cwd.subadr = subaddress;
+    tmp_cwd.count_word = word_count;
+    tmp_cwd.trans_dir = with_answer ? 1 : 0;
+
+    //Msg->CommandWord = COMMAND_WORD(address, subaddress, word_count); //  POTOK_INTERFACE::formCmdWord ?
+
+    Msg->CommandWord = tmp_cwd.com_word;
 
 	run_message(Msg);
 
-	if (Msg->CommandWord & CONTROL::NORESP)
-		throw Potok_OS_Error("Нет ответа", 0);
-
-	if (Msg->CommandWord & CONTROL::CONTR_ERROR)
+    if (Msg->ControlWord & CONTROL::CONTR_ERROR)
+    {
+        qDebug() << "CONTR_ERROR";
 		throw Potok_OS_Error("Ошибка на линии", 0);
+    }
+    db_msg.dt = QDateTime::currentMSecsSinceEpoch()*1000;
+    db_msg.addr = address;
+    db_msg.saddr = subaddress;
+    db_msg.receive = with_answer ? 1 : 0;
+    db_msg.nWords = word_count;
+    db_msg.cwd = tmp_cwd.com_word;
+    db_msg.reserveBus = false;
+    db_msg.chan = 0;
+
+    if (Msg->Format < 3)
+    {
+        PPotokMessage1 msg1 = static_cast<PPotokMessage1>(Msg);
+        db_msg.swd = msg1->StatusResponse;
+        for (int i =0; i < word_count; i++)
+            db_msg.data.push_back(msg1->Data[i]);
+    }
+    if (Msg->Format == 4)
+    {
+        PPotokMessage4 msg4 = static_cast<PPotokMessage4>(Msg);
+        db_msg.swd = msg4->StatusResponse;
+    }
+    if (Msg->Format == 5)
+    {
+        PPotokMessage5 msg5 = static_cast<PPotokMessage5>(Msg);
+        db_msg.swd = msg5->StatusResponse;
+        db_msg.data.push_back(msg5->Data);
+    }
+    if (Msg->Format == 6)
+    {
+        PPotokMessage6 msg6 = static_cast<PPotokMessage6>(Msg);
+        db_msg.swd = msg6->StatusResponse;
+        db_msg.data.push_back(msg6->Data);
+    }
+
+
+    if (Msg->ControlWord & CONTROL::NORESP)
+    {
+        db_msg.swd = 0xFF;
+    }
+    db_vect.push_back(db_msg);
+
+    card_interface->mon_db_ctrl->insertMKOData(db_vect);
+
+    if (Msg->ControlWord & CONTROL::NORESP)
+    {
+            qDebug() << "NORESP";
+        throw Potok_OS_Error("Нет ответа", 0);
+    }
+
+    last_cwd = Msg->CommandWord;
 
 	//Trace T("OMNI_Controller::send");
 	//T <<  QString("adress %1 subaddress %2 word_count %3 with_answer % 4").arg(address).arg(subaddress).arg(word_count).arg(with_answer).toStdString() << std::endl;
@@ -166,7 +228,7 @@ bool Potok_Controller::send_data(int address, int subaddress, int word_count, un
 
 		//if (Msg->errflags & (MSGERR1553_ANYERR) )
 		//	throw OMNI_OS_Error((boost::format("Ошибка на линии 0x%X") % Msg->errflags).str().c_str(), 1);
-		//last_swd = Msg->swd1;
+        last_swd = txmsg.StatusResponse;
 
 	//XMITFIELDS1553 Msg;
 	//std::copy(words, words + word_count, Msg.data);
@@ -220,12 +282,39 @@ bool Potok_Controller::send_command(int address, F4_COMMAND code, unsigned short
 
 	//if((itr->second.first == false) && (itr->second.second == true) /*Есть передача данных*/)
 	//	Msg.data[0] = *data;
-	PotokMessage4 msg;
-	msg.Format = 4;
+
+    PPotokMessageBase msg;
+    if (itr->second.second == true)
+    {
+        if (itr->second.first == false)
+        {
+            PPotokMessage6 msg_6 = new PotokMessage6;
+            msg_6->Format = 6;
+            msg_6->Data = *data;
+            msg = msg_6;
+        }
+        else
+        {
+            PPotokMessage5 msg_5 = new PotokMessage5;
+            msg_5->Format = 5;
+            msg = msg_5;
+        }
+    }
+    else
+    {
+        PPotokMessage4 msg_4 = new PotokMessage4;
+        msg_4->Format = 4;
+        msg = msg_4;
+    }
 
 
-	send(address, 31, code, false, &msg);
+    send(address, 31, code, itr->second.first, msg);
 
+    if((itr->second.first == true) &&  (itr->second.second == true)/*Есть прием данных*/)
+    {
+        *data = static_cast<PPotokMessage5>(msg)->Data;
+        last_swd = static_cast<PPotokMessage5>(msg)->StatusResponse;
+    }
 	//try
 	//{
 	//	res = send(address, 31/*subaddress*/, code, itr->second.first/*Прием/передача*/, &Msg);
@@ -390,16 +479,21 @@ void Potok_Controller::run_message(PotokMessageBase* pMsg, bool switch_frame)
 
 	qDebug() << "enqueued a message, id = " << result;
 
+    qDebug() << "msg ks " << pMsg->CommandWord;
+
 	result = BC_Start(chan_handle, cur_frame);
 	// if (result ) // TODO
 
 	result = static_cast<int>(WaitSomething(chan_handle, 0, 100000));
+    qDebug() << "result  " << result;
+
 	if (result == 0)
 		throw Potok_CTRL_Error("Таймаут операции!", 0);
 	else if (result < 0)
 		throw Potok_CTRL_Error("Ошибка операции КШ", result);
-	
 	result = BC_GetMessage(chan_handle, cur_frame, pMsg, cmd_id);
+    qDebug() << "result msg " << result;
+    qDebug() << "control word " << pMsg->ControlWord;
 	if (result != 0)
 		throw Potok_CTRL_Error("Ошибка получения результата операции КШ", result);
 }

@@ -17,6 +17,11 @@
 
 class POTOK_INTERFACE;
 
+struct MKO_AB_MSG
+{
+    int saddr;
+    QVariantList sd;
+};
 
 /**
  * \class OMNI_AB_Error
@@ -92,6 +97,8 @@ public:
 		return cur_channel;
 	}
 
+    QList<MKO_AB_MSG> read_buf();
+
 	///Текущий адрес абонента
 	int get_address() const
 	{
@@ -164,6 +171,11 @@ private:
 	//static const int LIST_SIZE = 511;
 	static const int LIST_SIZE = 100;
 	bool state;
+
+    bool need_os = true;
+
+    unsigned short last_vs;
+
 };
 
 #endif

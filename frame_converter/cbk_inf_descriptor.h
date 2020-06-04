@@ -19,6 +19,10 @@ typedef unsigned long DWORD;
 #include <qmutex.h>
 #include <qthread.h>
 #pragma warning (pop)
+
+//максимальное количество кадров
+static int MAX_FRAMES_IN_MEMORY = 2000;
+
 /**
 *	\class данные СЧБК
 *

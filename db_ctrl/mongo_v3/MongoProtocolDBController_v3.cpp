@@ -89,6 +89,10 @@ QString MongoProtocolDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > 
 		if (queryList->at(i).contains("fullquery"))
 			stackQuery += queryList->at(i)["fullquery"].toString() + ",";
 
+		if (queryList->at(i).contains("MSG"))
+			stackQuery += QString("{\"$text\": {\"$search\" : \"\\\"%1\\\"\"}},").arg(queryList->at(i)["MSG"].toString());
+
+
 		QString last_id = getLastId();
 
 		switch (rezhim)
@@ -199,4 +203,27 @@ bool MongoProtocolDBController_v3::insertProtocolData(QString _msg, qint64 dt)
 bool MongoProtocolDBController_v3::insertProtocolDataArr(const std::vector<MsgFromProtocolDB> msg_list)
 {
 	return ProtocolDBInterface->insertProtocolDataArr(msg_list);
+}
+
+bool MongoProtocolDBInterface_v3::tryConnect(QString col_name, QString db_ip, bool create)
+{
+	bool res = MongoViewerDBController_v3::tryConnect(col_name, db_ip, create);
+	if (res)
+	{
+		QStringList ind_list = getIndexesList();
+		bool contains_msg_ind = false;
+		for (auto& _ind : ind_list)
+		{
+			if (_ind.contains("msg"))
+				contains_msg_ind = true;
+			qDebug() << _ind;
+		}
+
+		if (!contains_msg_ind)
+		{
+			createIndex(bsoncxx::from_json("{\"msg\":\"text\"}"));
+			qDebug() << "created msg index";
+		}
+	}
+	return res;
 }

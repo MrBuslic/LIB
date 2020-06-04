@@ -36,6 +36,7 @@ private:
 
 	QMenu * menu;
 	QDialog *info_dlg_ok;
+	
 	//QString checkOkState(OK ok, QString SD, QList<OK> okList, int &color, bool MDCBK, bool ifState = false);
 	//void OK_dlg_mon(QString adr, QString padr, QString SD, QString countSD, QString whoIs = "");
 public:
@@ -137,7 +138,10 @@ public:
 	int indexForm;
 
 	QList<QMap<QString, QVariant> > list;
-
+	QString settings_dir_path;
+	QPushButton * cleanFilter_btn;
+	QPushButton * saveFilter_btn;
+	QPushButton * loadFilter_btn;
 public slots:
 	
 
@@ -147,7 +151,9 @@ public slots:
 	void MSKTextCheck(QString str);
 	void setDefaultFilters();
 	void setAllFilters();
-
+	void CleanFilters();
+	void LoadFilters();
+	void SaveFilters();
 };
 
 

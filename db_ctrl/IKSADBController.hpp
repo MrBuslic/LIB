@@ -32,7 +32,7 @@ struct MsgFromIKSADB
 	*	\param _words -- слова данных в текстовом виде;
 	*	\param _bv -- бортовое время.
 	*/
-	MsgFromIKSADB(qint64 _dt = 0, int _chan = 0,  int _addr_O = 0, int _addr_P = 0, const std::vector<unsigned short>& _data = std::vector<unsigned short>(), QString _words = "" )
+	MsgFromIKSADB(qint64 _dt = 0, int _chan = 0,  int _addr_O = 0, int _addr_P = 0, const QVariantList& _data = QVariantList(), QString _words = "" )
 		: dt(_dt), num_MKO(_chan), addr_O(_addr_O), addr_P(_addr_P), data(_data), words(_words)
 	{}
 	/// -- Метка времени;
@@ -44,7 +44,7 @@ struct MsgFromIKSADB
 	/// -- Номер МКО;
 	int num_MKO = 0;
 	/// -- Слова данных в двоичном виде;
-	std::vector<unsigned short> data;
+	QVariantList data;
 	/// -- Слова данных в текстовом виде;
 	QString words = "";
 	/// -- Бортовое время;

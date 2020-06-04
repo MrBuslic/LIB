@@ -14,6 +14,7 @@ void RPC_PARSER::form_srv_cpp()
 	out << QString("int %1_Socket_RPC_SLOT_Object::obj_num = 0;\n").arg(server_name);
 	out << QString("int %1_Socket_RPC_SIGNAL_Object::obj_num = 0;\n").arg(server_name);
 	out << QString("int %1_Socket_RPC_SIGNAL_Object::call_number = 0;\n").arg(server_name);
+	out << QString("int %1_Socket_RPC_SLOT_Thread::obj_num = 0;\n").arg(server_name);
 
 
 	out << "\n";
@@ -74,7 +75,10 @@ void RPC_PARSER::form_srv_cpp()
 	out << "	}\n";
 	out << "\n";
 	out << QString("	%1_Socket_RPC_SLOT_Thread::%1_Socket_RPC_SLOT_Thread(%2* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)\n").arg(server_name).arg(class_name);
-	out << "	{}\n";
+	out << "	{\n";
+	out << QString("	setObjectName(QString(\"%1_Socket_RPC_SLOT_Thread_%2\").arg(obj_num++));\n").arg(server_name).arg("%1");
+
+	out << "	}\n";
 	out << "\n";
 	out << QString("	void %1_Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)\n").arg(server_name);
 	out << "	{\n";
