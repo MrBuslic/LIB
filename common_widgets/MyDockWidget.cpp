@@ -750,6 +750,7 @@ void MyDockWidget::synchron_finished(int _count)
 
 void MyDockWidget::synchron_query(qint64 dt)
 {
+	int index_divaded_mko = 1;
 	if (table_model->rowCount() != 0)
 	{
 		QModelIndex first_ind = table_model->index(0, 1);
@@ -757,15 +758,21 @@ void MyDockWidget::synchron_query(qint64 dt)
 
 		long long first_dt = first_ind.data(44).toLongLong();
 		long long last_dt = last_ind.data(44).toLongLong();
-
+		if (QString(typeid(*this).name()).contains("MonitorWidget"))
+		{
+			first_dt /= 1000;
+			last_dt /= 1000;
+			index_divaded_mko = 1000;
+		}
 		if ((first_dt <= dt) && (last_dt >= dt))
 		{
 			for (int i = 0; i < table_model->rowCount(); i++)
 			{
-				if (table_model->index(i, 1).data(44).toLongLong() >= dt)
+				if ((table_model->index(i, 1).data(44).toLongLong()/index_divaded_mko) >= dt)
 				{ 
 					mainTable->setCurrentIndex(table_model->index(i, 0));
-					mainTable->verticalScrollBar()->setValue(i - mainTable->verticalScrollBar()->pageStep() / 2);
+					
+					mainTable->verticalScrollBar()->setValue(i - mainTable->verticalScrollBar()->pageStep() / 4);
 					break;
 				}
 			}
@@ -776,7 +783,8 @@ void MyDockWidget::synchron_query(qint64 dt)
 	prev_dt = dt;
 	if (QString(typeid(*this).name()).contains("MonitorWidget"))
 	{
-		dt /= 1000;
+		prev_dt *= 1000;
+		//dt /= 1000;
 	}
 	QString tmp_dt_string = QDateTime::fromMSecsSinceEpoch(dt).toString("dd.MM.yyyy hh:mm:ss.zzz");
 	synchronizeFindList[0].insert("MSK2", tmp_dt_string);
