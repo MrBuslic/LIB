@@ -34,9 +34,11 @@ public:
 	*	\return -- сообщение в виде структуры.
 	*/
 	QVariant convertMapToMsg(const QVariantMap& obj);
+	okFormula convertFormulaMap(const QVariantMap& obj);
+	okState convertStateMap(const QVariantMap& obj);
 	virtual bool insertOKList(const std::vector<MsgFromOKSDB>& msg_list);
 	virtual bool insertOK(const MsgFromOKSDB& msg);
-	virtual std::vector<MsgFromOKSDB> getOKSforSaddr(int addr, int saddr);
+	virtual std::vector<MsgFromOKSDB> getOKSforSaddr(int addr, int saddr, int sd_num);
 	/**
 	*	\brief -- Преобразование запроса из структуры в строку.
 	*	\param queryList -- запрос в виде структуры;
@@ -76,7 +78,7 @@ public:
 	~MongoOKSDBController_v3();
 	virtual bool insertOKList(const std::vector<MsgFromOKSDB>& msg_list);
 	virtual bool insertOK(const MsgFromOKSDB& msg);
-	virtual std::vector<MsgFromOKSDB> getOKSforSaddr(int addr, int saddr);
+	virtual std::vector<MsgFromOKSDB> getOKSforSaddr(int addr, int saddr, int sd_num);
 private:
 	/// -- Интерфейс связи с СУБД.
 	std::shared_ptr<MongoOKSDBInterface_v3> OKSDBInterface;
