@@ -12,7 +12,7 @@ void MonitorWidget::updateData()
 {
 	//emit toLog(QString("пришли в модель для %1").arg(db_name));
 	showTable();
-	
+	bool prev_dt_found = false;
 	if (dataVect.empty())
 		progressLabel->setText("Запрос не выдал результатов");
 	new_model = new QStandardItemModel(widg);
@@ -35,8 +35,11 @@ void MonitorWidget::updateData()
 		QStandardItem* msk_item = new QStandardItem(tmp_time_str1);
 		msk_item->setData(tmp_long, 44);
 		st_list.push_back(msk_item);	//MSK
-		if (tmp_long == prev_dt)
+		if ((!prev_dt_found) && (tmp_long >= prev_dt))
+		{
 			new_slider_value = i;
+			prev_dt_found = true;
+		}
 		st_list.push_back(new QStandardItem(QDateTime::fromTime_t(obj.bv * 4).toUTC().toString("hh:mm:ss")));	//БВ BV = 2
 		qint64 utc_long = obj.utc;
 		QString tmp_timeUTC_str = QDateTime::fromMSecsSinceEpoch(utc_long).toString("dd.MM.yyyy hh:mm:ss");
