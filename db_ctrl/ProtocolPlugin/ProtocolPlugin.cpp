@@ -10,6 +10,7 @@ void ProtocolWidget::updateData()
 {
 	emit toLog(QString("пришли в модель для %1").arg(db_name));
 	showTable();
+	bool prev_dt_found = false;
 	if (dataVect.empty())
 		progressLabel->setText("Запрос не выдал результатов");
 
@@ -34,8 +35,13 @@ void ProtocolWidget::updateData()
 		QStandardItem* msk_item = new QStandardItem(tmp_time_str);
 		msk_item->setData(tmp_long, 44);
 		st_list.push_back(msk_item);	//MSK
-		if (tmp_long == prev_dt)
+		/*if (tmp_long == prev_dt)
+			new_slider_value = i;*/
+		if ((!prev_dt_found) && (tmp_long >= prev_dt))
+		{
 			new_slider_value = i;
+			prev_dt_found = true;
+		}
 		st_list.push_back(new QStandardItem(QDateTime::fromTime_t(obj.bv * 4).toUTC().toString("hh:mm:ss")));	//БВ
 		st_list.push_back(new QStandardItem(QString("<b>%1</b>").arg(obj.msg))); //сообщение 
 		new_model->appendRow(st_list);

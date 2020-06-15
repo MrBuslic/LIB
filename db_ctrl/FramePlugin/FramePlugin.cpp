@@ -9,6 +9,7 @@
 void FrameWidget::updateData()
 {
 	showTable();
+	bool prev_dt_found = false;
 	if (dataVect.empty())
 		progressLabel->setText("Запрос не выдал результатов");
 
@@ -32,7 +33,12 @@ void FrameWidget::updateData()
 		msk_item->setData(tmp_long, 44);
 		st_list.push_back(msk_item);	//MSK
 		if (tmp_long == prev_dt)
-			new_slider_value = i;
+			//new_slider_value = i;
+			if ((!prev_dt_found) && (tmp_long >= prev_dt))
+			{
+				new_slider_value = i;
+				prev_dt_found = true;
+			}
 		st_list.push_back(new QStandardItem(QDateTime::fromTime_t(obj.bv * 4).toUTC().toString("hh:mm:ss")));	//БВ BV
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.label)));	// Метка METKA
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.folder)));	// Папка PAPKA
