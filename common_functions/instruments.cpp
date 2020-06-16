@@ -463,7 +463,7 @@ QString instr::GetIpFromSettings(QString srver)
 
 }
 
-bool instr::checkTemplate(QByteArray data, QString templ)
+bool instr::checkTemplate(QVariantList data, QString templ)
 {
 	bool res = true;
 	QStringList sd_list = templ.split(" ");
@@ -478,7 +478,7 @@ bool instr::checkTemplate(QByteArray data, QString templ)
 			index = num_list.at(0).toInt()-1;
 			tmp_sd = num_list.at(1);
 		}
-		quint8 value = data.at(index);
+		quint8 value = data.at(index).toInt();
 		quint8 mask = 0xFF;
 
 		if (tmp_sd.contains("!"))
