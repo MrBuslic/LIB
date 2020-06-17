@@ -274,6 +274,8 @@ void RPC_PARSER::form_srv_cpp()
 	out << "			if (signal_name == \"connect\")\n";
 	out << "			{\n";
 	out << "				tmp_stream >> signal_name;\n";
+	out << "				if (!data_map.contains(signal_name))\n";
+	out << "					return;\n";
 	out << "				SRPCSignalClass::Instance().toLog(QString(\"%1 connect signal %2\").arg(objectName()).arg(signal_name));\n";
 	out << "				data_map[signal_name]->signal_needed = true;\n";
 	out << "			}\n";
@@ -281,11 +283,15 @@ void RPC_PARSER::form_srv_cpp()
 	out << "			if (signal_name == \"disconnect\")\n";
 	out << "			{\n";
 	out << "				tmp_stream >> signal_name;\n";
+	out << "				if (!data_map.contains(signal_name))\n";
+	out << "					return;\n";
 	out << "				SRPCSignalClass::Instance().toLog(QString(\"%1 disconnect signal %2\").arg(objectName()).arg(signal_name));\n";
 	out << "				data_map[signal_name]->signal_needed = false;\n";
 	out << "			}\n";
 	out << "			else\n";
 	out << "			{\n";
+	out << "				if (!data_map.contains(signal_name))\n";
+	out << "					return;\n";
 	out << "				auto& descriptor = *data_map[signal_name].get();\n";
 	out << "				SRPCSignalClass::Instance().toLog(QString(\"%1 signal %2 received data\").arg(objectName()).arg(signal_name));\n";
 	out << "				if (signal_name.toLocal8Bit().size() != tmp_size)\n";

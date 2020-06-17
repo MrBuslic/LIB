@@ -478,6 +478,8 @@ bool instr::checkTemplate(QVariantList data, QString templ)
 			index = num_list.at(0).toInt()-1;
 			tmp_sd = num_list.at(1);
 		}
+		if (index >= data.size())
+			return false;
 		quint8 value = data.at(index).toInt();
 		quint8 mask = 0xFF;
 
@@ -498,15 +500,15 @@ bool instr::checkTemplate(QVariantList data, QString templ)
 		if (tmp_sd.contains("-"))
 		{
 			QStringList range_list = tmp_sd.split("-");
-			int first_et = range_list.at(0).toInt() & mask;
-			int second_et = range_list.at(1).toInt() & mask;
+			int first_et = range_list.at(0).toInt(0, 16) & mask;
+			int second_et = range_list.at(1).toInt(0, 16) & mask;
 			res &= (eq == ((value >= first_et) && (value <= second_et)));
 		}
 		else
 		{
 			if (tmp_sd == "xx")
 				continue;
-			quint8 et = tmp_sd.toInt() & mask;
+			quint8 et = tmp_sd.toInt(0, 16) & mask;
 			res &= (eq == (value == et));
 		}
 	

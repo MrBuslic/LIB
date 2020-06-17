@@ -111,7 +111,7 @@ QVariant MongoIKSADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	msg.addr_O = obj["addr_O"].toInt();
 	msg.addr_P = obj["addr_P"].toInt();
 	const QVariantList& _words = obj["words"].toList();
-	msg.descr = obj["decr"].toString();
+	msg.descr = obj["descr"].toString();
 
 	int i = 0;
 	msg.data.clear();
