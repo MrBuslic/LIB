@@ -49,6 +49,7 @@ void IKSAWidget::updateData()
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.reserveBus)));	// Линия МКО 
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr_O)));			// Адрес ADR 
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr_P)));			// Подадрес PADR 
+		st_list.push_back(new QStandardItem(obj.descr));
 
 		QStandardItem* new_sd_item;
 		//if ((obj.addr == 4) && ((obj.saddr == 28)||(obj.saddr == 29)))
@@ -69,10 +70,10 @@ void IKSAWidget::updateData()
 }
 
 IKSAWidget::IKSAWidget(const QString& title, QString ip, QWidget* parent)
-	: MyDockWidget(title, ip, "IKSA", QStringList() << "№" << "MSK" << "МКО" << "Адрес отправителя" << "Адрес получателя"<< "Сообщение", parent)
+	: MyDockWidget(title, ip, "IKSA", QStringList() << "№" << "MSK" << "МКО" << "Адрес отправителя" << "Адрес получателя"<<"Название" << "Сообщение", parent)
 {
 	WordItemDelegate* word_delegate = new WordItemDelegate;
-	mainTable->setItemDelegateForColumn(5, word_delegate);
+	mainTable->setItemDelegateForColumn(6, word_delegate);
 	connect(cur_thr, &DBReaderThread::finishedRead, this, &IKSAWidget::updateData, Qt::DirectConnection);
 
 	mainTable->setContextMenuPolicy(Qt::CustomContextMenu);

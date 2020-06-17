@@ -508,6 +508,9 @@ QVariantMap MongoController_v3::convertObjToMap(const bsoncxx::document::view& o
 				case bsoncxx::type::k_double:
 					tmp_arr << arr_el.get_double().value;
 					break;
+				case bsoncxx::type::k_document:
+					tmp_arr << convertObjToMap(arr_el.get_document().view());
+					break;
 				default:
 					break;
 				}

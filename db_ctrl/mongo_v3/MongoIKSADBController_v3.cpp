@@ -87,7 +87,7 @@ bsoncxx::document::view_or_value MongoIKSADBInterface_v3::convertToObj(const Msg
 				child.append(w.toInt());
 			}
 		}));
-
+	doc.append(kvp("descr", msg.descr.toStdString()));
 	return doc.extract();
 }
 
@@ -111,6 +111,7 @@ QVariant MongoIKSADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	msg.addr_O = obj["addr_O"].toInt();
 	msg.addr_P = obj["addr_P"].toInt();
 	const QVariantList& _words = obj["words"].toList();
+	msg.descr = obj["descr"].toString();
 
 	int i = 0;
 	msg.data.clear();

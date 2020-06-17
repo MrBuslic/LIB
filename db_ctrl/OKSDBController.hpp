@@ -109,7 +109,7 @@ struct MsgFromOKSDB
 	/// -- Число бит;
 	int bitCount = 0;
 	/// -- Номер сообщения МД ЦБК;
-	int cbkMsg = true;
+	int cbkMsg = 0;
 	/// -- Номер слова в МД ЦБК;
 	int cbkWord = 0;
 	/// -- Формула;
@@ -141,7 +141,7 @@ public:
 	*/
 	virtual bool insertOKList(const std::vector<MsgFromOKSDB>& msg_list) = 0;
 	virtual bool insertOK(const MsgFromOKSDB& msg) = 0;
-	virtual std::vector<MsgFromOKSDB> getOKSforSaddr(int addr, int saddr) = 0;
+	virtual std::vector<MsgFromOKSDB> getOKSforSaddr(int addr, int saddr, int sd_num) = 0;
 };
 
 

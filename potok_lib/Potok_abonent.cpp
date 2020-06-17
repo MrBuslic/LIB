@@ -133,7 +133,8 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
                     tmp_list << tmp_msg;
                     tmp_cwd.trans_dir = 0;
                 }
-                else {
+                else
+				{
                     db_msg.data.push_back(last_vs);
                     tmp_cwd.trans_dir = 1;
                 }
@@ -153,7 +154,8 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
                     tmp_list << tmp_msg;
                     tmp_cwd.trans_dir = 0;
                 }
-                else {
+                else
+				{
                     tmp_cwd.trans_dir = 1;
                 }
             }
