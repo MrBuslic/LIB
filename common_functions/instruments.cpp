@@ -491,7 +491,7 @@ bool instr::checkTemplate(QVariantList data, QString templ)
 
 		if (tmp_sd.contains("m"))
 		{
-			QStringList num_list = tmp_sd.split(":");
+            QStringList num_list = tmp_sd.split("m");
 			mask = num_list.at(1).toInt();
 			tmp_sd = num_list.at(0).toInt();
 		}
