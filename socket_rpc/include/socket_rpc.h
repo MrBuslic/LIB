@@ -13,7 +13,7 @@
 #include <QVariantList>
 #include "rpc_loger.h"
 
-#define AIK_RPC_VERSION 6
+#define AIK_RPC_VERSION 5
 
 struct SignalData
 {
