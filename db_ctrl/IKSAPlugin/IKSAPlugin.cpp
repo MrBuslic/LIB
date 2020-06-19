@@ -10,7 +10,7 @@ void IKSAWidget::updateData()
 {
 	//emit toLog(QString("пришли в модель для %1").arg(db_name));
 	showTable();
-	
+	bool prev_dt_found = false;
 	if (dataVect.empty())
 		progressLabel->setText("Запрос не выдал результатов");
 	new_model = new QStandardItemModel(widg);
@@ -32,6 +32,12 @@ void IKSAWidget::updateData()
 		QStandardItem* msk_item = new QStandardItem(tmp_time_str1);
 		msk_item->setData(tmp_long, 44);
 		st_list.push_back(msk_item);	//MSK
+		
+		if ((!prev_dt_found) && (tmp_long >= prev_dt))
+		{
+			new_slider_value = i;
+			prev_dt_found = true;
+		}
 		//if (tmp_long == prev_dt)
 		//	new_slider_value = i;
 		//st_list.push_back(new QStandardItem(QDateTime::fromTime_t(obj.bv * 4).toUTC().toString("hh:mm:ss")));	//БВ BV = 
@@ -43,6 +49,7 @@ void IKSAWidget::updateData()
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.reserveBus)));	// Линия МКО 
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr_O)));			// Адрес ADR 
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr_P)));			// Подадрес PADR 
+		st_list.push_back(new QStandardItem(obj.descr));
 
 		QStandardItem* new_sd_item;
 		//if ((obj.addr == 4) && ((obj.saddr == 28)||(obj.saddr == 29)))
@@ -63,10 +70,10 @@ void IKSAWidget::updateData()
 }
 
 IKSAWidget::IKSAWidget(const QString& title, QString ip, QWidget* parent)
-	: MyDockWidget(title, ip, "IKSA", QStringList() << "№" << "MSK" << "МКО" << "Адрес отправителя" << "Адрес получателя"<< "Сообщение", parent)
+	: MyDockWidget(title, ip, "IKSA", QStringList() << "№" << "MSK" << "МКО" << "Адрес отправителя" << "Адрес получателя"<<"Название" << "Сообщение", parent)
 {
 	WordItemDelegate* word_delegate = new WordItemDelegate;
-	mainTable->setItemDelegateForColumn(5, word_delegate);
+	mainTable->setItemDelegateForColumn(6, word_delegate);
 	connect(cur_thr, &DBReaderThread::finishedRead, this, &IKSAWidget::updateData, Qt::DirectConnection);
 
 	mainTable->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -242,6 +249,7 @@ void IKSAWidget::slot_menu_mon(QPoint pos)
 
 IKSAFilter::IKSAFilter(QWidget *parent) :MyFilterWidget(parent)
 {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
 	QVBoxLayout *v_layout = new QVBoxLayout(this);
 	//setFixedSize(100, 100);
 	setMinimumWidth(160);
@@ -278,17 +286,19 @@ IKSAFilter::IKSAFilter(QWidget *parent) :MyFilterWidget(parent)
 	MMKOLayout->addWidget(MMKOCheckBox2);
 	MMKOGroupBox->setLayout(MMKOLayout);
 
-	LMKOGroupBox = new QGroupBox("Линия МКО", this);
-	LMKOCheckBox1 = new QCheckBox("О", this);
-	LMKOCheckBox1->setChecked(true);
-	LMKOCheckBox2 = new QCheckBox("Р", this);
-	LMKOCheckBox2->setChecked(true);
-	QHBoxLayout *LMKOLayout = new QHBoxLayout(this);
-	LMKOLayout->addWidget(LMKOCheckBox1);
-	LMKOLayout->addWidget(LMKOCheckBox2);
-	LMKOGroupBox->setLayout(LMKOLayout);
+	//LMKOGroupBox = new QGroupBox("Линия МКО", this);
+	//LMKOCheckBox1 = new QCheckBox("О", this);
+	//LMKOCheckBox1->setChecked(true);
+	//LMKOCheckBox2 = new QCheckBox("Р", this);
+	//LMKOCheckBox2->setChecked(true);
+	//QHBoxLayout *LMKOLayout = new QHBoxLayout(this);
+	//LMKOLayout->addWidget(LMKOCheckBox1);
+	//LMKOLayout->addWidget(LMKOCheckBox2);
+	//LMKOGroupBox->setLayout(LMKOLayout);
 
-	
+	loadFilter_btn = new QPushButton("Загрузить фильтры", this);
+	saveFilter_btn = new QPushButton("Сохранить фильтры ", this);
+	cleanFilter_btn = new QPushButton("Очистить фильтры", this);
 	h_filterMKOLayout = new QHBoxLayout();
 
 	BD_MKOmini1GridLayout = new QGridLayout;
@@ -308,7 +318,7 @@ IKSAFilter::IKSAFilter(QWidget *parent) :MyFilterWidget(parent)
 	BD_MKOmini1GridLayout->addWidget(MSK2Edit, 1, 1);
 
 	BD_MKOmini2GridLayout->addWidget(MMKOGroupBox, 0, 0, 2, 1, Qt::AlignCenter);
-	BD_MKOmini2GridLayout->addWidget(LMKOGroupBox, 0, 1, 2, 1, Qt::AlignCenter);
+	//BD_MKOmini2GridLayout->addWidget(LMKOGroupBox, 0, 1, 2, 1, Qt::AlignCenter);
 	
 	BD_MKOmini2GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 6);
 
@@ -330,7 +340,10 @@ IKSAFilter::IKSAFilter(QWidget *parent) :MyFilterWidget(parent)
 	h_filterMKOLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
 	QHBoxLayout *lay_buttons = new QHBoxLayout();
 	lay_buttons->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
-
+	
+	lay_buttons->addWidget(saveFilter_btn);
+	lay_buttons->addWidget(loadFilter_btn);
+	lay_buttons->addWidget(cleanFilter_btn);
 
 
 	v_layout->setMargin(11);
@@ -340,7 +353,71 @@ IKSAFilter::IKSAFilter(QWidget *parent) :MyFilterWidget(parent)
 
 	connect(MSK1Edit, &QLineEdit::textChanged, this, &IKSAFilter::MSKTextCheck);
 	connect(MSK2Edit, &QLineEdit::textChanged, this, &IKSAFilter::MSKTextCheck);
-	
+	connect(cleanFilter_btn, &QPushButton::clicked, this, &IKSAFilter::CleanFilters);
+	connect(loadFilter_btn, &QPushButton::clicked, this, &IKSAFilter::LoadFilters);
+	connect(saveFilter_btn, &QPushButton::clicked, this, &IKSAFilter::SaveFilters);
+}
+
+void IKSAFilter::CleanFilters() {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "clear_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	ADREdit->setText(settings->value("ADREdit", "").toString());
+	PADREdit->setText(settings->value("PADREdit", "").toString());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	MMKOCheckBox1->setChecked(settings->value("MMKOCheckBox1", true).toBool());
+	MMKOCheckBox2->setChecked(settings->value("MMKOCheckBox2", true).toBool());
+	//LMKOCheckBox1->setChecked(settings->value("LMKOCheckBox1", true).toBool());
+	//LMKOCheckBox2->setChecked(settings->value("LMKOCheckBox2", true).toBool());
+	settings->endGroup();
+}
+void IKSAFilter::LoadFilters() {
+	settings_dir_path = QFileDialog::getOpenFileName(this, "Открыть набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	ADREdit->setText(settings->value("ADREdit", "").toString());
+	PADREdit->setText(settings->value("PADREdit", "").toString());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+	MMKOCheckBox1->setChecked(settings->value("MMKOCheckBox1", true).toBool());
+	MMKOCheckBox2->setChecked(settings->value("MMKOCheckBox2", true).toBool());
+	//LMKOCheckBox1->setChecked(settings->value("LMKOCheckBox1", true).toBool());
+	//LMKOCheckBox2->setChecked(settings->value("LMKOCheckBox2", true).toBool());
+	settings->endGroup();
+
+}
+void IKSAFilter::SaveFilters() {
+	settings_dir_path = QFileDialog::getSaveFileName(this, "Сохранить набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->remove("");
+	settings->beginGroup("StandartSettigs");
+	settings->setValue("MSK1Edit", MSK1Edit->text());
+	settings->setValue("MSK2Edit", MSK2Edit->text());
+
+	settings->setValue("ADREdit", ADREdit->text());
+	settings->setValue("PADREdit", PADREdit->text());
+	settings->endGroup();
+	settings->beginGroup("AllSettigs");
+
+	settings->setValue("MMKOCheckBox1", MMKOCheckBox1->isChecked());
+	settings->setValue("MMKOCheckBox2", MMKOCheckBox2->isChecked());
+	//settings->setValue("LMKOCheckBox1", LMKOCheckBox1->isChecked());
+	//settings->setValue("LMKOCheckBox2", LMKOCheckBox2->isChecked());
+	settings->endGroup();
+
+	settings->setValue("Forms/countForms", formValueList.size() - 1);
+	settings->sync();
 }
 
 
@@ -453,8 +530,8 @@ void IKSAFilter::setDefaultFilters()
 	LMKOGroupBox->show();
 	MMKOCheckBox1->show();
 	MMKOCheckBox2->show();
-	LMKOCheckBox1->show();
-	LMKOCheckBox2->show();
+	//LMKOCheckBox1->show();
+	//LMKOCheckBox2->show();
 
 }
 

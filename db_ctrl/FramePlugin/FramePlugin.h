@@ -145,6 +145,10 @@ public:
 
 	QList<QMap<QString, QVariant> > list;
 
+	QPushButton * cleanFilter_btn;
+	QPushButton * saveFilter_btn;
+	QPushButton * loadFilter_btn;
+	QString settings_dir_path;
 public slots:
 	void setFormatIKButton();
 
@@ -152,6 +156,9 @@ public slots:
 	
 	void setDefaultFilters();
 	void setAllFilters();
+	void CleanFilters();
+	void LoadFilters();
+	void SaveFilters();
 };
 
 class FramePlugin : public QObject, public DBPluginInterface

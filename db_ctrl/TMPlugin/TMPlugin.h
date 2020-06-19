@@ -63,10 +63,17 @@ public:
 	QLabel *code_Label;
 	QLineEdit *code_Edit;
 	QLineEdit *code_Edit_2;
+	QString settings_dir_path;
+	QPushButton * cleanFilter_btn;
+	QPushButton * saveFilter_btn;
+	QPushButton * loadFilter_btn;
 public slots:
 	void MSKTextCheck(QString str);
 	void setDefaultFilters();
 	void setAllFilters();
+	void CleanFilters();
+	void LoadFilters();
+	void SaveFilters();
 };
 
 

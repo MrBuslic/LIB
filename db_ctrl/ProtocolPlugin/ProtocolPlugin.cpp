@@ -10,6 +10,7 @@ void ProtocolWidget::updateData()
 {
 	emit toLog(QString("пришли в модель для %1").arg(db_name));
 	showTable();
+	bool prev_dt_found = false;
 	if (dataVect.empty())
 		progressLabel->setText("Запрос не выдал результатов");
 
@@ -34,8 +35,13 @@ void ProtocolWidget::updateData()
 		QStandardItem* msk_item = new QStandardItem(tmp_time_str);
 		msk_item->setData(tmp_long, 44);
 		st_list.push_back(msk_item);	//MSK
-		if (tmp_long == prev_dt)
+		/*if (tmp_long == prev_dt)
+			new_slider_value = i;*/
+		if ((!prev_dt_found) && (tmp_long >= prev_dt))
+		{
 			new_slider_value = i;
+			prev_dt_found = true;
+		}
 		st_list.push_back(new QStandardItem(QDateTime::fromTime_t(obj.bv * 4).toUTC().toString("hh:mm:ss")));	//БВ
 		st_list.push_back(new QStandardItem(QString("<b>%1</b>").arg(obj.msg))); //сообщение 
 		new_model->appendRow(st_list);
@@ -69,6 +75,7 @@ void ProtocolWidget::slot_menu_prot(QPoint pos)
 
 ProtocolFilter::ProtocolFilter(QWidget *parent) :MyFilterWidget(parent)
 {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
 	QVBoxLayout *v_layout = new QVBoxLayout(this);
 	//setFixedSize(100, 100);
 	setMinimumWidth(400);
@@ -102,6 +109,9 @@ ProtocolFilter::ProtocolFilter(QWidget *parent) :MyFilterWidget(parent)
 	text_gridLayout->addWidget(MSGLabel, 0, 0, 1, 1, Qt::AlignHCenter);
 	text_gridLayout->addWidget(MSGEdit, 1, 0, 1, 1);
 	text_gridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding),1,1);
+	loadFilter_btn = new QPushButton("Загрузить фильтры", this);
+	saveFilter_btn = new QPushButton("Сохранить фильтры ", this);
+	cleanFilter_btn = new QPushButton("Очистить фильтры", this);
 	DB_ProtocolGridLayout = new QGridLayout;
 	filterProtocolGroupBox = new QGroupBox();
 	h_filterProtocolLayout = new QHBoxLayout(this);
@@ -123,21 +133,75 @@ ProtocolFilter::ProtocolFilter(QWidget *parent) :MyFilterWidget(parent)
 	h_filterProtocolLayout->addWidget(filterProtocolGroupBox);
 	h_filterProtocolLayout->addWidget(filter_textProtocolGroupBox);
 	//h_filterProtocolLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
-
+	
+	QHBoxLayout *lay_buttons = new QHBoxLayout();
+	lay_buttons->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+	lay_buttons->addWidget(saveFilter_btn);
+	lay_buttons->addWidget(loadFilter_btn);
+	lay_buttons->addWidget(cleanFilter_btn);
 
 
 	v_layout->setMargin(1);
 	v_layout->setSpacing(1);
 	v_layout->addLayout(h_filterProtocolLayout);
-	
+	v_layout->addLayout(lay_buttons);
 
 	connect(MSK1Edit, &QLineEdit::textChanged, this, &ProtocolFilter::MSKTextCheck);
 	connect(MSK2Edit, &QLineEdit::textChanged, this, &ProtocolFilter::MSKTextCheck);
 	connect(BT1Edit, &QLineEdit::textChanged, this, &ProtocolFilter::MSKTextCheck);
 	connect(BT2Edit, &QLineEdit::textChanged, this, &ProtocolFilter::MSKTextCheck);
+	connect(cleanFilter_btn, &QPushButton::clicked, this, &ProtocolFilter::CleanFilters);
+	connect(loadFilter_btn, &QPushButton::clicked, this, &ProtocolFilter::LoadFilters);
+	connect(saveFilter_btn, &QPushButton::clicked, this, &ProtocolFilter::SaveFilters);
 
 
 }
+void ProtocolFilter::CleanFilters() {
+	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "clear_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	BT1Edit->setText(settings->value("BT1Edit", "").toString());
+	BT2Edit->setText(settings->value("BT2Edit", "").toString());
+	MSGEdit->setText(settings->value("MSGEdit", "").toString());
+	settings->endGroup();
+}
+void ProtocolFilter::LoadFilters() {
+	settings_dir_path = QFileDialog::getOpenFileName(this, "Открыть набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->beginGroup("StandartSettigs");
+	MSK1Edit->setText(settings->value("MSK1Edit", "").toString());
+	MSK2Edit->setText(settings->value("MSK2Edit", "").toString());
+	BT1Edit->setText(settings->value("BT1Edit", "").toString());
+	BT2Edit->setText(settings->value("BT2Edit", "").toString());
+	MSGEdit->setText(settings->value("MSGEdit", "").toString());
+	settings->endGroup();
+
+}
+void ProtocolFilter::SaveFilters() {
+	settings_dir_path = QFileDialog::getSaveFileName(this, "Сохранить набор фильтров",
+		settings_dir_path, "DB_settings(*.ini)");
+	if (settings_dir_path.isEmpty())
+		settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
+	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
+	settings->remove("");
+	settings->beginGroup("StandartSettigs");
+	settings->setValue("MSK1Edit", MSK1Edit->text());
+	settings->setValue("MSK2Edit", MSK2Edit->text());
+	settings->setValue("BT1Edit", BT1Edit->text());
+	settings->setValue("BT2Edit", BT2Edit->text());
+	settings->setValue("MSGEdit", MSGEdit->toPlainText());
+	settings->endGroup();
+
+	//settings->setValue("Forms/countForms", formValueList.size() - 1);
+	settings->sync();
+}
+
+
 
 QList<QMap<QString, QVariant> > ProtocolFilter::getQueryStruct()
 {

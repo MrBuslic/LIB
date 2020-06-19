@@ -179,10 +179,11 @@ void RPC_PARSER::form_srv_h()
 	out << QString("	%1_Socket_RPC_SLOT_Thread(%2* _app, int _socketDescriptor);\n").arg(server_name).arg(class_name);
 	out << "	void run();\n";
 	out << QString("	std::shared_ptr<%1_Socket_RPC_SLOT_Object> get_obj(){ return rpc_obj; }\n").arg(server_name);
-	out << "	private:\n";
+	out << "private:\n";
 	out << QString("	std::shared_ptr<%1_Socket_RPC_SLOT_Object> rpc_obj;\n").arg(server_name);
 	out << QString("	%1* app;\n").arg(class_name);
 	out << "	int socketDescriptor;\n";
+	out << "	static int obj_num;\n";
 	out << "};\n";
 	out << "\n";
 	out << QString("class %1_Socket_RPC_SLOT_Server : public QTcpServer\n").arg(server_name);
