@@ -1,0 +1,80 @@
+#ifndef EFTSDBCONTROLLER_H
+#define EFTSDBCONTROLLER_H
+
+#include "CommonDBController.h"
+
+
+
+/// -- Структура сообщений для БД.
+struct MsgFromEFTSDB
+{
+	/**
+	*	\brief -- Конструктор;
+	*	\param _dt -- метка времени;
+	*	\param _chan -- тракт;
+	*	\param _sender_O -- Отправитель;
+	*	\param _recipient_P -- Получатель;
+	*	\param _rns - РНС;
+	*	\param _kvit_rns - квитанция на РНС;
+	*	\param _virtual_chnl - виртуальный канал;
+	*	\param _arr_msg- сообщение;
+	*	\param _words -- слова данных в текстовом виде/текст;
+	*	\param _bv -- бортовое время.
+	*/
+	MsgFromEFTSDB(qint64 _dt = 0, bool _chan = 0, QString _sender_O = "", QString _recipient_P = "", int _rns = 0, int _kvit_rns = 0, int _virtual_chnl = 0, QByteArray _arr_msg = "", const QVariantList& _data = QVariantList(), QString _words = "")
+		: dt(_dt), num_Tract(_chan), sender_O(_sender_O), recipient_P(_recipient_P), RNS(_rns), kvit_rns(_kvit_rns), virtual_chnl (_virtual_chnl), arr_msg (_arr_msg), data(_data), words(_words)
+	{}
+	/// -- Метка времени;
+	qint64 dt = 0;
+	/// -- Флаг тракта;
+	bool num_Tract = 0;
+	/// -- Имя отправителя;
+	QString sender_O = 0;
+	/// -- Имя получателя;
+	QString recipient_P = 0;
+	/// -- РНС
+	int RNS = 0;
+	/// -- Квитанция на РНС
+	int kvit_rns = 0;
+	/// -- Виртуальный канал 
+	int virtual_chnl = 0;
+	/// -- Сообщение (масиив)
+	QString arr_msg= "";
+	/// -- Слова данных в двоичном виде;
+	QVariantList data;
+	/// -- Слова данных в текстовом виде/текст;
+	QString words = "";
+	/// -- Бортовое время;
+	unsigned short bv = 0;
+	/// -- Время UTC;
+	/// -- qint64 utc = 0;
+	
+};
+
+Q_DECLARE_METATYPE(MsgFromEFTSDB);
+
+
+/**
+*!\class EFTSDBCtrl
+*	\brief -- Управление БД монитора.
+*
+*/
+class EFTSDBController : public CommonDBController
+{
+public:
+	/**
+	*	\brief -- Конструктор;
+	*	\param _read_delay -- период опроса.
+	*/
+	EFTSDBController(int _read_delay) : CommonDBController(_read_delay) {}
+	/**
+	*	\brief -- Добавление сообщений в БД.
+	*	\param msg_list -- сообщения;
+	*	\return -- флаг успешности добавления.
+	*/
+	virtual bool insertEFTSData(const std::vector<MsgFromEFTSDB>& msg_list) = 0;
+};
+
+
+#include "mongo_v3/MongoEFTSDBController_v3.h"
+#endif // EFTSDBCONTROLLER_H
