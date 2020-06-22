@@ -68,8 +68,8 @@ public:
 	virtual QVariant getTMData(int tm_code) = 0;
 
 };
-
+#if _MSC_VER > 1800
 
 #include "mongo_v3/MongoTMDBController_v3.h"
-
+#endif
 #endif // TMDBCONTROLLER_H
