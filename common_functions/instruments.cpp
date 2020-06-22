@@ -7,6 +7,8 @@
 #include <qcoreapplication.h>
 #include <qsettings.h>
 
+#include <qdebug.h>
+
 static QSettings *inSettings, *ipSettings;
 static QString inSettingsFile, ipSettingsFile;
 
@@ -492,8 +494,8 @@ bool instr::checkTemplate(QVariantList data, QString templ)
 		if (tmp_sd.contains("m"))
 		{
             QStringList num_list = tmp_sd.split("m");
-			mask = num_list.at(1).toInt();
-			tmp_sd = num_list.at(0).toInt();
+            mask = num_list.at(1).toInt(0, 16);
+            tmp_sd = num_list.at(0);
 		}
 
 		value &= mask;
