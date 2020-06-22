@@ -11,6 +11,7 @@
 #include "ProtocolDBController.hpp"
 #include "FrameDBController.hpp"
 #include "IKSADBController.hpp"
+#include "EFTSDBController.hpp"
 
 
 /// -- Класс, описывающий поток для связи с БД.
