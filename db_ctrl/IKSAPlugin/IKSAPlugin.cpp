@@ -497,10 +497,10 @@ QString IKSAFilter::textFromList()
 		formStr += "Адрес отправителя:" + list.at(0)["addr"].toString() + "; ";
 	if (list.at(0).contains("paddr"))
 		formStr += "Адрес получателя:" + list.at(0)["paddr"].toString() + "; ";
-	if (list.at(0).contains("NameEdit"))
-		formStr += "Сообщение:" + list.at(0)["NameEdit"].toString() + "; ";
-	if (list.at(0).contains("MsgEdit"))
-		formStr += "Текст:" + list.at(0)["MsgEdit"].toString() + "; ";
+	if (list.at(0).contains("descr"))
+		formStr += "Сообщение:" + list.at(0)["descr"].toString() + "; ";
+	if (list.at(0).contains("Msg"))
+		formStr += "Текст:" + list.at(0)["Msg"].toString() + "; ";
 	if (list.at(0).contains("MMKOCheckBox1"))
 		formStr += "MKO:" + list.at(0)["MMKOCheckBox1"].toString() + "; ";
 	if (list.at(0).contains("MMKOCheckBox2"))
@@ -560,9 +560,9 @@ QList<QMap<QString, QVariant> > IKSAFilter::getQueryStruct()
 	if (!(PADREdit->text().isEmpty()))
 		list[0].insert("paddr", PADREdit->text());
 	if (!(NameEdit->text().isEmpty()))
-		list[0].insert("NameEdit", NameEdit->text());
+		list[0].insert("descr", NameEdit->text());
 	if (!(MsgEdit->toPlainText().isEmpty()))
-		list[0].insert("MsgEdit", MsgEdit->toPlainText());
+		list[0].insert("Msg", MsgEdit->toPlainText());
 	if ((MMKOCheckBox1->isChecked()))
 		list[0].insert("MMKOCheckBox1", MMKOCheckBox1->text());
 	if ((MMKOCheckBox2->isChecked()))
