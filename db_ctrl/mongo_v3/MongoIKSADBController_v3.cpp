@@ -87,7 +87,7 @@ bsoncxx::document::view_or_value MongoIKSADBInterface_v3::convertToObj(const Msg
 				child.append(w.toInt());
 			}
 		}));
-
+	doc.append(kvp("descr", msg.descr.toStdString()));
 	return doc.extract();
 }
 
@@ -111,6 +111,7 @@ QVariant MongoIKSADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	msg.addr_O = obj["addr_O"].toInt();
 	msg.addr_P = obj["addr_P"].toInt();
 	const QVariantList& _words = obj["words"].toList();
+	msg.descr = obj["descr"].toString();
 
 	int i = 0;
 	msg.data.clear();
@@ -264,6 +265,9 @@ QString MongoIKSADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 		if (queryList->at(i).contains("fullquery"))
 			stackQuery += queryList->at(i)["fullquery"].toString()+",";
 
+		if (queryList->at(i).contains("descr"))
+			stackQuery += QString("{\"$text\": {\"$search\" : \"\\\"%1\\\"\"}},").arg(queryList->at(i)["descr"].toString());
+
 		QString last_id = getLastId();
 
 		switch (rezhim)
@@ -303,6 +307,29 @@ QString MongoIKSADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 	//mon_th->setQueryString(query);
 	qDebug(query.toStdString().c_str());
 	return query;
+}
+
+bool MongoIKSADBInterface_v3::tryConnect(QString col_name, QString db_ip, bool create)
+{
+	bool res = MongoViewerDBController_v3::tryConnect(col_name, db_ip, create);
+	if (res)
+	{
+		QStringList ind_list = getIndexesList();
+		bool contains_msg_ind = false;
+		for (auto& _ind : ind_list)
+		{
+			if (_ind.contains("descr"))
+				contains_msg_ind = true;
+			qDebug() << _ind;
+		}
+
+		if (!contains_msg_ind)
+		{
+			createIndex(bsoncxx::from_json("{\"descr\":\"text\"}"));
+			qDebug() << "created msg index";
+		}
+	}
+	return res;
 }
 
 QString MongoIKSADBInterface_v3::strToHex(QString pole_name, QString pole_data)

@@ -64,7 +64,10 @@ public:
 	QLineEdit *ADREdit;
 	/// -- Поле подадрес;
 	QLineEdit *PADREdit;
-
+	/// -- Поле названия;
+	QLineEdit *NameEdit;
+	/// -- Поле Сообщения;
+	QTextEdit *MsgEdit;
 
 	/// -- Метка МСК;
 	QLabel *MSKLabel;
@@ -72,6 +75,14 @@ public:
 	QLabel *ADRLabel;
 	/// -- Метка подадрес;
 	QLabel *PADRLabel;
+	
+	/// -- Метка названия;
+	QLabel *NameLabel;
+	/// -- Метка Сообщения;
+	QLabel *MsgLabel;
+
+
+
 
 	/// -- Групбок МКО;
 	QGroupBox *MMKOGroupBox;
@@ -125,6 +136,11 @@ public:
 
 	/// -- Компановка; 
 	QHBoxLayout *h_filterMKOLayout;
+	/// -- Компановка; 
+	QVBoxLayout *V_filterLayout;
+
+	/// -- Компановка; 
+	QHBoxLayout *h_filterMSGLayout;
 
 	/**
 	*	\brief -- Перенос текста из листа значений формочек на ТекстЭдит формочек;
@@ -149,6 +165,10 @@ public slots:
 	*	\brief -- Проверка МСК
 	*/
 	void MSKTextCheck(QString str);
+	/**
+	*	\brief -- Проверка текста;
+	*/
+	void MsgTextChange();
 	void setDefaultFilters();
 	void setAllFilters();
 	void CleanFilters();

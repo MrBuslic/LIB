@@ -52,7 +52,7 @@ void RPC_SLOT_Object::read_data()
 	int tmp_bytes = _sock->bytesAvailable();
 	static const int read_size = 4;
 	QByteArray size_arr;
-	while(1)
+	while(connected)
 	{
 		QByteArray tmp_arr = _sock->read(read_size-size_arr.size());
 		if (tmp_arr.size() == 0)
@@ -78,7 +78,7 @@ void RPC_SLOT_Object::read_data()
 	int tmp_size;
 	tmp_stream >> tmp_size;
 	SRPCSignalClass::Instance().toLog(QString("%1 slot new data %2 %3").arg(this->objectName()).arg(tmp_bytes).arg(tmp_size));
-	while(1)
+	while(connected)
 	{
 		tmp_bytes = _sock->bytesAvailable();
 		if (tmp_bytes == tmp_size)
@@ -108,6 +108,7 @@ void RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
 {
 	if (_err != QAbstractSocket::SocketError::SocketTimeoutError)
 	{
+		connected = false;
 		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		if (_err == QAbstractSocket::SocketError::RemoteHostClosedError)
 			reconnect_timer.start(200);
@@ -192,8 +193,10 @@ void RPC_SLOT_Object::dynamic_call_slot(QString name)
 			read_data();
 		}
 		QApplication::processEvents();
-		if (thread_stopped)
+		if (thread_stopped || (!connected))
+		{
 			break;
+		}
 	}
 
 	SRPCSignalClass::Instance().toLog(QString("%1 slot dynamic_call %2 call_n %3 finished").arg(this->objectName()).arg(name).arg(call_number));

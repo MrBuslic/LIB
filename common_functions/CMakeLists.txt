@@ -28,13 +28,6 @@ add_definitions(${Qt5Gui_DEFINITIONS})
 add_definitions(${Qt5Widgets_DEFINITIONS})
 add_definitions(${Qt5Network_DEFINITIONS})
 add_definitions(-DNOMINMAX)
-###
-#if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
-#endif()
-find_package(libmongocxx REQUIRED)
-include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
-###
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Gui_EXECUTABLE_COMPILE_FLAGS}")

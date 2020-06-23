@@ -75,4 +75,5 @@ add_subdirectory(ProtocolPlugin)
 add_subdirectory(FramePlugin)
 add_subdirectory(TMPlugin)
 add_subdirectory(IKSAPlugin)
+add_subdirectory(EFTSPlugin)
 

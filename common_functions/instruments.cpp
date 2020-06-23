@@ -7,6 +7,8 @@
 #include <qcoreapplication.h>
 #include <qsettings.h>
 
+#include <qdebug.h>
+
 static QSettings *inSettings, *ipSettings;
 static QString inSettingsFile, ipSettingsFile;
 
@@ -461,4 +463,57 @@ QString instr::GetIpFromSettings(QString srver)
 	return tmp_srvr_ip;
 
 
+}
+
+bool instr::checkTemplate(QVariantList data, QString templ)
+{
+	bool res = true;
+	QStringList sd_list = templ.split(" ");
+	for (int i = 0; i < sd_list.size(); ++i)
+	{
+		QString tmp_sd = sd_list.at(i);
+		int index = i;
+		bool eq = true;
+		if (tmp_sd.contains(":"))
+		{
+			QStringList num_list = tmp_sd.split(":");
+			index = num_list.at(0).toInt()-1;
+			tmp_sd = num_list.at(1);
+		}
+		if (index >= data.size())
+			return false;
+		quint8 value = data.at(index).toInt();
+		quint8 mask = 0xFF;
+
+		if (tmp_sd.contains("!"))
+		{
+			eq = false;
+			tmp_sd.remove(0, 1);
+		}
+
+		if (tmp_sd.contains("m"))
+		{
+            QStringList num_list = tmp_sd.split("m");
+            mask = num_list.at(1).toInt(0, 16);
+            tmp_sd = num_list.at(0);
+		}
+
+		value &= mask;
+		if (tmp_sd.contains("-"))
+		{
+			QStringList range_list = tmp_sd.split("-");
+			int first_et = range_list.at(0).toInt(0, 16) & mask;
+			int second_et = range_list.at(1).toInt(0, 16) & mask;
+			res &= (eq == ((value >= first_et) && (value <= second_et)));
+		}
+		else
+		{
+			if (tmp_sd == "xx")
+				continue;
+			quint8 et = tmp_sd.toInt(0, 16) & mask;
+			res &= (eq == (value == et));
+		}
+	
+	}
+	return res;
 }
