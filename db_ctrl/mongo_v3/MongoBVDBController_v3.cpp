@@ -82,14 +82,7 @@ std::vector<MsgFromBVDB> MongoBVDBInterface_v3::getBVbyDT_12(long long dt1, long
 	last_block.clear();
 	//getNRecords(last_block, 0, -1, query_str, 0);
 
-	QMap<int, QString> aggregate_query;
-
-	aggregate_query.insert(AggregateCodes::AGG_MATCH, query_str);
-	aggregate_query.insert(AggregateCodes::AGG_SORT, "{\"dt\":-1}");
-
-	getAggregateRecords(last_block, aggregate_query);
-
-	///TODO: простой запрос
+	getNRecords(last_block, 0, -1, QString(query_str), -1, "dt");
 
 	lock.unlock();
 
