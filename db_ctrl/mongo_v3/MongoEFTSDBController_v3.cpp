@@ -217,8 +217,6 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 		}
 		bool tmp_trakt = true;
 		if (queryList->at(i)["num_Tract"].toBool())
-			//tmp_trakt = false;
-		//if (!tmp_trakt)
 			stackQuery += QString("{\"num_Tract\":{\"$eq\": true}},");
 
 

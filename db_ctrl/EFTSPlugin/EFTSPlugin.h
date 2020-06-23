@@ -44,22 +44,29 @@ public:
 	QLineEdit *MSK1Edit;
 	/// -- Поле МСК;
 	QLineEdit *MSK2Edit;
-	/// -- Поле Адрес;
+	/// -- Поле отправителя;
 	QLineEdit *ADREdit;
-	/// -- Поле подадрес;
+	/// -- Поле порлучателя;
 	QLineEdit *PADREdit;
+	/// -- Поле названия;
+	QLineEdit *NameEdit;
+	/// -- Поле Сообщения;
+	QTextEdit *MsgEdit;
 
-
+	/// -- Метка названия;
+	QLabel *NameLabel;
+	/// -- Метка Сообщения;
+	QLabel *MsgLabel;
 	/// -- Метка МСК;
 	QLabel *MSKLabel;
-	/// -- Метка адрес;
+	/// -- Метка отправителя;
 	QLabel *ADRLabel;
-	/// -- Метка подадрес;
+	/// -- Метка получателя;
 	QLabel *PADRLabel;
 
-	/// -- Групбок МКО;
-	QGroupBox *MMKOGroupBox;
-	/// -- Групбок МКО;
+	/// -- Групбокс Тракт;
+	QGroupBox *TractGroupBox;
+	/// -- Групбокс;
 	QGroupBox *LMKOGroupBox;
 
 	/// -- Метка РНС;
@@ -75,9 +82,9 @@ public:
 	QLabel* virt_chnl_Label;
 	QLineEdit* virt_chnl_Edit;
 	/// -- Чекбокс ;
-	QCheckBox *MMKOCheckBox1;
+	QCheckBox *TractCheckBox1;
 	/// -- Чекбокс ;
-	QCheckBox *MMKOCheckBox2;
+	QCheckBox *TractCheckBox2;
 	/// -- Чекбокс ;
 	QCheckBox *LMKOCheckBox1;
 	/// -- Чекбокс ;
@@ -89,39 +96,44 @@ public:
 	QPushButton *cancelButton;
 
 	/// -- Групбок ;
-	QGroupBox *filter1MKOGroupBox;
+	QGroupBox *filter1GroupBox;
 	/// -- Групбок ;
-	QGroupBox *filter2MKOGroupBox;
+	QGroupBox *filter2GroupBox;
 	/// -- Групбок ;
-	QGroupBox *filter3MKOGroupBox;
+	QGroupBox *filter3GroupBox;
 	/// -- Групбок ;
-	QGroupBox *filter4MKOGroupBox;
+	QGroupBox *filter4GroupBox;
 	/// -- Групбок ;
-	QGroupBox *filter5MKOGroupBox;
+	QGroupBox *filter5GroupBox;
 	/// -- Групбок; 
-	QGroupBox *filter6MKOGroupBox;
+	QGroupBox *filter6GroupBox;
 	/// -- Групбок ;
-	QGroupBox *filter7MKOGroupBox;
+	QGroupBox *filter7GroupBox;
 
 	/// -- Компановка;
-	QGridLayout *BD_MKOmini1GridLayout;
+	QGridLayout *BD1GridLayout;
 	/// -- Компановка;
-	QGridLayout *BD_MKOmini2GridLayout;
+	QGridLayout *BD2GridLayout;
 	/// -- Компановка;
-	QGridLayout *BD_MKOmini3GridLayout;
+	QGridLayout *BD3GridLayout;
 	/// -- Компановка;
-	QGridLayout *BD_MKOmini4GridLayout;
+	QGridLayout *BD4GridLayout;
 	/// -- Компановка; 
-	QGridLayout *BD_MKOmini5GridLayout;
+	QGridLayout *BD5GridLayout;
 	/// -- Компановка; 
-	QGridLayout *BD_MKOmini6GridLayout;
+	QGridLayout *BD6GridLayout;
 	/// -- Компановка; 
-	QGridLayout *BD_MKOmini7GridLayout;
-
+	QGridLayout *BD7GridLayout;
+	/// -- Компановка; 
+	QGridLayout *BD8GridLayout;
 	/// -- Компановка; 
 	QHBoxLayout *h_filterMKOLayout;
-	/// -Компоновка, вторая линия;
+	/// -- Компоновка, вторая линия;
 	QHBoxLayout *h_filtertwoline;
+
+	/// -- Компоновка, 3 линия;
+	QHBoxLayout *h_filterthreeline;
+
 	/**
 	*	\brief -- Перенос текста из листа значений формочек на ТекстЭдит формочек;
 	*/
@@ -145,6 +157,10 @@ public slots:
 	*	\brief -- Проверка МСК
 	*/
 	void MSKTextCheck(QString str);
+	/**
+	*	\brief -- Проверка текста;
+	*/
+	void MsgTextChange();
 	void setDefaultFilters();
 	void setAllFilters();
 	void CleanFilters();

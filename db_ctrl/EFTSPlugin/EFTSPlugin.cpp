@@ -22,14 +22,14 @@ void EFTSWidget::updateData()
 	foreach(const QVariant& q_obj, dataVect)
 	{
 		QList<QStandardItem*> st_list;
-		if (!autofl)
-		{
-			st_list.push_back(new QStandardItem(QString::number(++noauto_num_table)));	// № NUMBER = 0
-		}
-		else
-		{
-			st_list.push_back(new QStandardItem(QString::number(++auto_num_table)));
-		}
+		//if (!autofl)
+		//{
+		//	st_list.push_back(new QStandardItem(QString::number(++noauto_num_table)));	// № NUMBER = 0
+		//}
+		//else
+		//{
+		//	st_list.push_back(new QStandardItem(QString::number(++auto_num_table)));
+		//}
 		MsgFromEFTSDB obj = qvariant_cast<MsgFromEFTSDB>(q_obj);
 		QString colour;
 		QString num_Tract;
@@ -45,7 +45,12 @@ void EFTSWidget::updateData()
 			else
 				colour = "Green";
 		}
-		
+		if (!autofl)
+		{
+			st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(QString::number(++noauto_num_table))));	// № NUMBER = 0
+		}
+		else
+			st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(QString::number(++auto_num_table))));
 
 		qint64 tmp_long = obj.dt;
 		QString tmp_time_str1 = QDateTime::fromMSecsSinceEpoch(tmp_long).toString("dd.MM.yyyy hh:mm:ss.zzz");
@@ -109,7 +114,7 @@ EFTSWidget::EFTSWidget(const QString& title, QString ip, QWidget* parent)
 	: MyDockWidget(title, ip, "EFTS", QStringList() << "№" << "MSK" << "Тракт" << "Отправитель" << "Получатель" << "РНС" << "Квитианция на РНС" << "Виртуальный канал" << "Сообщение" << "Текст", parent)
 {
 	WordItemDelegate* word_delegate = new WordItemDelegate;
-	for (int i = 1; i < 10; i ++)
+	for (int i = 0; i < 10; i ++)
 		mainTable->setItemDelegateForColumn(i, word_delegate);
 
 	connect(cur_thr, &DBReaderThread::finishedRead, this, &EFTSWidget::updateData, Qt::DirectConnection);
@@ -153,23 +158,23 @@ EFTSFilter::EFTSFilter(QWidget *parent) :MyFilterWidget(parent)
 	ADREdit = new QLineEdit(this);
 	//ADREdit->setMaximumHeight(25);
 	//ADREdit->setMaximumWidth(100);
-	ADREdit->setValidator(new QIntValidator(0, 31));
+	//ADREdit->setValidator(new QIntValidator(0, 31));
 
 	PADRLabel = new QLabel("Получатель", this);
 	PADREdit = new QLineEdit(this);
 	//PADREdit->setMaximumHeight(25);
 	//PADREdit->setMaximumWidth(100);
-	PADREdit->setValidator(new QIntValidator(0, 31));
+	//PADREdit->setValidator(new QIntValidator(0, 31));
 
-	MMKOGroupBox = new QGroupBox("Тракт", this);
-	MMKOCheckBox1 = new QCheckBox("МТ", this);
-	MMKOCheckBox1->setChecked(true);
-	MMKOCheckBox2 = new QCheckBox("АТ", this);
-	MMKOCheckBox2->setChecked(true);
+	TractGroupBox = new QGroupBox("Тракт", this);
+	TractCheckBox1 = new QCheckBox("МТ", this);
+	TractCheckBox1->setChecked(true);
+	TractCheckBox2 = new QCheckBox("АТ", this);
+	TractCheckBox2->setChecked(true);
 	QHBoxLayout *MMKOLayout = new QHBoxLayout();
-	MMKOLayout->addWidget(MMKOCheckBox1);
-	MMKOLayout->addWidget(MMKOCheckBox2);
-	MMKOGroupBox->setLayout(MMKOLayout);
+	MMKOLayout->addWidget(TractCheckBox1);
+	MMKOLayout->addWidget(TractCheckBox2);
+	TractGroupBox->setLayout(MMKOLayout);
 
 	RNSLabel = new QLabel("РНС", this);
 	RNSEdit = new QLineEdit(this);
@@ -180,65 +185,95 @@ EFTSFilter::EFTSFilter(QWidget *parent) :MyFilterWidget(parent)
 	virt_chnl_Label = new QLabel("Виртуальный канал", this);
 	virt_chnl_Edit = new QLineEdit(this);
 
+	NameLabel = new QLabel("Сообщение", this);
+	NameEdit = new QLineEdit(this);
+	
+
+	MsgLabel = new QLabel("Текст", this);
+	MsgEdit = new QTextEdit(this);
+	MsgEdit->setMaximumHeight(23);
+
 	loadFilter_btn = new QPushButton("Загрузить фильтры", this);
 	saveFilter_btn = new QPushButton("Сохранить фильтры ", this);
 	cleanFilter_btn = new QPushButton("Очистить фильтры", this);
 	h_filterMKOLayout = new QHBoxLayout();
 	h_filtertwoline = new QHBoxLayout();
-	BD_MKOmini1GridLayout = new QGridLayout;
-	BD_MKOmini2GridLayout = new QGridLayout;
-	BD_MKOmini3GridLayout = new QGridLayout;
-	BD_MKOmini4GridLayout = new QGridLayout;
-	BD_MKOmini5GridLayout = new QGridLayout;
-	BD_MKOmini6GridLayout = new QGridLayout;
-	BD_MKOmini7GridLayout = new QGridLayout;
+	h_filterthreeline = new QHBoxLayout();
+	BD1GridLayout = new QGridLayout;
+	BD2GridLayout = new QGridLayout;
+	BD3GridLayout = new QGridLayout;
+	BD4GridLayout = new QGridLayout;
+	BD5GridLayout = new QGridLayout;
+	BD6GridLayout = new QGridLayout;
+	BD7GridLayout = new QGridLayout;
+	BD8GridLayout = new QGridLayout;
+	filter1GroupBox = new QGroupBox();
+	filter2GroupBox = new QGroupBox();
+	filter3GroupBox = new QGroupBox();
+	filter4GroupBox = new QGroupBox();
+	filter5GroupBox = new QGroupBox();
+	filter6GroupBox = new QGroupBox();
+	filter7GroupBox = new QGroupBox();
 
-	filter1MKOGroupBox = new QGroupBox();
-	filter2MKOGroupBox = new QGroupBox();
-	filter3MKOGroupBox = new QGroupBox();
-	filter4MKOGroupBox = new QGroupBox();
-	filter5MKOGroupBox = new QGroupBox();
+	BD1GridLayout->addWidget(MSKLabel, 0, 0, 1, 2, Qt::AlignHCenter);
+	BD1GridLayout->addWidget(MSK1Edit, 1, 0);
+	BD1GridLayout->addWidget(MSK2Edit, 1, 1);
 
-	BD_MKOmini1GridLayout->addWidget(MSKLabel, 0, 0, 1, 2, Qt::AlignHCenter);
-	BD_MKOmini1GridLayout->addWidget(MSK1Edit, 1, 0);
-	BD_MKOmini1GridLayout->addWidget(MSK2Edit, 1, 1);
-
-	BD_MKOmini2GridLayout->addWidget(MMKOGroupBox, 0, 0, 2, 1, Qt::AlignCenter);
+	BD2GridLayout->addWidget(TractGroupBox, 0, 0, 2, 1, Qt::AlignCenter);
 	//BD_MKOmini2GridLayout->addWidget(LMKOGroupBox, 0, 1, 2, 1, Qt::AlignCenter);
-	BD_MKOmini2GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 6);
+	BD2GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 6);
 
-	BD_MKOmini3GridLayout->addWidget(ADRLabel, 0, 0, Qt::AlignHCenter);
-	BD_MKOmini3GridLayout->addWidget(ADREdit, 1, 0);
-	BD_MKOmini3GridLayout->addWidget(PADRLabel, 0, 1, Qt::AlignHCenter);
-	BD_MKOmini3GridLayout->addWidget(PADREdit, 1, 1);
-	BD_MKOmini3GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
+	BD3GridLayout->addWidget(ADRLabel, 0, 0, Qt::AlignHCenter);
+	BD3GridLayout->addWidget(ADREdit, 1, 0);
+	BD3GridLayout->addWidget(PADRLabel, 0, 1, Qt::AlignHCenter);
+	BD3GridLayout->addWidget(PADREdit, 1, 1);
+	//BD3GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
 
-	BD_MKOmini4GridLayout->addWidget(RNSLabel, 0, 0, Qt::AlignHCenter);
-	BD_MKOmini4GridLayout->addWidget(RNSEdit, 1, 0);
-	BD_MKOmini4GridLayout->addWidget(Kvit_RNSLabel, 0, 1, Qt::AlignHCenter);
-	BD_MKOmini4GridLayout->addWidget(Kvit_RNSEdit, 1, 1);
-	BD_MKOmini4GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
+	BD4GridLayout->addWidget(RNSLabel, 0, 0, Qt::AlignHCenter);
+	BD4GridLayout->addWidget(RNSEdit, 1, 0);
+	BD4GridLayout->addWidget(Kvit_RNSLabel, 2, 0, Qt::AlignHCenter);
+	BD4GridLayout->addWidget(Kvit_RNSEdit, 3, 0);
+	BD4GridLayout->addWidget(virt_chnl_Label, 4, 0, Qt::AlignHCenter);
+	BD4GridLayout->addWidget(virt_chnl_Edit, 5, 0);
+	BD4GridLayout->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Expanding), 4, 4);
 
-	BD_MKOmini5GridLayout->addWidget(virt_chnl_Label, 0, 0, 1, 2, Qt::AlignHCenter);
-	BD_MKOmini5GridLayout->addWidget(virt_chnl_Edit, 1, 0);
+	//BD5GridLayout->addWidget(virt_chnl_Label, 0, 0, 1, 2, Qt::AlignHCenter);
+	//BD5GridLayout->addWidget(virt_chnl_Edit, 1, 0);
 
-	filter1MKOGroupBox->setLayout(BD_MKOmini1GridLayout);
-	filter2MKOGroupBox->setLayout(BD_MKOmini2GridLayout);
-	filter3MKOGroupBox->setLayout(BD_MKOmini3GridLayout);
-	filter4MKOGroupBox->setLayout(BD_MKOmini4GridLayout);
-	filter5MKOGroupBox->setLayout(BD_MKOmini5GridLayout);
+	BD6GridLayout->addWidget(NameLabel, 0, 0, 1, 2, Qt::AlignHCenter);
+	BD6GridLayout->addWidget(NameEdit, 1, 0, 1, 2);
+	BD6GridLayout->addItem(new QSpacerItem(1, 1, QSizePolicy::Expanding, QSizePolicy::Expanding), 1, 1);
 
-	h_filterMKOLayout->addWidget(filter1MKOGroupBox);
-	h_filterMKOLayout->addWidget(filter2MKOGroupBox);
+	BD7GridLayout->addWidget(MsgLabel, 0, 0, 1, 2, Qt::AlignHCenter);
+	BD7GridLayout->addWidget(MsgEdit, 1, 0);
+
+	filter1GroupBox->setLayout(BD1GridLayout);
+	filter2GroupBox->setLayout(BD2GridLayout);
+	filter3GroupBox->setLayout(BD3GridLayout);
+	filter4GroupBox->setLayout(BD4GridLayout);
+	//filter5GroupBox->setLayout(BD5GridLayout);
+	filter6GroupBox->setLayout(BD6GridLayout);
+	filter7GroupBox->setLayout(BD7GridLayout);
+
+	h_filterMKOLayout->addWidget(filter1GroupBox);
+	h_filterMKOLayout->addWidget(filter2GroupBox);
 	//h_filterMKOLayout->addWidget(filter3MKOGroupBox);
-	h_filterMKOLayout->addWidget(filter4MKOGroupBox);
+	h_filterMKOLayout->addWidget(filter4GroupBox);
 	//h_filterMKOLayout->addWidget(filter5MKOGroupBox);
 
-	h_filterMKOLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+	//h_filterMKOLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
 
-	h_filtertwoline->addWidget(filter3MKOGroupBox);
-	h_filtertwoline->addWidget(filter5MKOGroupBox);
-	h_filtertwoline->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+	h_filtertwoline->addWidget(filter3GroupBox);
+	//h_filtertwoline->stretch(2);
+	//h_filtertwoline->addWidget(filter5GroupBox);
+	//h_filtertwoline->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Fixed));
+	h_filterthreeline->addWidget(filter6GroupBox);
+	h_filterthreeline->addWidget(filter7GroupBox);
+
+	BD8GridLayout->addWidget(filter1GroupBox, 0, 0);
+	BD8GridLayout->addWidget(filter2GroupBox, 0, 1);
+	BD8GridLayout->addWidget(filter3GroupBox, 1, 0, 1, 2);
+	BD8GridLayout->addWidget(filter4GroupBox, 0, 2, 2, 1);
 
 
 	QHBoxLayout *lay_buttons = new QHBoxLayout();
@@ -251,15 +286,34 @@ EFTSFilter::EFTSFilter(QWidget *parent) :MyFilterWidget(parent)
 
 	v_layout->setMargin(11);
 	v_layout->setSpacing(8);
-	v_layout->addLayout(h_filterMKOLayout);
-	v_layout->addLayout(h_filtertwoline);
+	v_layout->addLayout(BD8GridLayout);
+	//v_layout->addLayout(h_filtertwoline);
+	v_layout->addLayout(h_filterthreeline);
 	v_layout->addLayout(lay_buttons);
 
+
+	connect(MsgEdit, &QTextEdit::textChanged, this, &EFTSFilter::MsgTextChange);
 	connect(MSK1Edit, &QLineEdit::textChanged, this, &EFTSFilter::MSKTextCheck);
 	connect(MSK2Edit, &QLineEdit::textChanged, this, &EFTSFilter::MSKTextCheck);
 	connect(cleanFilter_btn, &QPushButton::clicked, this, &EFTSFilter::CleanFilters);
 	connect(loadFilter_btn, &QPushButton::clicked, this, &EFTSFilter::LoadFilters);
 	connect(saveFilter_btn, &QPushButton::clicked, this, &EFTSFilter::SaveFilters);
+}
+
+void EFTSFilter::MsgTextChange()
+{
+	QString text = MsgEdit->toPlainText();
+	QStringList list = text.split(" ");
+	for (QString str : list)
+	{
+		if (!QRegExp("^[0-9A-Fa-f]{2}$").exactMatch(str) && !QRegExp("^[!][0-9A-Fa-f]{2}$").exactMatch(str)
+			&& !QRegExp("^[x]{2}$").exactMatch(str) && !QRegExp("^[0-9A-Fa-f]{2}[m][0-9A-Fa-f]{2}$").exactMatch(str))
+		{
+			MsgEdit->setStyleSheet("QTextEdit { background: rgb(255, 128, 128);}");
+			return;
+		}
+	}
+	MsgEdit->setStyleSheet("");
 }
 
 void EFTSFilter::CleanFilters() {
@@ -273,10 +327,12 @@ void EFTSFilter::CleanFilters() {
 	RNSEdit->setText(settings->value("RNSEdit", "").toString());
 	Kvit_RNSEdit->setText(settings->value("Kvit_RNSEdit", "").toString());
 	virt_chnl_Edit->setText(settings->value("virt_chnl_Edit", "").toString());
+	NameEdit->setText(settings->value("NameEdit", "").toString());
+	MsgEdit->setText(settings->value("MsgEdit", "").toString());
 	settings->endGroup();
 	settings->beginGroup("AllSettigs");
-	MMKOCheckBox1->setChecked(settings->value("MMKOCheckBox1", true).toBool());
-	MMKOCheckBox2->setChecked(settings->value("MMKOCheckBox2", true).toBool());
+	TractCheckBox1->setChecked(settings->value("TractCheckBox1", true).toBool());
+	TractCheckBox2->setChecked(settings->value("TractCheckBox2", true).toBool());
 	//LMKOCheckBox1->setChecked(settings->value("LMKOCheckBox1", true).toBool());
 	//LMKOCheckBox2->setChecked(settings->value("LMKOCheckBox2", true).toBool());
 	settings->endGroup();
@@ -295,10 +351,12 @@ void EFTSFilter::LoadFilters() {
 	RNSEdit->setText(settings->value("RNSEdit", "").toString());
 	Kvit_RNSEdit->setText(settings->value("Kvit_RNSEdit", "").toString());
 	virt_chnl_Edit->setText(settings->value("virt_chnl_Edit", "").toString());
+	NameEdit->setText(settings->value("NameEdit", "").toString());
+	MsgEdit->setText(settings->value("MsgEdit", "").toString());
 	settings->endGroup();
 	settings->beginGroup("AllSettigs");
-	MMKOCheckBox1->setChecked(settings->value("MMKOCheckBox1", true).toBool());
-	MMKOCheckBox2->setChecked(settings->value("MMKOCheckBox2", true).toBool());
+	TractCheckBox1->setChecked(settings->value("TractCheckBox1", true).toBool());
+	TractCheckBox2->setChecked(settings->value("TractCheckBox2", true).toBool());
 	//LMKOCheckBox1->setChecked(settings->value("LMKOCheckBox1", true).toBool());
 	//LMKOCheckBox2->setChecked(settings->value("LMKOCheckBox2", true).toBool());
 	settings->endGroup();
@@ -317,15 +375,16 @@ void EFTSFilter::SaveFilters() {
 
 	settings->setValue("ADREdit", ADREdit->text());
 	settings->setValue("PADREdit", PADREdit->text());
-	settings->setValue("RNSEdit", ADREdit->text());
-	settings->setValue("Kvit_RNSEdit", PADREdit->text());
-	settings->setValue("virt_chnl_Edit", PADREdit->text());
-
+	settings->setValue("RNSEdit", RNSEdit->text());
+	settings->setValue("Kvit_RNSEdit", Kvit_RNSEdit->text());
+	settings->setValue("virt_chnl_Edit", virt_chnl_Edit->text());
+	settings->setValue("NameEdit", Kvit_RNSEdit->text());
+	settings->setValue("MsgEdit", MsgEdit->toPlainText());
 	settings->endGroup();
 	settings->beginGroup("AllSettigs");
 
-	settings->setValue("MMKOCheckBox1", MMKOCheckBox1->isChecked());
-	settings->setValue("MMKOCheckBox2", MMKOCheckBox2->isChecked());
+	settings->setValue("TractCheckBox1", TractCheckBox1->isChecked());
+	settings->setValue("TractCheckBox2", TractCheckBox2->isChecked());
 	//settings->setValue("LMKOCheckBox1", LMKOCheckBox1->isChecked());
 	//settings->setValue("LMKOCheckBox2", LMKOCheckBox2->isChecked());
 	settings->endGroup();
@@ -349,10 +408,19 @@ QString EFTSFilter::textFromList()
 		formStr += "Получатель:" + list.at(0)["paddr"].toString() + "; ";
 	if (list.at(0).contains("RNS"))
 		formStr += "РНС:" + list.at(0)["RNS"].toString() + "; ";
+	if (list.at(0).contains("Kvit_RNSEdit"))
+		formStr += "Квитанция на РНС:" + list.at(0)["Kvit_RNSEdit"].toString() + "; ";
+	if (list.at(0).contains("virt_chnl_Edit"))
+		formStr += "Виртуальный канал:" + list.at(0)["virt_chnl_Edit"].toString() + "; ";
+	if (list.at(0).contains("NameEdit"))
+		formStr += "Сообщение:" + list.at(0)["NameEdit"].toString() + "; ";
+	if (list.at(0).contains("MsgEdit"))
+		formStr += "Текст:" + list.at(0)["MsgEdit"].toString() + "; ";
+	if (list.at(0).contains("TractCheckBox1"))
+		formStr += "Тракт:" + list.at(0)["TractCheckBox1"].toString() + "; ";
+	if (list.at(0).contains("TractCheckBox2"))
+		formStr += "Тракт:" + list.at(0)["TractCheckBox2"].toString() + "; ";
 	
-	
-	
-
 	return formStr;
 }
 
@@ -394,6 +462,18 @@ QList<QMap<QString, QVariant> > EFTSFilter::getQueryStruct()
 		list[0].insert("paddr", PADREdit->text());
 	if (!(RNSEdit->text().isEmpty()))
 		list[0].insert("RNS", RNSEdit->text());
+	if (!(Kvit_RNSEdit->text().isEmpty()))
+		list[0].insert("Kvit_RNSEdit", Kvit_RNSEdit->text());
+	if (!(virt_chnl_Edit->text().isEmpty()))
+		list[0].insert("virt_chnl_Edit", virt_chnl_Edit->text());
+	if (!(NameEdit->text().isEmpty()))
+		list[0].insert("NameEdit", NameEdit->text());
+	if (!(MsgEdit->toPlainText().isEmpty()))
+		list[0].insert("MsgEdit", MsgEdit->toPlainText());
+	if ((TractCheckBox1->isChecked()))
+		list[0].insert("TractCheckBox1", TractCheckBox1->text());
+	if ((TractCheckBox2->isChecked()))
+		list[0].insert("TractCheckBox2", TractCheckBox2->text());
 	return list;
 }
 
@@ -415,10 +495,10 @@ void EFTSFilter::setDefaultFilters()
 	ADRLabel->show();
 	PADRLabel->show();
 
-	MMKOGroupBox->show();
-	LMKOGroupBox->show();
-	MMKOCheckBox1->show();
-	MMKOCheckBox2->show();
+	TractGroupBox->show();
+	TractCheckBox1->show();
+	TractCheckBox2->show();
+	//LMKOGroupBox->show();
 	//LMKOCheckBox1->show();
 	//LMKOCheckBox2->show();
 
