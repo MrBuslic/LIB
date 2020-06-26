@@ -23,21 +23,22 @@ void IKSAWidget::updateData()
 		MsgFromIKSADB obj = qvariant_cast<MsgFromIKSADB>(q_obj);
 		QString colour;
 		if (obj.num_MKO == 0)
-			colour = "LimeGreen";
+			colour = "Blue";
 		else
 			colour = "Orange";
 		if (!autofl)
 		{
-			st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(QString::number(++noauto_num_table))));	// № NUMBER = 0
+			//st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(QString::number(++noauto_num_table))));
+			st_list.push_back(new QStandardItem(QString::number(++noauto_num_table))); // № NUMBER = 0
 		}
 		else
-			st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(QString::number(++auto_num_table))));
-	
+			st_list.push_back(new QStandardItem(QString::number(++auto_num_table)));
+			
 
 		qint64 tmp_long = obj.dt;
 		QString tmp_time_str1 = QDateTime::fromMSecsSinceEpoch(tmp_long).toString("dd.MM.yyyy hh:mm:ss.zzz");
 		QStandardItem* msk_item = new QStandardItem(tmp_time_str1);
-		msk_item = new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(tmp_time_str1));
+		//msk_item = new QStandardItem(QString("%1").arg(tmp_time_str1));
 		msk_item->setData(tmp_long, 44);
 		st_list.push_back(msk_item);	//MSK
 		
@@ -52,13 +53,13 @@ void IKSAWidget::updateData()
 		
 
 	
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.num_MKO)));	// Магистраль  МКО LINE_MKO = 
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.num_MKO)));	// Магистраль  МКО LINE_MKO = 
 
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.reserveBus)));	// Линия МКО 
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.addr_O)));			// Адрес ADR 
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.addr_P)));			// Подадрес PADR 
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr_O)));			// Адрес ADR 
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.addr_P)));			// Подадрес PADR 
 		//st_list.push_back(new QStandardItem(obj.descr));
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.descr)));
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.descr)));
 		QStandardItem* new_sd_item;
 		//new_sd_item = new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(colour).arg(obj.words));
 		// убрала <pre></pre>, чтобы текст был красивый
@@ -85,8 +86,8 @@ IKSAWidget::IKSAWidget(const QString& title, QString ip, QWidget* parent)
 	: MyDockWidget(title, ip, "IKSA", QStringList() << "№" << "MSK" << "МКО" << "Адрес отправителя" << "Адрес получателя"<<"Название/Сообщение" << "Текст", parent)
 {
 	WordItemDelegate* word_delegate = new WordItemDelegate;
-	for (int i=0; i < 7; i++)
-		mainTable->setItemDelegateForColumn(i, word_delegate);
+	//for (int i=0; i < 7; i++)
+		mainTable->setItemDelegateForColumn(6, word_delegate);
 	connect(cur_thr, &DBReaderThread::finishedRead, this, &IKSAWidget::updateData, Qt::DirectConnection);
 
 	mainTable->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -282,13 +283,13 @@ IKSAFilter::IKSAFilter(QWidget *parent) :MyFilterWidget(parent)
 	ADREdit = new QLineEdit(this);
 	//ADREdit->setMaximumHeight(25);
 	//ADREdit->setMaximumWidth(100);
-	ADREdit->setValidator(new QIntValidator(0, 31));
+	ADREdit->setValidator(new QIntValidator(0, 255));
 
 	PADRLabel = new QLabel("Адрес получателя", this);
 	PADREdit = new QLineEdit(this);
 	//PADREdit->setMaximumHeight(25);
 	//PADREdit->setMaximumWidth(100);
-	PADREdit->setValidator(new QIntValidator(0, 31));
+	PADREdit->setValidator(new QIntValidator(0, 255));
 
 	MMKOGroupBox = new QGroupBox("Магистраль МКО", this);
 	MMKOCheckBox1 = new QCheckBox("0", this);
@@ -493,14 +494,14 @@ QString IKSAFilter::textFromList()
 		formStr += "MSK1:" + list.at(0)["MSK1"].toString() + "; ";
 	if (list.at(0).contains("MSK2"))
 		formStr += "MSK2:" + list.at(0)["MSK2"].toString() + "; ";
-	if (list.at(0).contains("addr"))
-		formStr += "Адрес отправителя:" + list.at(0)["addr"].toString() + "; ";
-	if (list.at(0).contains("paddr"))
-		formStr += "Адрес получателя:" + list.at(0)["paddr"].toString() + "; ";
+	if (list.at(0).contains("AO"))
+		formStr += "Адрес отправителя:" + list.at(0)["AO"].toString() + "; ";
+	if (list.at(0).contains("AP"))
+		formStr += "Адрес получателя:" + list.at(0)["AP"].toString() + "; ";
 	if (list.at(0).contains("descr"))
 		formStr += "Сообщение:" + list.at(0)["descr"].toString() + "; ";
-	if (list.at(0).contains("Msg"))
-		formStr += "Текст:" + list.at(0)["Msg"].toString() + "; ";
+	if (list.at(0).contains("filter"))
+		formStr += "Текст:" + list.at(0)["filter"].toString() + "; ";
 	if (list.at(0).contains("MMKOCheckBox1"))
 		formStr += "MKO:" + list.at(0)["MMKOCheckBox1"].toString() + "; ";
 	if (list.at(0).contains("MMKOCheckBox2"))
@@ -556,13 +557,13 @@ QList<QMap<QString, QVariant> > IKSAFilter::getQueryStruct()
 	if (MSK2Edit->text() != ".. ::.")
 		list[0].insert("MSK2", MSK2Edit->text());
 	if (!(ADREdit->text().isEmpty()))
-		list[0].insert("addr", ADREdit->text());
+		list[0].insert("AO", ADREdit->text());
 	if (!(PADREdit->text().isEmpty()))
-		list[0].insert("paddr", PADREdit->text());
+		list[0].insert("AP", PADREdit->text());
 	if (!(NameEdit->text().isEmpty()))
 		list[0].insert("descr", NameEdit->text());
 	if (!(MsgEdit->toPlainText().isEmpty()))
-		list[0].insert("Msg", MsgEdit->toPlainText());
+		list[0].insert("filter", MsgEdit->toPlainText());
 	if ((MMKOCheckBox1->isChecked()))
 		list[0].insert("MMKOCheckBox1", MMKOCheckBox1->text());
 	if ((MMKOCheckBox2->isChecked()))
