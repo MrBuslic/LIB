@@ -146,14 +146,14 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
 
                 if (ev_str.Format == 1)
                 {
-                    tmp_list << tmp_msg;
                     tmp_cwd.trans_dir = 0;
 					for (int i = 0; i < ev_str.Size_Command; i++)
 					{
 						tmp_msg.sd << ev_str.Data[i];
 						db_msg.data.push_back(ev_str.Data[i]);
 					}
-                }
+                    tmp_list << tmp_msg;
+                 }
                 else
 				{
                     tmp_cwd.trans_dir = 1;
@@ -189,9 +189,9 @@ bool Potok_Abonent::send_data_async(int sub_addr, int word_count, unsigned short
 	//BTI1553_MsgDataWr(words, word_count, get_msg_addr(sub_addr), cur_core);
     qDebug() << "set data " << word_count;
 	last_data.clear();
-	foreach(auto _word, words)
+    for (int i = 0; i < word_count; i++)
 	{
-		last_data << _word;
+        last_data << words[i];
 	}
 	unsigned int errval = RT_SetMessage(chan_handle, static_cast<char>(sub_addr), static_cast<unsigned short>(word_count), words);
 	if (errval)
