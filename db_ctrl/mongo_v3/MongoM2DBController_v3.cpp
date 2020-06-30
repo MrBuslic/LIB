@@ -1,4 +1,4 @@
-#include "MongoIKSADBController_v3.h"
+#include "MongoM2DBController_v3.h"
 #include <qiodevice.h>
 #include <qdatastream.h>
 #include <qcoreapplication.h>
@@ -9,32 +9,32 @@ using bsoncxx::builder::basic::sub_array;
 using bsoncxx::builder::basic::make_array;
 using bsoncxx::builder::basic::make_document;
 
-const QString MongoIKSADBController_v3::mon_db_name = "iksa_db";
+const QString MongoM2DBController_v3::mon_db_name = "m2_db";
 
-MongoIKSADBInterface_v3::MongoIKSADBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
+MongoM2DBInterface_v3::MongoM2DBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent)
 : MongoViewerDBController_v3(_settings_path, _db_name, _db_rusname, parent), max_gr_insert(100)
 {
 
 }
 
-MongoIKSADBController_v3::MongoIKSADBController_v3(QObject* parent)
-: IKSADBController(MongoController_v3::read_delay)
+MongoM2DBController_v3::MongoM2DBController_v3(QObject* parent)
+: M2DBController(MongoController_v3::read_delay)
 {
-	IKSABDInterface = std::shared_ptr<MongoIKSADBInterface_v3>(new MongoIKSADBInterface_v3(QCoreApplication::applicationDirPath() + "/iksadb_set.conf", MongoIKSADBController_v3::mon_db_name, "ИКСА", parent));
-	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(IKSABDInterface);
+	M2DBInterface = std::shared_ptr<MongoM2DBInterface_v3>(new MongoM2DBInterface_v3(QCoreApplication::applicationDirPath() + "/iksadb_set.conf", MongoM2DBController_v3::mon_db_name, "ИКСА", parent));
+	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(M2DBInterface);
 
-	connect(IKSABDInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	connect(IKSABDInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	connect(IKSABDInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
-	connect(IKSABDInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(M2DBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(M2DBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(M2DBInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
+	connect(M2DBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
-bool MongoIKSADBController_v3::insertIKSAData(const std::vector<MsgFromIKSADB>& msg_list)
+bool MongoM2DBController_v3::insertM2Data(const std::vector<MsgFromM2DB>& msg_list)
 {
-	return IKSABDInterface->insertIKSAData(msg_list);
+	return M2DBInterface->insertM2Data(msg_list);
 }
 
-bool MongoIKSADBInterface_v3::insertIKSAData(const std::vector<MsgFromIKSADB>& msg_list)
+bool MongoM2DBInterface_v3::insertM2Data(const std::vector<MsgFromM2DB>& msg_list)
 {
 	bool res = false;
 
@@ -56,7 +56,7 @@ bool MongoIKSADBInterface_v3::insertIKSAData(const std::vector<MsgFromIKSADB>& m
 				vect.resize(size);
 
 			std::transform(start_itr, end_itr, vect.begin(),
-				std::bind(&MongoIKSADBInterface_v3::convertToObj, this, std::placeholders::_1));
+				std::bind(&MongoM2DBInterface_v3::convertToObj, this, std::placeholders::_1));
 
 			if (!vect.empty())
 				res = insertData(vect);
@@ -72,7 +72,7 @@ bool MongoIKSADBInterface_v3::insertIKSAData(const std::vector<MsgFromIKSADB>& m
 	return false;
 }
 
-bsoncxx::document::view_or_value MongoIKSADBInterface_v3::convertToObj(const MsgFromIKSADB& msg) const
+bsoncxx::document::view_or_value MongoM2DBInterface_v3::convertToObj(const MsgFromM2DB& msg) const
 {
 
 	bsoncxx::builder::basic::document doc{};
@@ -92,18 +92,18 @@ bsoncxx::document::view_or_value MongoIKSADBInterface_v3::convertToObj(const Msg
 }
 
 
-MongoIKSADBController_v3::~MongoIKSADBController_v3()
+MongoM2DBController_v3::~MongoM2DBController_v3()
 {
 
 }
 
 
-QVariant MongoIKSADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
+QVariant MongoM2DBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 {
 	QTime testTime2;
 	testTime2.start();
 
-	MsgFromIKSADB msg;
+	MsgFromM2DB msg;
 	MsgFromBVDB msg_BV;
 
 	msg.dt = obj["dt"].toLongLong();
@@ -166,7 +166,7 @@ QVariant MongoIKSADBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	return QVariant::fromValue(msg);
 }
 
-QString MongoIKSADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
+QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	QString stackQuery;
 	QString andQuery;
@@ -309,7 +309,7 @@ QString MongoIKSADBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 	return query;
 }
 
-bool MongoIKSADBInterface_v3::tryConnect(QString col_name, QString db_ip, bool create)
+bool MongoM2DBInterface_v3::tryConnect(QString col_name, QString db_ip, bool create)
 {
 	bool res = MongoViewerDBController_v3::tryConnect(col_name, db_ip, create);
 	if (res)
@@ -332,7 +332,7 @@ bool MongoIKSADBInterface_v3::tryConnect(QString col_name, QString db_ip, bool c
 	return res;
 }
 
-QString MongoIKSADBInterface_v3::strToHex(QString pole_name, QString pole_data)
+QString MongoM2DBInterface_v3::strToHex(QString pole_name, QString pole_data)
 {
 	QString res_str;
 	QString tmp = pole_data;
@@ -352,7 +352,7 @@ QString MongoIKSADBInterface_v3::strToHex(QString pole_name, QString pole_data)
 	return res_str;
 }
 
-uint MongoIKSADBInterface_v3::strToHexOneWord(QString str)
+uint MongoM2DBInterface_v3::strToHexOneWord(QString str)
 {
 	//QStringRef tmp_str(&str, 0, 4);
 	bool ok = false;

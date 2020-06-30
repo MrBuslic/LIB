@@ -1,4 +1,4 @@
-#include "IKSAPlugin.h"
+#include "M2Plugin.h"
 #include <QMessageBox>
 #include <QApplication>
 #include <qclipboard.h>
@@ -6,7 +6,7 @@
 #include "rpc_loger.h"
 
 
-void IKSAWidget::updateData()
+void M2Widget::updateData()
 {
 	//emit toLog(QString("пришли в модель для %1").arg(db_name));
 	showTable();
@@ -20,7 +20,7 @@ void IKSAWidget::updateData()
 	foreach(const QVariant& q_obj, dataVect)
 	{
 		QList<QStandardItem*> st_list;
-		MsgFromIKSADB obj = qvariant_cast<MsgFromIKSADB>(q_obj);
+		MsgFromM2DB obj = qvariant_cast<MsgFromM2DB>(q_obj);
 		QString colour;
 		if (obj.num_MKO == 0)
 			colour = "Blue";
@@ -82,20 +82,20 @@ void IKSAWidget::updateData()
 	emit updateTable();
 }
 
-IKSAWidget::IKSAWidget(const QString& title, QString ip, QWidget* parent)
-	: MyDockWidget(title, ip, "IKSA", QStringList() << "№" << "MSK" << "МКО" << "Адрес отправителя" << "Адрес получателя"<<"Название/Сообщение" << "Текст", parent)
+M2Widget::M2Widget(const QString& title, QString ip, QWidget* parent)
+	: MyDockWidget(title, ip, "M2", QStringList() << "№" << "MSK" << "МКО" << "Адрес отправителя" << "Адрес получателя"<<"Название/Сообщение" << "Текст", parent)
 {
 	WordItemDelegate* word_delegate = new WordItemDelegate;
 	//for (int i=0; i < 7; i++)
 		mainTable->setItemDelegateForColumn(6, word_delegate);
-	connect(cur_thr, &DBReaderThread::finishedRead, this, &IKSAWidget::updateData, Qt::DirectConnection);
+	connect(cur_thr, &DBReaderThread::finishedRead, this, &M2Widget::updateData, Qt::DirectConnection);
 
 	mainTable->setContextMenuPolicy(Qt::CustomContextMenu);
 	connect(mainTable, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(slot_menu_mon(QPoint)));
 }
 
 
-void IKSAWidget::slot_menu_mon(QPoint pos)
+void M2Widget::slot_menu_mon(QPoint pos)
 {
 
 	menu = new QMenu(this);
@@ -108,7 +108,7 @@ void IKSAWidget::slot_menu_mon(QPoint pos)
 }
 
 
-//QString IKSAWidget::checkOkState(OK ok, QString SD, QList<OK> okList, int &color, bool MDCBK, bool ifState)
+//QString M2Widget::checkOkState(OK ok, QString SD, QList<OK> okList, int &color, bool MDCBK, bool ifState)
 //{
 //	QString res = "";
 //	SD.replace("  ", " ");
@@ -261,7 +261,7 @@ void IKSAWidget::slot_menu_mon(QPoint pos)
 
 
 
-IKSAFilter::IKSAFilter(QWidget *parent) :MyFilterWidget(parent)
+M2Filter::M2Filter(QWidget *parent) :MyFilterWidget(parent)
 {
 	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "DB_settings.ini";
 	QVBoxLayout *v_layout = new QVBoxLayout(this);
@@ -393,15 +393,15 @@ IKSAFilter::IKSAFilter(QWidget *parent) :MyFilterWidget(parent)
 	v_layout->addLayout(h_filterMSGLayout);
 	v_layout->addLayout(lay_buttons);
 
-	connect(MsgEdit, &QTextEdit::textChanged, this, &IKSAFilter::MsgTextChange);
-	connect(MSK1Edit, &QLineEdit::textChanged, this, &IKSAFilter::MSKTextCheck);
-	connect(MSK2Edit, &QLineEdit::textChanged, this, &IKSAFilter::MSKTextCheck);
-	connect(cleanFilter_btn, &QPushButton::clicked, this, &IKSAFilter::CleanFilters);
-	connect(loadFilter_btn, &QPushButton::clicked, this, &IKSAFilter::LoadFilters);
-	connect(saveFilter_btn, &QPushButton::clicked, this, &IKSAFilter::SaveFilters);
+	connect(MsgEdit, &QTextEdit::textChanged, this, &M2Filter::MsgTextChange);
+	connect(MSK1Edit, &QLineEdit::textChanged, this, &M2Filter::MSKTextCheck);
+	connect(MSK2Edit, &QLineEdit::textChanged, this, &M2Filter::MSKTextCheck);
+	connect(cleanFilter_btn, &QPushButton::clicked, this, &M2Filter::CleanFilters);
+	connect(loadFilter_btn, &QPushButton::clicked, this, &M2Filter::LoadFilters);
+	connect(saveFilter_btn, &QPushButton::clicked, this, &M2Filter::SaveFilters);
 }
 
-void IKSAFilter::CleanFilters() {
+void M2Filter::CleanFilters() {
 	settings_dir_path = QCoreApplication::applicationDirPath() + "/" + "clear_settings.ini";
 	QSettings *settings = new QSettings(settings_dir_path, QSettings::IniFormat, this);
 	settings->beginGroup("StandartSettigs");
@@ -419,7 +419,7 @@ void IKSAFilter::CleanFilters() {
 	//LMKOCheckBox2->setChecked(settings->value("LMKOCheckBox2", true).toBool());
 	settings->endGroup();
 }
-void IKSAFilter::LoadFilters() {
+void M2Filter::LoadFilters() {
 	settings_dir_path = QFileDialog::getOpenFileName(this, "Открыть набор фильтров",
 		settings_dir_path, "DB_settings(*.ini)");
 	if (settings_dir_path.isEmpty())
@@ -441,7 +441,7 @@ void IKSAFilter::LoadFilters() {
 	settings->endGroup();
 
 }
-void IKSAFilter::SaveFilters() {
+void M2Filter::SaveFilters() {
 	settings_dir_path = QFileDialog::getSaveFileName(this, "Сохранить набор фильтров",
 		settings_dir_path, "DB_settings(*.ini)");
 	if (settings_dir_path.isEmpty())
@@ -470,7 +470,7 @@ void IKSAFilter::SaveFilters() {
 }
 
 
-void IKSAFilter::MsgTextChange()
+void M2Filter::MsgTextChange()
 {
 	QString text = MsgEdit->toPlainText();
 	QStringList list = text.split(" ");
@@ -486,7 +486,7 @@ void IKSAFilter::MsgTextChange()
 	MsgEdit->setStyleSheet("");
 }
 
-QString IKSAFilter::textFromList()
+QString M2Filter::textFromList()
 {
 	QString formStr;
 	formStr = "Фильтры: ";
@@ -511,7 +511,7 @@ QString IKSAFilter::textFromList()
 	return formStr;
 }
 
-//QStringList IKSAFilter::menuFromList() 
+//QStringList M2Filter::menuFromList() 
 //{
 //	QStringList menu_list;
 //	menu_list << "Синхронизация" << "Просмотр ОК";
@@ -525,7 +525,7 @@ QString IKSAFilter::textFromList()
 
 
 
-void IKSAFilter::MSKTextCheck(QString str)
+void M2Filter::MSKTextCheck(QString str)
 {
 	QObject *obj = QObject::sender();
 	QLineEdit *ld = qobject_cast<QLineEdit *>(obj);
@@ -547,7 +547,7 @@ void IKSAFilter::MSKTextCheck(QString str)
 }
 
 
-QList<QMap<QString, QVariant> > IKSAFilter::getQueryStruct()
+QList<QMap<QString, QVariant> > M2Filter::getQueryStruct()
 {
 	list.clear();
 	QMap<QString, QVariant> tmp_query;
@@ -571,14 +571,14 @@ QList<QMap<QString, QVariant> > IKSAFilter::getQueryStruct()
 	return list;
 }
 
-MyFilterWidget* IKSAPlugin::getFilterWidget(QWidget *parent)
+MyFilterWidget* M2Plugin::getFilterWidget(QWidget *parent)
 {
 
-	return  new IKSAFilter(parent);;
+	return  new M2Filter(parent);;
 }
 
 
-void IKSAFilter::setDefaultFilters()
+void M2Filter::setDefaultFilters()
 {
 	MSK1Edit->show();
 	MSK2Edit->show();
@@ -599,26 +599,26 @@ void IKSAFilter::setDefaultFilters()
 }
 
 
-void IKSAFilter::setAllFilters()
+void M2Filter::setAllFilters()
 {
 }
 
 
-MyDockWidget* IKSAPlugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
+MyDockWidget* M2Plugin::getDockWidget(const QString& title, QString ip, QWidget* parent)
 {
 	clearDockWidget(title);
-	dock_widg = new IKSAWidget(title, ip, parent);
+	dock_widg = new M2Widget(title, ip, parent);
 	return dock_widg;
 }
 
 
-void IKSAPlugin::clearFilterWidget()
+void M2Plugin::clearFilterWidget()
 {
 	if (filter_widg == NULL)
 		delete filter_widg;
 }
 
-void IKSAPlugin::clearDockWidget(const QString& title)
+void M2Plugin::clearDockWidget(const QString& title)
 {
 	if (dock_widg == NULL)
 		delete dock_widg;

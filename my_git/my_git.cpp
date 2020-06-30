@@ -73,13 +73,20 @@ int MyGit::commit(git_repository* repo, QString name, QString email, git_index* 
 	}
 }
 
-git_remote* MyGit::remote_connect(git_repository* repo)
+git_remote* MyGit::remote_connect(git_repository* repo, QString repo_name)
 {
 	if (repo != NULL){
 		git_remote* remote = NULL;
 		git_strarray remotes = { 0 };
-		int error = git_remote_list(&remotes, repo);
-		QString remote_name = *remotes.strings;
+		int error;
+		QString remote_name;
+		if (repo_name == "")
+		{
+			error = git_remote_list(&remotes, repo);
+			remote_name = *remotes.strings;
+		}
+		else
+			remote_name = repo_name;
 		error = git_remote_lookup(&remote, repo, remote_name.toStdString().c_str());
 		QString url = git_remote_url(remote);
 		if (url.startsWith("git") || url.startsWith("ssh")){

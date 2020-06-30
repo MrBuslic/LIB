@@ -1,5 +1,5 @@
-#ifndef IKSADBCONTROLLER_H
-#define IKSADBCONTROLLER_H
+#ifndef M2DBCONTROLLER_H
+#define M2DBCONTROLLER_H
 
 #include "CommonDBController.h"
 
@@ -21,7 +21,7 @@
 //} BODY_MSG;
 
 /// -- Структура сообщений для БД.
-struct MsgFromIKSADB
+struct MsgFromM2DB
 {
 	/**
 	*	\brief -- Конструктор;
@@ -32,7 +32,7 @@ struct MsgFromIKSADB
 	*	\param _words -- слова данных в текстовом виде;
 	*	\param _bv -- бортовое время.
 	*/
-	MsgFromIKSADB(qint64 _dt = 0, int _chan = 0,  int _addr_O = 0, int _addr_P = 0, const QVariantList& _data = QVariantList(), QString _words = "", QString _descr = "")
+	MsgFromM2DB(qint64 _dt = 0, int _chan = 0,  int _addr_O = 0, int _addr_P = 0, const QVariantList& _data = QVariantList(), QString _words = "", QString _descr = "")
 		: dt(_dt), num_MKO(_chan), addr_O(_addr_O), addr_P(_addr_P), data(_data), words(_words), descr(_descr)
 	{}
 	/// -- Метка времени;
@@ -56,7 +56,7 @@ struct MsgFromIKSADB
 	
 };
 
-Q_DECLARE_METATYPE(MsgFromIKSADB);
+Q_DECLARE_METATYPE(MsgFromM2DB);
 
 
 /**
@@ -64,22 +64,22 @@ Q_DECLARE_METATYPE(MsgFromIKSADB);
 *	\brief -- Управление БД монитора.
 *
 */
-class IKSADBController : public CommonDBController
+class M2DBController : public CommonDBController
 {
 public:
 	/**
 	*	\brief -- Конструктор;
 	*	\param _read_delay -- период опроса.
 	*/
-	IKSADBController(int _read_delay) : CommonDBController(_read_delay) {}
+	M2DBController(int _read_delay) : CommonDBController(_read_delay) {}
 	/**
 	*	\brief -- Добавление сообщений в БД.
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-	virtual bool insertIKSAData(const std::vector<MsgFromIKSADB>& msg_list) = 0;
+	virtual bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list) = 0;
 };
 
 
-#include "mongo_v3/MongoIKSADBController_v3.h"
-#endif // IKSADBCONTROLLER_H
+#include "mongo_v3/MongoM2DBController_v3.h"
+#endif // M2DBCONTROLLER_H

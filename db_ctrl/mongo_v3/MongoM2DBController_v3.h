@@ -4,7 +4,7 @@
 
 #include "mongo_controller_v3.h"
 #include "MongoCommonDBController_v3.h"
-#include "../IKSADBController.hpp"
+#include "../M2DBController.hpp"
 #include "../BVDBController.hpp"
 #include <qtimer.h>
 #include <qsettings.h>
@@ -16,7 +16,7 @@
 *	\brief -- Управление БД монитора под MongoDB.
 *
 */
-class MongoIKSADBInterface_v3 : public MongoViewerDBController_v3
+class MongoM2DBInterface_v3 : public MongoViewerDBController_v3
 {
 	Q_OBJECT
 public:
@@ -27,7 +27,7 @@ public:
 	*	\param _db_rusname -- русское имя БД;
 	*	\param parent -- родительский объект.
 	*/
-	MongoIKSADBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
+	MongoM2DBInterface_v3(QString _settings_path, QString _db_name, QString _db_rusname, QObject* parent = 0);
 	/**
 	*	\brief -- Конвертация из объекта базы в структуру;
 	*	\param obj -- объект из базы;
@@ -39,13 +39,13 @@ public:
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-	bool insertIKSAData(const std::vector<MsgFromIKSADB>& msg_list);
+	bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list);
 	/**
 	*	\brief -- Конвертация сообщения в объект BSON;
 	*	\param msg -- сообщение для конвертации;
 	*	\return -- объект BSON, полученный после конвертации.
 	*/
-	bsoncxx::document::view_or_value convertToObj(const MsgFromIKSADB& msg) const;
+	bsoncxx::document::view_or_value convertToObj(const MsgFromM2DB& msg) const;
 	/**
 	*	\brief -- Преобразование запроса из структуры в строку.
 	*	\param queryList -- запрос в виде структуры;
@@ -76,7 +76,7 @@ private:
 *	\brief Управление БД монитора под MongoDB
 *
 */
-class MongoIKSADBController_v3 : public IKSADBController
+class MongoM2DBController_v3 : public M2DBController
 {
 	Q_OBJECT
 public:
@@ -86,21 +86,21 @@ public:
 	*	\brief -- Конструктор класса MongoMonitorDBController;
 	*	\param parent -- родительский объект.
 	*/
-	MongoIKSADBController_v3(QObject* parent = 0);
+	MongoM2DBController_v3(QObject* parent = 0);
 	/**
 	*	\brief -- Деструктор класса MongoMonitorDBController;
 	*/
-	~MongoIKSADBController_v3();
+	~MongoM2DBController_v3();
 
 	/**
 	*	\brief -- Добавление сообщений в БД.
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-	bool insertIKSAData(const std::vector<MsgFromIKSADB>& msg_list);
+	bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list);
 private:
 	/// -- Интерфейс связи с СУБД.
-	std::shared_ptr<MongoIKSADBInterface_v3> IKSABDInterface;
+	std::shared_ptr<MongoM2DBInterface_v3> M2DBInterface;
 };
 
 #endif // MONGOIKSADBCONTROLLER_H
