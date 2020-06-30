@@ -1,5 +1,5 @@
-#ifndef IKSAPLUGIN_H
-#define IKSAPLUGIN_H
+#ifndef M2PLUGIN_H
+#define M2PLUGIN_H
 
 #include <QDockWidget>
 
@@ -23,11 +23,11 @@
 //};
 
 
-class IKSAWidget : public MyDockWidget
+class M2Widget : public MyDockWidget
 {
 	Q_OBJECT
 public:
-	IKSAWidget(const QString& title, QString ip, QWidget* parent = 0);
+	M2Widget(const QString& title, QString ip, QWidget* parent = 0);
 private:
 	/// -- Фильтр;
 	QGroupBox *filter_gb;
@@ -48,11 +48,11 @@ public slots:
 	//void OK_dlg_mon(QString adr, QString padr, QString SD, QString countSD, QString whoIs = "");
 };
 
-class IKSAFilter : public MyFilterWidget
+class M2Filter : public MyFilterWidget
 {
 	Q_OBJECT
 public:
-	IKSAFilter(QWidget *parent = 0);
+	M2Filter(QWidget *parent = 0);
 	
 public:
 	virtual QList<QMap<QString, QVariant> > getQueryStruct();
@@ -177,22 +177,22 @@ public slots:
 };
 
 
-class IKSAPlugin : public QObject, public DBPluginInterface
+class M2Plugin : public QObject, public DBPluginInterface
 {
 	Q_OBJECT
-		Q_PLUGIN_METADATA(IID "IKSAPlugin");
+		Q_PLUGIN_METADATA(IID "M2Plugin");
 	Q_INTERFACES(DBPluginInterface)
 
 public:
-	virtual ~IKSAPlugin() { clearFilterWidget(); clearDockWidget(""); }
+	virtual ~M2Plugin() { clearFilterWidget(); clearDockWidget(""); }
 	virtual QString getName() { return "Журнал М2"; };
-	virtual QString getDBName() { return "iksa_db"; };
+	virtual QString getDBName() { return "m2_db"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
 	virtual void clearDockWidget(const QString& title);
 private:
-	IKSAWidget* dock_widg;
+	M2Widget* dock_widg;
 	MyFilterWidget* filter_widg;
 };
-#endif // MONITORPLUGIN_H
+#endif // M2PLUGIN_H

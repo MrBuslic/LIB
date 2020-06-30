@@ -1,4 +1,4 @@
-project(iksa_plugin)
+project(m2_plugin)
 cmake_minimum_required(VERSION 2.8)
 
 set(CMAKE_AUTOMOC ON)
@@ -42,15 +42,15 @@ else()
 	set(ADDITIONAL_LIBS pthread)
 endif()
   
-SET(MONPLUGIN_HEADERS IKSAPlugin.h)
-SET(MONPLUGIN_SOURCES IKSAPlugin.cpp)
+SET(M2PLUGIN_HEADERS M2Plugin.h)
+SET(M2PLUGIN_SOURCES M2Plugin.cpp)
 
 link_directories(${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${Boost_LIBRARY_DIRS})
 
-add_library(iksa_plugin SHARED ${MONPLUGIN_HEADERS} ${MONPLUGIN_SOURCES})
-target_link_libraries (iksa_plugin ${Qt5Core_LIBRARIES} ${Qt5Widgets_LIBRARIES}  ${Qt5Network_LIBRARIES}
+add_library(m2_plugin SHARED ${M2PLUGIN_HEADERS} ${M2PLUGIN_SOURCES})
+target_link_libraries (m2_plugin ${Qt5Core_LIBRARIES} ${Qt5Widgets_LIBRARIES}  ${Qt5Network_LIBRARIES}
                                       mongo_controller_v3 db_ctrl common_widgets socket_rpc ${Boost_LIBRARIES} ${LIBMONGOCXX_LIBRARIES} ${ADDITIONAL_LIBS}) 
 
 if(WIN32)
-  qt5_use_modules(iksa_plugin Core Widgets Network)
+  qt5_use_modules(m2_plugin Core Widgets Network)
 endif()
