@@ -39,7 +39,6 @@ find_package(libmongocxx REQUIRED)
 include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
 ###
 
-
 if(WIN32)
 	set(MY_WIN_FLAG WIN32)
 	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /EHa /Zc:wchar_t")
@@ -74,5 +73,6 @@ add_subdirectory(MonitorPlugin)
 add_subdirectory(ProtocolPlugin)
 add_subdirectory(FramePlugin)
 add_subdirectory(TMPlugin)
-add_subdirectory(IKSAPlugin)
+add_subdirectory(M2Plugin)
+add_subdirectory(EFTSPlugin)
 

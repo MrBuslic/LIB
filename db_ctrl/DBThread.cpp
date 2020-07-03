@@ -25,8 +25,10 @@ void DBReaderThread::run()
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoProtocolDBController_v3>(new MongoProtocolDBController_v3));
 	if (currentDB == "Frame")
 		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoFrameDBController_v3>(new MongoFrameDBController_v3));
-	if (currentDB == "IKSA")
-		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoIKSADBController_v3>(new MongoIKSADBController_v3));
+	if (currentDB == "M2")
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoM2DBController_v3>(new MongoM2DBController_v3));
+	if (currentDB == "EFTS")
+		DB_controller = std::dynamic_pointer_cast<CommonDBController>(std::shared_ptr<MongoEFTSDBController_v3>(new MongoEFTSDBController_v3));
 	connected = false;
 	connect(DB_controller.get(),
 		&CommonDBController::error, this, &DBReaderThread::error);
