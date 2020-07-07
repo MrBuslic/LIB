@@ -3,7 +3,13 @@
 
 #include "CommonDBController.h"
 
-
+enum EFTS_MSG_TYPE
+{
+	NO_TYPE = 0,
+	FULL_ADR = 1,
+	NO_ADR = 2,
+	WAVE = 3
+};
 
 /// -- Структура сообщений для БД.
 struct MsgFromEFTSDB
@@ -21,17 +27,23 @@ struct MsgFromEFTSDB
 	*	\param _words -- слова данных в текстовом виде/текст;
 	*	\param _bv -- бортовое время.
 	*/
-	MsgFromEFTSDB(qint64 _dt = 0, bool _chan = 0, QString _sender_O = "", QString _recipient_P = "", int _rns = 0, int _kvit_rns = 0, int _virtual_chnl = 0, QByteArray _arr_msg = "", const QVariantList& _data = QVariantList(), QString _words = "")
+	MsgFromEFTSDB(qint64 _dt = 0, bool _chan = 0, QByteArray _sender_O = "", QByteArray _recipient_P = "", int _rns = 0, int _kvit_rns = 0, int _virtual_chnl = 0, QString _arr_msg = "", const QByteArray& _data = QByteArray(), QString _words = "")
 		: dt(_dt), num_Tract(_chan), sender_O(_sender_O), recipient_P(_recipient_P), RNS(_rns), kvit_rns(_kvit_rns), virtual_chnl (_virtual_chnl), arr_msg (_arr_msg), data(_data), words(_words)
 	{}
 	/// -- Метка времени;
 	qint64 dt = 0;
 	/// -- Флаг тракта;
 	bool num_Tract = 0;
+
+	QByteArray header_1;
+	QByteArray header_2;
+	QByteArray checksum;
+
+	int msg_type = NO_TYPE;
 	/// -- Имя отправителя;
-	QString sender_O = 0;
+	QByteArray sender_O;
 	/// -- Имя получателя;
-	QString recipient_P = 0;
+	QByteArray recipient_P;
 	/// -- РНС
 	int RNS = 0;
 	/// -- Квитанция на РНС
@@ -41,7 +53,7 @@ struct MsgFromEFTSDB
 	/// -- Сообщение (масиив)
 	QString arr_msg= "";
 	/// -- Слова данных в двоичном виде;
-	QVariantList data;
+	QByteArray data;
 	/// -- Слова данных в текстовом виде/текст;
 	QString words = "";
 	/// -- Бортовое время;
