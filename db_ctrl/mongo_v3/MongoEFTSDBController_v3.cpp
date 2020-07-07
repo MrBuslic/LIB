@@ -87,11 +87,11 @@ bsoncxx::document::view_or_value MongoEFTSDBInterface_v3::convertToObj(const Msg
 	doc.append(kvp("arr_msg", msg.arr_msg.toStdString()));
 
 	//Текст как в М2
-	const QVariantList& tmp_words = msg.data;
+	const QByteArray& tmp_words = msg.data;
 	doc.append(kvp("words", [&tmp_words](sub_array child) {
 			foreach(const auto& w, tmp_words)
 			{
-				child.append(w.toInt());
+				child.append(w);
 			}
 		}));
 
@@ -115,18 +115,17 @@ QVariant MongoEFTSDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 
 	msg.dt = obj["dt"].toLongLong();
 	msg.num_Tract = obj["num_Tract"].toBool();
-	msg.sender_O = obj["sender_O"].toString();
-	msg.recipient_P = obj["recipient_P"].toString();
+	msg.sender_O = obj["sender_O"].toByteArray();
+	msg.recipient_P = obj["recipient_P"].toByteArray();
 	msg.RNS = obj["RNS"].toInt();
 	msg.kvit_rns = obj["kvit_rns"].toInt();
 	msg.virtual_chnl = obj["virtual_chnl"].toInt();
 	//ByteArray
 	msg.arr_msg = obj["arr_msg"].toString();
-	const QVariantList& _words = obj["words"].toList();
+	msg.data = obj["words"].toByteArray();
 
 	int i = 0;
-	msg.data.clear();
-	for (auto& _word : _words)
+	for (auto& _word : msg.data)
 	{
 		if (i > 0)
 		{
@@ -142,9 +141,7 @@ QVariant MongoEFTSDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 				msg.words += " ";
 			}
 		}
-		unsigned short tmp_word = _word.toInt();
-		msg.data.push_back(tmp_word);
-		msg.words += QString("%1").arg(tmp_word, 2, 16, QChar('0')).toUpper();
+		msg.words += QString("%1").arg(_word, 2, 16, QChar('0')).toUpper();
 		i++;
 	}
 	if (useBV)
