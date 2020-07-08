@@ -74,16 +74,17 @@ QList<ScriptInfo> MongoUserActionsDBInterface_v3::getRecentProcesses()
 {
 	std::vector<QVariantMap> ret_vect;
 	QList<ScriptInfo> tmp_ret;
-	QMap<int, QString> aggregate_query;
+	QList<QPair<int, QString>> aggregate_query;
 
-	aggregate_query.insert(AggregateCodes::AGG_MATCH, QString("{\"action_code\":%1}").arg(SCRIPT_RUN));
-	aggregate_query.insert(AggregateCodes::AGG_SORT, "{\"dt\":-1}");
-	aggregate_query.insert(AggregateCodes::AGG_GROUP, "{\"_id\":\"$data\", \"last_user_id\":{\"$first\":\"$user_id\"}, \"last_dt\":{\"$first\":\"$dt\"}}");
+	aggregate_query.push_back(QPair<int, QString>(AggregateCodes::AGG_MATCH, QString(R"({"action_code":%1})").arg(SCRIPT_RUN)));
+	aggregate_query.push_back(QPair<int, QString>(AggregateCodes::AGG_SORT, R"({"dt":-1})"));
+	aggregate_query.push_back(QPair<int, QString>(AggregateCodes::AGG_GROUP, R"({"_id":"$data", "last_user_id":{"$first":"$user_id"}, "last_dt":{"$first":"$dt"}})"));
+	aggregate_query.push_back(QPair<int, QString>(AggregateCodes::AGG_SORT, "{\"last_dt\":-1}"));
+	
 	getAggregateRecords(ret_vect, aggregate_query);
 	//getAggregateRecords(ret_vect, QStringList() << QString("{$match:{action_code:%1}}").arg(SCRIPT_RUN) << "{$sort:{dt:-1}}" << "{$group:{_id:\"$data\", last_user_id:{$first:\"$user_id\"}, last_dt:{$first:\"$dt\"}}}");
-	for (int i = 0; i < ret_vect.size(); i++)
+	for (QVariantMap& tmp_msg : ret_vect)
 	{
-		QVariantMap& tmp_msg = ret_vect[i];
 		ScriptInfo tmp_info(tmp_msg["_id"].toString());
 		tmp_info.last_launch = ItemUpdate(tmp_msg["last_user_id"].toInt(), QDateTime::fromMSecsSinceEpoch(tmp_msg["last_dt"].toLongLong()));
 		tmp_ret << tmp_info;

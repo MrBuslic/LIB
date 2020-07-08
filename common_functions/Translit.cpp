@@ -11,11 +11,11 @@ Translit::Translit()
 	trans.insert("Г", "G");
 	trans.insert("Д", "D");
 	trans.insert("Е", "E");
-	trans.insert("Ё", "JO");
+	trans.insert("Ё", "YO");
 	trans.insert("Ж", "ZH");
 	trans.insert("З", "Z");
 	trans.insert("И", "I");
-	trans.insert("Й", "JJ");
+	trans.insert("Й", "J");
 	trans.insert("К", "K");
 	trans.insert("Л", "L");
 	trans.insert("М", "M");
@@ -28,7 +28,7 @@ Translit::Translit()
 	trans.insert("У", "U");
 	trans.insert("Ф", "F");
 	trans.insert("Х", "KH");
-	trans.insert("Ц", "C");
+	trans.insert("Ц", "TS");
 	trans.insert("Ч", "CH");
 	trans.insert("Ш", "SH");
 	trans.insert("Щ", "SSH");
@@ -44,11 +44,11 @@ Translit::Translit()
 	trans.insert("г", "g");
 	trans.insert("д", "d");
 	trans.insert("е", "e");
-	trans.insert("ё", "jo");
+	trans.insert("ё", "yo");
 	trans.insert("ж", "zh");
 	trans.insert("з", "z");
 	trans.insert("и", "i");
-	trans.insert("й", "jj");
+	trans.insert("й", "j");
 	trans.insert("к", "k");
 	trans.insert("л", "l");
 	trans.insert("м", "m");
@@ -61,7 +61,7 @@ Translit::Translit()
 	trans.insert("у", "u");
 	trans.insert("ф", "f");
 	trans.insert("х", "kh");
-	trans.insert("ц", "c");
+	trans.insert("ц", "ts");
 	trans.insert("ч", "ch");
 	trans.insert("ш", "sh");
 	trans.insert("щ", "ssh");

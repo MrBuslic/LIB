@@ -218,7 +218,7 @@ protected:
 	*  \return Указатель на объект-контроллер БД
 	*/
 	mongocxx::client* getConnectPtr() const;
-	bool getAggregateRecords(std::vector<QVariantMap>& ret_vect, QMap<int, QString> querys);
+	bool getAggregateRecords(std::vector<QVariantMap>& ret_vect, QList<QPair<int, QString>>);
 
 
 	/**

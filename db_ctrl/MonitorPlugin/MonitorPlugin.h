@@ -190,6 +190,9 @@ public:
 	bool allFilters;
 	QPushButton * allFilters_btn;
 	QPushButton * defaultFilter_btn;
+	QPushButton * cleanFilter_btn;
+	QPushButton * saveFilter_btn;
+	QPushButton * loadFilter_btn;
 	bool filter_bool;
 	/**
 	*	\brief -- Перенос текста из листа значений формочек на ТекстЭдит формочек;
@@ -203,7 +206,7 @@ public:
 	int indexForm;
 
 	QList<QMap<QString, QVariant> > list;
-
+	QString settings_dir_path;
 public slots:
 	//void pushOkButton();
 	//void del();
@@ -218,7 +221,9 @@ public slots:
 	void MSKTextCheck(QString str);
 	void setDefaultFilters();
 	void setAllFilters();
-
+	void CleanFilters();
+	void LoadFilters();
+	void SaveFilters();
 };
 
 

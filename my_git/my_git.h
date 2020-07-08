@@ -57,7 +57,7 @@ private:
 	*	\param repo - локальный репозиторий, для которого требуется открыть удаленный
 	*	\return Ссылка на удаленный репозиторий
 	*/
-	git_remote* remote_connect(git_repository* repo);
+	git_remote* remote_connect(git_repository* repo, QString repo_name = "");
 };
 
 #endif // MYGIT_H

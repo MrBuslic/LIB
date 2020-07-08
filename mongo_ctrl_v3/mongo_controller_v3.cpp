@@ -508,6 +508,9 @@ QVariantMap MongoController_v3::convertObjToMap(const bsoncxx::document::view& o
 				case bsoncxx::type::k_double:
 					tmp_arr << arr_el.get_double().value;
 					break;
+				case bsoncxx::type::k_document:
+					tmp_arr << convertObjToMap(arr_el.get_document().view());
+					break;
 				default:
 					break;
 				}
@@ -559,7 +562,7 @@ bool MongoController_v3::query(const bsoncxx::document::view_or_value& query, st
 	return false;
 }
 
-bool MongoController_v3::getAggregateRecords(std::vector<QVariantMap>& ret_vect, QMap<int, QString> querys)
+bool MongoController_v3::getAggregateRecords(std::vector<QVariantMap>& ret_vect, QList<QPair<int, QString>> querys)
 {
 
 	QString err_msg = QString("Ошибка запроса данных из таблицы");
@@ -572,18 +575,18 @@ bool MongoController_v3::getAggregateRecords(std::vector<QVariantMap>& ret_vect,
 			QString err_msg = QString("Ошибка запроса данных из таблицы \"%1\": ").arg(cur_col.name().to_string().c_str());
 			mongocxx::pipeline p{};
 
-			for (QMap<int, QString>::iterator query_itr = querys.begin(); query_itr != querys.end(); query_itr++)
+			for (auto & query : querys)
 			{
-				switch (query_itr.key())
+				switch (query.first)
 				{
 				case AGG_MATCH:
-					p.match(bsoncxx::from_json(query_itr.value().toStdString()));
+					p.match(bsoncxx::from_json(query.second.toStdString()));
 					break;
 				case AGG_SORT:
-					p.sort(bsoncxx::from_json(query_itr.value().toStdString()));
+					p.sort(bsoncxx::from_json(query.second.toStdString()));
 					break;
 				case AGG_GROUP:
-					p.group(bsoncxx::from_json(query_itr.value().toStdString()));
+					p.group(bsoncxx::from_json(query.second.toStdString()));
 					break;
 				default:
 					;
