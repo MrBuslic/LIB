@@ -99,7 +99,10 @@ namespace instr
 
 	QList<TMDBs> getTMDBs();
 
-	bool checkTemplate(QVariantList data, QString templ);
+	bool checkTemplate(QByteArray data, QString templ);
+
+	QVariantList arrToList(const QByteArray& _arr);
+	QByteArray arrToList(const QVariantList& _list);
 }
 
 #endif

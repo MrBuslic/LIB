@@ -32,7 +32,7 @@ struct MsgFromM2DB
 	*	\param _words -- слова данных в текстовом виде;
 	*	\param _bv -- бортовое время.
 	*/
-	MsgFromM2DB(qint64 _dt = 0, int _chan = 0,  int _addr_O = 0, int _addr_P = 0, const QVariantList& _data = QVariantList(), QString _words = "", QString _descr = "")
+	MsgFromM2DB(qint64 _dt = 0, int _chan = 0,  int _addr_O = 0, int _addr_P = 0, const QByteArray& _data = QByteArray(), QString _words = "", QString _descr = "")
 		: dt(_dt), num_MKO(_chan), addr_O(_addr_O), addr_P(_addr_P), data(_data), words(_words), descr(_descr)
 	{}
 	/// -- Метка времени;
@@ -44,7 +44,7 @@ struct MsgFromM2DB
 	/// -- Номер МКО;
 	int num_MKO = 0;
 	/// -- Слова данных в двоичном виде;
-	QVariantList data;
+	QByteArray data;
 	/// -- Слова данных в текстовом виде;
 	QString words = "";
 	/// -- Описание сообщения;

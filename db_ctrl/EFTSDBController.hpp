@@ -60,7 +60,10 @@ struct MsgFromEFTSDB
 	unsigned short bv = 0;
 	/// -- Время UTC;
 	/// -- qint64 utc = 0;
-	
+	QByteArray full_arr()
+	{
+		return header_1 + recipient_P + sender_O + header_2 + data + checksum;
+	}
 };
 
 Q_DECLARE_METATYPE(MsgFromEFTSDB);

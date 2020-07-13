@@ -78,10 +78,11 @@ bsoncxx::document::view_or_value MongoEFTSDBInterface_v3::convertToObj(const Msg
 	bsoncxx::builder::basic::document doc{};
 	doc.append(kvp("dt", (int64_t)msg.dt));
 	doc.append(kvp("num_Tract", msg.num_Tract));
-	doc.append(kvp("sender_O", msg.sender_O.toStdString()));
-	doc.append(kvp("recipient_P", msg.recipient_P.toStdString()));
+	doc.append(kvp("sender_O", msg.sender_O.toHex().toStdString()));
+	doc.append(kvp("recipient_P", msg.recipient_P.toHex().toStdString()));
 	doc.append(kvp("RNS",msg.RNS));
 	doc.append(kvp("kvit_rns", msg.kvit_rns));
+	doc.append(kvp("msg_type", msg.msg_type));
 	doc.append(kvp("virtual_chnl", msg.virtual_chnl));
 	//Bytearray
 	doc.append(kvp("arr_msg", msg.arr_msg.toStdString()));
@@ -94,6 +95,22 @@ bsoncxx::document::view_or_value MongoEFTSDBInterface_v3::convertToObj(const Msg
 				child.append(w);
 			}
 		}));
+
+	const QByteArray& tmp_header1 = msg.header_1;
+	doc.append(kvp("header1", [&tmp_words](sub_array child) {
+		foreach(const auto& w, tmp_words)
+		{
+			child.append(w);
+		}
+	}));
+
+	const QByteArray& tmp_header2 = msg.header_2;
+	doc.append(kvp("header2", [&tmp_words](sub_array child) {
+		foreach(const auto& w, tmp_words)
+		{
+			child.append(w);
+		}
+	}));
 
 	return doc.extract();
 }
