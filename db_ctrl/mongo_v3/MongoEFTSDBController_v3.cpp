@@ -85,7 +85,7 @@ bsoncxx::document::view_or_value MongoEFTSDBInterface_v3::convertToObj(const Msg
 	doc.append(kvp("msg_type", msg.msg_type));
 	doc.append(kvp("virtual_chnl", msg.virtual_chnl));
 	//Bytearray
-	doc.append(kvp("arr_msg", msg.arr_msg.toStdString()));
+	doc.append(kvp("descr", msg.arr_msg.toStdString()));
 
 	//Текст как в М2
 	const QByteArray& tmp_words = msg.data;
@@ -229,6 +229,7 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 		{
 			stackQuery += QString("{\"RNS\":{\"$eq\":%1}},").arg(queryList->at(i)["RNS"].toInt());
 		}
+
 		bool tmp_trakt = true;
 		if (queryList->at(i)["num_Tract"].toBool())
 			stackQuery += QString("{\"num_Tract\":{\"$eq\": true}},");
@@ -238,6 +239,8 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 		{
             stackQuery += QString("{\"num_MKO\":{\"$eq\":%1}},").arg(queryList->at(i)["MKO"].toInt());
 		}*/
+		if (queryList->at(i).contains("descr"))
+			stackQuery += QString("{\"$text\": {\"$search\" : \"\\\"%1\\\"\"}},").arg(queryList->at(i)["descr"].toString());
 
         if (queryList->at(i).contains("filter"))
 		{
