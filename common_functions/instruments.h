@@ -102,7 +102,7 @@ namespace instr
 	bool checkTemplate(QByteArray data, QString templ);
 
 	QVariantList arrToList(const QByteArray& _arr);
-	QByteArray arrToList(const QVariantList& _list);
+	QByteArray listToArr(const QVariantList& _list);
 }
 
 #endif

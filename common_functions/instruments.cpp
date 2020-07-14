@@ -529,7 +529,7 @@ QVariantList instr::arrToList(const QByteArray& _arr)
 	return _list;
 }
 
-QByteArray instr::arrToList(const QVariantList& _list)
+QByteArray instr::listToArr(const QVariantList& _list)
 {
 	QByteArray _arr;
 	foreach(auto _b, _list)

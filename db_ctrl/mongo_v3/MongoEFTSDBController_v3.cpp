@@ -4,6 +4,8 @@
 #include <qcoreapplication.h>
 #include <qfile.h>
 
+#include "instruments.h"
+
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::sub_array;
 using bsoncxx::builder::basic::make_array;
@@ -97,16 +99,24 @@ bsoncxx::document::view_or_value MongoEFTSDBInterface_v3::convertToObj(const Msg
 		}));
 
 	const QByteArray& tmp_header1 = msg.header_1;
-	doc.append(kvp("header1", [&tmp_words](sub_array child) {
-		foreach(const auto& w, tmp_words)
+	doc.append(kvp("header1", [&tmp_header1](sub_array child) {
+		foreach(const auto& w, tmp_header1)
 		{
 			child.append(w);
 		}
 	}));
 
 	const QByteArray& tmp_header2 = msg.header_2;
-	doc.append(kvp("header2", [&tmp_words](sub_array child) {
-		foreach(const auto& w, tmp_words)
+	doc.append(kvp("header2", [&tmp_header2](sub_array child) {
+		foreach(const auto& w, tmp_header2)
+		{
+			child.append(w);
+		}
+	}));
+
+	const QByteArray& checksum = msg.checksum;
+	doc.append(kvp("checksum", [&checksum](sub_array child) {
+		foreach(const auto& w, checksum)
 		{
 			child.append(w);
 		}
@@ -132,14 +142,18 @@ QVariant MongoEFTSDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 
 	msg.dt = obj["dt"].toLongLong();
 	msg.num_Tract = obj["num_Tract"].toBool();
-	msg.sender_O = obj["sender_O"].toByteArray();
-	msg.recipient_P = obj["recipient_P"].toByteArray();
+	msg.sender_O = QByteArray::fromHex(obj["sender_O"].toByteArray());
+	msg.recipient_P = QByteArray::fromHex(obj["recipient_P"].toByteArray());
 	msg.RNS = obj["RNS"].toInt();
 	msg.kvit_rns = obj["kvit_rns"].toInt();
+	msg.kvit_rns = obj["kvit_rns"].toInt();
 	msg.virtual_chnl = obj["virtual_chnl"].toInt();
-	//ByteArray
-	msg.arr_msg = obj["arr_msg"].toString();
-	msg.data = obj["words"].toByteArray();
+	msg.msg_type = obj["msg_type"].toInt();
+	msg.arr_msg = obj["descr"].toString();
+	msg.data = instr::listToArr(obj["words"].toList());
+	msg.header_1 = instr::listToArr(obj["header1"].toList());
+	msg.header_2 = instr::listToArr(obj["header2"].toList());
+	msg.checksum = instr::listToArr(obj["checksum"].toList());
 
 	int i = 0;
 	for (auto& _word : msg.data)
