@@ -60,9 +60,17 @@ struct MsgFromEFTSDB
 	unsigned short bv = 0;
 	/// -- Время UTC;
 	/// -- qint64 utc = 0;
+	QByteArray kss_arr()
+	{
+		return recipient_P + sender_O + header_2 + data;
+	}
+	QByteArray ksp_arr()
+	{
+		return header_1 + kss_arr();
+	}
 	QByteArray full_arr()
 	{
-		return header_1 + recipient_P + sender_O + header_2 + data + checksum;
+		return ksp_arr() + checksum;
 	}
 };
 
