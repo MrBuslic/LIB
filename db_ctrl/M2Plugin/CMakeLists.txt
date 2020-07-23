@@ -18,7 +18,6 @@ include_directories(${Qt5Core_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
 include_directories(${Boost_INCLUDE_DIRS})
-include_directories($ENV{LOKI_HOME}/include)
 include_directories(../../mongo_ctrl_v3 ../ ../../common_functions ../../common_widgets ../../socket_rpc/include)
 
 ###

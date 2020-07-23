@@ -172,7 +172,7 @@ QVariant MongoEFTSDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 				msg.words += " ";
 			}
 		}
-		msg.words += QString("%1").arg(_word, 2, 16, QChar('0')).toUpper();
+		msg.words += QString("%1").arg((unsigned char)_word, 2, 16, QChar('0')).toUpper();
 		i++;
 	}
 	if (useBV)

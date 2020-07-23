@@ -59,9 +59,9 @@ void EFTSWidget::updateData()
 			prev_dt_found = true;
 		}
 		
-		st_list.push_back(new QStandardItem(QString("%1").arg(obj.num_Tract)));		// Тракт МТ/АТ
-		st_list.push_back(new QStandardItem(QString("%1").arg(obj.sender_O.toHex().data())));		// Отправитель
-		st_list.push_back(new QStandardItem(QString("%1").arg(obj.recipient_P.toHex().data())));	// Получатель
+		st_list.push_back(new QStandardItem(QString("%1").arg(num_Tract)));		// Тракт МТ/АТ
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.sender_O.toHex().data()).toUpper()));		// Отправитель
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.recipient_P.toHex().data()).toUpper()));	// Получатель
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.RNS)));			// РНС
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.kvit_rns)));		// Квитанция на РНС
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.virtual_chnl)));	// Виртуальный канал
@@ -74,7 +74,7 @@ void EFTSWidget::updateData()
 
 		// Квитанция на РНС
 		QString kvit_rns;
-		if ((obj.kvit_rns != 1) && (obj.kvit_rns != 0))
+		if (obj.kvit_rns == 0)
 			kvit_rns = "—";
 		else
 			kvit_rns = QString("%1").arg(obj.kvit_rns);
@@ -82,7 +82,7 @@ void EFTSWidget::updateData()
 		st_list.push_back(new QStandardItem(QString("%1").arg(kvit_rns)));		// Квитанция на РНС
 		// Виртуальный канал
 		QString virtual_chnl;
-		if ((obj.virtual_chnl != 1) && (obj.virtual_chnl != 0))
+		if (obj.virtual_chnl == 0)
 			virtual_chnl = "—";
 		else
 			virtual_chnl = QString("%1").arg(obj.virtual_chnl);
@@ -107,7 +107,7 @@ void EFTSWidget::updateData()
 }
 
 EFTSWidget::EFTSWidget(const QString& title, QString ip, QWidget* parent)
-	: MyDockWidget(title, ip, "EFTS", QStringList() << "№" << "MSK" << "Тракт" << "Отправитель" << "Получатель" << "РНС" << "Квитианция на РНС" << "Виртуальный канал" << "Сообщение" << "Текст", parent)
+	: MyDockWidget(title, ip, "EFTS", QStringList() << "№" << "MSK" << "Тракт" << "Отправитель" << "Получатель" << "РНС" << "Квитанция на РНС" << "Виртуальный канал" << "Сообщение" << "Текст", parent)
 {
 	WordItemDelegate* word_delegate = new WordItemDelegate;
 	//for (int i = 0; i < 10; i ++)

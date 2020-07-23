@@ -175,8 +175,10 @@ private:
     bool need_os = true;
 
     unsigned short last_vs;
+	unsigned short last_os;
 	QVariantList last_data;
 
 };
 
 #endif
+

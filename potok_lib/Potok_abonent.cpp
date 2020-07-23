@@ -172,6 +172,7 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
             tmp_cwd.count_word = db_msg.nWords;
 
             db_msg.cwd = tmp_cwd.com_word;
+			db_msg.swd = need_os ? ((address << 11)|| TERM_SERVICE_REQUEST) : (address << 11);
 
             db_vect.push_back(db_msg);
             qDebug() << QString("new msg format %1 flags %2 Subaddr %3 Size_Command %4").arg(ev_str.Format).arg(ev_str.Flags, 2, 16, QChar('0')).arg(ev_str.Subaddr).arg(ev_str.Size_Command);

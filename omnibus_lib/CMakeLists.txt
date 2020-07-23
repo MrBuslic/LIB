@@ -10,8 +10,7 @@ cmake_minimum_required(VERSION 2.8)
 
 	include_directories(${Boost_INCLUDE_DIRS})
 	find_package(Qt5Core)
-	include_directories($ENV{LOKI_HOME}/include)
-        include_directories(${Qt5Core_INCLUDES})
+	include_directories(${Qt5Core_INCLUDES})
 
 	add_definitions(${Qt5Core_DEFINITIONS})
 
