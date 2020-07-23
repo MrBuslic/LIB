@@ -35,8 +35,6 @@ class RPCSignalClass : public QObject
 {
 	Q_OBJECT
 public:
-	/// -- Конструктор;
-	RPCSignalClass() : QObject() {}
 	/**
 	* \brief -- Вызов сигнала журналирования.
 	* \param _str -- сообщение для записи в журнал.
@@ -78,6 +76,10 @@ public:
 	}
 	RPCSignalClass(RPCSignalClass const&) = delete;
 	RPCSignalClass& operator= (RPCSignalClass const&) = delete;
+private:
+	/// -- Конструктор;
+	RPCSignalClass() : QObject() {}
+
 signals:
 	/**
 	* \brief -- Сигнал журналирования.
