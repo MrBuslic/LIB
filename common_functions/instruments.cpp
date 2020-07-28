@@ -468,6 +468,8 @@ QString instr::GetIpFromSettings(QString srver)
 bool instr::checkTemplate(QByteArray data, QString templ)
 {
 	bool res = true;
+	if (templ.isEmpty())
+		return res;
 	QStringList sd_list = templ.split(" ");
 	for (int i = 0; i < sd_list.size(); ++i)
 	{
