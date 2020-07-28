@@ -60,8 +60,13 @@ void EFTSWidget::updateData()
 		}
 		
 		st_list.push_back(new QStandardItem(QString("%1").arg(num_Tract)));		// Тракт МТ/АТ
-		st_list.push_back(new QStandardItem(QString("%1").arg(obj.sender_O.toHex().data()).toUpper()));		// Отправитель
-		st_list.push_back(new QStandardItem(QString("%1").arg(obj.recipient_P.toHex().data()).toUpper()));	// Получатель
+		QString name_send_O, name_recip_P;
+		name_send_O = MsgFromEFTSDB::adr_name(obj.sender_O);
+		name_recip_P = MsgFromEFTSDB::adr_name(obj.recipient_P);
+
+		st_list.push_back(new QStandardItem(QString("%1").arg(name_send_O)));		// Отправитель
+		st_list.push_back(new QStandardItem(QString("%1").arg(name_recip_P)));	// Получатель
+
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.RNS)));			// РНС
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.kvit_rns)));		// Квитанция на РНС
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.virtual_chnl)));	// Виртуальный канал
