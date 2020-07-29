@@ -97,7 +97,8 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
 
                 db_msg.saddr = 31;
                 tmp_cwd.trans_dir = 1;
-
+                if (ev_str.Size_Command == 8)
+                {
                 unsigned int errval = RT_Stop(chan_handle);
                 errval = RT_CloseChannel(chan_handle);
                 errval = RT_OpenChannel(device_name.c_str(), cur_channel, &chan_handle);
@@ -119,6 +120,7 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
 
 
                   send_data_f5(0, last_vs);
+                }
             }
 
             if ((ev_str.Format == 6) || (ev_str.Format == 5))
@@ -172,7 +174,7 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
             tmp_cwd.count_word = db_msg.nWords;
 
             db_msg.cwd = tmp_cwd.com_word;
-			db_msg.swd = need_os ? ((address << 11)|| TERM_SERVICE_REQUEST) : (address << 11);
+            db_msg.swd = need_os ? ((address << 11) | TERM_SERVICE_REQUEST) : (address << 11);
 
             db_vect.push_back(db_msg);
             qDebug() << QString("new msg format %1 flags %2 Subaddr %3 Size_Command %4").arg(ev_str.Format).arg(ev_str.Flags, 2, 16, QChar('0')).arg(ev_str.Subaddr).arg(ev_str.Size_Command);
