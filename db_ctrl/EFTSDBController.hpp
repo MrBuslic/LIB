@@ -62,6 +62,39 @@ struct MsgFromEFTSDB
 	/// -- qint64 utc = 0;
 	bool long_pack = false;
 
+	static QString adr_name(QByteArray &a)
+	{
+		QString adr_n;
+		if (a.size() == 2)
+		{
+			if (a.left(1) == QByteArray::fromHex("F5"))
+			{
+							
+				adr_n = "ПАС МТ " + a.right(1).toHex().toUpper();
+				//adr_n.push_back(QString("%1").arg((a.right(1)).toHex()));
+			}
+			if (a.left(1) == QByteArray::fromHex("F7"))
+				adr_n = "КА " + a.right(1).toHex().toUpper();
+				
+			if (a == QByteArray::fromHex("1F30"))
+				adr_n = "Всем ПАС МТ";
+					
+			if (a == QByteArray::fromHex("1F40"))
+				adr_n = "Всем ПАС МТ с КСПС";
+					
+		}
+		
+		else if (a.isEmpty())
+		{
+			adr_n = "—";
+		}
+		else
+		{
+			adr_n = a.toHex().toUpper();
+		}
+		return adr_n;
+		
+	}
 	QByteArray kss_arr()
 	{
 		return recipient_P + sender_O + header_2 + data;
