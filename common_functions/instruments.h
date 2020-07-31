@@ -102,7 +102,11 @@ namespace instr
 	bool checkTemplate(QByteArray data, QString templ);
 
 	QVariantList arrToList(const QByteArray& _arr);
+	QVariantList arrToShortList(const QByteArray& _arr);
 	QByteArray listToArr(const QVariantList& _list);
+	QByteArray shortListToArr(const QVariantList& _list);
+
+	quint16 KSM_msg(QByteArray new_msg);
 }
 
 #endif
