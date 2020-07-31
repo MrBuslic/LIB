@@ -4,6 +4,8 @@
 #include <qcoreapplication.h>
 #include <qfile.h>
 
+#include "instruments.h"
+
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::sub_array;
 using bsoncxx::builder::basic::make_array;
@@ -78,13 +80,14 @@ bsoncxx::document::view_or_value MongoEFTSDBInterface_v3::convertToObj(const Msg
 	bsoncxx::builder::basic::document doc{};
 	doc.append(kvp("dt", (int64_t)msg.dt));
 	doc.append(kvp("num_Tract", msg.num_Tract));
-	doc.append(kvp("sender_O", msg.sender_O.toStdString()));
-	doc.append(kvp("recipient_P", msg.recipient_P.toStdString()));
+	doc.append(kvp("sender_O", msg.sender_O.toHex().toStdString()));
+	doc.append(kvp("recipient_P", msg.recipient_P.toHex().toStdString()));
 	doc.append(kvp("RNS",msg.RNS));
 	doc.append(kvp("kvit_rns", msg.kvit_rns));
+	doc.append(kvp("msg_type", msg.msg_type));
 	doc.append(kvp("virtual_chnl", msg.virtual_chnl));
 	//Bytearray
-	doc.append(kvp("arr_msg", msg.arr_msg.toStdString()));
+	doc.append(kvp("descr", msg.arr_msg.toStdString()));
 
 	//Текст как в М2
 	const QByteArray& tmp_words = msg.data;
@@ -94,6 +97,30 @@ bsoncxx::document::view_or_value MongoEFTSDBInterface_v3::convertToObj(const Msg
 				child.append(w);
 			}
 		}));
+
+	const QByteArray& tmp_header1 = msg.header_1;
+	doc.append(kvp("header1", [&tmp_header1](sub_array child) {
+		foreach(const auto& w, tmp_header1)
+		{
+			child.append(w);
+		}
+	}));
+
+	const QByteArray& tmp_header2 = msg.header_2;
+	doc.append(kvp("header2", [&tmp_header2](sub_array child) {
+		foreach(const auto& w, tmp_header2)
+		{
+			child.append(w);
+		}
+	}));
+
+	const QByteArray& checksum = msg.checksum;
+	doc.append(kvp("checksum", [&checksum](sub_array child) {
+		foreach(const auto& w, checksum)
+		{
+			child.append(w);
+		}
+	}));
 
 	return doc.extract();
 }
@@ -115,14 +142,18 @@ QVariant MongoEFTSDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 
 	msg.dt = obj["dt"].toLongLong();
 	msg.num_Tract = obj["num_Tract"].toBool();
-	msg.sender_O = obj["sender_O"].toByteArray();
-	msg.recipient_P = obj["recipient_P"].toByteArray();
+	msg.sender_O = QByteArray::fromHex(obj["sender_O"].toByteArray());
+	msg.recipient_P = QByteArray::fromHex(obj["recipient_P"].toByteArray());
 	msg.RNS = obj["RNS"].toInt();
 	msg.kvit_rns = obj["kvit_rns"].toInt();
+	msg.kvit_rns = obj["kvit_rns"].toInt();
 	msg.virtual_chnl = obj["virtual_chnl"].toInt();
-	//ByteArray
-	msg.arr_msg = obj["arr_msg"].toString();
-	msg.data = obj["words"].toByteArray();
+	msg.msg_type = obj["msg_type"].toInt();
+	msg.arr_msg = obj["descr"].toString();
+	msg.data = instr::listToArr(obj["words"].toList());
+	msg.header_1 = instr::listToArr(obj["header1"].toList());
+	msg.header_2 = instr::listToArr(obj["header2"].toList());
+	msg.checksum = instr::listToArr(obj["checksum"].toList());
 
 	int i = 0;
 	for (auto& _word : msg.data)
@@ -141,7 +172,7 @@ QVariant MongoEFTSDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 				msg.words += " ";
 			}
 		}
-		msg.words += QString("%1").arg(_word, 2, 16, QChar('0')).toUpper();
+		msg.words += QString("%1").arg((unsigned char)_word, 2, 16, QChar('0')).toUpper();
 		i++;
 	}
 	if (useBV)
@@ -212,6 +243,7 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 		{
 			stackQuery += QString("{\"RNS\":{\"$eq\":%1}},").arg(queryList->at(i)["RNS"].toInt());
 		}
+
 		bool tmp_trakt = true;
 		if (queryList->at(i)["num_Tract"].toBool())
 			stackQuery += QString("{\"num_Tract\":{\"$eq\": true}},");
@@ -221,6 +253,8 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 		{
             stackQuery += QString("{\"num_MKO\":{\"$eq\":%1}},").arg(queryList->at(i)["MKO"].toInt());
 		}*/
+		if (queryList->at(i).contains("descr"))
+			stackQuery += QString("{\"$text\": {\"$search\" : \"\\\"%1\\\"\"}},").arg(queryList->at(i)["descr"].toString());
 
         if (queryList->at(i).contains("filter"))
 		{

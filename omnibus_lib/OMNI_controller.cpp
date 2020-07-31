@@ -110,6 +110,7 @@ bool OMNI_Controller::send_data(int address, int subaddress, int word_count, uns
 	bool res = false;
 	XMITFIELDS1553 Msg;
 	std::copy(words, words + word_count, Msg.data);
+
 	res = send(address, subaddress, word_count, false, &Msg);
 
 	return res;

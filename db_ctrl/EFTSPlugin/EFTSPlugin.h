@@ -177,7 +177,7 @@ class EFTSPlugin : public QObject, public DBPluginInterface
 
 public:
 	virtual ~EFTSPlugin() { clearFilterWidget(); clearDockWidget(""); }
-	virtual QString getName() { return "БД ЕФТС"; };
+	virtual QString getName() { return "ЕФТС"; };
 	virtual QString getDBName() { return "efts_db"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);

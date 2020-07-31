@@ -22,14 +22,14 @@ void EFTSWidget::updateData()
 	foreach(const QVariant& q_obj, dataVect)
 	{
 		QList<QStandardItem*> st_list;
-		//if (!autofl)
-		//{
-		//	st_list.push_back(new QStandardItem(QString::number(++noauto_num_table)));	// № NUMBER = 0
-		//}
-		//else
-		//{
-		//	st_list.push_back(new QStandardItem(QString::number(++auto_num_table)));
-		//}
+		if (!autofl)
+		{
+			st_list.push_back(new QStandardItem(QString::number(++noauto_num_table)));	// № NUMBER = 0
+		}
+		else
+		{
+			st_list.push_back(new QStandardItem(QString::number(++auto_num_table)));
+		}
 		MsgFromEFTSDB obj = qvariant_cast<MsgFromEFTSDB>(q_obj);
 		QString colour;
 		QString num_Tract;
@@ -45,17 +45,11 @@ void EFTSWidget::updateData()
 			else
 				colour = "Green";
 		}
-		if (!autofl)
-		{
-			st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(QString::number(++noauto_num_table))));	// № NUMBER = 0
-		}
-		else
-			st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(QString::number(++auto_num_table))));
-
+		
 		qint64 tmp_long = obj.dt;
 		QString tmp_time_str1 = QDateTime::fromMSecsSinceEpoch(tmp_long).toString("dd.MM.yyyy hh:mm:ss.zzz");
 		QStandardItem* msk_item = new QStandardItem(tmp_time_str1);
-		msk_item = new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(tmp_time_str1));
+		//msk_item = new QStandardItem(QString("%1").arg(tmp_time_str1));
 		msk_item->setData(tmp_long, 44);
 		st_list.push_back(msk_item);	//MSK
 		
@@ -65,37 +59,44 @@ void EFTSWidget::updateData()
 			prev_dt_found = true;
 		}
 		
-		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.num_Tract)));		// Тракт МТ/АТ
-		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.sender_O)));		// Отправитель
-		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.recipient_P)));	// Получатель
-		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.RNS)));			// РНС
+		st_list.push_back(new QStandardItem(QString("%1").arg(num_Tract)));		// Тракт МТ/АТ
+		QString name_send_O, name_recip_P;
+		name_send_O = MsgFromEFTSDB::adr_name(obj.sender_O);
+		name_recip_P = MsgFromEFTSDB::adr_name(obj.recipient_P);
+
+		st_list.push_back(new QStandardItem(QString("%1").arg(name_send_O)));		// Отправитель
+		st_list.push_back(new QStandardItem(QString("%1").arg(name_recip_P)));	// Получатель
+
+		st_list.push_back(new QStandardItem((obj.RNS==0)? "—":QString("%1").arg(obj.RNS)));			// РНС
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.kvit_rns)));		// Квитанция на РНС
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.virtual_chnl)));	// Виртуальный канал
 		
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(num_Tract)));		// Тракт МТ/АТ
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.sender_O)));		// Отправитель
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.recipient_P)));	// Получатель
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.RNS)));			// РНС
+		//st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(num_Tract)));		// Тракт МТ/АТ
+		//st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.sender_O)));		// Отправитель
+		//st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.recipient_P)));	// Получатель
+		//st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(obj.RNS)));			// РНС
 
+
+		// Квитанция на РНС
 		QString kvit_rns;
-		if ((obj.kvit_rns != 1) && (obj.kvit_rns != 0))
+		if (obj.kvit_rns == 0)
 			kvit_rns = "—";
 		else
 			kvit_rns = QString("%1").arg(obj.kvit_rns);
 
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(kvit_rns)));		// Квитанция на РНС
-		
+		st_list.push_back(new QStandardItem(QString("%1").arg(kvit_rns)));		// Квитанция на РНС
+		// Виртуальный канал
 		QString virtual_chnl;
-		if ((obj.virtual_chnl != 1) && (obj.virtual_chnl != 0))
+		if (obj.virtual_chnl == 0)
 			virtual_chnl = "—";
 		else
 			virtual_chnl = QString("%1").arg(obj.virtual_chnl);
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><b>%2</b></font>").arg(colour).arg(virtual_chnl)));	// Виртуальный канал
+		st_list.push_back(new QStandardItem(QString("%1").arg(virtual_chnl)));	// Виртуальный канал
 
 																					
 		//Сообщение 
 		
-		st_list.push_back(new QStandardItem(QString("<font color = \"%1\"><pre><b>%2</b></pre></font>").arg(colour).arg(obj.arr_msg)));	
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.arr_msg)));	
 
 		// Текст
 		QStandardItem* new_text_item;
@@ -111,11 +112,11 @@ void EFTSWidget::updateData()
 }
 
 EFTSWidget::EFTSWidget(const QString& title, QString ip, QWidget* parent)
-	: MyDockWidget(title, ip, "EFTS", QStringList() << "№" << "MSK" << "Тракт" << "Отправитель" << "Получатель" << "РНС" << "Квитианция на РНС" << "Виртуальный канал" << "Сообщение" << "Текст", parent)
+	: MyDockWidget(title, ip, "EFTS", QStringList() << "№" << "MSK" << "Тракт" << "Отправитель" << "Получатель" << "РНС" << "Квитанция на РНС" << "Виртуальный канал" << "Сообщение" << "Текст", parent)
 {
 	WordItemDelegate* word_delegate = new WordItemDelegate;
-	for (int i = 0; i < 10; i ++)
-		mainTable->setItemDelegateForColumn(i, word_delegate);
+	//for (int i = 0; i < 10; i ++)
+		mainTable->setItemDelegateForColumn(9, word_delegate);
 
 	connect(cur_thr, &DBReaderThread::finishedRead, this, &EFTSWidget::updateData, Qt::DirectConnection);
 
@@ -402,20 +403,20 @@ QString EFTSFilter::textFromList()
 		formStr += "MSK1:" + list.at(0)["MSK1"].toString() + "; ";
 	if (list.at(0).contains("MSK2"))
 		formStr += "MSK2:" + list.at(0)["MSK2"].toString() + "; ";
-	if (list.at(0).contains("addr"))
-		formStr += "Отправитель:" + list.at(0)["addr"].toString() + "; ";
-	if (list.at(0).contains("paddr"))
-		formStr += "Получатель:" + list.at(0)["paddr"].toString() + "; ";
+	if (list.at(0).contains("AO"))
+		formStr += "Отправитель:" + list.at(0)["AO"].toString() + "; ";
+	if (list.at(0).contains("AP"))
+		formStr += "Получатель:" + list.at(0)["AP"].toString() + "; ";
 	if (list.at(0).contains("RNS"))
 		formStr += "РНС:" + list.at(0)["RNS"].toString() + "; ";
-	if (list.at(0).contains("Kvit_RNSEdit"))
-		formStr += "Квитанция на РНС:" + list.at(0)["Kvit_RNSEdit"].toString() + "; ";
-	if (list.at(0).contains("virt_chnl_Edit"))
-		formStr += "Виртуальный канал:" + list.at(0)["virt_chnl_Edit"].toString() + "; ";
-	if (list.at(0).contains("NameEdit"))
-		formStr += "Сообщение:" + list.at(0)["NameEdit"].toString() + "; ";
-	if (list.at(0).contains("MsgEdit"))
-		formStr += "Текст:" + list.at(0)["MsgEdit"].toString() + "; ";
+	if (list.at(0).contains("Kvit_RNS"))
+		formStr += "Квитанция на РНС:" + list.at(0)["Kvit_RNS"].toString() + "; ";
+	if (list.at(0).contains("virt_chnl"))
+		formStr += "Виртуальный канал:" + list.at(0)["virt_chnl"].toString() + "; ";
+	if (list.at(0).contains("descr"))
+		formStr += "Сообщение:" + list.at(0)["descr"].toString() + "; ";
+	if (list.at(0).contains("filter"))
+		formStr += "Текст:" + list.at(0)["filter"].toString() + "; ";
 	if (list.at(0).contains("TractCheckBox1"))
 		formStr += "Тракт:" + list.at(0)["TractCheckBox1"].toString() + "; ";
 	if (list.at(0).contains("TractCheckBox2"))
@@ -457,19 +458,19 @@ QList<QMap<QString, QVariant> > EFTSFilter::getQueryStruct()
 	if (MSK2Edit->text() != ".. ::.")
 		list[0].insert("MSK2", MSK2Edit->text());
 	if (!(ADREdit->text().isEmpty()))
-		list[0].insert("addr", ADREdit->text());
+		list[0].insert("AO", ADREdit->text());
 	if (!(PADREdit->text().isEmpty()))
-		list[0].insert("paddr", PADREdit->text());
+		list[0].insert("AP", PADREdit->text());
 	if (!(RNSEdit->text().isEmpty()))
 		list[0].insert("RNS", RNSEdit->text());
 	if (!(Kvit_RNSEdit->text().isEmpty()))
-		list[0].insert("Kvit_RNSEdit", Kvit_RNSEdit->text());
+		list[0].insert("Kvit_RNS", Kvit_RNSEdit->text());
 	if (!(virt_chnl_Edit->text().isEmpty()))
-		list[0].insert("virt_chnl_Edit", virt_chnl_Edit->text());
+		list[0].insert("virt_chnl", virt_chnl_Edit->text());
 	if (!(NameEdit->text().isEmpty()))
-		list[0].insert("NameEdit", NameEdit->text());
+		list[0].insert("descr", NameEdit->text());
 	if (!(MsgEdit->toPlainText().isEmpty()))
-		list[0].insert("MsgEdit", MsgEdit->toPlainText());
+		list[0].insert("filter", MsgEdit->toPlainText());
 	if ((TractCheckBox1->isChecked()))
 		list[0].insert("TractCheckBox1", TractCheckBox1->text());
 	if ((TractCheckBox2->isChecked()))

@@ -6,7 +6,7 @@
 #include <qdatetime.h>
 #include <qcoreapplication.h>
 #include <qsettings.h>
-
+#include <qendian.h>
 #include <qdebug.h>
 
 static QSettings *inSettings, *ipSettings;
@@ -465,9 +465,11 @@ QString instr::GetIpFromSettings(QString srver)
 
 }
 
-bool instr::checkTemplate(QVariantList data, QString templ)
+bool instr::checkTemplate(QByteArray data, QString templ)
 {
 	bool res = true;
+	if (templ.isEmpty())
+		return res;
 	QStringList sd_list = templ.split(" ");
 	for (int i = 0; i < sd_list.size(); ++i)
 	{
@@ -482,7 +484,7 @@ bool instr::checkTemplate(QVariantList data, QString templ)
 		}
 		if (index >= data.size())
 			return false;
-		quint8 value = data.at(index).toInt();
+		quint8 value = data.at(index);
 		quint8 mask = 0xFF;
 
 		if (tmp_sd.contains("!"))
@@ -516,4 +518,82 @@ bool instr::checkTemplate(QVariantList data, QString templ)
 	
 	}
 	return res;
+}
+
+
+QVariantList instr::arrToList(const QByteArray& _arr)
+{
+	QVariantList _list;
+	foreach (auto _b, _arr)
+	{
+		_list << _b;
+	}
+	return _list;
+}
+
+QVariantList instr::arrToShortList(const QByteArray& _arr)
+{
+	QString short_str = "short str ";
+	QVariantList _list;
+	QByteArray local_arr = _arr;
+	while (!local_arr.isEmpty())
+	{
+		QByteArray tmp_arr = local_arr.left(2);
+		local_arr.remove(0, 2);
+		_list << tmp_arr.toHex().toUShort(0, 16);
+		short_str += QString("%1 ").arg((unsigned short)_list.back().toInt(), 4, 16);
+	}
+	qDebug() << short_str;
+	return _list;
+}
+
+
+QByteArray instr::listToArr(const QVariantList& _list)
+{
+	QByteArray _arr;
+	foreach(auto _b, _list)
+	{
+		_arr.push_back((unsigned char)_b.toInt());
+	}
+	return _arr;
+}
+
+QByteArray instr::shortListToArr(const QVariantList& _list)
+{
+	QByteArray _arr;
+	foreach(auto _b, _list)
+	{
+		_arr.push_back((unsigned char)((_b.toInt()>>8)&0xFF));
+		_arr.push_back((unsigned char)(_b.toInt()&0xFF));
+	}
+	return _arr;
+}
+
+
+quint16 instr::KSM_msg(QByteArray new_msg)
+{
+	if (new_msg.size() % 2 != 0) // проверка на нечет
+	{
+		QByteArray new_bit;
+		new_bit = QByteArray::fromHex("55");
+		new_msg.append(new_bit);
+	}
+
+	// расчет КСМ
+	quint32 words = 0;
+	for (int i = 0; !new_msg.isEmpty(); i++)
+	{
+		quint16 q;
+		q = 0;
+		q = qFromBigEndian<quint16>((const uchar*)new_msg.left(2).constData());
+		new_msg.remove(0, 2);
+		words += q;
+
+		if (words > 0xFFFF)
+		{
+			words &= 0xFFFF;
+			words++;
+		}
+	}
+	return words;
 }

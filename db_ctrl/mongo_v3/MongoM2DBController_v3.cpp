@@ -80,11 +80,11 @@ bsoncxx::document::view_or_value MongoM2DBInterface_v3::convertToObj(const MsgFr
 	doc.append(kvp("num_MKO", msg.num_MKO));
 	doc.append(kvp("addr_O", msg.addr_O));
 	doc.append(kvp("addr_P", msg.addr_P));
-	const QVariantList& tmp_words = msg.data;
+	const QByteArray& tmp_words = msg.data;
 	doc.append(kvp("words", [&tmp_words](sub_array child) {
 			foreach(const auto& w, tmp_words)
 			{
-				child.append(w.toInt());
+				child.append(w);
 			}
 		}));
 	doc.append(kvp("descr", msg.descr.toStdString()));
@@ -133,7 +133,7 @@ QVariant MongoM2DBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 				msg.words += " ";
 			}
 		}
-		unsigned short tmp_word = _word.toInt();
+		unsigned char tmp_word = _word.toInt();
 		msg.data.push_back(tmp_word);
 		msg.words += QString("%1").arg(tmp_word, 2, 16, QChar('0')).toUpper();
 		i++;

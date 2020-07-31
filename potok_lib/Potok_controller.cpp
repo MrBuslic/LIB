@@ -307,7 +307,7 @@ bool Potok_Controller::send_command(int address, F4_COMMAND code, unsigned short
         msg = msg_4;
     }
 
-
+    last_swd = 0xff;
     send(address, 31, code, itr->second.first, msg);
 
     if((itr->second.first == true) &&  (itr->second.second == true)/*Есть прием данных*/)
@@ -328,6 +328,7 @@ bool Potok_Controller::send_command(int address, F4_COMMAND code, unsigned short
 	//	*data = Msg.data[0];
 
 	//T <<  QString("adress %1 code %2 data %3").arg(address).arg(code).arg(*data).toStdString() << std::endl;
+    delete msg;
 	return res;
 }
 
@@ -493,7 +494,8 @@ void Potok_Controller::run_message(PotokMessageBase* pMsg, bool switch_frame)
 		throw Potok_CTRL_Error("Ошибка операции КШ", result);
 	result = BC_GetMessage(chan_handle, cur_frame, pMsg, cmd_id);
     qDebug() << "result msg " << result;
-    qDebug() << "control word " << pMsg->ControlWord;
+    if (result == 0)
+        qDebug() << "control word " << pMsg->ControlWord;
 	if (result != 0)
 		throw Potok_CTRL_Error("Ошибка получения результата операции КШ", result);
 }

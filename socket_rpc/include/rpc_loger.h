@@ -14,12 +14,8 @@
 #include <QMutex>
 #include <memory>
 #include <qlayout.h>
-#include <loki/Singleton.h>
 #include <qdebug.h>
 #include <qdatetime.h>
-#ifndef SINGLETON_DEF
-#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
-#endif
 /// -- Макрос обработки исключений.
 #ifndef CATCH_EXCEPTION
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
@@ -40,8 +36,6 @@ class RPCSignalClass : public QObject
 {
 	Q_OBJECT
 public:
-	/// -- Конструктор;
-	RPCSignalClass() : QObject() {}
 	/**
 	* \brief -- Вызов сигнала журналирования.
 	* \param _str -- сообщение для записи в журнал.
@@ -76,6 +70,18 @@ public:
 		else
 			return _var.toString();
 	}
+
+	static RPCSignalClass& Instance()
+	{
+		static RPCSignalClass inst;
+		return inst;
+	}
+	RPCSignalClass(RPCSignalClass const&) = delete;
+	RPCSignalClass& operator= (RPCSignalClass const&) = delete;
+private:
+	/// -- Конструктор;
+	RPCSignalClass() : QObject() {}
+
 signals:
 	/**
 	* \brief -- Сигнал журналирования.
@@ -84,7 +90,7 @@ signals:
 	void rpc_toLog(QString _str);
 };
 
-SINGLETON_DEF(RPCSignalClass);
+typedef RPCSignalClass SRPCSignalClass;
 
 /**
 * \class -- Графический вывод журналируемых сообщений.

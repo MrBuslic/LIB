@@ -1,21 +1,22 @@
 #pragma once
 #include <QString>
 #include <QMap>
-#include <loki/Singleton.h>
-#ifndef SINGLETON_DEF
-#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
-#endif 
 
 class Translit
 {
 public:
-
+	static Translit& Instance()
+	{
+		static Translit inst;
+		return inst;
+	}
+	Translit(Translit const&) = delete;
+	Translit& operator= (Translit const&) = delete;
 	static QString cyr2lat(QString s);
 	~Translit();
 private:
 	static QMap <QString, QString> trans;
-	friend struct Loki::CreateUsingNew<Translit>;
 	Translit();
 };
 
-SINGLETON_DEF(Translit);
+typedef Translit STranslit;
