@@ -234,14 +234,14 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
                 {
                     QString tmp_str = sd_list.at(i);
                     tmp_str.remove(0, 1);
-                    stackQuery += QString("{\"words.%1\" : {\"$ne\" : %2}},").arg(i).arg(strToHexOneWord(tmp_str));
+                    stackQuery += QString("{\"words.%1\" : {\"$ne\" : %2}},").arg(i+1).arg(strToHexOneWord(tmp_str));
                 }
 
                 if (sd_list.at(i).size() == 2)	//
                 {
                     if (sd_list.at(i) != "xx")	//8000
                     {
-                        stackQuery += QString("{\"words.%1\" : {\"$eq\" : %2}},").arg(i).arg(strToHexOneWord(sd_list.at(i)));
+                        stackQuery += QString("{\"words.%1\" : {\"$eq\" : %2}},").arg(i+1).arg(strToHexOneWord(sd_list.at(i)));
                     }
                 }
 
