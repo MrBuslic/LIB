@@ -162,7 +162,7 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
 					for (int i = 0; i < ev_str.Size_Command; i++)
 					{
 						tmp_msg.sd << last_data[i];
-						db_msg.data.push_back(last_data[i].toInt());
+                        db_msg.data.push_back(last_data[i].toUInt());
 					}
                 }
             }
@@ -226,6 +226,7 @@ bool Potok_Abonent::send_data_f5(int cmd_code, unsigned short _word)
 
 bool Potok_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned short* words)
 {
+    qDebug() << "send_data_packet_async ";
 	//int tail_words = word_count % max_send_words;
 	//
 	//int msg_count = word_count / max_send_words;

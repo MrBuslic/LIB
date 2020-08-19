@@ -7,7 +7,7 @@
 
 TestServer::TestServer(int slot_port, int signal_port)
 {
-	QString ip_str = "127.0.0.1";
+	QString ip_str = "192.168.1.44";
 	test_server_Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new test_server_Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
@@ -78,7 +78,8 @@ int main(int argc, char **argv)
 	LogWidget log_widget;
 	log_widget.show();
 #endif
-
+    LogWidget log_widget;
+	log_widget.show();
 	TestServer test_server(20080, 20081);
 
 	return app.exec();
