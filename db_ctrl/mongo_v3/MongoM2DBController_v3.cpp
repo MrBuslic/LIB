@@ -418,9 +418,3 @@ uint MongoM2DBInterface_v3::strToHexOneWord(QString str)
 	uint hex = str.toUInt(&ok, 16);
 	return hex;
 }
-
-			createIndex(bsoncxx::from_json(R"({"descr":"text"})"));
-			qDebug() << "created msg index";
-		}
-	}
-	return res;
