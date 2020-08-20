@@ -177,34 +177,35 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 
         if (queryList->at(i).contains("MSK1"))
 		{
+			auto str = queryList->at(i)["MSK1"].toString();
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
-			stackQuery += QString("{\"dt\":{\"$gte\": %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString(R"({"dt":{"$gte": %1}},)").arg(QString::number(tmp_time));
 		}
 		if (queryList->at(i).contains("MSK2"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
-			stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString(R"({"dt":{"$lte": %1}},)").arg(QString::number(tmp_time));
 		}
         if (queryList->at(i).contains("AO"))
 		{
             int tmp_addr = queryList->at(i)["AO"].toInt();
 			if (tmp_addr < 0)
-                stackQuery += QString("{\"addr_O\":{\"$ne\":%1}},").arg(-tmp_addr);
+                stackQuery += QString(R"({"addr_O":{"$ne":%1}},)").arg(-tmp_addr);
 			else
-                stackQuery += QString("{\"addr_O\":{\"$eq\":%1}},").arg(tmp_addr);
+                stackQuery += QString(R"({"addr_O":{"$eq":%1}},)").arg(tmp_addr);
 		}
         if (queryList->at(i).contains("AP"))
         {
             int tmp_addr = queryList->at(i)["AP"].toInt();
             if (tmp_addr < 0)
-                stackQuery += QString("{\"addr_P\":{\"$ne\":%1}},").arg(-tmp_addr);
+                stackQuery += QString(R"({"addr_P":{"$ne":%1}},)").arg(-tmp_addr);
             else
-                stackQuery += QString("{\"addr_P\":{\"$eq\":%1}},").arg(tmp_addr);
+                stackQuery += QString(R"({"addr_P":{"$eq":%1}},)").arg(tmp_addr);
         }
 
         if (queryList->at(i).contains("MKO"))
 		{
-            stackQuery += QString("{\"num_MKO\":{\"$eq\":%1}},").arg(queryList->at(i)["MKO"].toInt());
+            stackQuery += QString(R"({"num_MKO":{"$eq":%1}},)").arg(queryList->at(i)["MKO"].toInt());
 		}
 
         if (queryList->at(i).contains("filter"))
@@ -213,36 +214,94 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
             QStringList sd_list = queryList->at(i)["filter"].toString().split(" ");
             for (int i = 0; i < sd_list.size(); ++i)
             {
-                if (sd_list.at(i).size() == 5)	//8000mFF00
+                if (sd_list.at(i).size() == 5 || sd_list.at(i).size() == 7 || sd_list.at(i).size() == 8)	//02m0F - младшая тетрада первого байта равна 2 || 3:02m0F - младшая тетрада третьего байта равна 2
                 {
-                    QStringList tmp_sd_list = sd_list.at(i).split("m");
-                    uint etalon = strToHexOneWord(tmp_sd_list.at(0));
-                    uint maska = strToHexOneWord(tmp_sd_list.at(1));
-                    uint one_mask = etalon & maska;
-                    uint null_mask = (~etalon) & maska;
-                    uint res = etalon & maska;
-                    if (one_mask != 0)
-                        stackQuery += QString("{\"words.%1\" : {\"$bitsAllSet\" : %2}},").arg(i).arg(one_mask);
-                    if (null_mask != 0)
-                        stackQuery += QString("{\"words.%1\" : {\"$bitsAllClear\" : %2}},").arg(i).arg(null_mask);
-                    //stackQuery += QString("{\"$expr\": {\"$eq\":[ {\"$multiply\":[\"words.%1\", \"NumberDecimal\"(\"%2\")] },\"NumberDecimal\"(\"%3\")]}},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
+					QStringList tmp_sd_list;
+					QStringList tmp_cur_byte_list;
+					int nWord = -1;
+					QString cur_byte_mask = "";
+					QString tmp_str = sd_list.at(i);
+					if (tmp_str.contains(":"))
+					{
+						tmp_cur_byte_list = tmp_str.split(":");
+						nWord = tmp_cur_byte_list[0].toInt();
+						cur_byte_mask = tmp_cur_byte_list[1];
+					}
+					
+					if ( ( cur_byte_mask.contains("m") && !cur_byte_mask.contains("-"))
+						|| ( sd_list.at(i).contains("m") && !sd_list.at(i).contains("-") ) 
+						)
+					{
+						if (cur_byte_mask != "")
+							tmp_sd_list = cur_byte_mask.split("m");
+						else
+							tmp_sd_list = sd_list.at(i).split("m");
 
-                    //{"$expr": {"$eq":[{"$multiply":[{"$arrayElemAt":["$words", 0]}, NumberDecimal("1")] }, NumberDecimal("1")]}}
+						uint etalon = strToHexOneWord(tmp_sd_list.at(0));
+						uint maska = strToHexOneWord(tmp_sd_list.at(1));
+						uint one_mask = etalon & maska;
+						uint null_mask = (~etalon) & maska;
+						uint res = etalon & maska;
+						if (one_mask != 0)
+							stackQuery += QString(R"({"words.%1" : {"$bitsAllSet" : %2}},)").arg(nWord == -1 ? i + 1 : nWord).arg(one_mask);
+						if (null_mask != 0)
+							stackQuery += QString(R"({"words.%1" : {"$bitsAllClear" : %2}},)").arg(nWord == -1 ? i + 1 : nWord).arg(null_mask);
+						//stackQuery += QString("{\"$expr\": {\"$eq\":[ {\"$multiply\":[\"words.%1\", \"NumberDecimal\"(\"%2\")] },\"NumberDecimal\"(\"%3\")]}},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
+
+						//{"$expr": {"$eq":[{"$multiply":[{"$arrayElemAt":["$words", 0]}, NumberDecimal("1")] }, NumberDecimal("1")]}}
+					}
                 }
 
-                if (sd_list.at(i).size() == 3)	//!8000
+               /* if (sd_list.at(i).size() == 5)	//!8000
                 {
                     QString tmp_str = sd_list.at(i);
                     tmp_str.remove(0, 1);
-                    stackQuery += QString("{\"words.%1\" : {\"$ne\" : %2}},").arg(i+1).arg(strToHexOneWord(tmp_str));
-                }
+                    stackQuery += QString(R"({"words.%1" : {"$ne" : %2}},)").arg(i+1).arg(strToHexOneWord(tmp_str));
+                }*/
 
-                if (sd_list.at(i).size() == 2)	//
+				if (sd_list.at(i).size() == 5 || sd_list.at(i).size() == 7 || sd_list.at(i).size() == 8)	// 11-17 34 || 1:01-07 || 10:01-07
+				{
+					if (sd_list.at(i).contains("-") && !sd_list.at(i).contains("m"))
+					{
+						QStringList tmp_sd_list;
+						QStringList tmp_cur_byte_list;
+						int nWord = -1;
+						QString cur_byte_diapozon = "";
+						QString tmp_str = sd_list.at(i);
+						if (tmp_str.contains(":"))
+						{
+							tmp_cur_byte_list = tmp_str.split(":");
+							nWord = tmp_cur_byte_list[0].toInt();
+							cur_byte_diapozon = tmp_cur_byte_list[1];
+						}
+
+						if (cur_byte_diapozon != "")
+							tmp_sd_list = cur_byte_diapozon.split("-");
+						else
+							tmp_sd_list = sd_list.at(i).split("-");
+
+						stackQuery += QString(R"({"words.%1" : {"$gte" : %2}},)").arg(nWord == -1 ? i + 1 : nWord).arg(strToHexOneWord(tmp_sd_list[0]));
+						stackQuery += QString(R"({"words.%1" : {"$lte" : %2}},)").arg(nWord == -1 ? i + 1 : nWord).arg(strToHexOneWord(tmp_sd_list[1]));
+					}
+				}
+
+				if (sd_list.at(i).size() == 4 || sd_list.at(i).size() == 5)	// 1:FF || 10:FF
+				{
+					QString tmp_str = sd_list.at(i);
+					if (!tmp_str.contains("m") && tmp_str.contains(":"))
+					{
+						QStringList tmp_list = tmp_str.split(":");
+						stackQuery += QString(R"({"words.%1" : {"$eq" : %2}},)").arg(tmp_list[0]).arg(strToHexOneWord(tmp_list[1]));
+					}
+
+				}
+
+                if (sd_list.at(i).size() == 2)	// 
                 {
-                    if (sd_list.at(i) != "xx")	//8000
-                    {
-                        stackQuery += QString("{\"words.%1\" : {\"$eq\" : %2}},").arg(i+1).arg(strToHexOneWord(sd_list.at(i)));
-                    }
+					if (sd_list.at(i) == "xx")	// >= 0
+						stackQuery += QString(R"({"words.%1" : {"$gte" : %2}},)").arg(i + 1).arg(strToHexOneWord("0"));
+					else // == FF
+                        stackQuery += QString(R"({"words.%1" : {"$eq" : %2}},)").arg(i+1).arg(strToHexOneWord(sd_list.at(i)));
                 }
 
             }
@@ -266,7 +325,7 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 			stackQuery += queryList->at(i)["fullquery"].toString()+",";
 
 		if (queryList->at(i).contains("descr"))
-			stackQuery += QString("{\"$text\": {\"$search\" : \"\\\"%1\\\"\"}},").arg(queryList->at(i)["descr"].toString());
+			stackQuery += QString(R"({"$text": {"$search" : "\"%1\""}},)").arg(queryList->at(i)["descr"].toString());
 
 		QString last_id = getLastId();
 
@@ -275,8 +334,8 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 		case 1:
 			if (last_id.isEmpty())
 				last_id = "ObjectId(\"000000000000000000000000\")";
-			stackQuery += QString("{\"_id\":{\"$gt\": {\"$oid\" : \"%1\"}}}").arg(last_id);
-			stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
+			stackQuery += QString(R"({"_id":{"$gt": {"$oid" : "%1"}}})").arg(last_id);
+			stackQuery = QString(R"({"$and":[%1]},)").arg(stackQuery);
 			andQuery += stackQuery;
 			break;
 		case 2:
@@ -359,3 +418,9 @@ uint MongoM2DBInterface_v3::strToHexOneWord(QString str)
 	uint hex = str.toUInt(&ok, 16);
 	return hex;
 }
+
+			createIndex(bsoncxx::from_json(R"({"descr":"text"})"));
+			qDebug() << "created msg index";
+		}
+	}
+	return res;
