@@ -45,7 +45,7 @@ struct MsgFromEFTSDB
 	/// -- Имя получателя;
 	QByteArray recipient_P;
 	/// -- РНС
-	int RNS = 0;
+    int RNS = 0;
 	/// -- Квитанция на РНС
 	int kvit_rns = 0;
 	/// -- Виртуальный канал 

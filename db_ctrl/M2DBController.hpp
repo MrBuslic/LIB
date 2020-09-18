@@ -77,7 +77,7 @@ public:
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-	virtual bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list) = 0;
+    virtual bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list) = 0;
 };
 
 

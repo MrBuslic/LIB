@@ -34,6 +34,11 @@ bool MongoM2DBController_v3::insertM2Data(const std::vector<MsgFromM2DB>& msg_li
 	return M2DBInterface->insertM2Data(msg_list);
 }
 
+void MongoM2DBController_v3::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
+{
+    M2DBInterface->readBlockData(_start_pos, _block_size, queryList, needCount, rezh);
+}
+
 bool MongoM2DBInterface_v3::insertM2Data(const std::vector<MsgFromM2DB>& msg_list)
 {
 	bool res = false;
@@ -166,6 +171,44 @@ QVariant MongoM2DBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	return QVariant::fromValue(msg);
 }
 
+void MongoM2DBInterface_v3::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
+{
+    QMutexLocker lock(&mtx);
+
+    rezhim = rezh;
+    QString query_str = msgToQuery(queryList);
+
+    int sort = 1;
+    //foreach (QMap<QString, QVariant> var, *queryList)
+    for(int i = 0; i < queryList->size(); ++i)
+        if (queryList->at(i).contains("MSK1"))
+            sort = queryList->at(i)["MSK1"].toInt();	//MSK1 уже в виде timestamp
+
+    if (needCount)
+        count = getCountRecords(query_str);
+
+    start_pos = _start_pos;
+    block_size = _block_size;
+    last_block.clear();
+    if (!block_size)
+        return;
+
+    if (sort > 1)
+        sort = 0;
+    else
+    {
+        sort = -1;
+        start_pos = 0;
+        block_size = 1;
+    }
+
+    testTime.start();
+    //	QString query_str = msgToQuery(queryList);
+    getNRecords(last_block, (rezh == 1) ? 0 : start_pos, block_size, query_str, sort, "dt");
+    lock.unlock();
+    emit finishedReadDataBlock();
+}
+
 QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	QString stackQuery;
@@ -224,7 +267,7 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 					if (tmp_str.contains(":"))
 					{
 						tmp_cur_byte_list = tmp_str.split(":");
-						nWord = tmp_cur_byte_list[0].toInt();
+                        nWord += tmp_cur_byte_list[0].toInt();
 						cur_byte_mask = tmp_cur_byte_list[1];
 					}
 					
@@ -243,9 +286,9 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 						uint null_mask = (~etalon) & maska;
 						uint res = etalon & maska;
 						if (one_mask != 0)
-							stackQuery += QString(R"({"words.%1" : {"$bitsAllSet" : %2}},)").arg(nWord == -1 ? i + 1 : nWord).arg(one_mask);
+                            stackQuery += QString(R"({"words.%1" : {"$bitsAllSet" : %2}},)").arg(nWord == -1 ? i : nWord - 1).arg(one_mask);
 						if (null_mask != 0)
-							stackQuery += QString(R"({"words.%1" : {"$bitsAllClear" : %2}},)").arg(nWord == -1 ? i + 1 : nWord).arg(null_mask);
+                            stackQuery += QString(R"({"words.%1" : {"$bitsAllClear" : %2}},)").arg(nWord == -1 ? i : nWord - 1).arg(null_mask);
 						//stackQuery += QString("{\"$expr\": {\"$eq\":[ {\"$multiply\":[\"words.%1\", \"NumberDecimal\"(\"%2\")] },\"NumberDecimal\"(\"%3\")]}},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
 
 						//{"$expr": {"$eq":[{"$multiply":[{"$arrayElemAt":["$words", 0]}, NumberDecimal("1")] }, NumberDecimal("1")]}}
@@ -271,7 +314,7 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 						if (tmp_str.contains(":"))
 						{
 							tmp_cur_byte_list = tmp_str.split(":");
-							nWord = tmp_cur_byte_list[0].toInt();
+                            nWord += tmp_cur_byte_list[0].toInt();
 							cur_byte_diapozon = tmp_cur_byte_list[1];
 						}
 
@@ -280,8 +323,8 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 						else
 							tmp_sd_list = sd_list.at(i).split("-");
 
-						stackQuery += QString(R"({"words.%1" : {"$gte" : %2}},)").arg(nWord == -1 ? i + 1 : nWord).arg(strToHexOneWord(tmp_sd_list[0]));
-						stackQuery += QString(R"({"words.%1" : {"$lte" : %2}},)").arg(nWord == -1 ? i + 1 : nWord).arg(strToHexOneWord(tmp_sd_list[1]));
+                        stackQuery += QString(R"({"words.%1" : {"$gte" : %2}},)").arg(nWord == -1 ? i : nWord - 1).arg(strToHexOneWord(tmp_sd_list[0]));
+                        stackQuery += QString(R"({"words.%1" : {"$lte" : %2}},)").arg(nWord == -1 ? i : nWord - 1).arg(strToHexOneWord(tmp_sd_list[1]));
 					}
 				}
 
@@ -291,7 +334,7 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 					if (!tmp_str.contains("m") && tmp_str.contains(":"))
 					{
 						QStringList tmp_list = tmp_str.split(":");
-						stackQuery += QString(R"({"words.%1" : {"$eq" : %2}},)").arg(tmp_list[0]).arg(strToHexOneWord(tmp_list[1]));
+                        stackQuery += QString(R"({"words.%1" : {"$eq" : %2}},)").arg(tmp_list[0].toInt() - 1).arg(strToHexOneWord(tmp_list[1]));
 					}
 
 				}
@@ -299,9 +342,9 @@ QString MongoM2DBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
                 if (sd_list.at(i).size() == 2)	// 
                 {
 					if (sd_list.at(i) == "xx")	// >= 0
-						stackQuery += QString(R"({"words.%1" : {"$gte" : %2}},)").arg(i + 1).arg(strToHexOneWord("0"));
+                        stackQuery += QString(R"({"words.%1" : {"$gte" : %2}},)").arg(i).arg(strToHexOneWord("0"));
 					else // == FF
-                        stackQuery += QString(R"({"words.%1" : {"$eq" : %2}},)").arg(i+1).arg(strToHexOneWord(sd_list.at(i)));
+                        stackQuery += QString(R"({"words.%1" : {"$eq" : %2}},)").arg(i).arg(strToHexOneWord(sd_list.at(i)));
                 }
 
             }
@@ -411,10 +454,23 @@ QString MongoM2DBInterface_v3::strToHex(QString pole_name, QString pole_data)
 	return res_str;
 }
 
-uint MongoM2DBInterface_v3::strToHexOneWord(QString str)
+int MongoM2DBInterface_v3::strToHexOneWord(QString str)
 {
 	//QStringRef tmp_str(&str, 0, 4);
 	bool ok = false;
-	uint hex = str.toUInt(&ok, 16);
+    int hex = str.toUInt(&ok, 16);
+
+    if(hex > 127)
+    {
+        int t = hex << 1;
+        int t2 = t & 0xFF;
+        int t3 = t2 >> 1;
+        int t4 = t3 - 128;
+
+
+        hex = (((hex << 1) & 0xFF) >> 1) - 128;
+    }
+
+
 	return hex;
 }
