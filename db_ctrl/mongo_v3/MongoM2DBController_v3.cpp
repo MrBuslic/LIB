@@ -178,11 +178,12 @@ void MongoM2DBInterface_v3::readBlockData(int _start_pos, int _block_size, QList
     rezhim = rezh;
     QString query_str = msgToQuery(queryList);
 
-    int sort = 1;
+    int sort = 0;
     //foreach (QMap<QString, QVariant> var, *queryList)
     for(int i = 0; i < queryList->size(); ++i)
         if (queryList->at(i).contains("MSK1"))
-            sort = queryList->at(i)["MSK1"].toInt();	//MSK1 уже в виде timestamp
+            if (queryList->at(i)["MSK1"] == "0")
+                sort = -1;
 
     if (needCount)
         count = getCountRecords(query_str);
@@ -193,11 +194,8 @@ void MongoM2DBInterface_v3::readBlockData(int _start_pos, int _block_size, QList
     if (!block_size)
         return;
 
-    if (sort > 1)
-        sort = 0;
-    else
+    if (sort < 0)
     {
-        sort = -1;
         start_pos = 0;
         block_size = 1;
     }
