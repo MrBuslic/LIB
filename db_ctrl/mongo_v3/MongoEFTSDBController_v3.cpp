@@ -36,6 +36,11 @@ bool MongoEFTSDBController_v3::insertEFTSData(const std::vector<MsgFromEFTSDB>& 
 	return EFTSBDInterface->insertEFTSData(msg_list);
 }
 
+void MongoEFTSDBController_v3::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
+{
+	return EFTSBDInterface->readBlockData(_start_pos, _block_size, queryList, needCount, rezh);
+}
+
 bool MongoEFTSDBInterface_v3::insertEFTSData(const std::vector<MsgFromEFTSDB>& msg_list)
 {
 	bool res = false;
@@ -203,6 +208,41 @@ QVariant MongoEFTSDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	return QVariant::fromValue(msg);
 }
 
+void MongoEFTSDBInterface_v3::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
+{
+	QMutexLocker lock(&mtx);
+
+	rezhim = rezh;
+	QString query_str = msgToQuery(queryList);
+
+	int sort = 0;
+	//foreach (QMap<QString, QVariant> var, *queryList)
+	for (int i = 0; i < queryList->size(); ++i)
+		if (queryList->at(i).contains("MSK1"))
+			if (queryList->at(i)["MSK1"] == "0")	// время или "0"
+				sort = -1;
+
+	if (needCount)
+		count = getCountRecords(query_str);
+
+	start_pos = _start_pos;
+	block_size = _block_size;
+	last_block.clear();
+	if (!block_size)
+		return;
+
+	if (sort < 0)
+	{
+		start_pos = 0;
+		block_size = 1;
+	}
+
+	testTime.start();
+	getNRecords(last_block, (rezh == 1) ? 0 : start_pos, block_size, query_str, sort, "dt");
+	lock.unlock();
+	emit finishedReadDataBlock();
+}
+
 QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
 {
 	QString stackQuery;
@@ -215,91 +255,136 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
         if (queryList->at(i).contains("MSK1"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK1"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
-			stackQuery += QString("{\"dt\":{\"$gte\": %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString(R"({"dt":{"$gte": %1}},)").arg(QString::number(tmp_time));
 		}
 		if (queryList->at(i).contains("MSK2"))
 		{
 			qint64 tmp_time = QDateTime::fromString(queryList->at(i)["MSK2"].toString(), "dd.MM.yyyy hh:mm:ss.zzz").toMSecsSinceEpoch();
-			stackQuery += QString("{\"dt\":{\"$lte\": %1}},").arg(QString::number(tmp_time));
+			stackQuery += QString(R"({"dt":{"$lte": %1}},)").arg(QString::number(tmp_time));
 		}
-      /*  if (queryList->at(i).contains("AO"))
+        if (queryList->at(i).contains("sender_O"))
 		{
-            int tmp_addr = queryList->at(i)["AO"].toInt();
-			if (tmp_addr < 0)
-                stackQuery += QString("{\"addr_O\":{\"$ne\":%1}},").arg(-tmp_addr);
-			else
-                stackQuery += QString("{\"addr_O\":{\"$eq\":%1}},").arg(tmp_addr);
+			stackQuery += QString(R"({"sender_O":{"$eq":"%1"}},)").arg(queryList->at(i)["sender_O"].toString());
 		}
-        if (queryList->at(i).contains("AP"))
+
+        if (queryList->at(i).contains("recipient_P"))
         {
-            int tmp_addr = queryList->at(i)["AP"].toInt();
-            if (tmp_addr < 0)
-                stackQuery += QString("{\"addr_P\":{\"$ne\":%1}},").arg(-tmp_addr);
-            else
-                stackQuery += QString("{\"addr_P\":{\"$eq\":%1}},").arg(tmp_addr);
-        }*/
+			stackQuery += QString(R"({"recipient_P":{"$eq":"%1"}},)").arg(queryList->at(i)["recipient_P"].toString());
+        }
 
 		if (queryList->at(i).contains("RNS"))
 		{
-			stackQuery += QString("{\"RNS\":{\"$eq\":%1}},").arg(queryList->at(i)["RNS"].toInt());
+			stackQuery += QString(R"({"RNS":{"$eq":%1}},)").arg(queryList->at(i)["RNS"].toInt());
 		}
 
 		bool tmp_trakt = true;
 		if (queryList->at(i)["num_Tract"].toBool())
-			stackQuery += QString("{\"num_Tract\":{\"$eq\": true}},");
+			stackQuery += QString(R"({"num_Tract":{"$eq": true}},)");
 
-
+		
        /* if (queryList->at(i).contains("MKO"))
 		{
             stackQuery += QString("{\"num_MKO\":{\"$eq\":%1}},").arg(queryList->at(i)["MKO"].toInt());
 		}*/
 		if (queryList->at(i).contains("descr"))
-			stackQuery += QString("{\"$text\": {\"$search\" : \"\\\"%1\\\"\"}},").arg(queryList->at(i)["descr"].toString());
+			stackQuery += QString(R"({"$text": {"$search" : "%1"}},)").arg(queryList->at(i)["descr"].toString());
 
-        if (queryList->at(i).contains("filter"))
+		if (queryList->at(i).contains("filter"))
 		{
 			//"{$or:[{$and:[{addr:{$eq:4}},{saddr:{$eq:4}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]},{$and:[{addr:{$eq:4}},{saddr:{$eq:3}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]}]}";
-            QStringList sd_list = queryList->at(i)["filter"].toString().split(" ");
-            for (int i = 0; i < sd_list.size(); ++i)
-            {
-                if (sd_list.at(i).size() == 5)	//8000mFF00
-                {
-                    QStringList tmp_sd_list = sd_list.at(i).split("m");
-                    uint etalon = strToHexOneWord(tmp_sd_list.at(0));
-                    uint maska = strToHexOneWord(tmp_sd_list.at(1));
-                    uint one_mask = etalon & maska;
-                    uint null_mask = (~etalon) & maska;
-                    uint res = etalon & maska;
-                    if (one_mask != 0)
-                        stackQuery += QString("{\"words.%1\" : {\"$bitsAllSet\" : %2}},").arg(i).arg(one_mask);
-                    if (null_mask != 0)
-                        stackQuery += QString("{\"words.%1\" : {\"$bitsAllClear\" : %2}},").arg(i).arg(null_mask);
-                    //stackQuery += QString("{\"$expr\": {\"$eq\":[ {\"$multiply\":[\"words.%1\", \"NumberDecimal\"(\"%2\")] },\"NumberDecimal\"(\"%3\")]}},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
+			QStringList sd_list = queryList->at(i)["filter"].toString().split(" ");
+			for (int i = 0; i < sd_list.size(); ++i)
+			{
+				if (sd_list.at(i).size() == 5 || sd_list.at(i).size() == 7 || sd_list.at(i).size() == 8)	//02m0F - младшая тетрада первого байта равна 2 || 3:02m0F - младшая тетрада третьего байта равна 2
+				{
+					QStringList tmp_sd_list;
+					QStringList tmp_cur_byte_list;
+					int nWord = -1;
+					QString cur_byte_mask = "";
+					QString tmp_str = sd_list.at(i);
+					if (tmp_str.contains(":"))
+					{
+						tmp_cur_byte_list = tmp_str.split(":");
+						nWord += tmp_cur_byte_list[0].toInt();
+						cur_byte_mask = tmp_cur_byte_list[1];
+					}
 
-                    //{"$expr": {"$eq":[{"$multiply":[{"$arrayElemAt":["$words", 0]}, NumberDecimal("1")] }, NumberDecimal("1")]}}
-                }
+					if ((cur_byte_mask.contains("m") && !cur_byte_mask.contains("-"))
+						|| (sd_list.at(i).contains("m") && !sd_list.at(i).contains("-"))
+						)
+					{
+						if (cur_byte_mask != "")
+							tmp_sd_list = cur_byte_mask.split("m");
+						else
+							tmp_sd_list = sd_list.at(i).split("m");
 
-                if (sd_list.at(i).size() == 3)	//!8000
-                {
-                    QString tmp_str = sd_list.at(i);
-                    tmp_str.remove(0, 1);
-                    stackQuery += QString("{\"words.%1\" : {\"$ne\" : %2}},").arg(i).arg(strToHexOneWord(tmp_str));
-                }
+						uint etalon = strToHexOneWord(tmp_sd_list.at(0));
+						uint maska = strToHexOneWord(tmp_sd_list.at(1));
+						uint one_mask = etalon & maska;
+						uint null_mask = (~etalon) & maska;
+						uint res = etalon & maska;
+						if (one_mask != 0)
+							stackQuery += QString(R"({"words.%1" : {"$bitsAllSet" : %2}},)").arg(nWord == -1 ? i : nWord - 1).arg(one_mask);
+						if (null_mask != 0)
+							stackQuery += QString(R"({"words.%1" : {"$bitsAllClear" : %2}},)").arg(nWord == -1 ? i : nWord - 1).arg(null_mask);
+						//stackQuery += QString("{\"$expr\": {\"$eq\":[ {\"$multiply\":[\"words.%1\", \"NumberDecimal\"(\"%2\")] },\"NumberDecimal\"(\"%3\")]}},").arg(QString::number(i)).arg(QString::number(maska)).arg(QString::number(res));
 
-                if (sd_list.at(i).size() == 2)	//
-                {
-                    if (sd_list.at(i) != "xx")	//8000
-                    {
-                        stackQuery += QString("{\"words.%1\" : {\"$eq\" : %2}},").arg(i).arg(strToHexOneWord(sd_list.at(i)));
-                    }
-                }
+						//{"$expr": {"$eq":[{"$multiply":[{"$arrayElemAt":["$words", 0]}, NumberDecimal("1")] }, NumberDecimal("1")]}}
+					}
+				}
 
-            }
-			
+				/* if (sd_list.at(i).size() == 5)	//!8000
+				{
+				QString tmp_str = sd_list.at(i);
+				tmp_str.remove(0, 1);
+				stackQuery += QString(R"({"words.%1" : {"$ne" : %2}},)").arg(i+1).arg(strToHexOneWord(tmp_str));
+				}*/
+
+				if (sd_list.at(i).size() == 5 || sd_list.at(i).size() == 7 || sd_list.at(i).size() == 8)	// 11-17 34 || 1:01-07 || 10:01-07
+				{
+					if (sd_list.at(i).contains("-") && !sd_list.at(i).contains("m"))
+					{
+						QStringList tmp_sd_list;
+						QStringList tmp_cur_byte_list;
+						int nWord = -1;
+						QString cur_byte_diapozon = "";
+						QString tmp_str = sd_list.at(i);
+						if (tmp_str.contains(":"))
+						{
+							tmp_cur_byte_list = tmp_str.split(":");
+							nWord += tmp_cur_byte_list[0].toInt();
+							cur_byte_diapozon = tmp_cur_byte_list[1];
+						}
+
+						if (cur_byte_diapozon != "")
+							tmp_sd_list = cur_byte_diapozon.split("-");
+						else
+							tmp_sd_list = sd_list.at(i).split("-");
+
+						stackQuery += QString(R"({"words.%1" : {"$gte" : %2}},)").arg(nWord == -1 ? i : nWord - 1).arg(strToHexOneWord(tmp_sd_list[0]));
+						stackQuery += QString(R"({"words.%1" : {"$lte" : %2}},)").arg(nWord == -1 ? i : nWord - 1).arg(strToHexOneWord(tmp_sd_list[1]));
+					}
+				}
+
+				if (sd_list.at(i).size() == 4 || sd_list.at(i).size() == 5)	// 1:FF || 10:FF
+				{
+					QString tmp_str = sd_list.at(i);
+					if (!tmp_str.contains("m") && tmp_str.contains(":"))
+					{
+						QStringList tmp_list = tmp_str.split(":");
+						stackQuery += QString(R"({"words.%1" : {"$eq" : %2}},)").arg(tmp_list[0].toInt() - 1).arg(strToHexOneWord(tmp_list[1]));
+					}
+				}
+
+				if (sd_list.at(i).size() == 2)	// 
+				{
+					if (sd_list.at(i) == "xx")	// >= 0
+						stackQuery += QString(R"({"words.%1" : {"$gte" : %2}},)").arg(i).arg(strToHexOneWord("0"));
+					else // == FF
+						stackQuery += QString(R"({"words.%1" : {"$eq" : %2}},)").arg(i).arg(strToHexOneWord(sd_list.at(i)));
+				}
+			}
 		}
-
-		if (queryList->at(i).contains("fullquery"))
-			stackQuery += queryList->at(i)["fullquery"].toString()+",";
 
 		QString last_id = getLastId();
 
@@ -308,8 +393,8 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 		case 1:
 			if (last_id.isEmpty())
 				last_id = "ObjectId(\"000000000000000000000000\")";
-			stackQuery += QString("{\"_id\":{\"$gt\": {\"$oid\" : \"%1\"}}}").arg(last_id);
-			stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
+			stackQuery += QString(R"({"_id":{"$gt": {"$oid" : "%1"}}})").arg(last_id);
+			stackQuery = QString(R"({"$and":[%1]},)").arg(stackQuery);
 			andQuery += stackQuery;
 			break;
 		case 2:
@@ -324,7 +409,7 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 			if (!stackQuery.isEmpty())
 			{
 				stackQuery.remove(stackQuery.size() - 1, 1); //удалить последнюю запятую
-				stackQuery = QString("{\"$and\":[%1]},").arg(stackQuery);
+				stackQuery = QString(R"({"$and":[%1]},)").arg(stackQuery);
 				andQuery += stackQuery;
 			}
 		}
@@ -333,7 +418,7 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 	if (!andQuery.isEmpty())
 	{
 		andQuery.remove(andQuery.size() - 1, 1); //удалить последнюю запятую
-		query = QString("\"$or\":[%1]").arg(andQuery);
+		query = QString(R"("$or":[%1])").arg(andQuery);
 	}
 	//query = "{$or:[{$and:[{addr:{$eq:4}},{saddr:{$eq:4}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]},{$and:[{addr:{$eq:4}},{saddr:{$eq:3}},{$where: \"sdmask(this.words[0], 0xFF00) == 2560\"}]}]}";
 	query = QString("{%1}").arg(query);
@@ -366,6 +451,11 @@ uint MongoEFTSDBInterface_v3::strToHexOneWord(QString str)
 {
 	//QStringRef tmp_str(&str, 0, 4);
 	bool ok = false;
-	uint hex = str.toUInt(&ok, 16);
+	int hex = str.toUInt(&ok, 16);
+
+	if (hex > 127)
+		//hex = (((hex << 1) & 0xFF) >> 1) - 128;
+		hex = (hex & 0x7F) - 128;
+
 	return hex;
 }

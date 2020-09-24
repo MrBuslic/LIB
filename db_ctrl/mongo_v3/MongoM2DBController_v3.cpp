@@ -460,13 +460,8 @@ int MongoM2DBInterface_v3::strToHexOneWord(QString str)
 
     if(hex > 127)
     {
-        int t = hex << 1;
-        int t2 = t & 0xFF;
-        int t3 = t2 >> 1;
-        int t4 = t3 - 128;
-
-
-        hex = (((hex << 1) & 0xFF) >> 1) - 128;
+        //hex = (((hex << 1) & 0xFF) >> 1) - 128;
+		hex = (hex & 0x7F) - 128;
     }
 
 

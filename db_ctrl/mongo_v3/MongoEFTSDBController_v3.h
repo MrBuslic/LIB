@@ -52,6 +52,16 @@ public:
 	*	\return -- запрос в виде строки.
 	*/
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
+
+	/**
+	*	brief -- Слот запроса и обработки сообщений;
+	*	\param _start_pos -- стартовая позиция блока;
+	*	\param _block_size -- количество блоков;
+	*	\param queryList -- структура с данными для запроса;
+	*	\param needCount -- признак необходимости запроса числа записей;
+	*	\param rezh -- режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз.
+	*/
+	virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
 private:
 	/**
 	*	\brief -- Преобразование строки в последовательность чисел;
@@ -97,6 +107,16 @@ public:
 	*	\return -- флаг успешности добавления.
 	*/
 	bool insertEFTSData(const std::vector<MsgFromEFTSDB>& msg_list);
+
+	/**
+	*	brief -- Слот запроса и обработки сообщений;
+	*	\param _start_pos -- стартовая позиция блока;
+	*	\param _block_size -- количество блоков;
+	*	\param queryList -- структура с данными для запроса;
+	*	\param needCount -- признак необходимости запроса числа записей;
+	*	\param rezh -- режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз.
+	*/
+	virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
 private:
 	/// -- Интерфейс связи с СУБД.
 	std::shared_ptr<MongoEFTSDBInterface_v3> EFTSBDInterface;
