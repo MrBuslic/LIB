@@ -272,11 +272,6 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 			stackQuery += QString(R"({"recipient_P":{"$eq":"%1"}},)").arg(queryList->at(i)["recipient_P"].toString());
         }
 
-		if (queryList->at(i).contains("RNS"))
-		{
-			stackQuery += QString(R"({"RNS":{"$eq":%1}},)").arg(queryList->at(i)["RNS"].toInt());
-		}
-
 		bool tmp_trakt = true;
 		if (queryList->at(i)["num_Tract"].toBool())
 			stackQuery += QString(R"({"num_Tract":{"$eq": true}},)");
