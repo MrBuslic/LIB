@@ -67,7 +67,7 @@ void EFTSWidget::updateData()
 		st_list.push_back(new QStandardItem(QString("%1").arg(name_send_O)));		// Отправитель
 		st_list.push_back(new QStandardItem(QString("%1").arg(name_recip_P)));	// Получатель
 
-		st_list.push_back(new QStandardItem((obj.RNS==0)? "—":QString("%1").arg(obj.RNS)));			// РНС
+		st_list.push_back(new QStandardItem((obj.RNS==0)? "—": QString(" %1 ").arg(obj.RNS, 4, 16, QChar('0')).toUpper()));			// РНС
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.kvit_rns)));		// Квитанция на РНС
 		//st_list.push_back(new QStandardItem(QString("%1").arg(obj.virtual_chnl)));	// Виртуальный канал
 		
