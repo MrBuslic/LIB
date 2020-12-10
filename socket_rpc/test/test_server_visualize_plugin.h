@@ -5,7 +5,18 @@
 #include <QWidget>
 #include <QLabel>
 #include "VisualizePluginInterface.hpp"
+#include "TMDBController.hpp"
+#include "DBThread.h"
 
+class DBCreator : public QObject
+{
+	Q_OBJECT
+public:
+
+	void convertData(const std::vector<QVariant>& msg_list);
+signals:
+	void needProcessData(const std::list<MsgFromTMDB>& msg_list);
+};
 
 class TestServerPluginViz : public QWidget
 {
@@ -16,9 +27,11 @@ public:
 	static QString GreenSt;
 
 	TestServerPluginViz(QWidget* parent = 0);
-
+	int MsgFromDB(const std::list<MsgFromTMDB>& msg_list);
+	void convertData(const std::vector<QVariant>& msg_list);
 private:
-
+	DBCreator db_cr;
+	DBReaderThread db_th;
 	QLabel *label1;
 	QLabel *label2;
 

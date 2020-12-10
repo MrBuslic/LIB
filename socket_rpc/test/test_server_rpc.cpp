@@ -336,6 +336,19 @@ int RPC_test_server_SLOT_Object::get_tm_data(int tm_code, QVariant& tm_data)
 	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished get_tm_data %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_test_server_SLOT_Object::ZAPISAT_TM(int tm_code, int value)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(tm_code);
+	tmp_list << QVariant(value);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call ZAPISAT_TM %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("ZAPISAT_TM(int, int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test_server dynamic_call finished ZAPISAT_TM %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 QString RPC_test_server_SLOT_Object::getXML()
 {
 	QVariantList tmp_list;

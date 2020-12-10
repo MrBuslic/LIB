@@ -42,6 +42,7 @@ public slots:
 	int OZHIDANIE(int MS);
 
 	int get_tm_data(int tm_code, QVariant& tm_data);
+	int ZAPISAT_TM(int tm_code, int value);
 	QString getXML();
 private:
 	int a;

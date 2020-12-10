@@ -3,6 +3,7 @@
 int test_server_Socket_RPC_SLOT_Object::obj_num = 0;
 int test_server_Socket_RPC_SIGNAL_Object::obj_num = 0;
 int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
+int test_server_Socket_RPC_SLOT_Thread::obj_num = 0;
 
 	test_server_Socket_RPC_SIGNAL_Thread::test_server_Socket_RPC_SIGNAL_Thread() : QThread()
 	{
@@ -61,7 +62,9 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 	}
 
 	test_server_Socket_RPC_SLOT_Thread::test_server_Socket_RPC_SLOT_Thread(TestServer* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)
-	{}
+	{
+	setObjectName(QString("test_server_Socket_RPC_SLOT_Thread_%1").arg(obj_num++));
+	}
 
 	void test_server_Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)
 	{
@@ -89,6 +92,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["MASSIV_CELYX(QVariantList, double&)"] = &test_server_Socket_RPC_SLOT_Object::MASSIV_CELYX;
 		operators_map["OZHIDANIE(int)"] = &test_server_Socket_RPC_SLOT_Object::OZHIDANIE;
 		operators_map["get_tm_data(int, QVariant&)"] = &test_server_Socket_RPC_SLOT_Object::get_tm_data;
+		operators_map["ZAPISAT_TM(int, int)"] = &test_server_Socket_RPC_SLOT_Object::ZAPISAT_TM;
 		operators_map["getXML()"] = &test_server_Socket_RPC_SLOT_Object::getXML;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
@@ -248,6 +252,8 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			if (signal_name == "connect")
 			{
 				tmp_stream >> signal_name;
+				if (!data_map.contains(signal_name))
+					return;
 				SRPCSignalClass::Instance().toLog(QString("%1 connect signal %2").arg(objectName()).arg(signal_name));
 				data_map[signal_name]->signal_needed = true;
 			}
@@ -255,11 +261,15 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 			if (signal_name == "disconnect")
 			{
 				tmp_stream >> signal_name;
+				if (!data_map.contains(signal_name))
+					return;
 				SRPCSignalClass::Instance().toLog(QString("%1 disconnect signal %2").arg(objectName()).arg(signal_name));
 				data_map[signal_name]->signal_needed = false;
 			}
 			else
 			{
+				if (!data_map.contains(signal_name))
+					return;
 				auto& descriptor = *data_map[signal_name].get();
 				SRPCSignalClass::Instance().toLog(QString("%1 signal %2 received data").arg(objectName()).arg(signal_name));
 				if (signal_name.toLocal8Bit().size() != tmp_size)
@@ -419,7 +429,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -439,7 +449,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -458,7 +468,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -483,7 +493,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -502,7 +512,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return QString();
 		}
 	}
@@ -525,7 +535,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -548,7 +558,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -569,7 +579,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 0;
 		}
 	}
@@ -591,7 +601,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -617,7 +627,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -642,7 +652,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -663,7 +673,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -688,7 +698,29 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant test_server_Socket_RPC_SLOT_Object::ZAPISAT_TM(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			int tm_code = _values.at(0).value<int>();
+			int value = _values.at(1).value<int>();
+			int res = app->ZAPISAT_TM(tm_code, value);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocol_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocol_send("Неизвестное исключение");
 			return 1;
 		}
 	}
@@ -707,7 +739,7 @@ int test_server_Socket_RPC_SIGNAL_Object::call_number = 0;
 		}
 		catch(...)
 		{
-			app->toProtocol_send("РќРµРёР·РІРµСЃС‚РЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ");
+			app->toProtocol_send("Неизвестное исключение");
 			return QString();
 		}
 	}
