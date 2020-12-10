@@ -6,6 +6,25 @@
 #include <QLabel>
 #include "VisualizePluginInterface.hpp"
 
+
+class TestServerPluginViz : public QWidget
+{
+	Q_OBJECT
+
+public:
+	static QString GreySt;
+	static QString GreenSt;
+
+	TestServerPluginViz(QWidget* parent = 0);
+
+private:
+
+	QLabel *label1;
+	QLabel *label2;
+
+};
+
+
 class TestServerPlugin : public QObject, public VisualizePluginInterface
 {
 	Q_OBJECT
@@ -14,11 +33,11 @@ class TestServerPlugin : public QObject, public VisualizePluginInterface
 
 public:
 	virtual QWidget* getWidget(const QString& panel_name, QWidget* parent = 0);
-	virtual QStringList getPanels() { return QStringList() << "test_server_panel_1" << "test_server_panel_2"; }
+	virtual QStringList getPanels() { return QStringList() << "test_server_panel_1"; }
 	virtual QString getName() { return "test_server"; }
 	virtual void clearWidgets();
 private:
-	QWidget* widg;
+	TestServerPluginViz* widg;
 };
 
 #endif // TEST_SERVER_VISUALIZE_PLUGIN_H
