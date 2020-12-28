@@ -52,7 +52,7 @@ public:
 	*	\return -- запрос в виде строки.
 	*/
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
-
+	virtual bool tryConnect(QString col_name, QString db_ip, bool create);
 	/**
 	*	brief -- Слот запроса и обработки сообщений;
 	*	\param _start_pos -- стартовая позиция блока;

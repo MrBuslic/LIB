@@ -422,6 +422,29 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 	return query;
 }
 
+bool MongoEFTSDBInterface_v3::tryConnect(QString col_name, QString db_ip, bool create)
+{
+	bool res = MongoViewerDBController_v3::tryConnect(col_name, db_ip, create);
+	if (res)
+	{
+		QStringList ind_list = getIndexesList();
+		bool contains_msg_ind = false;
+		for (auto& _ind : ind_list)
+		{
+			if (_ind.contains("descr"))
+				contains_msg_ind = true;
+			qDebug() << _ind;
+		}
+
+		if (!contains_msg_ind)
+		{
+			createIndex(bsoncxx::from_json("{\"descr\":\"text\"}"));
+			qDebug() << "created msg index";
+		}
+	}
+	return res;
+}
+
 QString MongoEFTSDBInterface_v3::strToHex(QString pole_name, QString pole_data)
 {
 	QString res_str;
