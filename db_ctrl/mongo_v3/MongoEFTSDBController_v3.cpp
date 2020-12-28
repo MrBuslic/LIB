@@ -263,20 +263,28 @@ QString MongoEFTSDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *que
 			stackQuery += QString(R"({"dt":{"$lte": %1}},)").arg(QString::number(tmp_time));
 		}
         if (queryList->at(i).contains("sender_O"))
-		{
 			stackQuery += QString(R"({"sender_O":{"$eq":"%1"}},)").arg(queryList->at(i)["sender_O"].toString());
-		}
 
         if (queryList->at(i).contains("recipient_P"))
-        {
 			stackQuery += QString(R"({"recipient_P":{"$eq":"%1"}},)").arg(queryList->at(i)["recipient_P"].toString());
-        }
 
-		bool tmp_trakt = true;
-		if (queryList->at(i)["num_Tract"].toBool())
-			stackQuery += QString(R"({"num_Tract":{"$eq": true}},)");
+		if (queryList->at(i).contains("RNS"))
+			stackQuery += QString(R"({"RNS":{"$eq":%1}},)").arg(queryList->at(i)["RNS"].toString());
 
-		
+		if (queryList->at(i).contains("kvit_rns"))
+			stackQuery += QString(R"({"kvit_rns":{"$eq":%1}},)").arg(queryList->at(i)["kvit_rns"].toString());
+
+		if (queryList->at(i).contains("virtual_chnl"))
+			stackQuery += QString(R"({"virtual_chnl":{"$eq":%1}},)").arg(queryList->at(i)["virtual_chnl"].toString());
+		/*
+		if (queryList->at(i).contains("num_Tract"))
+		{
+			if (queryList->at(i)["num_Tract"].toBool())
+				stackQuery += QString(R"({"num_Tract":{"$eq": true}},)");
+			else
+				stackQuery += QString(R"({"num_Tract":{"$eq": false}},)");
+		}
+		*/
        /* if (queryList->at(i).contains("MKO"))
 		{
             stackQuery += QString("{\"num_MKO\":{\"$eq\":%1}},").arg(queryList->at(i)["MKO"].toInt());
