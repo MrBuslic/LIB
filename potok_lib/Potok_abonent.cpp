@@ -161,8 +161,10 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
                     tmp_cwd.trans_dir = 1;
 					for (int i = 0; i < ev_str.Size_Command; i++)
 					{
-						tmp_msg.sd << last_data[i];
-                        db_msg.data.push_back(last_data[i].toUInt());
+                        //tmp_msg.sd << last_data[i];
+                        //db_msg.data.push_back(last_data[i].toUInt());
+                        tmp_msg.sd << ev_str.Data[i];
+                        db_msg.data.push_back(ev_str.Data[i]);
 					}
                 }
             }
