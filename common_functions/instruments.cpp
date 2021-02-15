@@ -526,7 +526,7 @@ QVariantList instr::arrToList(const QByteArray& _arr)
 	QVariantList _list;
 	foreach (auto _b, _arr)
 	{
-		_list << _b;
+		_list << (quint8)_b;
 	}
 	return _list;
 }
