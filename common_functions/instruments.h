@@ -107,6 +107,7 @@ namespace instr
 	QByteArray shortListToArr(const QVariantList& _list);
 
 	quint16 KSM_msg(QByteArray new_msg);
+	bool controlUnParity(const quint16 spo);	// true, если нечётное количество 1
 }
 
 #endif
