@@ -597,3 +597,22 @@ quint16 instr::KSM_msg(QByteArray new_msg)
 	}
 	return words;
 }
+
+bool instr::controlUnParity(const quint16 spo)
+{
+	quint16 tmp_spo = spo;
+
+	tmp_spo >>= 1;	// выкинуть сам бит нечётности
+	tmp_spo <<= 1;
+
+	for (int pos = 15; pos > 0; --pos)
+	{
+		bool r = (tmp_spo >> pos) & true; // старший бит spo
+		tmp_spo <<= 16 - pos; // выкидываем старший из основного числа
+		tmp_spo >>= 16 - pos;
+		if (r)
+			tmp_spo ^= (1 << pos - 1);
+	}
+
+	return (bool)!tmp_spo;		// Если нечётное, то 1, а нужно наоборот
+}
