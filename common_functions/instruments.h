@@ -110,6 +110,10 @@ namespace instr
 	QByteArray bitsToByte(std::vector<bool> bits);
 	quint16 KSM_msg(QByteArray new_msg);
 	bool controlUnParity(const quint16 spo);	// true, если нечётное количество 1
+
+	int gen_crc5(const QByteArray data);
+	int gen_crc6(const QByteArray data);
+	int gen_crc16(const QByteArray data);
 }
 
 #endif
