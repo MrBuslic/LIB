@@ -531,6 +531,52 @@ QVariantList instr::arrToList(const QByteArray& _arr)
 	return _list;
 }
 
+std::vector<bool> instr::byteToBits(const QByteArray ba)
+{
+	// 0x7A7 -> 11110100111
+	std::vector<bool> res;
+
+	for (auto const &byte : ba)
+	{
+		for (int posBit = 7; posBit >= 0; --posBit)		// старший бит первый
+			(byte >> posBit) & true ? res.push_back(true) : res.push_back(false); // Выделил соответствующий бит
+	}
+
+	/*while (true && !res.empty())
+	if (!res[0])
+	res.erase(res.begin());
+	else
+	break;*/
+
+	return res;
+}
+
+QByteArray instr::bitsToByte(std::vector<bool> bits)
+{
+	// 011110100111 -> 0x7A7
+	QByteArray res;
+	int count = 7;
+	quint8 byte = 0;
+	while (bits.size() % 8 != 0)
+		bits.insert(bits.begin(), false);
+
+	for (auto bit : bits)
+	{
+		if (bit)
+			byte = byte | (bit << count);
+
+		if (count == 0)
+		{
+			res.push_back(byte);
+			byte = 0;
+			count = 7;
+		}
+		else
+			--count;
+	}
+	return res;
+}
+
 QVariantList instr::arrToShortList(const QByteArray& _arr)
 {
 	QString short_str = "short str ";

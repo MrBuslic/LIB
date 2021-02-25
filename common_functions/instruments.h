@@ -106,6 +106,8 @@ namespace instr
 	QByteArray listToArr(const QVariantList& _list);
 	QByteArray shortListToArr(const QVariantList& _list);
 
+	std::vector<bool> byteToBits(const QByteArray ba);
+	QByteArray bitsToByte(std::vector<bool> bits);
 	quint16 KSM_msg(QByteArray new_msg);
 	bool controlUnParity(const quint16 spo);	// true, если нечётное количество 1
 }
