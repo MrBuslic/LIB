@@ -663,12 +663,12 @@ bool instr::controlUnParity(const quint16 spo)
 	return (bool)!tmp_spo;		// Если нечётное, то 1, а нужно наоборот
 }
 
-int instr::gen_crc5(const QByteArray data)
+int instr::gen_crc5(const std::vector<bool> data)
 {
 	int crc = 0;
 	size_t i, j;
 
-	std::vector<bool> ksm = byteToBits(data);
+	std::vector<bool> ksm = data;
 
 	ksm.push_back(0);
 	ksm.push_back(0);
@@ -702,12 +702,13 @@ int instr::gen_crc5(const QByteArray data)
 	return crc;
 }
 
-int instr::gen_crc6(const QByteArray data)
+QByteArray instr::gen_crc6(std::vector<bool> data)
 {
 	int crc = 0;
 	size_t i, j;
 
-	std::vector<bool> ksm = byteToBits(data);
+	std::vector<bool> ksm;
+	ksm.insert(ksm.end(), data.begin(), data.end());
 
 	ksm.push_back(0);
 	ksm.push_back(0);
@@ -734,13 +735,15 @@ int instr::gen_crc6(const QByteArray data)
 
 	for (int j = 0; j < 6; j++)
 	{
-		uint8_t tmp = ksm[32 + j];
+		uint8_t tmp = ksm[29 + j];
 		tmp = tmp << (7 - j);
 		boolToUint[0] = boolToUint[0] | tmp;
 	}
 
 	crc = boolToUint[0] >> 2;
-	return crc;
+	QByteArray CRC6;
+	CRC6.push_back((unsigned char)(crc));
+	return CRC6;
 }
 
 int instr::gen_crc16(const QByteArray data)
