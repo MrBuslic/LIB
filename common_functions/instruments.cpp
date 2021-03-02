@@ -657,7 +657,7 @@ bool instr::controlUnParity(const quint16 spo)
 		tmp_spo <<= 16 - pos; // выкидываем старший из основного числа
 		tmp_spo >>= 16 - pos;
 		if (r)
-			tmp_spo ^= (1 << pos - 1);
+			tmp_spo ^= 1 << (pos - 1);
 	}
 
 	return (bool)!tmp_spo;		// Если нечётное, то 1, а нужно наоборот
@@ -669,24 +669,17 @@ int instr::gen_crc5(const std::vector<bool> data)
 	size_t i, j;
 
 	std::vector<bool> ksm = data;
-
-	ksm.push_back(0);
-	ksm.push_back(0);
-	ksm.push_back(0);
-	ksm.push_back(0);
+	ksm.resize(ksm.size() + 4, false);
 
 	bool poly[] = { 1, 0, 0, 1, 1 };
 
 	for (i = 0; i <= (ksm.size() - 5); i++)
 	{
 		if (ksm[i] == 0)
-		{
 			continue;
-		}
+
 		for (j = 0; j < 5; j++)
-		{
 			ksm[j + i] = ksm[j + i] ^ poly[j];
-		}
 	}
 
 	uint8_t boolToUint[] = { 0 };
@@ -694,12 +687,11 @@ int instr::gen_crc5(const std::vector<bool> data)
 	for (int j = 0; j < 4; j++)
 	{
 		uint8_t tmp = ksm[16 + j];
-		tmp = tmp << (7 - j);
-		boolToUint[0] = boolToUint[0] | tmp;
+		tmp <<= (7 - j);
+		boolToUint[0] |= tmp;
 	}
 
-	crc = boolToUint[0] >> 4;
-	return crc;
+	return (boolToUint[0] >> 4);
 }
 
 QByteArray instr::gen_crc6(std::vector<bool> data)
@@ -707,28 +699,18 @@ QByteArray instr::gen_crc6(std::vector<bool> data)
 	int crc = 0;
 	size_t i, j;
 
-	std::vector<bool> ksm;
-	ksm.insert(ksm.end(), data.begin(), data.end());
-
-	ksm.push_back(0);
-	ksm.push_back(0);
-	ksm.push_back(0);
-	ksm.push_back(0);
-	ksm.push_back(0);
-	ksm.push_back(0);
+	std::vector<bool> ksm = data;
+	ksm.resize(ksm.size() + 6, false);
 
 	bool poly[] = { 1, 1, 0, 0, 0, 0, 1 };
 
 	for (i = 0; i <= (ksm.size() - 7); i++)
 	{
 		if (ksm[i] == 0)
-		{
 			continue;
-		}
+
 		for (j = 0; j < 7; j++)
-		{
 			ksm[j + i] = ksm[j + i] ^ poly[j];
-		}
 	}
 
 	uint8_t boolToUint[] = { 0 };
@@ -736,13 +718,12 @@ QByteArray instr::gen_crc6(std::vector<bool> data)
 	for (int j = 0; j < 6; j++)
 	{
 		uint8_t tmp = ksm[29 + j];
-		tmp = tmp << (7 - j);
-		boolToUint[0] = boolToUint[0] | tmp;
+		tmp <<= (7 - j);
+		boolToUint[0] |= tmp;
 	}
 
-	crc = boolToUint[0] >> 2;
 	QByteArray CRC6;
-	CRC6.push_back((unsigned char)(crc));
+	CRC6.push_back((unsigned char)(boolToUint[0] >> 2));
 	return CRC6;
 }
 
@@ -786,11 +767,11 @@ int instr::gen_crc16(const QByteArray data)
 		0x6E17, 0x7E36, 0x4E55, 0x5E74, 0x2E93, 0x3EB2, 0x0ED1, 0x1EF0
 	};
 
-	for (int i = 0; i < data.size(); i++)
+	for (char i : data)
 	{
-		tmp = (crc >> 8) ^ (data[i] & 0xFF);
+		tmp = (crc >> 8) ^ (i & 0xFF);
 		crc = (crc << 8) ^ CRC_CCITT_TABLE[tmp];
 	}
 
-	return (~crc) & 0x0000FFFF;
+	return (~crc) & 0xFFFF;
 }
