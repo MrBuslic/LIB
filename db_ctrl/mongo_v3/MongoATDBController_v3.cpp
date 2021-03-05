@@ -26,7 +26,7 @@ MongoATDBController_v3::MongoATDBController_v3(QObject* parent)
 	//connect(ATDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
 	//connect(ATDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
 	//connect(ATDBInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
-	//connect(ATDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
+	connect(ATDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
 MongoATDBController_v3::~MongoATDBController_v3()
@@ -50,6 +50,7 @@ QVariant MongoATDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	msg.rezh = obj["rezh"].toInt();
 	msg.num_lb = obj["num_lb"].toInt();
 	msg.num_pack = obj["num_pack"].toInt();
+	msg.unk = obj["unk"].toInt();
 	msg.data = obj["data"].toString();
 
 	///TODO FIX
@@ -116,6 +117,9 @@ QString MongoATDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 
 		if (queryList->at(i).contains("num_pack"))
 			stackQuery += QString(R"({"num_pack":{"$eq":%1}},)").arg(queryList->at(i)["num_pack"].toString());
+
+		if (queryList->at(i).contains("unk"))
+			stackQuery += QString(R"({"unk":{"$eq":%1}},)").arg(queryList->at(i)["unk"].toString());
 
 		if (queryList->at(i).contains("data"))
 			stackQuery += QString(R"({"data":{"$eq":%1}},)").arg(queryList->at(i)["data"].toString());
@@ -226,9 +230,11 @@ bool MongoATDBInterface_v3::insertATData(MsgFromATDB _msg, qint64 dt)
 		kvp("rezh", _msg.rezh.toStdString()),
 		kvp("num_lb", _msg.num_lb),
 		kvp("num_pack", _msg.num_pack),
+		kvp("unk", _msg.unk),
 		kvp("data", _msg.data.toStdString())
 	
 	);
+
 
 	return insertData(obj.view());
 }
