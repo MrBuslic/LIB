@@ -20,12 +20,12 @@ MongoATDBInterface_v3::MongoATDBInterface_v3(QString _settings_path, QString _db
 MongoATDBController_v3::MongoATDBController_v3(QObject* parent)
 : ATDBController(MongoController_v3::read_delay)
 {
-	ATDBInterface = std::shared_ptr<MongoATDBInterface_v3>(new MongoATDBInterface_v3(QCoreApplication::applicationDirPath() + "/ATdb_set.conf", MongoATDBController_v3::mon_db_name, "АТ", parent));
+	ATDBInterface = std::shared_ptr<MongoATDBInterface_v3>(new MongoATDBInterface_v3(QCoreApplication::applicationDirPath() + "/ATdb_set.conf", MongoATDBController_v3::mon_db_name, "АТ БД", parent));
 	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(ATDBInterface);
 
-	//connect(ATDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
-	//connect(ATDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
-	//connect(ATDBInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
+	connect(ATDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
+	connect(ATDBInterface.get(), &MongoCommonDBController_v3::changeProgressMsg, this, &CommonDBController::changeProgressMsg);
+	connect(ATDBInterface.get(), &MongoCommonDBController_v3::synchronizeFinished, this, &CommonDBController::synchronizeFinished);
 	connect(ATDBInterface.get(), &MongoController_v3::error, this, &CommonDBController::error);
 }
 
@@ -46,8 +46,8 @@ QVariant MongoATDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	msg.num_rd = obj["num_rd"].toInt();
 	msg.repeat_num = obj["repeat_num"].toInt();
 	msg.inversion = obj["inversion"].toString();
-	msg.mod_code = obj["mode_code"].toInt();
-	msg.rezh = obj["rezh"].toInt();
+	msg.mode_code = obj["mode_code"].toString();
+	msg.rezh = obj["rezh"].toString();
 	msg.num_lb = obj["num_lb"].toInt();
 	msg.num_pack = obj["num_pack"].toInt();
 	msg.unk = obj["unk"].toInt();
@@ -73,6 +73,42 @@ QVariant MongoATDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	//}
 
 	return QVariant::fromValue(msg);
+}
+
+void MongoATDBInterface_v3::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
+{
+	QMutexLocker lock(&mtx);
+
+	rezhim = rezh;
+	QString query_str = msgToQuery(queryList);
+
+	int sort = 0;
+	//foreach (QMap<QString, QVariant> var, *queryList)
+	for (int i = 0; i < queryList->size(); ++i)
+		if (queryList->at(i).contains("MSK1"))
+			if (queryList->at(i)["MSK1"] == "0")
+				sort = -1;
+
+	if (needCount)
+		count = getCountRecords(query_str);
+
+	start_pos = _start_pos;
+	block_size = _block_size;
+	last_block.clear();
+	if (!block_size)
+		return;
+
+	if (sort < 0)
+	{
+		start_pos = 0;
+		block_size = 1;
+	}
+
+	testTime.start();
+	//	QString query_str = msgToQuery(queryList);
+	getNRecords(last_block, (rezh == 1) ? 0 : start_pos, block_size, query_str, sort, "dt");
+	lock.unlock();
+	emit finishedReadDataBlock();
 }
 
 QString MongoATDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *queryList)
@@ -106,8 +142,8 @@ QString MongoATDBInterface_v3::msgToQuery(QList<QMap<QString, QVariant> > *query
 		if (queryList->at(i).contains("inversion"))
 			stackQuery += QString(R"({"inversion":{"$eq":%1}},)").arg(queryList->at(i)["inversion"].toString());
 
-		if (queryList->at(i).contains("mod_code"))
-			stackQuery += QString(R"({"mod_code":{"$eq":%1}},)").arg(queryList->at(i)["mod_code"].toString());
+		if (queryList->at(i).contains("mode_code"))
+			stackQuery += QString(R"({"mode_code":{"$eq":%1}},)").arg(queryList->at(i)["mode_code"].toString());
 
 		if (queryList->at(i).contains("rezh"))
 			stackQuery += QString(R"({"rezh":{"$eq":%1}},)").arg(queryList->at(i)["rezh"].toString());
@@ -226,7 +262,7 @@ bool MongoATDBInterface_v3::insertATData(MsgFromATDB _msg, qint64 dt)
 		kvp("num_rd", _msg.num_rd),
 		kvp("repeat_num", _msg.repeat_num),
 		kvp("inversion", _msg.inversion.toStdString()),
-		kvp("mod_code", _msg.mod_code.toStdString()),
+		kvp("mode_code", _msg.mode_code.toStdString()),
 		kvp("rezh", _msg.rezh.toStdString()),
 		kvp("num_lb", _msg.num_lb),
 		kvp("num_pack", _msg.num_pack),
@@ -239,6 +275,10 @@ bool MongoATDBInterface_v3::insertATData(MsgFromATDB _msg, qint64 dt)
 	return insertData(obj.view());
 }
 
+void MongoATDBController_v3::readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh)
+{
+	ATDBInterface->readBlockData(_start_pos, _block_size, queryList, needCount, rezh);
+}
 
 
 

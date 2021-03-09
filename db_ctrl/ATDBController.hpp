@@ -31,8 +31,11 @@
 */
 struct MsgFromATDB
 {
+
 	/// -- Конструктор;
-	MsgFromATDB() {}
+	MsgFromATDB(qint64 _dt = 0, QString _frame_type = "", qint32 _num_rd = 0, qint32 _repeat_num = 0, QString _inversion = "", QString _mode_code = "", QString _rezh = "", qint32 _num_lb = 0, qint32 _num_pack = 0, qint32 _unk = 0, QString _data = "") 
+	:dt(_dt), frame_type(_frame_type), num_rd(_num_rd), repeat_num(_repeat_num), inversion(_inversion), mode_code(_mode_code), rezh(_rezh), num_lb(_num_lb), num_pack(_num_pack), unk(_unk), data(_data)
+	{}
 	/// -- Метка времени;
 	qint64 dt = 0;
 	/// -- тип кадра;
@@ -44,7 +47,7 @@ struct MsgFromATDB
 	/// -- инверсия;
 	QString inversion = "";
 	/// -- код преобразования;
-	QString mod_code = "";
+	QString mode_code = "";
 	/// -- режим;
 	QString rezh = "";
 	/// -- номер линейного блока;

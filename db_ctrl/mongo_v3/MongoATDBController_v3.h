@@ -45,6 +45,8 @@ public:
 	*/
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
 
+
+	virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
 };
 
 /**
@@ -74,6 +76,8 @@ public:
 	*	\return -- флаг успешности добавления новых данных.
 	*/
 	virtual bool insertATData(MsgFromATDB _msg, qint64 dt = 0);
+
+	virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
 
 private:
 	/// -- Интерфейс связи с СУБД.

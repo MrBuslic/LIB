@@ -5,28 +5,25 @@
 #include <QPainter>
 #include <qprocess.h>
 #include "MyDockWidget.h"
-#include "../AT_converter/ATSettings.hpp"
+//#include "../AT_converter/ATSettings.hpp"
 #include "DBPluginInterface.hpp"
-#include "XMLReader.h"
-#include"../AT_converter/cbk_inf_descriptor.h"
+//#include "XMLReader.h"
+//#include"../AT_converter/cbk_inf_descriptor.h"
 
 enum COLS
 {
-	NUMBER=0, 
-	MSK=1,
-	BV=2,
-	METKA=3,
-	PAPKA=4,
-	NUMBER_IK=5,
-	REGIM=6,
-	KFK=7,
-	MD_CBK=8, 
-	KVIT=9,
-	KKS=10,
-	DTK=11,
-	KS=12,
-	Q10=13,
-	PATH_FILE=14
+	NUMBER = 0,
+	MSK = 1,
+	TP_FRM = 2,
+	NUMBER_RAD = 3,
+	NUMBER_REPEATS = 4,
+	INVERSION = 5,
+	MODIFICATION_CODE = 6,
+	MODE = 7,
+	NUMBER_LB = 8,
+	NUMBER_PACKET = 9,
+	UNK = 10,
+	DATA = 11
 };
 
 
@@ -58,28 +55,28 @@ public:
 	}*/
 private:
 	QAction * synch_AT;
-	QAction * translateToQ10Button;
-	QAction * IKViewButton;
-	QAction * analysisButton;
-	QMenu * menu;
-	QDialog *info_dlg_md;
-	QString checkOkState(OK ok, QString SD, QList<OK> okList, int &color, bool MDCBK, bool ifState = false);
+//	QAction * translateToQ10Button;
+	//QAction * IKViewButton;
+	//QAction * analysisButton;
+	//QMenu * menu;
+	//QDialog *info_dlg_md;
+//	QString checkOkState(OK ok, QString SD, QList<OK> okList, int &color, bool MDCBK, bool ifState = false);
 	void Any_dlg(QString SD);
 
 	///-- Обработчик кадра;
-	ProcessATInf pfi;
+//	ProcessATInf pfi;
 	///-- Кадровые настройки;
-	ATParams::ATParmsMap fpm;
+//	ATParams::ATParmsMap fpm;
 	QString remote_AT_path;
 public:
 	virtual void updateData() override;
 public slots:
-	void Q10View();
-	void IKView();
+	//void Q10View();
+	//void IKView();
 	virtual void slot_menu_AT(QPoint pos);
 	void dlg_AT(QString adr, QString padr, QString SD, QString countSD, QString whoIs = "");
 	void info_dlg();
-	void MDCBKClicked(const QModelIndex &index);
+	//void MDCBKClicked(const QModelIndex &index);
 };
 
 
@@ -150,15 +147,15 @@ public:
 	QPushButton * loadFilter_btn;
 	QString settings_dir_path;
 public slots:
-	void setFormatIKButton();
+	//void setFormatIKButton();
 
-	void MSKTextCheck(QString str);
+	//void MSKTextCheck(QString str);
 	
 	void setDefaultFilters();
 	void setAllFilters();
-	void CleanFilters();
-	void LoadFilters();
-	void SaveFilters();
+	//void CleanFilters();
+	//void LoadFilters();
+	//void SaveFilters();
 };
 
 class ATPlugin : public QObject, public DBPluginInterface
@@ -169,8 +166,8 @@ class ATPlugin : public QObject, public DBPluginInterface
 
 public:
 	virtual ~ATPlugin() { clearFilterWidget(); clearDockWidget(""); }
-	virtual QString getName() { return "Кадровый журнал"; };
-	virtual QString getDBName() { return "AT_db"; };
+	virtual QString getName() { return "АТ БД"; };
+	virtual QString getDBName() { return "at_db"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
 	virtual void clearFilterWidget();
