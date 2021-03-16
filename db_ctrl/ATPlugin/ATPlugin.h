@@ -166,7 +166,7 @@ class ATPlugin : public QObject, public DBPluginInterface
 
 public:
 	virtual ~ATPlugin() { clearFilterWidget(); clearDockWidget(""); }
-	virtual QString getName() { return "АТ БД"; };
+	virtual QString getName() { return "БД АТ"; };
 	virtual QString getDBName() { return "at_db"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);

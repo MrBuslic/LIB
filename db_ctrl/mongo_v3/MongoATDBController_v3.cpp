@@ -20,7 +20,7 @@ MongoATDBInterface_v3::MongoATDBInterface_v3(QString _settings_path, QString _db
 MongoATDBController_v3::MongoATDBController_v3(QObject* parent)
 : ATDBController(MongoController_v3::read_delay)
 {
-	ATDBInterface = std::shared_ptr<MongoATDBInterface_v3>(new MongoATDBInterface_v3(QCoreApplication::applicationDirPath() + "/ATdb_set.conf", MongoATDBController_v3::mon_db_name, "АТ БД", parent));
+	ATDBInterface = std::shared_ptr<MongoATDBInterface_v3>(new MongoATDBInterface_v3(QCoreApplication::applicationDirPath() + "/ATdb_set.conf", MongoATDBController_v3::mon_db_name, "БД АТ", parent));
 	DBInterface = std::dynamic_pointer_cast<CommonDBInterface>(ATDBInterface);
 
 	connect(ATDBInterface.get(), &MongoCommonDBController_v3::finishedReadDataBlock, this, &CommonDBController::finishedReadDataBlock);
