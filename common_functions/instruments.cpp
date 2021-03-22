@@ -669,7 +669,7 @@ int instr::gen_crc5(const std::vector<bool> data)
 	size_t i, j;
 
 	std::vector<bool> ksm = data;
-	ksm.resize(ksm.size() + 4, false);
+	//ksm.resize(ksm.size() + 4, false);
 
 	bool poly[] = { 1, 0, 0, 1, 1 };
 
@@ -686,7 +686,7 @@ int instr::gen_crc5(const std::vector<bool> data)
 
 	for (int j = 0; j < 4; j++)
 	{
-		uint8_t tmp = ksm[16 + j];
+		uint8_t tmp = ksm[11 + j];
 		tmp <<= (7 - j);
 		boolToUint[0] |= tmp;
 	}
