@@ -75,4 +75,4 @@ add_subdirectory(ATPlugin)
 add_subdirectory(TMPlugin)
 add_subdirectory(M2Plugin)
 add_subdirectory(EFTSPlugin)
-
+add_subdirectory(IKSPlugin)
