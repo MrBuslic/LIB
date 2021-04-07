@@ -51,11 +51,11 @@ struct MsgFromATDB
 	/// -- режим;
 	QString rezh = "";
 	/// -- номер линейного блока;
-	qint32 num_lb = 0;
+	QString num_lb = 0;
 	/// -- номер пакеты;
-	qint32 num_pack = 0;
+	QString num_pack = 0;
 	/// -- УНК;
-	qint32 unk = 0;
+	QString unk = 0;
 	/// -- данные; 
 	QString data = "";
 
