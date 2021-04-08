@@ -48,7 +48,7 @@ void ATWidget::updateData()
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.rezh)));	// Режим MODE
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.num_lb)));	// Число ЛБ NUMBER_LB
 		st_list.push_back(new QStandardItem(QString("%1").arg(obj.num_pack))); // номер пакета NUMBER_PACKET
-		st_list.push_back(new QStandardItem(QString("%1").arg(obj.unk,2,16))); // УНК UNK
+		st_list.push_back(new QStandardItem(QString("%1").arg(obj.unk))); // УНК UNK
 		QStandardItem* new_sd_item;
 		new_sd_item = new QStandardItem(QString("%1").arg(obj.data));
 		QFont serifFont("Consolas", 10, QFont::Bold);
