@@ -48,9 +48,9 @@ QVariant MongoATDBInterface_v3::convertMapToMsg(const QVariantMap& obj)
 	msg.inversion = obj["inversion"].toString();
 	msg.mode_code = obj["mode_code"].toString();
 	msg.rezh = obj["rezh"].toString();
-	msg.num_lb = obj["num_lb"].toInt();
-	msg.num_pack = obj["num_pack"].toInt();
-	msg.unk = obj["unk"].toInt();
+	msg.num_lb = obj["num_lb"].toString();
+	msg.num_pack = obj["num_pack"].toString();
+	msg.unk = obj["unk"].toString();
 	msg.data = obj["data"].toString();
 
 	///TODO FIX
@@ -264,9 +264,9 @@ bool MongoATDBInterface_v3::insertATData(MsgFromATDB _msg, qint64 dt)
 		kvp("inversion", _msg.inversion.toStdString()),
 		kvp("mode_code", _msg.mode_code.toStdString()),
 		kvp("rezh", _msg.rezh.toStdString()),
-		kvp("num_lb", _msg.num_lb),
-		kvp("num_pack", _msg.num_pack),
-		kvp("unk", _msg.unk),
+		kvp("num_lb", _msg.num_lb.toStdString()),
+		kvp("num_pack", _msg.num_pack.toStdString()),
+		kvp("unk", _msg.unk.toStdString()),
 		kvp("data", _msg.data.toStdString())
 	
 	);
