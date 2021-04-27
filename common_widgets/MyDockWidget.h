@@ -96,8 +96,8 @@ public:
 		QWidget::closeEvent(ev);
 	}*/
 	~MyDockWidget();
-	/// -- Список коллекций;
-	QStringList qlistColls;
+	/// -- Список коллекций с размером;
+	QStringList qlistCollsWithNums;
 	/// -- Флаг автопрокрутки;
 	bool autofl;
 	void set_filter_widget(MyFilterWidget* _filter_widget);
