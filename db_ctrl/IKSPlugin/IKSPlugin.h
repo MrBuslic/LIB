@@ -159,7 +159,7 @@ class IKSPlugin : public QObject, public DBPluginInterface
 
 public:
 	virtual ~IKSPlugin() { clearFilterWidget(); clearDockWidget(""); }
-	virtual QString getName() { return "ИКС БД"; };
+	virtual QString getName() { return "БД ИКС"; };
 	virtual QString getDBName() { return "iks_db"; };
 	virtual MyFilterWidget* getFilterWidget(QWidget *parent = 0);
 	virtual MyDockWidget* getDockWidget(const QString& title, QString ip, QWidget* parent = 0);
