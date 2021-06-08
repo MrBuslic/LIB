@@ -306,11 +306,17 @@ public:
 
 struct BitStruct
 {
-	quint8		kn : 3;
-	quint16		xn : 13;
-	quint16		yn : 11;
-	quint16		an : 16;
+	//quint8		kn : 3;
+	//quint16		xn : 13;
+	//quint16		yn : 11;
+	//quint16		an : 16;
 	
+	quint16		Yn : 11;
+	quint16		Xn : 13;
+	quint16		An : 10;
+	quint16		Afn: 14;
+	quint8		s_2 : 1;
+	quint8		n_2 : 3;
 };
 
 struct ZagR1sStruct
