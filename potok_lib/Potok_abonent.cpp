@@ -131,7 +131,8 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
                 db_msg.saddr = 31;
                 if (ev_str.Format == 6)
                 {
-                    db_msg.data.push_back(ev_str.Data[0]);
+                    //db_msg.data.push_back(ev_str.Data[0]);
+					db_msg.data.push_back((quint16)last_data[0].toUInt());
                     tmp_list << tmp_msg;
                     tmp_cwd.trans_dir = 0;
                 }
@@ -152,7 +153,8 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
 					for (int i = 0; i < ev_str.Size_Command; i++)
 					{
 						tmp_msg.sd << ev_str.Data[i];
-						db_msg.data.push_back(ev_str.Data[i]);
+						//db_msg.data.push_back(ev_str.Data[i]);
+						db_msg.data.push_back((quint16)last_data[i].toUInt());
 					}
                     tmp_list << tmp_msg;
                  }
@@ -161,8 +163,11 @@ QList<MKO_AB_MSG> Potok_Abonent::read_buf()
                     tmp_cwd.trans_dir = 1;
 					for (int i = 0; i < ev_str.Size_Command; i++)
 					{
-						tmp_msg.sd << last_data[i];
-                        db_msg.data.push_back(last_data[i].toUInt());
+                        //tmp_msg.sd << last_data[i];
+                        //db_msg.data.push_back(last_data[i].toUInt());
+                        tmp_msg.sd << ev_str.Data[i];
+                        //db_msg.data.push_back(ev_str.Data[i]);
+						db_msg.data.push_back((quint16)last_data[i].toUInt());
 					}
                 }
             }
