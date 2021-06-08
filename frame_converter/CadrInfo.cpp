@@ -2776,20 +2776,46 @@ QVector<BitStruct> KadrStruct::AnalizBytesR1(QVector<quint8> KCR1s, quint16 Notm
 	{
 		BitStruct R1Struct;
 		QByteArray bytes;
-		bytes.resize(6);
+		bytes.resize(7);
 		bytes.fill(0);
-		for (int b = 0; b < 43; ++b)
+		for (int b = 0; b < 52; ++b)
 		{
-			bytes[b / 8] = (bytes.at(b / 8) | ((R1Bits[i * 43 + b] ? 1 : 0) << (7 - (b % 8))));
+			bytes[b / 8] = (bytes.at(b / 8) | ((R1Bits[i * 52 + b] ? 1 : 0) << (7 - (b % 8))));
 		}
-		R1Struct.kn = static_cast<unsigned char>(bytes[5]) >> 5;
+
+		if (i % 2 == 0)
+		{
+			R1Struct.Yn = static_cast<unsigned char>(bytes[0]) << 3 | static_cast<unsigned char>(bytes[1]) >> 5;
+			R1Struct.Xn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[2]);
+			R1Struct.An = static_cast<unsigned char>(bytes[3]) << 2 | static_cast<unsigned char>(bytes[4]) >> 6;
+			R1Struct.Afn = static_cast<unsigned char>(bytes[4]) << 8 | static_cast<unsigned char>(bytes[5]);
+			R1Struct.s_2 = static_cast<unsigned char>(bytes[6]) >> 7;
+			R1Struct.n_2 = static_cast<unsigned char>(bytes[6]) >> 4;
+		}
+		else
+		{
+			R1Struct.s_2 = static_cast<unsigned char>(bytes[0]) >> 7;
+			R1Struct.n_2 = static_cast<unsigned char>(bytes[0]) >> 4;
+			R1Struct.Yn = static_cast<unsigned char>(bytes[0]) << 7 | static_cast<unsigned char>(bytes[1]) >> 1;
+			R1Struct.Xn = static_cast<unsigned char>(bytes[1]) << 12 | static_cast<unsigned char>(bytes[2]) << 4 | static_cast<unsigned char>(bytes[3]) >> 4;
+			R1Struct.An = static_cast<unsigned char>(bytes[3]) << 6 | static_cast<unsigned char>(bytes[4]) >> 2;
+			R1Struct.Afn = static_cast<unsigned char>(bytes[4]) << 12 | static_cast<unsigned char>(bytes[5]) << 4 | static_cast<unsigned char>(bytes[6]) >> 4;
+
+		}
+		R1PointVector.push_back(R1Struct);
+		XYPairVector.push_back(qMakePair(R1Struct.Xn, R1Struct.Yn));
+		if (R1Struct.n_2)
+			NKValue.push_back(R1Struct);
+
+
+		/*R1Struct.kn = static_cast<unsigned char>(bytes[5]) >> 5;
 		R1Struct.an = static_cast<unsigned char>(bytes[3]) << 8 | static_cast<unsigned char>(bytes[4]);
 		R1Struct.yn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[2]);
 		R1Struct.xn = static_cast<unsigned char>(bytes[0]) << 5 | static_cast<unsigned char>(bytes[1]) >> 3;
 		R1PointVector.push_back(R1Struct);
 		XYPairVector.push_back(qMakePair(R1Struct.xn, R1Struct.yn));
 		if (R1Struct.kn)
-			NKValue.push_back(R1Struct);
+			NKValue.push_back(R1Struct);*/
 	}
 	return R1PointVector;
 }
