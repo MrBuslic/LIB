@@ -46,12 +46,19 @@ const OKDesc* OKController::getDescByNom(int num)
 
 const OKDesc* OKController::getDescByNomStrict(int num) const
 {
+	//int	tmp_num = (num * -1) + 1;
+	//OKS::const_iterator itr = oks.find(tmp_num);
+	//if(itr == oks.end())
+ //       throw std::logic_error(QString("Обращение к несуществующему ОК %1")\
+	//	.arg(tmp_num).toLocal8Bit());
+
+	//return &itr->second;
 	OKS::const_iterator itr = oks.find(num);
 	if(itr == oks.end())
-        throw std::logic_error(QString("Обращение к несуществующему ОК %1")\
-		.arg(num).toLocal8Bit());
+	       throw std::logic_error(QString("Обращение к несуществующему ОК %1")\
+			.arg(num).toLocal8Bit());
 
-	return &itr->second;
+return &itr->second;
 }
 
 const OKDesc* OKController::guessDescByNom(int num)
@@ -75,10 +82,16 @@ const OKDesc* OKController::guessDescByNom(int num)
 			// pass
 		}
 	}
-
-	if (desc == nullptr)
-        throw std::logic_error(QString("Обращение к несуществующему ОК %1"
-		"(попытка подобрать однобитный не удалась)").arg(num).toLocal8Bit());
+	try
+	{
+		if (desc == nullptr)
+			throw std::logic_error(QString("Обращение к несуществующему ОК %1"
+				"(попытка подобрать однобитный не удалась)").arg(num).toLocal8Bit());
+	}
+	catch (...)
+	{
+		//something
+	}
 
 	int okOffset = (tmpId - num);
 

@@ -1,9 +1,11 @@
-#include "ok_desc_reader.h"
+﻿#include "ok_desc_reader.h"
 #include <qcoreapplication.h>
 #include <qfile.h>
 #include <qtextstream.h>
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/xml_parser.hpp>
+#include <Qfileinfo.h>
+#include <qsettings.h>
 
 using namespace vismko;
 
@@ -15,8 +17,16 @@ OKXmlReader::OKXmlReader()
 
 	const wchar_t* pDataRes;
 	QString data_str = "";
-	QFile file("vismko.xml");///FIX!!!!!!!!!!
-	//QFile file(QString("%1/vismko.xml").arg(QCoreApplication::applicationDirPath()));
+
+
+	//QSettings vismko_xml_path("Cometa", "СПО АИК");
+	//QString visdata_path = vismko_xml_path.value("okdataXML_path", "C:\\").toString();
+
+	QFile file(QString("C://xml_files//vismko.xml"));
+	QFileInfo file_info(file);
+	QString file_path = file_info.absoluteFilePath();
+	
+	
 	if (!file.exists() || !file.open(QFile::ReadOnly | QFile::Text))
 	{
 		file.setFileName(":/vismko.xml");

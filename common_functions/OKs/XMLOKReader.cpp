@@ -10,6 +10,8 @@
 #include <sstream>
 #include <locale>
 #include <codecvt>
+#include <qdir.h>
+#include <qsettings.h>
 
 #include <qcoreapplication.h>
 #include <qfile.h>
@@ -156,14 +158,22 @@ bool OkDataInitializer::Init()
 
 	const wchar_t* pDataRes;
 	QString data_str = "";
-	//QFile file(QString("%1/okdata.xml").arg(QCoreApplication::applicationDirPath()));
-	QFile file("okdata.xml");
-	if (!file.exists() || !file.open(QFile::ReadOnly | QFile::Text))
+
+	QSettings ok_xml_path("Cometa", "СПО АИК");
+	QString okdata_path = ok_xml_path.value("okdataXML_path", "C:\\").toString();
+
+	QFile file(QString("%1/okdata.xml").arg(okdata_path));
+	QFileInfo file_info(file);
+	QString file_path = file_info.absoluteFilePath();
+
+	if (!file.exists())
 	{
 		file.setFileName(":/okdata.xml");
 		if (!file.open(QFile::ReadOnly | QFile::Text))
 			return false;
 	}
+	if (!file.open(QFile::ReadOnly | QFile::Text))
+		throw std::logic_error("Ошибка открытия файла сигналов ОК");
 	QTextStream ts(&file);
 	ts.setCodec("UTF-16");
 	data_str = ts.readAll();
