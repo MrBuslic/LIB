@@ -39,7 +39,7 @@ public:
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-	bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list);
+	bool insertM2Data(std::vector<MsgFromM2DB>& msg_list);
 	/**
 	*	\brief -- Конвертация сообщения в объект BSON;
 	*	\param msg -- сообщение для конвертации;
@@ -108,7 +108,7 @@ public:
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-    bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list);
+    bool insertM2Data(std::vector<MsgFromM2DB>& msg_list);
     /**
     *	brief -- Слот запроса и обработки сообщений;
     *	\param _start_pos -- стартовая позиция блока;
