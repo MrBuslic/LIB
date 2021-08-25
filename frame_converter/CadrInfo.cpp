@@ -2772,36 +2772,120 @@ QVector<BitStruct> KadrStruct::AnalizBytesR1(QVector<quint8> KCR1s, quint16 Notm
 	//QVector<QPair<int, int>> XYPairVector;
 	bool test = false;
 	QVector<BitStruct> NKValue;
+	BitStruct R1Struct_temp;
+	QByteArray R1Bytes;
+	R1Bytes.resize((1 + (Notm / 2)) * 13);
+	R1Bytes.fill(0);
+
+	for (int i = 0; i < ((Notm / 2) + 1); ++i)
+	{
+		QByteArray bytes;
+		bytes.resize(4);
+		bytes.fill(0);
+		for (int b = 0; b < 32; ++b)
+		{
+			bytes[b / 8] = (bytes.at(b / 8) | ((R1Bits[i * 32 + b] ? 1 : 0) << (7 - (b % 8))));
+		}
+		R1Bytes[i * 4] = bytes[3];
+		R1Bytes[1 + i * 4] = bytes[2];
+		R1Bytes[2 + i * 4] = bytes[1];
+		R1Bytes[3 + i * 4] = bytes[0];
+	}
+
 	for (int i = 0; i < Notm; ++i) // цикл по точкам
 	{
 		BitStruct R1Struct;
 		QByteArray bytes;
-		bytes.resize(7);
+		bytes.resize(13);
 		bytes.fill(0);
-		for (int b = 0; b < 52; ++b)
-		{
-			bytes[b / 8] = (bytes.at(b / 8) | ((R1Bits[i * 52 + b] ? 1 : 0) << (7 - (b % 8))));
-		}
-
+		
 		if (i % 2 == 0)
 		{
-			R1Struct.Yn = static_cast<unsigned char>(bytes[0]) << 3 | static_cast<unsigned char>(bytes[1]) >> 5;
+			for (int b = 0; b < 7; ++b)
+			{
+				bytes[b] = R1Bytes[i / 2 * 13 + b];
+			}
+			/*for (int b = 0; b < 56; ++b)
+			{
+				bytes[b / 8] = (bytes.at(b / 8) | ((R1Bits[i * 52 + b] ? 1 : 0) << (7 - (b % 8))));
+			}*/
+			//1 версия
+			/*R1Struct.Yn = static_cast<unsigned char>(bytes[0]) << 3 | static_cast<unsigned char>(bytes[1]) >> 5;
 			R1Struct.Xn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[2]);
 			R1Struct.An = static_cast<unsigned char>(bytes[3]) << 2 | static_cast<unsigned char>(bytes[4]) >> 6;
 			R1Struct.Afn = static_cast<unsigned char>(bytes[4]) << 8 | static_cast<unsigned char>(bytes[5]);
 			R1Struct.s_2 = static_cast<unsigned char>(bytes[6]) >> 7;
 			R1Struct.n_2 = static_cast<unsigned char>(bytes[6]) >> 4;
+			R1Struct_temp.s_2 = static_cast<unsigned char>(bytes[6]) >> 3;
+			R1Struct_temp.n_2 = static_cast<unsigned char>(bytes[6]); */
+
+
+
+			//2 версия
+			R1Struct.Yn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[0]);
+			R1Struct.Xn = static_cast<unsigned char>(bytes[2]) << 5 | static_cast<unsigned char>(bytes[1]) >> 3;
+			R1Struct.An = static_cast<unsigned char>(bytes[4]) << 8 | static_cast<unsigned char>(bytes[3]);
+			R1Struct.Afn = static_cast<unsigned char>(bytes[5]) << 6 | static_cast<unsigned char>(bytes[4] >> 2);
+			R1Struct.s_2 = static_cast<unsigned char>(bytes[6]);
+			R1Struct.n_2 = static_cast<unsigned char>(bytes[6]) >> 1;
+			R1Struct_temp.s_2 = static_cast<unsigned char>(bytes[6]) >> 4;
+			R1Struct_temp.n_2 = static_cast<unsigned char>(bytes[6]) >> 5;
+
+			//3 версия
+			/*R1Struct.Yn = static_cast<unsigned char>(bytes[3]) << 3 | static_cast<unsigned char>(bytes[2]) >> 5;
+			R1Struct.Xn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[1]);
+			R1Struct.An = static_cast<unsigned char>(bytes[0]) << 2 | static_cast<unsigned char>(bytes[6]) >> 6;
+			R1Struct.Afn = static_cast<unsigned char>(bytes[6]) << 8 | static_cast<unsigned char>(bytes[5]);
+			R1Struct.s_2 = static_cast<unsigned char>(bytes[4]) >> 7;
+			R1Struct.n_2 = static_cast<unsigned char>(bytes[4]) >> 4;
+			R1Struct_temp.s_2 = static_cast<unsigned char>(bytes[4]) >> 3;
+			R1Struct_temp.n_2 = static_cast<unsigned char>(bytes[4]);*/
+		
 		}
 		else
 		{
-			R1Struct.s_2 = static_cast<unsigned char>(bytes[0]) >> 7;
+			for (int b = 0; b < 6; ++b)
+			{
+				bytes[b] = R1Bytes[(i + 1) / 2 * 13 - 6 + b];
+			}
+			/*for (int b = 0; b < 48; ++b)
+			{
+				bytes[b / 8] = (bytes.at(b / 8) | ((R1Bits[i * 52 + 4 + b] ? 1 : 0) << (7 - (b % 8))));
+			}*/
+			/*R1Struct.s_2 = static_cast<unsigned char>(bytes[0]) >> 7;
 			R1Struct.n_2 = static_cast<unsigned char>(bytes[0]) >> 4;
 			R1Struct.Yn = static_cast<unsigned char>(bytes[0]) << 7 | static_cast<unsigned char>(bytes[1]) >> 1;
 			R1Struct.Xn = static_cast<unsigned char>(bytes[1]) << 12 | static_cast<unsigned char>(bytes[2]) << 4 | static_cast<unsigned char>(bytes[3]) >> 4;
 			R1Struct.An = static_cast<unsigned char>(bytes[3]) << 6 | static_cast<unsigned char>(bytes[4]) >> 2;
-			R1Struct.Afn = static_cast<unsigned char>(bytes[4]) << 12 | static_cast<unsigned char>(bytes[5]) << 4 | static_cast<unsigned char>(bytes[6]) >> 4;
+			R1Struct.Afn = static_cast<unsigned char>(bytes[4]) << 12 | static_cast<unsigned char>(bytes[5]) << 4 | static_cast<unsigned char>(bytes[6]) >> 4;*/
+
+
+			// 1 версия
+			/*R1Struct.s_2 = R1Struct_temp.s_2;
+			R1Struct.n_2 = R1Struct_temp.n_2;
+			R1Struct.Yn = static_cast<unsigned char>(bytes[0]) << 3 | static_cast<unsigned char>(bytes[1] >> 5);
+			R1Struct.Xn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[2]);
+			R1Struct.An = static_cast<unsigned char>(bytes[3]) << 2 | static_cast<unsigned char>(bytes[4]) >> 6;
+			R1Struct.Afn = static_cast<unsigned char>(bytes[4]) << 8 | static_cast<unsigned char>(bytes[5]);*/
+
+			//2 версия
+			R1Struct.s_2 = R1Struct_temp.s_2;
+			R1Struct.n_2 = R1Struct_temp.n_2;
+			R1Struct.Yn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[0]);
+			R1Struct.Xn = static_cast<unsigned char>(bytes[2]) << 5 | static_cast<unsigned char>(bytes[1]) >> 3;
+			R1Struct.An = static_cast<unsigned char>(bytes[4]) << 8 | static_cast<unsigned char>(bytes[3]);
+			R1Struct.Afn = static_cast<unsigned char>(bytes[5]) << 6 | static_cast<unsigned char>(bytes[4]) >> 2;
+
+			//3 версия
+			/*R1Struct.s_2 = R1Struct_temp.s_2;
+			R1Struct.n_2 = R1Struct_temp.n_2;
+			R1Struct.Yn = static_cast<unsigned char>(bytes[0]) << 3 | static_cast<unsigned char>(bytes[1] >> 5);
+			R1Struct.Xn = static_cast<unsigned char>(bytes[1]) << 8 | static_cast<unsigned char>(bytes[2]);
+			R1Struct.An = static_cast<unsigned char>(bytes[3]) << 2 | static_cast<unsigned char>(bytes[4]) >> 6;
+			R1Struct.Afn = static_cast<unsigned char>(bytes[4]) << 8 | static_cast<unsigned char>(bytes[5]);*/
 
 		}
+
 		R1PointVector.push_back(R1Struct);
 		XYPairVector.push_back(qMakePair(R1Struct.Xn, R1Struct.Yn));
 		if (R1Struct.n_2)
