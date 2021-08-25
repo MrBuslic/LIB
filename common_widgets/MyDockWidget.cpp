@@ -613,18 +613,29 @@ void MyDockWidget::synchronization()
 
 void MyDockWidget::collection(bool show)
 {
-	//coll_list.clear();
+	coll_list.clear();
 
 	cur_thr->needCollectionNames();
 	QThread::sleep(1);
 	//std::list<std::string> coll_list = cur_thr->getCollList();
 	//	QStringList qlistColls;
-	qlistColls.clear();
+	QStringList qlistColls;
+	qlistCollsWithNums.clear();
 	coll_list = cur_thr->getCollList();
 
 	for (int i = 0; i < coll_list.size(); i++)
 	{
-		qlistColls.push_back(QString::fromStdString(coll_list.front()));
+		QList<QMap<QString, QVariant>> query;
+		QString col_with_doc_num;
+		auto col_name = QString::fromStdString(coll_list.front());
+
+		cur_thr->connectWithCollection(col_name, DB_ip);
+		cur_thr->needCount(&query);
+		col_with_doc_num.push_back(QString::fromStdString(coll_list.front()));
+		qlistColls.push_back(col_with_doc_num);
+		col_with_doc_num.push_back(" ");
+		col_with_doc_num.push_back(QString::number(getCount()));
+		qlistCollsWithNums.push_back(col_with_doc_num);
 		coll_list.pop_front();
 		coll_list.push_back("");
 	}
