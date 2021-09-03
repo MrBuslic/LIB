@@ -16,6 +16,7 @@
 #include <qlayout.h>
 #include <qdebug.h>
 #include <qdatetime.h>
+#include <qelapsedtimer.h>
 /// -- Макрос обработки исключений.
 #ifndef CATCH_EXCEPTION
 #define CATCH_EXCEPTION(funcname) 	catch(std::exception exp) \
@@ -27,6 +28,15 @@
 		SRPCSignalClass::Instance().toLog(QString("НЕИЗВЕСТНАЯ ОШИБКА! в функции %1").arg(funcname)); \
 		}
 #endif
+
+enum TIME_
+{
+	day_time = 86400000,
+	hour_time = 3600000,
+	min_time = 60000,
+	sec_time = 1000
+
+};
 
 
 /**
@@ -101,6 +111,8 @@ class LogWidget : public QWidget
 public:
 	/// -- Конструктор.
 	LogWidget(QWidget *parent = 0, QString _name = "");
+	/// -- Время начала работы программы
+	QString start_time;
 public slots:
 	/**
 	* \brief -- Добавление сообщения в очередь вывода;
@@ -116,6 +128,11 @@ public slots:
 	* \brief -- Обработчик таймера обработки очереди.
 	*/
 	void log_timer_ontimer();
+	/**
+	* \brief -- Обработчик флажка времени работы программы;
+	* \param _state -- новое состояние флажка времени работы программы.
+	*/
+	void time_chbox_clicked(bool _state);
 private:
 	/// -- Область для вывода сообщений;
 	QTextEdit* edit;
@@ -137,6 +154,16 @@ private:
 	QStringList log_buffer;
 	/// -- Мьютекс для синхронизации очереди сообщений.
 	QMutex log_mutex;
+	/// -- Флажок сохранения времени работы программы
+	QCheckBox* time_chbox;
+	/// -- Признак сохранения в файл
+	bool time_save_state = false;
+	/// -- Имя файла работы окна;
+	QString time_filename;
+	/// -- Таймер работы окна.
+	QElapsedTimer work_timer;
+	/// -- Оброботчик закрытия окна.
+	void closeEvent(QCloseEvent *event);
 };
 
 #endif
