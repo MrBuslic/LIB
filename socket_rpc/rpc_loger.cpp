@@ -128,7 +128,18 @@ void LogWidget::closeEvent(QCloseEvent *event)
 	{
 		QFile time_file(time_filename);
 		QTextStream time_stream(&time_file);
-		time_file.open(QIODevice::Append);
+		time_file.open(QIODevice::ReadOnly);
+
+		QStringList file_list;
+
+		while (!time_file.atEnd())
+		{
+			QString text_line = time_file.readLine();
+			QRegExp re("^Всего");
+			if (!text_line.contains(re))
+				file_list.push_back(text_line);
+		}
+		time_file.close();
 
 		int day = work_timer.elapsed() / day_time;
 		int hour = work_timer.elapsed() % day_time / hour_time;
@@ -136,23 +147,20 @@ void LogWidget::closeEvent(QCloseEvent *event)
 		int sec = work_timer.elapsed() % day_time % hour_time % min_time / sec_time;
 		int mlsec = work_timer.elapsed() % day_time % hour_time % min_time % sec_time;
 
-		QString all_time = QString("Дней:%1 Часов:%2 Минут:%3 Секунд:%4 Миллисекунд:%5").arg(QString::number(day)).arg(QString::number(hour)).arg(QString::number(min)).arg(QString::number(sec)).arg(QString::number(mlsec));
+		QString all_time = QString("Дней:%1 Часов:%2 Минут:%3 Секунд:%4 Миллисекунд:%5 \n").arg(day).arg(hour).arg(min).arg(sec).arg(mlsec);
+		QString tmp_str = QString("Сеанс с %1 до %2 длился").arg(start_time).arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss"));
+		tmp_str += all_time;
+		file_list.push_back(tmp_str);
 
-		QString tmp_str = QString("Сеанс с %1 до %2 длился %3 \n").arg(start_time).arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss")).arg(all_time);
-		time_stream << tmp_str;
-		time_file.close();
-
-		int all_time_work = 0;
-		time_file.open(QIODevice::ReadOnly);
-		while (!time_file.atEnd())
+		//Собрать всю инфу
+		file_list.push_back(QString("Всего:%1\n").arg(""));
+		
+		time_file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate);
+		for (int i = 0; i < file_list.count(); i++)
 		{
-			///!!!!
-			QString text_line = time_file.readLine();
-			///!!!!
+			qDebug() << file_list[i];
+			time_stream << file_list[i];
 		}
-		time_file.close();
-		time_file.open(QIODevice::Append);
-		//time_stream << общее время
 		time_file.close();
 
 	}
