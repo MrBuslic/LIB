@@ -6,7 +6,8 @@
 #include <boost/property_tree/xml_parser.hpp>
 #include <Qfileinfo.h>
 #include <qsettings.h>
-
+#include <qdebug.h>
+#include <instruments.h>
 using namespace vismko;
 
 
@@ -15,18 +16,17 @@ OKXmlReader::OKXmlReader()
 {
     //Q_INIT_RESOURCE(vismko);
 
-	const wchar_t* pDataRes;
+//	const wchar_t* pDataRes;
 	QString data_str = "";
 
 
-	//QSettings vismko_xml_path("Cometa", "СПО АИК");
-	//QString visdata_path = vismko_xml_path.value("okdataXML_path", "C:\\").toString();
+	QSettings vismko_xml_path("Cometa", "СПО АИК");
+	QString visdata_path = instr::GetIpFromSettings("vismkoXML_path");
 
-	QFile file(QString("C://xml_files//vismko.xml"));
+	QFile file(QString("%1/vismko.xml").arg(visdata_path));
 	QFileInfo file_info(file);
 	QString file_path = file_info.absoluteFilePath();
-	
-	
+
 	if (!file.exists() || !file.open(QFile::ReadOnly | QFile::Text))
 	{
 		file.setFileName(":/vismko.xml");
@@ -37,7 +37,8 @@ OKXmlReader::OKXmlReader()
 	ts.setCodec("UTF-8");
 	data_str = ts.readAll();
 	file.close();
-
+	if (!file.open(QFile::ReadOnly | QFile::Text))
+		throw std::logic_error("Ошибка открытия файла vismko");
 	std::wstringstream dataStream;
 	dataStream.write(data_str.toStdWString().c_str(), data_str.size());
 
