@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <document>
-      <module name="Тестовые операторы">
-        <command name="СЛОЖЕНИЕ_ЦЕЛОЕ" short_description="Тестовый оператор сложение_целое" description="Тестовый оператор, позволяющий определиь сумму двух целых чисел" header="SLOZHENIE_CELOE(int, int)">
+    <module name="Тестовые операторы">
+        <command name="СЛОЖЕНИЕ_ЦЕЛОЕ" short_description="Тестовый оператор сложение_целое" description="Тестовый оператор, позволяющий определиь сумму двух целых чисел" header="SLOZHENIE_TSELOE(int, int)">
             <param name="А" description="Первое слагаемое" type="целое">
                 <default/>
             </param>
@@ -21,7 +21,7 @@
                 <default/>
             </param>
         </command>
-        <command name="МАССИВ_ЦЕЛЫХ" short_description="Оператор для подсчета суммы элементов массива" description="Оператор должен произвести сложение элементов массива и записать результат в соответствующий параметр" header="MASSIV_CELYX(QVariantList, double&amp;)">
+        <command name="МАССИВ_ЦЕЛЫХ" short_description="Оператор для подсчета суммы элементов массива" description="Оператор должен произвести сложение элементов массива и записать результат в соответствующий параметр" header="MASSIV_TSELYKH(QVariantList, double&amp;)">
             <param name="СЛАГАЕМЫЕ" description="Массив слагаемых" type="массив">
                 <matrix_param name="слагаемое" description="" type="целое">
                     <default/>
@@ -32,10 +32,18 @@
                 <default/>
             </param>
         </command>
-      <command name="ОЖИДАНИЕ" short_description="Пауза для тестов" description="Ожидает указанное число миллисекунд" header="OZHIDANIE(int)">
-        <param name="МС" description="Число миллисекунд" type="целое">
-          <default/>
-        </param>
-      </command>
+        <command name="ОЖИДАНИЕ" short_description="Пауза для тестов" description="Ожидает указанное число миллисекунд" header="OZHIDANIE(int)">
+            <param name="МС" description="Число миллисекунд" type="целое">
+                <default/>
+            </param>
+        </command>
+        <command name="ЗАПИСАТЬ_ТМ" short_description="Тестовый оператор добавления ТМ в БД. Подходит для тестирования базы и визуализации." description="Оператор производит инсерт тм кода и его значения в базу." header="ZAPISAT_TM(int, int)">
+            <param name="ТМ_КОД" description="Код сигнала ТМ." type="целое">
+                <default/>
+            </param>
+            <param name="ЗНАЧЕНИЕ" description="Значение сигнала ТМ." type="целое">
+                <default/>
+            </param>
+        </command>
     </module>
 </document>

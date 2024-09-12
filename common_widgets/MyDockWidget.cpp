@@ -613,18 +613,29 @@ void MyDockWidget::synchronization()
 
 void MyDockWidget::collection(bool show)
 {
-	//coll_list.clear();
+	coll_list.clear();
 
 	cur_thr->needCollectionNames();
 	QThread::sleep(1);
 	//std::list<std::string> coll_list = cur_thr->getCollList();
 	//	QStringList qlistColls;
-	qlistColls.clear();
+	QStringList qlistColls;
+	qlistCollsWithNums.clear();
 	coll_list = cur_thr->getCollList();
 
 	for (int i = 0; i < coll_list.size(); i++)
 	{
-		qlistColls.push_back(QString::fromStdString(coll_list.front()));
+		QList<QMap<QString, QVariant>> query;
+		QString col_with_doc_num;
+		auto col_name = QString::fromStdString(coll_list.front());
+
+		cur_thr->connectWithCollection(col_name, DB_ip);
+		cur_thr->needCount(&query);
+		col_with_doc_num.push_back(QString::fromStdString(coll_list.front()));
+		qlistColls.push_back(col_with_doc_num);
+		col_with_doc_num.push_back(" ");
+		col_with_doc_num.push_back(QString::number(getCount()));
+		qlistCollsWithNums.push_back(col_with_doc_num);
 		coll_list.pop_front();
 		coll_list.push_back("");
 	}
@@ -818,8 +829,8 @@ void MyDockWidget::print_doc()
 		QModelIndex current = selectedIndexes[0];
 		col = current.column();
 		row = current.row();
-		colCount = col;
-		rowCount = row;
+		colCount = col + 1;
+		rowCount = row + 1;
 		// количество столбцов
 		for (int i = 0; i < selectedIndexes.count(); ++i)
 		{
@@ -868,15 +879,15 @@ void MyDockWidget::print_doc()
 
 	// headers
 	out << "<thead><tr bgcolor=#f0f0f0>";
-	for (int icolumn = col; icolumn <= colCount - 1; icolumn++)
+	for (int icolumn = col; icolumn < colCount; icolumn++)
 		if (!mainTable->isColumnHidden(icolumn))
 			out << QString("<th><font size=2>%1</font></th>").arg(mainTable->model()->headerData(icolumn, Qt::Horizontal).toString());
 	out << "</tr></thead>\n";
 
 	// data table
-	for (int irow = row; irow <= rowCount - 1; irow++) {
+	for (int irow = row; irow < rowCount; irow++) {
 		out << "<tr>";
-		for (int icolumn = col; icolumn <= colCount - 1; icolumn++) {
+		for (int icolumn = col; icolumn < colCount; icolumn++) {
 			if (!mainTable->isColumnHidden(icolumn)) {
 				QString data = mainTable->model()->data(mainTable->model()->index(irow, icolumn)).toString().simplified();
 				out << QString("<td bkcolor=0><font size=1>%1</font></td>").arg((!data.isEmpty()) ? data : QString("&nbsp;"));

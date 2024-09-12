@@ -49,6 +49,11 @@ int TestServer::get_tm_data(int tm_code, QVariant& tm_data)
 	return SUCCESS;
 }
 
+int TestServer::ZAPISAT_TM(int tm_code, int value)
+{
+	return !db_ctrl->insertTMData(tm_code, value);
+}
+
 QString TestServer::getXML()
 {
 	QFile file(QCoreApplication::applicationDirPath() + "/test_server_directives.xml");

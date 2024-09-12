@@ -5,6 +5,38 @@
 #include <QWidget>
 #include <QLabel>
 #include "VisualizePluginInterface.hpp"
+#include "TMDBController.hpp"
+#include "DBThread.h"
+
+class DBCreator : public QObject
+{
+	Q_OBJECT
+public:
+
+	void convertData(const std::vector<QVariant>& msg_list);
+signals:
+	void needProcessData(const std::list<MsgFromTMDB>& msg_list);
+};
+
+class TestServerPluginViz : public QWidget
+{
+	Q_OBJECT
+
+public:
+	static QString GreySt;
+	static QString GreenSt;
+
+	TestServerPluginViz(QWidget* parent = 0);
+	int MsgFromDB(const std::list<MsgFromTMDB>& msg_list);
+	void convertData(const std::vector<QVariant>& msg_list);
+private:
+	DBCreator db_cr;
+	DBReaderThread db_th;
+	QLabel *label1;
+	QLabel *label2;
+
+};
+
 
 class TestServerPlugin : public QObject, public VisualizePluginInterface
 {
@@ -14,11 +46,11 @@ class TestServerPlugin : public QObject, public VisualizePluginInterface
 
 public:
 	virtual QWidget* getWidget(const QString& panel_name, QWidget* parent = 0);
-	virtual QStringList getPanels() { return QStringList() << "test_server_panel_1" << "test_server_panel_2"; }
+	virtual QStringList getPanels() { return QStringList() << "test_server_panel_1"; }
 	virtual QString getName() { return "test_server"; }
 	virtual void clearWidgets();
 private:
-	QWidget* widg;
+	TestServerPluginViz* widg;
 };
 
 #endif // TEST_SERVER_VISUALIZE_PLUGIN_H

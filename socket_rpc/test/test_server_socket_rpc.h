@@ -111,6 +111,7 @@ public:
 	QVariant MASSIV_CELYX(QVariantList& _values);
 	QVariant OZHIDANIE(QVariantList& _values);
 	QVariant get_tm_data(QVariantList& _values);
+	QVariant ZAPISAT_TM(QVariantList& _values);
 	QVariant getXML(QVariantList& _values);
 public slots:
 	void read_data();
@@ -130,10 +131,11 @@ public:
 	test_server_Socket_RPC_SLOT_Thread(TestServer* _app, int _socketDescriptor);
 	void run();
 	std::shared_ptr<test_server_Socket_RPC_SLOT_Object> get_obj(){ return rpc_obj; }
-	private:
+private:
 	std::shared_ptr<test_server_Socket_RPC_SLOT_Object> rpc_obj;
 	TestServer* app;
 	int socketDescriptor;
+	static int obj_num;
 };
 
 class test_server_Socket_RPC_SLOT_Server : public QTcpServer

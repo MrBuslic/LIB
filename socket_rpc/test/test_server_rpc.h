@@ -23,6 +23,7 @@ public slots:
 	int MASSIV_CELYX(QVariantList arr, double& result);
 	int OZHIDANIE(int MS);
 	int get_tm_data(int tm_code, QVariant& tm_data);
+	int ZAPISAT_TM(int tm_code, int value);
 	QString getXML();
 	////////////////////////////////////
 };

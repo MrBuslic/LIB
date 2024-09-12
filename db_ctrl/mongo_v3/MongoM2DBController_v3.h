@@ -39,7 +39,7 @@ public:
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-	bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list);
+	bool insertM2Data(std::vector<MsgFromM2DB>& msg_list);
 	/**
 	*	\brief -- Конвертация сообщения в объект BSON;
 	*	\param msg -- сообщение для конвертации;
@@ -52,7 +52,18 @@ public:
 	*	\return -- запрос в виде строки.
 	*/
 	QString msgToQuery(QList<QMap<QString, QVariant> > *queryList);
-	virtual bool tryConnect(QString col_name, QString db_ip, bool create);
+    virtual bool tryConnect(QString col_name, QString db_ip, bool create);
+
+    /**
+    *	brief -- Слот запроса и обработки сообщений;
+    *	\param _start_pos -- стартовая позиция блока;
+    *	\param _block_size -- количество блоков;
+    *	\param queryList -- структура с данными для запроса;
+    *	\param needCount -- признак необходимости запроса числа записей;
+    *	\param rezh -- режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз.
+    */
+    virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
+
 private:
 	/**
 	*	\brief -- Преобразование строки в последовательность чисел;
@@ -66,7 +77,7 @@ private:
 	*	\param str -- строка для преобразования;
 	*	\return -- полученное число.
 	*/
-	uint strToHexOneWord(QString str);
+    int strToHexOneWord(QString str);
 	/// -- Максимальный размер посылки в БД(кол-во сообщений).
 	const int max_gr_insert;
 };
@@ -97,7 +108,17 @@ public:
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-	bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list);
+    bool insertM2Data(std::vector<MsgFromM2DB>& msg_list);
+    /**
+    *	brief -- Слот запроса и обработки сообщений;
+    *	\param _start_pos -- стартовая позиция блока;
+    *	\param _block_size -- количество блоков;
+    *	\param queryList -- структура с данными для запроса;
+    *	\param needCount -- признак необходимости запроса числа записей;
+    *	\param rezh -- режим работы с _id для скроллинга. 0 - не работаем, 1 - скроллинг вниз.
+    */
+    virtual void readBlockData(int _start_pos, int _block_size, QList<QMap<QString, QVariant> > *queryList, bool needCount, int rezh = 0);
+
 private:
 	/// -- Интерфейс связи с СУБД.
 	std::shared_ptr<MongoM2DBInterface_v3> M2DBInterface;

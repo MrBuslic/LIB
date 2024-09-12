@@ -73,11 +73,9 @@ int main(int argc, char **argv)
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QApplication app(argc, argv);
 	SMongoSingleton_v3::Instance();
-#ifdef WIN32
 
 	LogWidget log_widget;
 	log_widget.show();
-#endif
 
 	TestServer test_server(20080, 20081);
 

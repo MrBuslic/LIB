@@ -39,7 +39,8 @@ public:
 	*	\param msg - текст сообщения
 	*	\param err_code - код ошибки
 	*/
-	Potok_OS_Error(const char* msg, int err_code) : std::runtime_error(msg), code(err_code){}
+   explicit Potok_OS_Error(const std::string& msg, int err_code) : std::runtime_error(msg), code(err_code){}
+   explicit Potok_OS_Error(const char* msg, int err_code) : std::runtime_error(msg), code(err_code){}
 public:
 	///Код ошибки
 	int code;
@@ -189,7 +190,7 @@ private:
 	*	\param with_answer - признак приема/передачи
 	*	\param Msg - возвращаемая по указателю струтктура с результатами обмена
 	*/
-	bool send(int address, int subaddress, int word_count, bool with_answer, PotokMessageBase* Msg);
+    bool send(int address, int subaddress, int word_count, bool with_answer, PotokMessageBase* Msg);
 
 	///Указатель на низкоуровневый объект взаимодействия с устройством OmniBusBox
 	POTOK_INTERFACE *card_interface;

@@ -2,6 +2,7 @@
 #define M2DBCONTROLLER_H
 
 #include "CommonDBController.h"
+//using bsoncxx::builder::basic::sub_document;
 
 //
 ///// -- Структура тела сообщения МКО.
@@ -35,6 +36,9 @@ struct MsgFromM2DB
 	MsgFromM2DB(qint64 _dt = 0, int _chan = 0,  int _addr_O = 0, int _addr_P = 0, const QByteArray& _data = QByteArray(), QString _words = "", QString _descr = "")
 		: dt(_dt), num_MKO(_chan), addr_O(_addr_O), addr_P(_addr_P), data(_data), words(_words), descr(_descr)
 	{}
+	/// -- Поле ID
+	QString _id;
+	//char _id[12] = {};
 	/// -- Метка времени;
 	qint64 dt = 0;
 	/// -- Адрес отправителя;
@@ -49,11 +53,14 @@ struct MsgFromM2DB
 	QString words = "";
 	/// -- Описание сообщения;
 	QString descr = "";
+
+	QString inc = "";
+
+	//sub_document value = "";
 	/// -- Бортовое время;
 	unsigned short bv = 0;
 	/// -- Время UTC;
 	/// -- qint64 utc = 0;
-	
 };
 
 Q_DECLARE_METATYPE(MsgFromM2DB);
@@ -77,7 +84,7 @@ public:
 	*	\param msg_list -- сообщения;
 	*	\return -- флаг успешности добавления.
 	*/
-	virtual bool insertM2Data(const std::vector<MsgFromM2DB>& msg_list) = 0;
+    virtual bool insertM2Data(std::vector<MsgFromM2DB>& msg_list) = 0;
 };
 
 

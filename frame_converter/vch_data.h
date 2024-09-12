@@ -617,11 +617,11 @@ public:
 		desc(_desc.isEmpty() ? "нет описания" : _desc)
 	{
 	}
-	const TYPE data_type;
-	const int st_word;
-	const int st_bit;
-	const int bit_len;
-	const QString desc;
+ TYPE data_type;
+     int st_word;
+     int st_bit;
+     int bit_len;
+     QString desc;
 };
 /**
 *	\class параметры кадров

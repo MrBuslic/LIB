@@ -12,8 +12,10 @@
 #include "FrameDBController.hpp"
 #include "M2DBController.hpp"
 #include "EFTSDBController.hpp"
-
-
+#include "ATDBController.hpp"
+#include "IKSDBController.hpp"
+#include "MTDBController.hpp"
+#include "NarabotkaDBController.hpp"
 /// -- Класс, описывающий поток для связи с БД.
 class DBReaderThread : public QThread
 {

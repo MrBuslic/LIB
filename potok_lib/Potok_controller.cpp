@@ -95,7 +95,7 @@ Potok_Controller::~Potok_Controller()
 
 bool Potok_Controller::send(int address, int subaddress, int word_count, bool with_answer, PotokMessageBase* Msg)
 {
-    qDebug() << "msg send";
+    //qDebug() << QThread::currentThread() << "send" << "address: " << address<< "subaddress: " << subaddress<< "word_count: " << word_count;
 	if (!Msg)
 		throw std::invalid_argument("Сообщение не задано");
     std::vector<MsgFromMonitorDB> db_vect;
@@ -103,22 +103,41 @@ bool Potok_Controller::send(int address, int subaddress, int word_count, bool wi
 
 
     MKOWord tmp_cwd;
-    tmp_cwd.adr = address;
-    tmp_cwd.subadr = subaddress;
-    tmp_cwd.count_word = word_count;
+    tmp_cwd.adr = static_cast<quint16>(address);
+    tmp_cwd.subadr = static_cast<quint16>(subaddress);
+    tmp_cwd.count_word = static_cast<quint16>(word_count);
     tmp_cwd.trans_dir = with_answer ? 1 : 0;
 
     //Msg->CommandWord = COMMAND_WORD(address, subaddress, word_count); //  POTOK_INTERFACE::formCmdWord ?
 
     Msg->CommandWord = tmp_cwd.com_word;
 
-	run_message(Msg);
+    try
+    {
+        run_message(Msg);
+    }
+    catch (Potok_CTRL_Error e)
+    {
+        qDebug() << QThread::currentThread() << "Potok_CTRL_Error.what(): " << e.what();
+        return false;
+    }
+    catch (std::exception e)
+    {
+        qDebug() << QThread::currentThread() << "e.what(): " << e.what();
+        return false;
+    }
+    catch (...)
+    {
+        qDebug() << QThread::currentThread() << "Не изветсное исключение в run_message";
+        return false;
+    }
 
     if (Msg->ControlWord & CONTROL::CONTR_ERROR)
     {
-        qDebug() << "CONTR_ERROR";
+        qDebug() << QThread::currentThread() << "CONTR_ERROR";
 		throw Potok_OS_Error("Ошибка на линии", 0);
     }
+
     db_msg.dt = QDateTime::currentMSecsSinceEpoch()*1000;
     db_msg.addr = address;
     db_msg.saddr = subaddress;
@@ -127,6 +146,8 @@ bool Potok_Controller::send(int address, int subaddress, int word_count, bool wi
     db_msg.cwd = tmp_cwd.com_word;
     db_msg.reserveBus = false;
     db_msg.chan = 0;
+
+    //qDebug() << QThread::currentThread() << "Msg->Format" << Msg->Format;
 
     if (Msg->Format < 3)
     {
@@ -160,16 +181,17 @@ bool Potok_Controller::send(int address, int subaddress, int word_count, bool wi
     }
     db_vect.push_back(db_msg);
 
-    card_interface->mon_db_ctrl->insertMKOData(db_vect);
+    if(!card_interface->mon_db_ctrl->insertMKOData(db_vect))
+        qDebug() << QThread::currentThread() << "no insert to MKO db";
 
     if (Msg->ControlWord & CONTROL::NORESP)
     {
-            qDebug() << "NORESP";
+            qDebug() << QThread::currentThread() << "NORESP";
         throw Potok_OS_Error("Нет ответа", 0);
     }
 
     last_cwd = Msg->CommandWord;
-
+    //qDebug() << QThread::currentThread() << "CommandWord" << Msg->CommandWord ;
 	//Trace T("OMNI_Controller::send");
 	//T <<  QString("adress %1 subaddress %2 word_count %3 with_answer % 4").arg(address).arg(subaddress).arg(word_count).arg(with_answer).toStdString() << std::endl;
 
@@ -191,6 +213,7 @@ bool Potok_Controller::send(int address, int subaddress, int word_count, bool wi
 
 	return true;
 }
+
 bool Potok_Controller::send_data_cycle(int address, int subaddress, int word_count, unsigned short* WORDS, int mcsecs_timeout)
 {
 	//XMITFIELDS1553 Msg;
@@ -207,28 +230,42 @@ bool Potok_Controller::send_data_cycle(int address, int subaddress, int word_cou
 
 	return true;
 }
+
 bool Potok_Controller::send_data(int address, int subaddress, int word_count, unsigned short* words)
 {
 	//Trace T("OMNI_Controller::send_data");
 	//T <<  QString("adress %1 subaddress %2 word_count %3").arg(address).arg(subaddress).arg(word_count).toStdString() << std::endl;
-	
-	if(words == NULL)
+    //qDebug() << QThread::currentThread() << "send_data" << "address: " << address << "subaddress: " << subaddress << "word_count: " << word_count << "words: " << words;
+    if(words == nullptr)
 		throw std::invalid_argument("Не указан буфер для приема/передачи данных");
 
 	
 	PotokMessage1 txmsg = {};
 	txmsg.Format = 1;
-	txmsg.Size = word_count;
+    txmsg.Size = static_cast<quint16>(word_count);
 	std::copy(words, words + word_count, txmsg.Data);
-	
-	return send(address, subaddress, word_count, false, &txmsg);
+    try
+    {
+        return send(address, subaddress, word_count, false, &txmsg);
+    }
+    catch (Potok_CTRL_Error e)
+    {
+        //qDebug() << QThread::currentThread() << "Potok_CTRL_Error.what(): " << e.what();
+        return false;
+    }
+    catch (...)
+    {
+        //qDebug() << QThread::currentThread() << "Не изветсное исключение в send";
+        return false;
+    }
+
 
 		//if (Msg->errflags & (MSGERR1553_NORESP) )
 		//	
 
-		//if (Msg->errflags & (MSGERR1553_ANYERR) )
+        //if (Msg->errflags & (MSGERR1553_ANYERR) )
 		//	throw OMNI_OS_Error((boost::format("Ошибка на линии 0x%X") % Msg->errflags).str().c_str(), 1);
-        last_swd = txmsg.StatusResponse;
+      //  last_swd = txmsg.StatusResponse;
 
 	//XMITFIELDS1553 Msg;
 	//std::copy(words, words + word_count, Msg.data);
@@ -273,6 +310,7 @@ bool Potok_Controller::send_command(int address, F4_COMMAND code, unsigned short
 {
 	//Trace T("OMNI_Controller::send_command");
 	//T <<  QString("adress %1 code %2").arg(address).arg(code).toStdString() << std::endl;
+    //qDebug() << QThread::currentThread() << "send_command" << "address: " << address << "code: " << code << "data: " << data;
 	bool res = false;
 	//XMITFIELDS1553 Msg;
 
@@ -308,7 +346,18 @@ bool Potok_Controller::send_command(int address, F4_COMMAND code, unsigned short
     }
 
     last_swd = 0xff;
-    send(address, 31, code, itr->second.first, msg);
+    try
+    {
+         send(address, 31, code, itr->second.first, msg);
+    }
+    catch (Potok_OS_Error e)
+    {
+        //qDebug()<< QThread::currentThread() << "Potok_Controller::send_command Potok_CTRL_Error.what(): " << e.what();
+    }
+    catch (Potok_CTRL_Error e)
+    {
+        //qDebug() << QThread::currentThread()<< "Potok_Controller::send_command Potok_CTRL_Error.what(): " << e.what();
+    }
 
     if((itr->second.first == true) &&  (itr->second.second == true)/*Есть прием данных*/)
     {
@@ -464,6 +513,7 @@ void Potok_Controller::configure_startstop_flags(unsigned short flags)
 
 void Potok_Controller::run_message(PotokMessageBase* pMsg, bool switch_frame)
 {
+    //qDebug() << QThread::currentThread() << "run_message" << "pMsg: " << pMsg << "switch_frame: " << switch_frame;
 	if (chan_handle == 0)
 		throw Potok_CTRL_Error("КШ не проинициализирован", 0);
 
@@ -473,31 +523,36 @@ void Potok_Controller::run_message(PotokMessageBase* pMsg, bool switch_frame)
 	if (switch_frame)
 		do_frame_switch();
 
-	int result = static_cast<int>(BC_AddMessage(chan_handle, cur_frame, pMsg));
+    //qDebug() << QThread::currentThread() << " msg ks: " << pMsg->CommandWord
+    //<< " msg Format: " << pMsg->Format << " msg ControlWord: " << pMsg->ControlWord << " chan_handle: " << chan_handle << " cur_frame: " << static_cast<int>(cur_frame);
+
+
+    int result = static_cast<int>(BC_AddMessage(chan_handle, cur_frame, pMsg));
 	if (result < 0)
 		throw Potok_CTRL_Error("Ошибка размещения команды в очереди!", result);
 	int cmd_id = result;
 
-	qDebug() << "enqueued a message, id = " << result;
+    result = static_cast<int>(BC_Start(chan_handle, cur_frame));
 
-    qDebug() << "msg ks " << pMsg->CommandWord;
-
-	result = BC_Start(chan_handle, cur_frame);
 	// if (result ) // TODO
-
-	result = static_cast<int>(WaitSomething(chan_handle, 0, 100000));
-    qDebug() << "result  " << result;
+    //qDebug()  << QThread::currentThread() <<  " BC_Start res "  << result;
+    result = static_cast<int>(WaitSomething(chan_handle, 1, 0));
+    //qDebug()  << QThread::currentThread() << " WaitSomething " << result;
 
 	if (result == 0)
 		throw Potok_CTRL_Error("Таймаут операции!", 0);
 	else if (result < 0)
-		throw Potok_CTRL_Error("Ошибка операции КШ", result);
-	result = BC_GetMessage(chan_handle, cur_frame, pMsg, cmd_id);
-    qDebug() << "result msg " << result;
-    if (result == 0)
-        qDebug() << "control word " << pMsg->ControlWord;
-	if (result != 0)
-		throw Potok_CTRL_Error("Ошибка получения результата операции КШ", result);
+        throw Potok_CTRL_Error("Ошибка операции КШ", result);
+    result = static_cast<int>(BC_GetMessage(chan_handle, cur_frame, pMsg, static_cast<quint16>(cmd_id)));
+    //qDebug() << QThread::currentThread() << " BC_GetMessage " << result;
+    if (result != 0)
+        throw Potok_CTRL_Error("Ошибка получения результата операции КШ", result);
+    auto data = static_cast<PPotokMessage5>(pMsg)->Data;
+    //if(data == 0)
+        //throw Potok_CTRL_Error("Ошибка получения даты сообщения КШ", result);
+
+    //qDebug() << QThread::currentThread() << " pMsg->Data: " << data << " result GetMessage: " << result << " ControlWord: "<< pMsg->ControlWord;
+
 }
 
 void Potok_Controller::do_frame_switch()
